@@ -1,0 +1,470 @@
+{
+  "version": 5,
+  "step": "done",
+  "owner": "active-orchestrator",
+  "foundation": {
+    "version": 1,
+    "approved_on": "2026-12-26",
+    "order": [
+      "kb",
+      "visual-design",
+      "roadmap",
+      "task-management",
+      "team-mode",
+      "find-skill",
+      "registry",
+      "agents"
+    ],
+    "phases": {
+      "discovery": {
+        "status": "skipped",
+        "requires": [],
+        "outputs": []
+      },
+      "kb": {
+        "variant": "import",
+        "status": "done",
+        "requires": [],
+        "outputs": [
+          "knowledge-base/"
+        ]
+      },
+      "visual-design": {
+        "variant": "system-and-mockups",
+        "status": "done",
+        "requires": [
+          "kb"
+        ],
+        "outputs": [
+          "design-system/"
+        ]
+      },
+      "roadmap": {
+        "variant": "local-markdown",
+        "status": "done",
+        "requires": [
+          "kb"
+        ],
+        "outputs": [
+          "CHANGES.md"
+        ]
+      },
+      "task-management": {
+        "variant": "clickup",
+        "status": "done",
+        "requires": [
+          "roadmap"
+        ],
+        "outputs": [
+          ".active-stack/roadmap.json"
+        ]
+      },
+      "team-mode": {
+        "variant": "new",
+        "status": "done",
+        "requires": [
+          "task-management"
+        ],
+        "outputs": [
+          ".active-stack/team.json",
+          ".github/pull_request_template.md",
+          ".github/CODEOWNERS",
+          "AGENTS.md",
+          ".gitignore"
+        ],
+        "main_protection": "offered"
+      },
+      "memory-policy": {
+        "status": "skipped",
+        "requires": [],
+        "outputs": []
+      },
+      "find-skill": {
+        "variant": "install-selected",
+        "status": "done",
+        "requires": [
+          "kb"
+        ],
+        "outputs": [
+          ".claude/skills/",
+          ".agents/skills/",
+          "skills-lock.json"
+        ]
+      },
+      "registry": {
+        "variant": "index",
+        "status": "done",
+        "requires": [],
+        "outputs": [
+          ".atl/skill-registry.md"
+        ]
+      },
+      "agents": {
+        "variant": "generate",
+        "status": "done",
+        "requires": [
+          "kb",
+          "roadmap",
+          "task-management",
+          "registry"
+        ],
+        "outputs": [
+          "AGENTS.md",
+          "CLAUDE.md"
+        ]
+      }
+    }
+  },
+  "kb": {
+    "created_by": "kb-creator",
+    "source": "ingest",
+    "discovery": {
+      "problem": "Responder consultas inmobiliarias con datos vigentes desde el teléfono",
+      "system_type": "web_app multiagencia",
+      "domain": "inmobiliario",
+      "scale": "multi_tenant",
+      "stack": "Next.js + Python + PostgreSQL/PostGIS",
+      "needs_infra": true
+    },
+    "files": [
+      "knowledge-base/01_vision_y_objetivos.md",
+      "knowledge-base/02_descripcion_general.md",
+      "knowledge-base/03_actores_y_roles.md",
+      "knowledge-base/04_modelo_de_datos.md",
+      "knowledge-base/05_reglas_de_negocio.md",
+      "knowledge-base/06_funcionalidades.md",
+      "knowledge-base/07_flujos_principales.md",
+      "knowledge-base/08_arquitectura_propuesta.md",
+      "knowledge-base/09_decisiones_y_supuestos.md",
+      "knowledge-base/10_preguntas_abiertas.md",
+      "knowledge-base/11_cambios_sobre_r14s6.md",
+      "knowledge-base/12_pantallas_y_navegacion.md",
+      "knowledge-base/13_infraestructura_y_operacion.md",
+      "knowledge-base/14_seguridad_y_datos_personales.md",
+      "knowledge-base/15_desarrollo_y_pruebas.md",
+      "knowledge-base/README.md"
+    ]
+  },
+  "visual_design": {
+    "created_by": "design-system",
+    "mode": "system-and-mockups",
+    "status": "approved",
+    "revision": 3,
+    "mobile": "responsive",
+    "path": "design-system/README.md"
+  },
+  "roadmap": {
+    "created_by": "roadmap-generator",
+    "source": "CHANGES.md",
+    "changes_file": "CHANGES.md",
+    "changes": [
+      "C-01",
+      "C-02",
+      "C-03",
+      "C-04",
+      "C-05",
+      "C-06",
+      "C-07",
+      "C-08",
+      "C-09",
+      "C-10",
+      "C-11",
+      "C-12",
+      "C-13",
+      "C-14",
+      "C-15",
+      "C-16",
+      "C-17",
+      "C-18",
+      "C-19",
+      "C-20",
+      "C-21",
+      "C-22",
+      "C-23",
+      "C-24",
+      "C-25"
+    ]
+  },
+  "skills": {
+    "created_by": "find-skill",
+    "mode": "install-selected",
+    "date": "2026-12-26",
+    "installed": [
+      {
+        "name": "clerk-nextjs-patterns",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/clerk-nextjs-patterns",
+          ".agents/skills/clerk-nextjs-patterns"
+        ]
+      },
+      {
+        "name": "dashboarding",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/dashboarding",
+          ".agents/skills/dashboarding"
+        ]
+      },
+      {
+        "name": "design-postgis-tables",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/design-postgis-tables",
+          ".agents/skills/design-postgis-tables"
+        ]
+      },
+      {
+        "name": "design-postgres-tables",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/design-postgres-tables",
+          ".agents/skills/design-postgres-tables"
+        ]
+      },
+      {
+        "name": "fastapi",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/fastapi",
+          ".agents/skills/fastapi"
+        ]
+      },
+      {
+        "name": "github-actions-hardening",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/github-actions-hardening",
+          ".agents/skills/github-actions-hardening"
+        ]
+      },
+      {
+        "name": "loki",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/loki",
+          ".agents/skills/loki"
+        ]
+      },
+      {
+        "name": "maplibre-tile-sources",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/maplibre-tile-sources",
+          ".agents/skills/maplibre-tile-sources"
+        ]
+      },
+      {
+        "name": "multi-stage-dockerfile",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/multi-stage-dockerfile",
+          ".agents/skills/multi-stage-dockerfile"
+        ]
+      },
+      {
+        "name": "opentelemetry",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/opentelemetry",
+          ".agents/skills/opentelemetry"
+        ]
+      },
+      {
+        "name": "postgres-database-migration",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/postgres-database-migration",
+          ".agents/skills/postgres-database-migration"
+        ]
+      },
+      {
+        "name": "postgresql-code-review",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/postgresql-code-review",
+          ".agents/skills/postgresql-code-review"
+        ]
+      },
+      {
+        "name": "prometheus",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/prometheus",
+          ".agents/skills/prometheus"
+        ]
+      },
+      {
+        "name": "pydantic",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/pydantic",
+          ".agents/skills/pydantic"
+        ]
+      },
+      {
+        "name": "security-review",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/security-review",
+          ".agents/skills/security-review"
+        ]
+      },
+      {
+        "name": "vercel-react-best-practices",
+        "scope": "project",
+        "paths": [
+          ".claude/skills/vercel-react-best-practices",
+          ".agents/skills/vercel-react-best-practices"
+        ]
+      }
+    ],
+    "recommended": [
+      {
+        "source": "timescale/pg-aiguide",
+        "name": "design-postgres-tables",
+        "installs": null,
+        "priority": "alta",
+        "fit": "PostgreSQL: tablas y migraciones"
+      },
+      {
+        "source": "timescale/pg-aiguide",
+        "name": "postgres-database-migration",
+        "installs": null,
+        "priority": "alta",
+        "fit": "PostgreSQL: tablas y migraciones"
+      },
+      {
+        "source": "timescale/pg-aiguide",
+        "name": "design-postgis-tables",
+        "installs": "460",
+        "priority": "alta",
+        "fit": "PostGIS"
+      },
+      {
+        "source": "github/awesome-copilot",
+        "name": "postgresql-code-review",
+        "installs": "13.4K",
+        "priority": "alta",
+        "fit": "PostgreSQL y SQL: revisión y rendimiento"
+      },
+      {
+        "source": "fastapi/fastapi",
+        "name": "fastapi",
+        "installs": "18.9K",
+        "priority": "alta",
+        "fit": "API"
+      },
+      {
+        "source": "pydantic/skills",
+        "name": "pydantic",
+        "installs": "3.9K",
+        "priority": "alta",
+        "fit": "Validación de datos"
+      },
+      {
+        "source": "clerk/skills",
+        "name": "clerk-nextjs-patterns",
+        "installs": "59.4K",
+        "priority": "alta",
+        "fit": "Ingreso y permisos"
+      },
+      {
+        "source": "vercel-labs/agent-skills",
+        "name": "vercel-react-best-practices",
+        "installs": "1M",
+        "priority": "alta",
+        "fit": "Web"
+      },
+      {
+        "source": "getsentry/skills",
+        "name": "security-review",
+        "installs": "27.6K",
+        "priority": "alta",
+        "fit": "Revisión de seguridad"
+      },
+      {
+        "source": "grafana/skills",
+        "name": "opentelemetry",
+        "installs": "8.2K",
+        "priority": "alta",
+        "fit": "Observabilidad"
+      },
+      {
+        "source": "grafana/skills",
+        "name": "loki",
+        "installs": "10.5K",
+        "priority": "alta",
+        "fit": "Observabilidad"
+      },
+      {
+        "source": "grafana/skills",
+        "name": "prometheus",
+        "installs": "6.3K",
+        "priority": "alta",
+        "fit": "Observabilidad"
+      },
+      {
+        "source": "grafana/skills",
+        "name": "dashboarding",
+        "installs": "10.6K",
+        "priority": "alta",
+        "fit": "Observabilidad"
+      },
+      {
+        "source": "addyosmani/web-quality-skills",
+        "name": "accessibility",
+        "installs": "85.1K",
+        "priority": "media",
+        "fit": "Accesibilidad WCAG 2.2 AA"
+      },
+      {
+        "source": "maplibre/maplibre-agent-skills",
+        "name": "maplibre-tile-sources",
+        "installs": "1.6K",
+        "priority": "media",
+        "fit": "Mapa"
+      },
+      {
+        "source": "github/awesome-copilot",
+        "name": "multi-stage-dockerfile",
+        "installs": "32.7K",
+        "priority": "media",
+        "fit": "Contenedores e integración continua"
+      },
+      {
+        "source": "github/awesome-copilot",
+        "name": "github-actions-hardening",
+        "installs": "4.2K",
+        "priority": "media",
+        "fit": "Contenedores e integración continua"
+      }
+    ]
+  },
+  "registry": {
+    "created_by": "skill-registry",
+    "path": ".atl/skill-registry.md",
+    "date": "2026-12-26"
+  },
+  "agents": {
+    "created_by": "agent-instruction",
+    "files": [
+      "AGENTS.md",
+      "CLAUDE.md"
+    ],
+    "reglas_applied": [
+      "NUNCA consultar datos sin separar por agencia → filtrar y aplicar seguridad por fila; probar con dos agencias.",
+      "NUNCA confiar el permiso a la web ni solo a Clerk → lo decide la API en cada acción.",
+      "NUNCA poner datos personales en registros, métricas o trazas, ni claves en el repositorio o las imágenes.",
+      "NUNCA usar datos reales antes de la autorización del piloto → datos sintéticos.",
+      "Python con tipos y Ruff limpio; los datos de entrada rechazan campos no declarados (`extra='forbid'`).",
+      "TypeScript estricto → NUNCA `any`.",
+      "NUNCA acceder a la base desde la web → pasar por la API.",
+      "NUNCA cambiar el esquema a mano → migraciones de Alembic.",
+      "NUNCA simular la base en las pruebas → PostgreSQL real.",
+      "Antes de cambiar lenguajes, frameworks, base de datos, proveedores pagos o una decisión aprobada en [09](knowledge-base/09_decisiones_y_supuestos.md), frenar, explicar por qué y esperar la aprobación.",
+      "Terminar cada ficha completa y tocar solo su zona.",
+      "Commits con formato convencional (`feat:`, `fix:`)."
+    ]
+  }
+}
