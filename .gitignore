@@ -9,3 +9,11 @@ node_modules/
 .env
 .env.*
 !.env.example
+
+# active-stack:team-local
+.active-stack/team.local.json
+.active-stack/me.local.json
+# /active-stack:team-local
+
+# índice local de skills (rutas de cada equipo)
+.atl/
