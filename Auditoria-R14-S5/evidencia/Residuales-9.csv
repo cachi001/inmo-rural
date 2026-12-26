@@ -1,0 +1,10 @@
+﻿Ensayo;Cambio;C15;Pares;C24;Lectura
+U05;D17 titular sólo U+200E;Revisar acta;12;Evaluar con Romero;Bloquear B61
+U44;Acta15 seguida de U+200E frente a Acta15;Revisar acta;12;Evaluar con Romero;Exigir dos firmas distinguibles
+U12;C02 igual a C01 salvo U+200E al final;Revisar acta;12;Evaluar con Romero;Excluir ambos pares
+U13;Primer día con sólo U+2063 como folio;Revisar acta;12;Evaluar con Romero;No acreditar la jornada
+U14;Primer intento con sólo U+00AD;Revisar acta;12;Evaluar con Romero;Invalidar el intento
+U40;W38 con U+200E en los dos motivos;Revisar acta;12;Evaluar con Romero;Revisar la repetición
+U11;D17 sólo U+200B;Pendiente;12;Falta evidencia;Control que sí bloquea
+U43;W38 con U+200B en ambos motivos;Revisar acta;0;Corregir datos;Control que sí bloquea
+U45;Dos firmas con la misma cadena literal;Pendiente;12;Falta evidencia;Control que sí bloquea

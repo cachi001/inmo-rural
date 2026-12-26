@@ -1,0 +1,17 @@
+﻿Simulación en memoria;Horas;Total USD;Capacidad;Inicio C15;Pares;B64 C24
+Original;1514;46608,99;Dentro;Pendiente;0;Faltan pares
+Sin intentos;1514;46608,99;Dentro;Revisar acta;0;Faltan pares
+Completo simulado;1514;46608,99;Dentro;Revisar acta;12;Evaluar con Romero
+B94 bloqueado;1514;46608,99;Dentro;Pendiente;12;Falta evidencia
+Lote cruzado;1514;46608,99;Dentro;Pendiente;12;Falta evidencia
+D17 sin firma;1514;46608,99;Dentro;Pendiente;12;Falta evidencia
+Duplicado;1514;46608,99;Dentro;Revisar acta;0;Corregir datos
+Cero;1514;46608,99;Dentro;Revisar acta;0;Corregir datos
+Falta método;1514;46608,99;Dentro;Revisar acta;0;Corregir datos
+Sin horas;Revisar;Revisar;Revisar;Pendiente;12;Falta evidencia
+Sprint inválido;Revisar;Revisar;Revisar;Pendiente;12;Falta evidencia
+Incidente;1514;46608,99;Dentro;Revisar acta;0;Detener
+Tarifa ausente;Revisar;Revisar;Dentro;Pendiente;12;Falta evidencia
+Fallo RN08;1514;46608,99;Dentro;Detener;12;Detener
+Reintento con error;1514;46608,99;Dentro;Revisar acta;12;Revisar
+V8 con actas V7;1514;46608,99;Dentro;Pendiente;0;Corregir datos

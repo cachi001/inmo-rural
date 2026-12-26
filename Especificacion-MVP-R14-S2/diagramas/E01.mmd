@@ -1,0 +1,11 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Invitada : emitir invitación
+    Invitada --> Pendiente : aceptar
+    Invitada --> Finalizada : cancelar o vencer
+    Pendiente --> Activa : activar
+    Pendiente --> Revocada : revocar
+    Activa --> Suspendida : suspender
+    Suspendida --> Activa : activar
+    Activa --> Revocada : revocar
+    Suspendida --> Revocada : revocar

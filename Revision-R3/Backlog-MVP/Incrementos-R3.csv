@@ -1,0 +1,20 @@
+﻿ID;Sprint;Prioridad;Titular;Impacto;Pruebas R3;Condiciones directas;Horas;USD equipo;Aporte adicional
+B83;S04;P0;ET;E01, E02, ET;PR33;B10, B11, B12, D02;28;870;B10 arranca Docker. Aquí se automatizan la promoción, las pruebas y el retorno.
+B84;S04;P0;ET;E01, E03, E04, E05, E09, ET;PR34, PR43;B11, B12, D02;27;825;Amplía la separación de API de B11 con presupuesto de conexiones. No instala PgBouncer.
+B85;S04;P0;ET;E01, E04, E08, ET;PR35;B11, B83, D02;27;825;B55 ensaya fallas. Aquí se implementa la instrumentación que permite observarlas.
+B86;S09;P0;E07;E07, ET;PR36;B17, B18, B83, D02, D04;29;895;B26 y B27 cubren la experiencia y autorización. El incremento es el adaptador y la conciliación de objetos.
+B87;S09;P0;ET;E02, E05, E06, E07, E09, ET;PR37, PR38;B12, B84, B85;30;915;B48 prueba una marca comercial. Se construye una sola infraestructura reutilizable, sin segundo intermediario de mensajes.
+B88;S09;P1;E07;E07, ET;PR39;B86, B87, D04;21;640;Amplía el trabajo asincrónico de archivos. No incluye generación de video.
+B89;S13;P0;E04;E02, E03, E04, ET;PR40;B33, B36, B84, B85;21;640;B33 ya estima la ficha. Se agrega la optimización de ruta y la prueba de crecimiento.
+B90;S13;P0;E04;E03, E04, ET;PR41, PR42;B34, B35, B84;32;985;B34 y B35 implementan filtros y mapa. Este trabajo mide consultas, índices, cursor y cancelación.
+B91;S13;P0;ET;E01, E02, E03, E04, E05, E06, E09, ET;PR43;B17, B84, B89, B90;27;825;Se agregan límites locales y prueba de convivencia. Los contadores compartidos de Redis son otra opción.
+B92;S20;P0;ET;E06, E08, ET;PR44;B48, B55, B85, B87;24;730;Distingue la instalación de paneles y alertas de la captura inicial B85 y del ensayo B55.
+B93;S20;P0;ET;E05, E06, E09, ET;PR38, PR45;B48, B53, B55, B87, B88, B91;30;915;B48 trata el aviso individual. Aquí se comprueban competencia, recuperación y reparto entre clases de tarea.
+B94;S20;P0;ET;E02, E05, E06, E07, E09, ET;PR46;B54, B78, B82, B92, B93, D08;28;850;Se reutiliza la restauración B54 y se agrega la conciliación de políticas y efectos pendientes.
+B95;S24;P1;ET;E04, E08, ET;PR47;B66, B90, B91, B92, D11;39;1190;B66 releva demanda. B95 compara alternativas con la aplicación y carga objetivo. El laboratorio sintético no reemplaza esta prueba.
+B96;S24;P1;ET;E08, ET;PR35;B66, B85, B92, D11;24;735;Agrega búsqueda centralizada sobre las señales ya producidas en B85 y B92.
+B97;S25;P0;ET;ET;PR48;B67, B95, B96, D11;26;780;B67 distribuye servicios. Se agregan las comprobaciones de presupuesto y drenaje simultáneo.
+B98;S30;P2;ET;E01, ET;PR34;B74, B95, B97, D13;36;1100;Condicionado a saturación demostrada. El pool local de B84 sigue siendo necesario.
+B99;S30;P2;E07;E04, E07, ET;PR49;B74, B86, D14;30;915;Sólo si transferencia y latencia lo justifican. No reemplaza el almacenamiento privado.
+B100;S31;P2;ET;E07, E09, ET;PR50;B74, B91, B95, D15;33;1005;Independiente de la caché. Se activa sólo cuando varias réplicas necesitan coordinar capacidad.
+B101;S31;P2;ET;E02, E04, E05, E08, ET;PR51, PR52;B74, B95, D16;44;1350;Se estima una sola función elegida con evidencia. Una segunda función requiere otra estimación.

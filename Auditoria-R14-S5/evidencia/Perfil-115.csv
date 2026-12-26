@@ -1,0 +1,116 @@
+﻿Operación;Esquema;Escenario;Esperado;Observado por Ajv
+E02_08;Edicion;Edición manual posible, todavía sin aprobar.;Admite;Admite
+E02_08;Edicion;Extracción y texto de origen excluidos.;Rechaza;Rechaza
+E04_04;Preparar;Sin pedido.;Admite;Admite
+E04_04;Preparar;No se vinculan búsquedas.;Rechaza;Rechaza
+E04_06;Salida;Sólo copiar o cancelar, sin destinatario.;Admite;Admite
+E04_06;Salida;Sólo copiar o cancelar, sin destinatario.;Admite;Admite
+E04_06;Salida;Sólo copiar o cancelar, sin destinatario.;Rechaza;Rechaza
+E04_06;Salida;Sólo copiar o cancelar, sin destinatario.;Rechaza;Rechaza
+E04_06;Habilitacion;El operador puede copiar. No hay envío.;Admite;Admite
+E04_06;Habilitacion;Destino fuera del perfil.;Rechaza;Rechaza
+E04_06;Habilitacion;Una cancelación no entrega material.;Rechaza;Rechaza
+E04_06;Habilitacion;Sin texto ni enlace.;Admite;Admite
+E07_03;Archivo;Sólo imágenes en el ensayo.;Admite;Admite
+E07_03;Archivo;Sólo imágenes en el ensayo.;Admite;Admite
+E07_03;Archivo;Sólo imágenes en el ensayo.;Rechaza;Rechaza
+E02_08;Edicion;Borrador editable. La validez de estructura no implica publicación.;Admite;Admite
+E02_08;Edicion;Casa textual, con cubierta y terreno diferenciados.;Admite;Admite
+E02_08;Edicion;Una superficie nula no se sustituye por cero.;Rechaza;Rechaza
+E05_02;Reservar;No reservar sin confirmación expresa.;Rechaza;Rechaza
+E05_04;Cerrar;Cuerpo de venta compatible. El contexto de cierre directo y la evidencia se verifican por separado.;Admite;Admite
+E05_04;Cerrar;No aceptar importe de venta en alquiler.;Rechaza;Rechaza
+E02_11;VistaPrevia;T01 · Regresión estructural heredada y verificada contra S3.;Rechaza;Rechaza
+E04_02;Ficha;T02 · Regresión estructural heredada y verificada contra S3.;Rechaza;Rechaza
+E04_04;Preparacion;T03 · Regresión estructural heredada y verificada contra S3.;Rechaza;Rechaza
+E04_04;Preparacion;T04 · Regresión estructural heredada y verificada contra S3.;Rechaza;Rechaza
+E04_06;Salida;T05 · Regresión estructural heredada y verificada contra S3.;Rechaza;Rechaza
+E04_06;Salida;T06 · Regresión estructural heredada y verificada contra S3.;Rechaza;Rechaza
+E04_06;Salida;T07 · Regresión estructural heredada y verificada contra S3.;Rechaza;Rechaza
+E03_02;Lugar;T08 · Sólo forma. La igualdad de puntos privados y públicos se bloquea en dominio.;Admite;Admite
+E03_02;Lugar;T09 · Regresión estructural heredada y verificada contra S3.;Rechaza;Rechaza
+E04_01;Importe;T10 · Regresión estructural heredada y verificada contra S3.;Rechaza;Rechaza
+E04_01;Importe;T11 · Regresión estructural heredada y verificada contra S3.;Rechaza;Rechaza
+E04_01;Importe;T12 · Regresión estructural heredada y verificada contra S3.;Admite;Admite
+E04_04;Preparacion;T13 · Regresión estructural heredada y verificada contra S3.;Rechaza;Rechaza
+E04_06;Habilitacion;T14 · Regresión estructural heredada y verificada contra S3.;Rechaza;Rechaza
+E02_13;CambioVisibilidad;Control de acciones S2. El estado se valida en dominio.;Admite;Admite
+E07_05;PermisoArchivo;Control de acciones S2. El estado se valida en dominio.;Admite;Admite
+E01_13;CambiarMiembro;Control de acciones S2. El estado se valida en dominio.;Rechaza;Rechaza
+E04_02;Ficha;T-S3-01 · No emitir casa por ha.;Rechaza;Rechaza
+E04_02;Ficha;T-S3-02 · Tampoco con ofrecida.;Rechaza;Rechaza
+E04_02;Ficha;T-S3-03 · Casa por total.;Admite;Admite
+E04_05;Preparacion;T-S3-04 · Caducada proyectada sin contenido.;Admite;Admite
+E04_05;Preparacion;T-S3-05 · No reproducir contenido.;Rechaza;Rechaza
+E02_13;CambioVisibilidad;T-S3-06 · La acción retirar cubre descartar.;Admite;Admite
+E02_13;CambioVisibilidad;T-S3-07 · La acción retirar cubre descartar.;Rechaza;Rechaza
+E03_02;Lugar;T-S3-08 · Exacta no confirmada, 400.;Rechaza;Rechaza
+E03_02;Lugar;T-S3-09 · Permiso de dominio requerido. Sin navegación.;Admite;Admite
+E01_13;CambiarMiembro;T-S3-10 · Falta perfil.;Rechaza;Rechaza
+E01_13;CambiarMiembro;T-S3-11 · La protección del último R pertenece al dominio.;Admite;Admite
+E02_11;VistaPrevia;T-S3-12 · Previa sin faltantes debe traer ficha.;Rechaza;Rechaza
+E02_11;VistaPrevia;T-S3-13 · Casa por ha sin proyección.;Admite;Admite
+E04_02;Ficha;T-S3-14 · No emitir 31 imágenes.;Rechaza;Rechaza
+E04_02;Ficha;T-S3-15 · No emitir 13 destacados.;Rechaza;Rechaza
+E04_02;Ficha;T-S3-16 · Casa a consultar sin importe.;Admite;Admite
+E04_02;Ficha;T-S3-17 · Forma admisible, cálculo incompatible. Backend debe bloquear el contenido inconsistente.;Admite;Admite
+E02_13;CambioVisibilidad;T-S4-01 · Q27 con blancos sin contenido;Rechaza;Rechaza
+E02_13;CambioVisibilidad;T-S4-02 · Q27 con blancos sin contenido;Rechaza;Rechaza
+E02_13;CambioVisibilidad;T-S4-03 · Q27 con referencia válida de forma;Admite;Admite
+E02_10;PermisoDifusion;T-S4-04 · Q28 con blancos sin contenido;Rechaza;Rechaza
+E02_10;PermisoDifusion;T-S4-05 · Q28 con blancos sin contenido;Rechaza;Rechaza
+E02_10;PermisoDifusion;T-S4-06 · Q28 con referencia válida de forma;Admite;Admite
+E07_05;PermisoArchivo;T-S4-07 · Q29 con blancos sin contenido;Rechaza;Rechaza
+E07_05;PermisoArchivo;T-S4-08 · Q29 con blancos sin contenido;Rechaza;Rechaza
+E07_05;PermisoArchivo;T-S4-09 · Q29 con referencia válida de forma;Admite;Admite
+E01_03;EstadoAgencia;T-S4-10 · Q30 con blancos sin contenido;Rechaza;Rechaza
+E01_03;EstadoAgencia;T-S4-11 · Q30 con blancos sin contenido;Rechaza;Rechaza
+E01_03;EstadoAgencia;T-S4-12 · Q30 con referencia válida de forma;Admite;Admite
+E05_02;Reservar;T-S4-13 · Confirmación explícita.;Admite;Admite
+E05_02;Reservar;T-S4-14 · Confirmación explícita.;Rechaza;Rechaza
+E05_02;Reservar;T-S4-15 · Campo adicional.;Rechaza;Rechaza
+E01_04;VistaAgencia;T-S4-16 · Vista mínima.;Admite;Admite
+E01_03;EstadoPlataforma;T-S4-17 · Sin datos de marca al reactivar.;Rechaza;Rechaza
+E04_04;Preparar;T-S4-18 · El backend comprueba la versión comercial.;Admite;Admite
+E03_02;Lugar;T-S4-19 · Validez de forma. OP-P se verifica en dominio.;Admite;Admite
+E03_02;Lugar;T-S4-20 · El permiso no se autodeclara en Lugar.;Rechaza;Rechaza
+ET_01;Resultado;T-S5-01 · Z01 · Confirmado de descarte sin recurso ni versión;Rechaza;Rechaza
+ET_01;Resultado;T-S5-02 · Z02 · Confirmación con los datos necesarios para OP-D;Admite;Admite
+ET_01;Resultado;T-S5-03 · Z03 · Reserva confirmada sin ID;Rechaza;Rechaza
+ET_01;Resultado;T-S5-04 · Z04 · Consulta aún pendiente;Admite;Admite
+ET_01;Resultado;T-S5-05 · Z05 · Resultado sin operación;Rechaza;Rechaza
+E01_04;VistaAgencia;T-S5-06 · Z06 · Respuesta mínima en suspensión;Admite;Admite
+E01_04;EstadoPlataforma;T-S5-07 · Z07 · Vista mínima con contacto;Rechaza;Rechaza
+E01_04;VistaAgencia;T-S5-08 · Z08 · Agencia suspendida con datos ampliados;Rechaza;Rechaza
+E01_04;VistaAgencia;T-S5-09 · Z09 · Agencia activa con datos ampliados;Admite;Admite
+E02_13;Texto;T-S5-10 · Z10 · Sólo blancos ampliados;Rechaza;Rechaza
+E02_13;Texto;T-S5-11 · Z11 · Un carácter significativo entre blancos;Admite;Admite
+E04_05;Preparacion;T-S5-12 · Z12 · Proyección caducada sin texto;Admite;Admite
+E04_05;Preparacion;T-S5-13 · Z13 · Caducada con texto residual;Rechaza;Rechaza
+E04_05;Preparacion;T-S5-14 · Z14 · Preparada sin material;Rechaza;Rechaza
+E02_08;Edicion;T-S5-15 · Z15 · Precio admitido y campo de dos ha;Admite;Admite
+E04_02;Ficha;T-S5-16 · Z16 · Misma base y total exacto de 17 enteros;Rechaza;Rechaza
+E04_02;Ficha;T-S5-17 · Z17 · Total omitido con el mismo precio La omisión no habilita la salida en el dominio.;Admite;Admite
+E04_02;Ficha;T-S5-18 · Z18 · Caso de 50 ha de la especificación;Admite;Admite
+E02_12;DecidirRevision;T-S5-19 · Relevo de borrador con motivo.;Rechaza;Rechaza
+E02_12;DecidirRevision;T-S5-20 · Relevo de borrador con motivo.;Rechaza;Rechaza
+E02_12;DecidirRevision;T-S5-21 · Relevo de borrador con motivo.;Admite;Admite
+E04_04;PreparacionCreada;T-S5-22 · Estado admitido en el 201.;Admite;Admite
+E04_04;PreparacionCreada;T-S5-23 · Estado admitido en el 201.;Rechaza;Rechaza
+E04_04;PreparacionCreada;T-S5-24 · Estado admitido en el 201.;Rechaza;Rechaza
+E04_04;PreparacionCreada;T-S5-25 · Estado admitido en el 201.;Rechaza;Rechaza
+ET_01;Resultado;T-S5-26 · Integridad de confirmado para E02_13.;Admite;Admite
+ET_01;Resultado;T-S5-27 · Integridad de confirmado para E02_13.;Rechaza;Rechaza
+ET_01;Resultado;T-S5-28 · Integridad de confirmado para E02_13.;Rechaza;Rechaza
+ET_01;Resultado;T-S5-29 · Integridad de confirmado para E02_13.;Rechaza;Rechaza
+ET_01;Resultado;T-S5-30 · Código del efecto original de E02_13.;Rechaza;Rechaza
+ET_01;Resultado;T-S5-31 · Integridad de confirmado para E05_02.;Admite;Admite
+ET_01;Resultado;T-S5-32 · Integridad de confirmado para E05_02.;Rechaza;Rechaza
+ET_01;Resultado;T-S5-33 · Integridad de confirmado para E05_02.;Rechaza;Rechaza
+ET_01;Resultado;T-S5-34 · Integridad de confirmado para E05_02.;Rechaza;Rechaza
+ET_01;Resultado;T-S5-35 · Código del efecto original de E05_02.;Rechaza;Rechaza
+ET_01;Resultado;T-S5-36 · Integridad de confirmado para E04_04.;Admite;Admite
+ET_01;Resultado;T-S5-37 · Integridad de confirmado para E04_04.;Rechaza;Rechaza
+ET_01;Resultado;T-S5-38 · Integridad de confirmado para E04_04.;Rechaza;Rechaza
+ET_01;Resultado;T-S5-39 · Integridad de confirmado para E04_04.;Rechaza;Rechaza
+ET_01;Resultado;T-S5-40 · Código del efecto original de E04_04.;Rechaza;Rechaza

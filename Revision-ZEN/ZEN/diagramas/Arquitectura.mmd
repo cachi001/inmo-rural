@@ -1,0 +1,17 @@
+flowchart TB
+    Cliente["Navegador"] --> Clerk["Clerk"]
+    Cliente --> Entrada["Entrada redundante"]
+    Entrada --> Proxy["NGINX replicado"]
+    Proxy --> Web["Next.js"]
+    Web --> API
+    Proxy --> API
+    subgraph Servicios["Servicios propios en Docker"]
+      API["API TypeScript · réplicas"] --> A["ZEN local · RN08, RN31, RN33"]
+      W["Trabajador de avisos"] --> B["ZEN local · RN31, RN33"]
+    end
+    API --> Objetos["Archivos privados"]
+    API --> SQL["Acceso SQL al líder"]
+    W --> SQL
+    SQL --> PG["PostgreSQL y PostGIS · trabajos y datos"]
+    Lote["Mismo paquete JDM versionado"] -.-> A
+    Lote -.-> B

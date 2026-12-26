@@ -1,0 +1,6 @@
+flowchart LR
+ A["P suspende A"] --> B["ET_01 propio"]
+ B --> C["E01_04 mínimo"]
+ C --> D{"Versión y controles"}
+ D -->|Válidos| E["Activar y revalidar"]
+ D -->|Faltan| F["Mantener suspensión"]

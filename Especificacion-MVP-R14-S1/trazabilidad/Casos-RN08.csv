@@ -1,0 +1,10 @@
+﻿Caso;Tipo;Variante;Entrada ilustrativa;Resultado esperado de RN08;Comprobación externa al motor
+Z01;Campo;Completo;28,5 ha ofrecidas confirmadas. USD 2.000/ha.;Sin faltante de medida.;285.000 m² y USD 57.000. El cálculo queda en backend.
+Z02;Campo;Incompleto;Precio por ha sin superficie ofrecida confirmada.;Indicar superficie ofrecida pendiente.;Sin total comparable. Mantener borrador y rechazar revisión con 422.
+Z03;Campo;Límite;50 ha ofrecidas y USD 2.000/ha.;Sin faltante de medida.;Hasta USD 100.000 incluye. Más de 50 ha excluye. Lo resuelve el filtro.
+Z04;Casa;Completo;Cubierta de 120 m², terreno de 450 m².;Sin faltante de cubierta.;Conservar los dos valores. No supera el filtro de más de 150 m² cubiertos.
+Z05;Casa;Incompleto;Terreno de 450 m², cubierta desconocida.;Indicar superficie cubierta pendiente.;No sustituir por terreno. Guardar borrador sin publicar.
+Z06;Casa;Límite;Cubierta confirmada, sin terreno ni fotos. Autorización textual vigente y consulta expresa de precio.;No exigir terreno ni portada en esta modalidad.;Admitir revisión textual con imágenes vacías. Únicamente R decide la aprobación.
+Z07;Lote individual;Completo;Lote 7 con fracción y superficie ofrecida de 600 m² confirmadas.;Sin faltante de medida o fracción.;Crear oferta independiente del lote 8, con su propia referencia.
+Z08;Lote individual;Incompleto;Sólo plano tentativo. Faltan confirmación de fracción y superficie ofrecida.;Señalar ambos faltantes.;No inferir superficie, acceso o stock. Rechazar el intento de publicación.
+Z09;Lote individual;Límite;Fracción confirmada y área técnica calculada. Falta la medida ofrecida confirmada.;Pedir superficie ofrecida.;No completar automáticamente desde el polígono. Al confirmarla repetir la evaluación.

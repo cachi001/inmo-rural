@@ -1,0 +1,233 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="P07_Definitions" targetNamespace="urn:coevo:inmobiliarias:procesos:21a9866" exporter="Coevo | Análisis funcional" exporterVersion="1">
+  <bpmn:collaboration id="P07_Collaboration">
+    <bpmn:participant id="P07_Pool" name="Ficha pública" processRef="P07_Process"/>
+  </bpmn:collaboration>
+  <bpmn:process id="P07_Process" name="P07 · Consultar, compartir o imprimir" isExecutable="false">
+    <bpmn:documentation>Leer, consultar e imprimir la ficha · Web pública
+Se representa una acción por visita a la ficha. La acción de consulta aparece para disponible o consultada. Esta última etiqueta no forma parte del tipo SQL de estado del inmueble.
+Compartir e imprimir están fuera del control de estado del botón Consultar. La impresión y el envío se completan fuera del sitio.
+Fuentes de la versión 21a9866 · app/[tenant]/[ref]/page.tsx 25-35 · components/Ficha.tsx 20-51 · components/Ficha.tsx 67-83 · lib/public.ts 83-87 · components/Actions.tsx 8-20</bpmn:documentation>
+    <bpmn:laneSet id="P07_LaneSet">
+      <bpmn:lane id="P07_Lane0" name="Visitante">
+        <bpmn:flowNodeRef>P07_ini</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P07_pick</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P07_choice</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P07_print</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P07_paper</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="P07_Lane1" name="Sitio de la agencia">
+        <bpmn:flowNodeRef>P07_find</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P07_got</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P07_miss</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P07_view</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P07_ask</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P07_dest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P07_share</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P07_other</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="P07_ini" name="Referencia abierta">
+      <bpmn:outgoing>P07_F0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="P07_find" name="Buscar ficha publicada">
+      <bpmn:incoming>P07_F0</bpmn:incoming>
+      <bpmn:outgoing>P07_F1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="P07_got" name="¿Se encuentra?" gatewayDirection="Diverging">
+      <bpmn:incoming>P07_F1</bpmn:incoming>
+      <bpmn:outgoing>P07_F2</bpmn:outgoing>
+      <bpmn:outgoing>P07_F3</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="P07_miss" name="Sin ficha · 404">
+      <bpmn:incoming>P07_F2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="P07_view" name="Mostrar ficha y acciones posibles">
+      <bpmn:incoming>P07_F3</bpmn:incoming>
+      <bpmn:outgoing>P07_F4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="P07_pick" name="Elegir una acción disponible">
+      <bpmn:incoming>P07_F4</bpmn:incoming>
+      <bpmn:outgoing>P07_F5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="P07_choice" name="¿Acción?" gatewayDirection="Diverging">
+      <bpmn:incoming>P07_F5</bpmn:incoming>
+      <bpmn:outgoing>P07_F7</bpmn:outgoing>
+      <bpmn:outgoing>P07_F10</bpmn:outgoing>
+      <bpmn:outgoing>P07_F11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="P07_print" name="Abrir diálogo de impresión">
+      <bpmn:incoming>P07_F11</bpmn:incoming>
+      <bpmn:outgoing>P07_F6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="P07_paper" name="Impresión local">
+      <bpmn:incoming>P07_F6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="P07_ask" name="Preparar consulta con referencia">
+      <bpmn:incoming>P07_F10</bpmn:incoming>
+      <bpmn:outgoing>P07_F9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="P07_dest" name="Hacia la agencia">
+      <bpmn:incoming>P07_F9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="P07_share" name="Armar el texto para compartir">
+      <bpmn:incoming>P07_F7</bpmn:incoming>
+      <bpmn:outgoing>P07_F8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="P07_other" name="Enlace listo">
+      <bpmn:incoming>P07_F8</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="P07_F0" sourceRef="P07_ini" targetRef="P07_find"/>
+    <bpmn:sequenceFlow id="P07_F1" sourceRef="P07_find" targetRef="P07_got"/>
+    <bpmn:sequenceFlow id="P07_F2" sourceRef="P07_got" targetRef="P07_miss" name="No"/>
+    <bpmn:sequenceFlow id="P07_F3" sourceRef="P07_got" targetRef="P07_view" name="Sí"/>
+    <bpmn:sequenceFlow id="P07_F4" sourceRef="P07_view" targetRef="P07_pick"/>
+    <bpmn:sequenceFlow id="P07_F5" sourceRef="P07_pick" targetRef="P07_choice"/>
+    <bpmn:sequenceFlow id="P07_F6" sourceRef="P07_print" targetRef="P07_paper"/>
+    <bpmn:sequenceFlow id="P07_F7" sourceRef="P07_choice" targetRef="P07_share" name="Compartir"/>
+    <bpmn:sequenceFlow id="P07_F8" sourceRef="P07_share" targetRef="P07_other"/>
+    <bpmn:sequenceFlow id="P07_F9" sourceRef="P07_ask" targetRef="P07_dest"/>
+    <bpmn:sequenceFlow id="P07_F10" sourceRef="P07_choice" targetRef="P07_ask" name="Consultar"/>
+    <bpmn:sequenceFlow id="P07_F11" sourceRef="P07_choice" targetRef="P07_print" name="Imprimir"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="P07_Diagram" name="P07 · Consultar, compartir o imprimir">
+    <bpmndi:BPMNPlane id="P07_Plane" bpmnElement="P07_Collaboration">
+      <bpmndi:BPMNShape id="P07_Pool_di" bpmnElement="P07_Pool" isHorizontal="true" bioc:stroke="#23474A" bioc:fill="#FFFFFF">
+        <dc:Bounds x="20" y="36" width="1207" height="474"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P07_Lane0_di" bpmnElement="P07_Lane0" isHorizontal="true" bioc:stroke="#547374" bioc:fill="#F4FAF9">
+        <dc:Bounds x="50" y="36" width="1177" height="158"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P07_Lane1_di" bpmnElement="P07_Lane1" isHorizontal="true" bioc:stroke="#547374" bioc:fill="#FFFFFF">
+        <dc:Bounds x="50" y="194" width="1177" height="316"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P07_ini_di" bpmnElement="P07_ini" bioc:stroke="#006153" bioc:fill="#DCF6ED">
+        <dc:Bounds x="144.0" y="97.0" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="117.0" y="62.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P07_find_di" bpmnElement="P07_find" bioc:stroke="#285671" bioc:fill="#EBF4FC">
+        <dc:Bounds x="104.0" y="234.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P07_got_di" bpmnElement="P07_got" isMarkerVisible="true" bioc:stroke="#885313" bioc:fill="#FFF2D9">
+        <dc:Bounds x="288.0" y="248.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="268.0" y="214.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P07_miss_di" bpmnElement="P07_miss" bioc:stroke="#203E49" bioc:fill="#EDF2F5">
+        <dc:Bounds x="295.0" y="413.0" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="268.0" y="457.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P07_view_di" bpmnElement="P07_view" bioc:stroke="#285671" bioc:fill="#EBF4FC">
+        <dc:Bounds x="406.0" y="234.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P07_pick_di" bpmnElement="P07_pick" bioc:stroke="#096657" bioc:fill="#E6F6EE">
+        <dc:Bounds x="406.0" y="76.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P07_choice_di" bpmnElement="P07_choice" isMarkerVisible="true" bioc:stroke="#885313" bioc:fill="#FFF2D9">
+        <dc:Bounds x="590.0" y="90.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="518.0" y="167.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P07_print_di" bpmnElement="P07_print" bioc:stroke="#285671" bioc:fill="#EBF4FC">
+        <dc:Bounds x="919.0" y="76.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P07_paper_di" bpmnElement="P07_paper" bioc:stroke="#203E49" bioc:fill="#EDF2F5">
+        <dc:Bounds x="1118.0" y="97.0" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1091.0" y="141.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P07_ask_di" bpmnElement="P07_ask" bioc:stroke="#285671" bioc:fill="#EBF4FC">
+        <dc:Bounds x="806.0" y="234.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P07_dest_di" bpmnElement="P07_dest" bioc:stroke="#203E49" bioc:fill="#EDF2F5">
+        <dc:Bounds x="974.0" y="255.0" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="947.0" y="299.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P07_share_di" bpmnElement="P07_share" bioc:stroke="#285671" bioc:fill="#EBF4FC">
+        <dc:Bounds x="557.0" y="392.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P07_other_di" bpmnElement="P07_other" bioc:stroke="#203E49" bioc:fill="#EDF2F5">
+        <dc:Bounds x="748.0" y="413.0" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="721.0" y="457.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P07_F0_di" bpmnElement="P07_F0" bioc:stroke="#385356">
+        <di:waypoint x="162" y="133"/>
+        <di:waypoint x="162" y="234"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P07_F1_di" bpmnElement="P07_F1" bioc:stroke="#385356">
+        <di:waypoint x="220" y="273"/>
+        <di:waypoint x="288" y="273"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P07_F2_di" bpmnElement="P07_F2" bioc:stroke="#385356">
+        <di:waypoint x="313" y="298"/>
+        <di:waypoint x="313" y="413"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="329.0" y="325.6" width="20" height="16"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P07_F3_di" bpmnElement="P07_F3" bioc:stroke="#385356">
+        <di:waypoint x="338" y="273"/>
+        <di:waypoint x="406" y="273"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="362.0" y="252.0" width="20" height="16"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P07_F4_di" bpmnElement="P07_F4" bioc:stroke="#385356">
+        <di:waypoint x="464" y="234"/>
+        <di:waypoint x="464" y="154"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P07_F5_di" bpmnElement="P07_F5" bioc:stroke="#385356">
+        <di:waypoint x="522" y="115"/>
+        <di:waypoint x="590" y="115"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P07_F6_di" bpmnElement="P07_F6" bioc:stroke="#385356">
+        <di:waypoint x="1035" y="115"/>
+        <di:waypoint x="1118" y="115"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P07_F7_di" bpmnElement="P07_F7" bioc:stroke="#385356">
+        <di:waypoint x="615" y="140"/>
+        <di:waypoint x="615" y="392"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="625.0" y="210.0" width="62" height="16"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P07_F8_di" bpmnElement="P07_F8" bioc:stroke="#385356">
+        <di:waypoint x="673" y="431"/>
+        <di:waypoint x="748" y="431"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P07_F9_di" bpmnElement="P07_F9" bioc:stroke="#385356">
+        <di:waypoint x="922" y="273"/>
+        <di:waypoint x="974" y="273"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P07_F10_di" bpmnElement="P07_F10" bioc:stroke="#385356">
+        <di:waypoint x="640" y="115"/>
+        <di:waypoint x="739" y="115"/>
+        <di:waypoint x="739" y="273"/>
+        <di:waypoint x="806" y="273"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="659.0" y="90.0" width="62" height="16"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P07_F11_di" bpmnElement="P07_F11" bioc:stroke="#385356">
+        <di:waypoint x="615" y="90"/>
+        <di:waypoint x="615" y="41"/>
+        <di:waypoint x="977" y="41"/>
+        <di:waypoint x="977" y="76"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="681.0" y="53.0" width="56" height="16"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

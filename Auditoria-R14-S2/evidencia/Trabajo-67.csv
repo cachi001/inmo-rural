@@ -1,0 +1,68 @@
+﻿Tarea;Sprint;Titular;Necesidad;Previas;Decisiones exigidas;Reglas a comprobar;Hallazgos;Páginas PDF criterio S2;Fila CSV;Ejecución
+B01;R01;E02;Decidir las once referencias;—;D01;RN15, RN16, RN45;—;22;2;Pendiente
+B02;R01;E04;Aislar las muestras;—;D02;RN06, RN45;—;22;3;Pendiente
+B03;R01;E05;Interpretar importes argentinos;—;D01;RN27, RN40;—;22;4;Pendiente
+B04;R01;E05;Impedir cierres incompatibles;—;D01;RN25, RN26;—;22;5;Pendiente
+B05;R01;E02;Distinguir total y precio por hectárea;B03;—;RN30, RN32;—;22;6;Pendiente
+B08;R01;E03;Proteger el destino de llegada;—;D02;RN10, RN12, RN38;—;22;7;Pendiente
+B06;R02;E02;Bloquear fichas ocultas;B01, B04;—;RN15, RN16, RN23;—;23;8;Pendiente
+B07;R02;E04;Frenar ofertas cerradas;B06;—;RN16, RN22, RN25;—;23;9;Pendiente
+B09;R02;ET;Aceptar la contención inicial;B01, B02, B03, B04, B05, B06, B07, B08;—;RN47;—;23;10;Pendiente
+B10;R02;ET;Arrancar los servicios en Docker;B09;D02;RN46;—;23;11;Pendiente
+B12;R02;ET;Ensayar el esquema de datos;B10;D02;RN46, RN48, RN14, RN15, RN38;N07;23;12;Pendiente
+B11;R03;ET;Separar la API del frontend;B10;—;RN46, RN47;—;24;13;Pendiente
+B13;R03;E01;Acordar roles y casos de referencia;B09;D03, D06;RN04, RN05, RN06, RN28;N01, N10;24;14;Pendiente
+B83;R03;ET;Automatizar entregas y reversión;B10, B11, B12;D02;RN46, RN47;—;24;15;Pendiente
+B84;R03;ET;Limitar conexiones y separar capacidad;B11, B12;D02;RN46, RN48;—;24;16;Pendiente
+B85;R03;ET;Instrumentar rutas y estado de las réplicas;B11, B83;D02;RN46, RN47;—;24;17;Pendiente
+B14;R04;E01;Configurar dos agencias de ensayo;B12, B13, B84;D03;RN04, RN20;—;25;18;Pendiente
+B15;R04;E01;Entrar al panel con Clerk;B11, B14;D03;RN05, RN06;—;25;19;Pendiente
+B16;R04;E01;Autorizar en la API por agencia;B15;D03;RN05, RN15, RN25, RN26, RN06;N10;25;20;Pendiente
+B17;R04;E01;Probar el aislamiento de forma continua;B16, B84, B85;—;RN05, RN06, RN28, RN31, RN33;N01, N10;25;21;Pendiente
+B18;R04;E02;Crear un inmueble y su primera oferta;B12, B17;D04;RN07, RN08, RN09, RN13;N04;25;22;Pendiente
+B20;R05;E02;Normalizar precios y medidas;B05, B18;D04;RN17, RN19, RN27, RN30, RN32;N05;26;23;Pendiente
+B21;R05;E02;Detectar ediciones simultáneas;B18;—;RN13, RN15;—;26;24;Pendiente
+B22;R05;E03;Separar punto privado y zona pública;B12, B18;D04;RN10, RN11, RN38;N08;26;25;Pendiente
+B23;R05;E03;Verificar la entrada real;B22, B08;D04;RN12, RN38;N08;26;26;Pendiente
+B24;R05;E03;Revisar el terreno;B20, B22;D04;RN11, RN39;—;26;27;Pendiente
+B25;R05;E03;Cargar un lote individual;B20, B22;D04;RN09, RN37, RN39;—;26;28;Pendiente
+B75;R06;ET;Empaquetar ZEN en la API y el trabajador;B10, B11, B17, B83;D02;RN46, RN47;—;27;29;Pendiente
+B76;R06;ET;Aislar y versionar las decisiones;B75, B12;—;RN05, RN08, RN47, RN09;—;27;30;Pendiente
+B77;R06;E02;Modelar mínimos por tipo en RN08;B20, B24, B76;D04;RN08, RN19, RN39, RN09;—;27;31;Pendiente
+B78;R06;ET;Ensayar fallas y reversión del paquete;B77;—;RN08, RN15, RN48;N02;27;32;Pendiente
+B87;R06;ET;Reclamar trabajos pendientes en forma atómica;B12, B84, B85;—;RN42, RN48;—;27;33;Pendiente
+B86;R07;E07;Preparar almacenamiento privado de objetos;B17, B18, B83;D02, D04;RN14, RN49;N07;28;34;Pendiente
+B88;R07;E07;Preparar derivados en segundo plano;B86, B87;D04;RN14, RN34, RN48, RN49;N07;28;35;Pendiente
+B26;R07;E07;Preparar fotos y portada;B17, B18, B86, B88;—;RN14, RN19, RN49;N07;28;36;Pendiente
+B27;R07;E07;Restringir la descarga de archivos;B23, B26, B86;—;RN12, RN38, RN49, RN14;—;28;37;Pendiente
+B28;R08;E02;Revisar la vista previa;B20, B21, B23, B24, B25, B27, B78;D04;RN08, RN15, RN19;N05;29;38;Pendiente
+B29;R08;E02;Publicar una versión aprobada;B01, B28, B77, B87;D04;RN08, RN15, RN42, RN38;N02, N04, N08;29;39;Pendiente
+B30;R08;E05;Reservar y liberar;B04, B29;D05;RN05, RN25;N09;29;40;Pendiente
+B31;R08;E05;Cerrar y reofertar;B03, B04, B30;D05;RN25, RN26, RN27, RN40;N09;29;41;Pendiente
+B32;R08;E02;Retirar la publicación;B06, B27, B29;D05;RN15, RN16, RN43, RN25, RN38;N02, N04;29;42;Pendiente
+B33;R09;E04;Abrir una ficha con marca propia;B14, B29, B30, B31, B32;D05;RN14, RN16, RN19, RN20, RN15, RN38;N09;30;43;Pendiente
+B34;R09;E04;Filtrar el catálogo;B05, B20, B29, B30, B31, B32;—;RN17, RN30, RN32;N05;30;44;Pendiente
+B35;R09;E04;Alternar entre mapa y lista;B22, B23, B34;—;RN10, RN12, RN17;—;30;45;Pendiente
+B36;R09;E04;Conservar QR e impresión existentes;B33;D05;RN16, RN21;—;30;46;Pendiente
+B89;R09;E04;Demostrar acceso puntual y vigencia del QR;B33, B36, B84, B85;—;RN13, RN21, RN23, RN14, RN15, RN49;N09;30;47;Pendiente
+B90;R10;E04;Validar índices, paginado y costo espacial;B34, B35, B84;—;RN10, RN17, RN32;N05;31;48;Pendiente
+B91;R10;ET;Controlar presión por agencia y ruta;B17, B84, B89, B90;—;RN05, RN46, RN47;—;31;49;Pendiente
+B37;R10;E04;Armar la respuesta;B07, B33, B34;D05;RN01, RN20, RN22, RN24;N03;31;50;Pendiente
+B38;R10;E04;Comprobar vigencia al salir;B30, B31, B32, B37, B89, B91;—;RN16, RN23, RN24, RN01;N03;31;51;Pendiente
+B39;R11;E04;Demostrar el circuito comercial;B35, B36, B38, B90;—;RN01, RN02, RN23;—;32;52;Pendiente
+B81;R11;ET;Revalidar trabajos y cambios de versión;B78, B87, B88;—;RN08, RN23, RN48, RN49;—;32;53;Pendiente
+B82;R11;ET;Comparar resultados en modo sombra;B81, B29;—;RN08, RN42, RN47;—;32;54;Pendiente
+B48;R11;ET;Recuperar tareas sin repetir efectos;B87, B88, B81;—;RN48;—;32;55;Pendiente
+B54;R11;ET;Restaurar base y archivos;B12, B27, B31, B48, B86, B87;D08;RN48, RN49;—;32;56;Pendiente
+B60a;R11;E09;Preparar guía y planilla de control;B39, B48;D07;RN03, RN43, RN45;—;32;57;Pendiente
+B55;R12;ET;Simular fallos parciales;B11, B15, B35, B38, B48, B82, B84, B85, B91;D08;RN16, RN47, RN48;—;33;58;Pendiente
+B92;R12;ET;Crear paneles y alertas operativas;B48, B55, B85, B87;—;RN03, RN47, RN48, RN46;—;33;59;Pendiente
+B93;R12;ET;Ensayar saturación y recuperación de colas;B48, B55, B87, B88, B91, B92;D02;RN43, RN48, RN49, RN46;—;33;60;Pendiente
+B94;R12;ET;Verificar una recuperación integral del piloto;B54, B78, B82, B92, B93;D08;RN47, RN48, RN49, RN10;—;33;61;Pendiente
+B56;R13;E02;Ensayar la transición del inventario;B01, B29, B39, B54;—;RN15, RN45;—;34;62;Pendiente
+B60b;R13;E09;Ensayar operación y vuelta al circuito manual;B56, B60a;D07;RN03, RN43, RN45;N11;34;63;Pendiente
+B57;R13;ET;Regresión del piloto de respuestas;B17, B39, B48, B54, B55, B82, B92, B93, B94, B60b;—;RN47, RN48;N01;34;64;Pendiente
+B59;R13;ET;Aceptar la candidata del piloto acotado;B56, B57, B82, B94;D08, D12;RN08, RN47, RN48, RN50;N01;34;65;Pendiente
+B61;R13;ET;Autorizar el ensayo con Romero;B39, B56, B59, B60b;D08, D10, D17;RN02, RN03, RN47, RN50;N01, N06, N11;34;66;Pendiente
+B63;R14;E04;Comparar doce respuestas;B61;D10;RN01, RN02, RN03, RN47;N06, N11;35;67;Pendiente
+B64;R14;E09;Decidir la continuidad;B63, B60b;D10;RN02, RN03, RN41, RN47;N06, N11;35;68;Pendiente

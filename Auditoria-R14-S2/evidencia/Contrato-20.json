@@ -1,0 +1,653 @@
+[
+  {
+    "id": "Q01",
+    "esquema": "CambioVisibilidad",
+    "admite": false,
+    "ejemplo": {
+      "accion": "descartar",
+      "motivo": "Desistimiento"
+    },
+    "errores": [
+      {
+        "instancePath": "/accion",
+        "schemaPath": "#/properties/accion/enum",
+        "keyword": "enum",
+        "params": {
+          "allowedValues": [
+            "ocultar",
+            "mostrar",
+            "retirar",
+            "proteger_ubicacion"
+          ]
+        },
+        "message": "must be equal to one of the allowed values"
+      }
+    ]
+  },
+  {
+    "id": "Q02",
+    "esquema": "CambioVisibilidad",
+    "admite": true,
+    "ejemplo": {
+      "accion": "retirar",
+      "motivo": "Desistimiento"
+    },
+    "errores": null
+  },
+  {
+    "id": "Q03",
+    "esquema": "EventoEditorial",
+    "admite": false,
+    "ejemplo": {
+      "accion": "retirar",
+      "fecha": "2026-01-01T00:00:00Z",
+      "actor_id": "00000000-0000-4000-8000-000000000001",
+      "version_resultado": 2
+    },
+    "errores": [
+      {
+        "instancePath": "",
+        "schemaPath": "#/required",
+        "keyword": "required",
+        "params": {
+          "missingProperty": "revision_id"
+        },
+        "message": "must have required property 'revision_id'"
+      }
+    ]
+  },
+  {
+    "id": "Q04",
+    "esquema": "VistaPrevia",
+    "admite": false,
+    "ejemplo": {
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "version_oferta": 2,
+      "faltantes": [
+        "cubierta_m2"
+      ],
+      "ficha": {
+        "referencia": "campo-50",
+        "agencia": "Agencia de ensayo",
+        "contacto": "Canal de ensayo",
+        "url": "https://example.invalid/ensayo/campo-50",
+        "operacion": "venta",
+        "tipo": "campo",
+        "titulo": "Campo de 50 ha",
+        "zona": "Zona de prueba",
+        "precio": {
+          "modo": "informado",
+          "importe": "2000.00",
+          "moneda": "USD",
+          "base": "ha"
+        },
+        "total": "100000.00",
+        "ofrecida_m2": "500000.0000",
+        "imagenes": [],
+        "estado": "disponible",
+        "ubicacion": {
+          "precision": "zona",
+          "punto": {
+            "type": "Point",
+            "coordinates": [
+              -60.2,
+              -35.5
+            ]
+          }
+        }
+      }
+    },
+    "errores": [
+      {
+        "instancePath": "",
+        "schemaPath": "#/allOf/0/then/not",
+        "keyword": "not",
+        "params": {},
+        "message": "must NOT be valid"
+      }
+    ]
+  },
+  {
+    "id": "Q05",
+    "esquema": "VistaPrevia",
+    "admite": true,
+    "ejemplo": {
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "version_oferta": 2,
+      "faltantes": []
+    },
+    "errores": null
+  },
+  {
+    "id": "Q06",
+    "esquema": "Ficha",
+    "admite": false,
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "casa",
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "2000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "total": "100000.00",
+      "ofrecida_m2": "500000.0000",
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      }
+    },
+    "errores": [
+      {
+        "instancePath": "",
+        "schemaPath": "#/allOf/1/then/required",
+        "keyword": "required",
+        "params": {
+          "missingProperty": "cubierta_m2"
+        },
+        "message": "must have required property 'cubierta_m2'"
+      }
+    ]
+  },
+  {
+    "id": "Q07",
+    "esquema": "Ficha",
+    "admite": true,
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "campo",
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "2000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "total": "100000.00",
+      "ofrecida_m2": "500000.0000",
+      "imagenes": [
+        "https://example.invalid/ensayo/campo-50/0",
+        "https://example.invalid/ensayo/campo-50/1",
+        "https://example.invalid/ensayo/campo-50/2",
+        "https://example.invalid/ensayo/campo-50/3",
+        "https://example.invalid/ensayo/campo-50/4",
+        "https://example.invalid/ensayo/campo-50/5",
+        "https://example.invalid/ensayo/campo-50/6",
+        "https://example.invalid/ensayo/campo-50/7",
+        "https://example.invalid/ensayo/campo-50/8",
+        "https://example.invalid/ensayo/campo-50/9",
+        "https://example.invalid/ensayo/campo-50/10",
+        "https://example.invalid/ensayo/campo-50/11",
+        "https://example.invalid/ensayo/campo-50/12",
+        "https://example.invalid/ensayo/campo-50/13",
+        "https://example.invalid/ensayo/campo-50/14",
+        "https://example.invalid/ensayo/campo-50/15",
+        "https://example.invalid/ensayo/campo-50/16",
+        "https://example.invalid/ensayo/campo-50/17",
+        "https://example.invalid/ensayo/campo-50/18",
+        "https://example.invalid/ensayo/campo-50/19",
+        "https://example.invalid/ensayo/campo-50/20",
+        "https://example.invalid/ensayo/campo-50/21",
+        "https://example.invalid/ensayo/campo-50/22",
+        "https://example.invalid/ensayo/campo-50/23",
+        "https://example.invalid/ensayo/campo-50/24",
+        "https://example.invalid/ensayo/campo-50/25",
+        "https://example.invalid/ensayo/campo-50/26",
+        "https://example.invalid/ensayo/campo-50/27",
+        "https://example.invalid/ensayo/campo-50/28",
+        "https://example.invalid/ensayo/campo-50/29",
+        "https://example.invalid/ensayo/campo-50/30"
+      ],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      }
+    },
+    "errores": null
+  },
+  {
+    "id": "Q08",
+    "esquema": "Ficha",
+    "admite": true,
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "campo",
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "2000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "total": "100000.00",
+      "ofrecida_m2": "500000.0000",
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      },
+      "destacados": [
+        "Dato 0",
+        "Dato 1",
+        "Dato 2",
+        "Dato 3",
+        "Dato 4",
+        "Dato 5",
+        "Dato 6",
+        "Dato 7",
+        "Dato 8",
+        "Dato 9",
+        "Dato 10",
+        "Dato 11",
+        "Dato 12"
+      ]
+    },
+    "errores": null
+  },
+  {
+    "id": "Q09",
+    "esquema": "Ficha",
+    "admite": true,
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "campo",
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "2000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "total": "1.00",
+      "ofrecida_m2": "500000.0000",
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      }
+    },
+    "errores": null
+  },
+  {
+    "id": "Q10",
+    "esquema": "Ficha",
+    "admite": true,
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "casa",
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "2000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      },
+      "cubierta_m2": "50.0000"
+    },
+    "errores": null
+  },
+  {
+    "id": "Q11",
+    "esquema": "Ficha",
+    "admite": false,
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "campo",
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "consultar"
+      },
+      "total": "100000.00",
+      "ofrecida_m2": "500000.0000",
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      }
+    },
+    "errores": [
+      {
+        "instancePath": "",
+        "schemaPath": "#/allOf/2/then/not",
+        "keyword": "not",
+        "params": {},
+        "message": "must NOT be valid"
+      }
+    ]
+  },
+  {
+    "id": "Q12",
+    "esquema": "Lugar",
+    "admite": false,
+    "ejemplo": {
+      "precision": "exacta",
+      "permitir_llegada": false,
+      "confirmar_entrada": false
+    },
+    "errores": [
+      {
+        "instancePath": "",
+        "schemaPath": "#/allOf/2/then/required",
+        "keyword": "required",
+        "params": {
+          "missingProperty": "entrada"
+        },
+        "message": "must have required property 'entrada'"
+      }
+    ]
+  },
+  {
+    "id": "Q13",
+    "esquema": "Lugar",
+    "admite": true,
+    "ejemplo": {
+      "precision": "exacta",
+      "entrada": {
+        "type": "Point",
+        "coordinates": [
+          -60.2,
+          -35.5
+        ]
+      },
+      "permitir_llegada": false,
+      "confirmar_entrada": true
+    },
+    "errores": null
+  },
+  {
+    "id": "Q14",
+    "esquema": "Preparacion",
+    "admite": false,
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "version": 1,
+      "version_oferta": 2,
+      "vence_en": "2026-01-01T00:00:00Z",
+      "estado": "habilitada"
+    },
+    "errores": [
+      {
+        "instancePath": "",
+        "schemaPath": "#/allOf/1/then/required",
+        "keyword": "required",
+        "params": {
+          "missingProperty": "texto"
+        },
+        "message": "must have required property 'texto'"
+      }
+    ]
+  },
+  {
+    "id": "Q15",
+    "esquema": "Preparacion",
+    "admite": false,
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "version": 1,
+      "version_oferta": 2,
+      "vence_en": "2026-01-01T00:00:00Z",
+      "estado": "caducada",
+      "texto": "vencido",
+      "url": "https://example.invalid/ensayo/campo-50"
+    },
+    "errores": [
+      {
+        "instancePath": "",
+        "schemaPath": "#/allOf/0/then/not",
+        "keyword": "not",
+        "params": {},
+        "message": "must NOT be valid"
+      }
+    ]
+  },
+  {
+    "id": "Q16",
+    "esquema": "Salida",
+    "admite": false,
+    "ejemplo": {
+      "accion": "copiar",
+      "saludo": "hola"
+    },
+    "errores": [
+      {
+        "instancePath": "",
+        "schemaPath": "#/additionalProperties",
+        "keyword": "additionalProperties",
+        "params": {
+          "additionalProperty": "saludo"
+        },
+        "message": "must NOT have additional properties"
+      }
+    ]
+  },
+  {
+    "id": "Q17",
+    "esquema": "Salida",
+    "admite": false,
+    "ejemplo": {
+      "accion": "cancelar",
+      "saludo": "hola"
+    },
+    "errores": [
+      {
+        "instancePath": "",
+        "schemaPath": "#/additionalProperties",
+        "keyword": "additionalProperties",
+        "params": {
+          "additionalProperty": "saludo"
+        },
+        "message": "must NOT have additional properties"
+      }
+    ]
+  },
+  {
+    "id": "Q18",
+    "esquema": "Edicion",
+    "admite": false,
+    "ejemplo": {
+      "precio": {
+        "modo": "informado",
+        "importe": "2000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "pendientes": [],
+      "destacados": [
+        "Dato 0",
+        "Dato 1",
+        "Dato 2",
+        "Dato 3",
+        "Dato 4",
+        "Dato 5",
+        "Dato 6",
+        "Dato 7",
+        "Dato 8",
+        "Dato 9",
+        "Dato 10",
+        "Dato 11",
+        "Dato 12"
+      ]
+    },
+    "errores": [
+      {
+        "instancePath": "/destacados",
+        "schemaPath": "#/properties/destacados/maxItems",
+        "keyword": "maxItems",
+        "params": {
+          "limit": 12
+        },
+        "message": "must NOT have more than 12 items"
+      }
+    ]
+  },
+  {
+    "id": "Q19",
+    "esquema": "Edicion",
+    "admite": false,
+    "ejemplo": {
+      "precio": {
+        "modo": "informado",
+        "importe": "2000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "pendientes": [],
+      "fotos": [
+        "00000000-0000-4000-8000-000000000001",
+        "00000000-0000-4000-8000-000000000002",
+        "00000000-0000-4000-8000-000000000003",
+        "00000000-0000-4000-8000-000000000004",
+        "00000000-0000-4000-8000-000000000005",
+        "00000000-0000-4000-8000-000000000006",
+        "00000000-0000-4000-8000-000000000007",
+        "00000000-0000-4000-8000-000000000008",
+        "00000000-0000-4000-8000-000000000009",
+        "00000000-0000-4000-8000-000000000010",
+        "00000000-0000-4000-8000-000000000011",
+        "00000000-0000-4000-8000-000000000012",
+        "00000000-0000-4000-8000-000000000013",
+        "00000000-0000-4000-8000-000000000014",
+        "00000000-0000-4000-8000-000000000015",
+        "00000000-0000-4000-8000-000000000016",
+        "00000000-0000-4000-8000-000000000017",
+        "00000000-0000-4000-8000-000000000018",
+        "00000000-0000-4000-8000-000000000019",
+        "00000000-0000-4000-8000-000000000020",
+        "00000000-0000-4000-8000-000000000021",
+        "00000000-0000-4000-8000-000000000022",
+        "00000000-0000-4000-8000-000000000023",
+        "00000000-0000-4000-8000-000000000024",
+        "00000000-0000-4000-8000-000000000025",
+        "00000000-0000-4000-8000-000000000026",
+        "00000000-0000-4000-8000-000000000027",
+        "00000000-0000-4000-8000-000000000028",
+        "00000000-0000-4000-8000-000000000029",
+        "00000000-0000-4000-8000-000000000030",
+        "00000000-0000-4000-8000-000000000031"
+      ]
+    },
+    "errores": [
+      {
+        "instancePath": "/fotos",
+        "schemaPath": "#/properties/fotos/maxItems",
+        "keyword": "maxItems",
+        "params": {
+          "limit": 30
+        },
+        "message": "must NOT have more than 30 items"
+      }
+    ]
+  },
+  {
+    "id": "Q20",
+    "esquema": "Ficha",
+    "admite": true,
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "campo",
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "consultar"
+      },
+      "ofrecida_m2": "500000.0000",
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      }
+    },
+    "errores": null
+  }
+]

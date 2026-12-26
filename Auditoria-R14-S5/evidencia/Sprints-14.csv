@@ -1,0 +1,15 @@
+﻿Sprint;Objetivo;Horas;Total USD;Revisión propuesta
+R01;Cartera, precio y acceso;112;3.390,00;Ratificar cartera, precios y respaldo de precisión.
+R02;Cerrar críticos y preparar base;101;3.132,23;Validar migración y reversión del relevo, incluido v2 y v3.
+R03;API, roles, CI/CD y trazas;120;3.687,23;Cerrar el catálogo de comandos y los motivos válidos.
+R04;Clerk, aislamiento y alta;117;3.617,23;Determinar cómo tratar una baja en suspensión.
+R05;Precio, edición, mapa y lotes;126;3.872,23;Probar el cambio de acceso sin heredar permisos.
+R06;ZEN y cola transaccional;114;3.522,23;Confrontar el vocabulario de RN08 con el libro.
+R07;Objetos y fotos privadas;106;3.312,23;Conservar origen y derechos al reasociar fotos.
+R08;Revisión y disponibilidad;119;3.647,23;Probar la repetición tardía y el 422 con barrera.
+R09;Catálogo y QR por referencia;108;3.337,23;Verificar mapa, QR y mostrar con exceso previo.
+R10;PostGIS, cupos y respuesta;111;3.452,23;Alinear la preparación y el contenido habilitado.
+R11;Prueba comercial y restauración;110;3.387,23;Acordar los tres límites D08 antes de restaurar.
+R12;Fallas, alertas y recuperación;111;3.422,23;Exigir la repetición de AC7 en PR46 y documentarla.
+R13;Transición, regresión y permiso;116;3.552,23;Repetir B57 y revisar lotes y firmas antes de B61.
+R14;Prueba con Romero;43;1.277,23;Controlar jornadas e intentos antes de decidir en B64.

@@ -1,0 +1,160 @@
+{
+  "contentType": "application/vnd.gorules.decision",
+  "nodes": [
+    {
+      "id": "entrada",
+      "name": "entrada",
+      "type": "inputNode",
+      "position": {
+        "x": 0,
+        "y": 60
+      }
+    },
+    {
+      "id": "RN31",
+      "name": "RN31",
+      "type": "decisionTableNode",
+      "position": {
+        "x": 330,
+        "y": 60
+      },
+      "content": {
+        "hitPolicy": "first",
+        "inputs": [
+          {
+            "id": "tipoOk",
+            "name": "tipoOk",
+            "field": "tipoOk"
+          },
+          {
+            "id": "operacionOk",
+            "name": "operacionOk",
+            "field": "operacionOk"
+          },
+          {
+            "id": "zonaOk",
+            "name": "zonaOk",
+            "field": "zonaOk"
+          },
+          {
+            "id": "superficieOk",
+            "name": "superficieOk",
+            "field": "superficieOk"
+          },
+          {
+            "id": "precio",
+            "name": "precio",
+            "field": "precio"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "decision",
+            "name": "decision",
+            "field": "decision"
+          },
+          {
+            "id": "motivo",
+            "name": "motivo",
+            "field": "motivo"
+          }
+        ],
+        "rules": [
+          {
+            "_id": "r1",
+            "decision": "'EXCLUIR'",
+            "motivo": "'tipo'",
+            "tipoOk": "false",
+            "operacionOk": "",
+            "zonaOk": "",
+            "superficieOk": "",
+            "precio": ""
+          },
+          {
+            "_id": "r2",
+            "decision": "'EXCLUIR'",
+            "motivo": "'operacion'",
+            "tipoOk": "",
+            "operacionOk": "false",
+            "zonaOk": "",
+            "superficieOk": "",
+            "precio": ""
+          },
+          {
+            "_id": "r3",
+            "decision": "'EXCLUIR'",
+            "motivo": "'zona'",
+            "tipoOk": "",
+            "operacionOk": "",
+            "zonaOk": "false",
+            "superficieOk": "",
+            "precio": ""
+          },
+          {
+            "_id": "r4",
+            "decision": "'EXCLUIR'",
+            "motivo": "'superficie'",
+            "tipoOk": "",
+            "operacionOk": "",
+            "zonaOk": "",
+            "superficieOk": "false",
+            "precio": ""
+          },
+          {
+            "_id": "r5",
+            "decision": "'EXCLUIR'",
+            "motivo": "'tope'",
+            "tipoOk": "",
+            "operacionOk": "",
+            "zonaOk": "",
+            "superficieOk": "",
+            "precio": "'excede'"
+          },
+          {
+            "_id": "r6",
+            "decision": "'REVISAR'",
+            "motivo": "'precio'",
+            "tipoOk": "",
+            "operacionOk": "",
+            "zonaOk": "",
+            "superficieOk": "",
+            "precio": "'incomparable'"
+          },
+          {
+            "_id": "r7",
+            "decision": "'COINCIDE'",
+            "motivo": "'criterios'",
+            "tipoOk": "",
+            "operacionOk": "",
+            "zonaOk": "",
+            "superficieOk": "",
+            "precio": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "salida",
+      "name": "salida",
+      "type": "outputNode",
+      "position": {
+        "x": 660,
+        "y": 60
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "sourceId": "entrada",
+      "targetId": "RN31",
+      "type": "edge"
+    },
+    {
+      "id": "e1",
+      "sourceId": "RN31",
+      "targetId": "salida",
+      "type": "edge"
+    }
+  ]
+}

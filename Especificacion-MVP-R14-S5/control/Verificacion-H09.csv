@@ -1,0 +1,10 @@
+﻿Hallazgo;P;Evidencia;Comprobación local;Verificación real pendiente;Aceptación
+H01;P1;Intentos L, Casos P y Control C24 · Comparacion-N06.csv;Y17/32/33/35/48/49 bloqueados. Y45/47/50 válidos. Los 58 casos X conservan C24. X44 cuenta diez pares.;Ratificar reloj, consignas, calendario, errores y costos de D10 con Romero.;Pendiente
+H02;P1;Diccionario, DBML, OP-P y E03_02;11 atributos, 4 relaciones y tabla de precedencia. T-S4-19/20 controlan la forma.;OP-P · B32, PR23, PR08 y PR46. Reconciliar ambos hechos en B94.;Pendiente
+H03;P1;E01A, E01_03, E01_04 y ET_01;El esquema mínimo admite el ejemplo acotado y rechaza contacto. AC4 exige conciliar antes de reactivar.;Verificar la selección por perfil y la suspensión efectiva de A con B operativa.;Pendiente
+H04;P2;Texto · T-S4-01 a T-S4-12;Ocho cuerpos de blancos inadmisibles y cuatro respaldos válidos por forma.;Demostrar 400 sin persistencia. Cotejar fuente real y vigencia.;Pendiente
+H05;P2;Preparar, Preparacion, B37/B38 y PR10;Unívoca correspondencia con el contador comercial y distinción de la cabecera de preparación.;Ensayar concurrencia 12, comercial 7, cambio privado y baja de derechos en el primario.;Pendiente
+H06;P2;Calendario-14 R08, B28/B29/B32, N07;PR21 queda en B29 y PR22 en B32. B28 no exige el ciclo integrado como condición de inicio.;Acreditar ambas integraciones al salir de R08 y repetir en B57.;Pendiente
+H07;P2;PR05, PR06, AC9 y T-S4-13 a T-S4-15;Se explicitan la ocultación y las dos rutas. Sólo confirmado verdadero es válido.;Probar carrera, conciliación y 409 con intención distinta sin segunda reserva.;Pendiente
+H08;P2;OP-D, comando, actividad y AC9;La clave de la persona y la agencia identifica la constancia sin exponer el ID interno.;OP-D · AC9 y PR46 en B94. Reconciliar ambos hechos en B94.;Pendiente
+H09;P3;Participacion-43 y Pruebas E/Q/R;176 enlaces y 43 uniones verificadas. AC1 conserva la prueba de exclusión.;Aplicar los filtros al ejecutar B57 y adjuntar resultados de la misma candidata.;Pendiente

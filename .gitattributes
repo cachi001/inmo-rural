@@ -1,0 +1,5 @@
+# Los inventarios SHA-256 se calculan sobre los bytes originales, incluidos los saltos de línea.
+* -text
+*.pdf binary
+*.zip binary
+*.xlsx binary

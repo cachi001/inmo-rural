@@ -1,0 +1,225 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="P12_Definitions" targetNamespace="urn:coevo:inmobiliarias:procesos:21a9866" exporter="Coevo | Análisis funcional" exporterVersion="1">
+  <bpmn:collaboration id="P12_Collaboration">
+    <bpmn:participant id="P12_Pool" name="Contenido comercial" processRef="P12_Process"/>
+  </bpmn:collaboration>
+  <bpmn:process id="P12_Process" name="P12 · Componer y exportar contenido" isExecutable="false">
+    <bpmn:documentation>Preparar publicaciones y videos · Panel conectado
+Se ilustra una edición con guardado y descarga. El guardado automático de preferencias y la exportación son acciones distintas. La rama de fallo termina en el intento observado.
+Sin imágenes se detectó un fallo de apertura. Elegir una pieza de rebaja o cierre no prueba el hecho comercial. La publicación en redes queda fuera del editor.
+Fuentes de la versión 21a9866 · components/Panel.tsx 212-221 · components/ContentStudio.tsx 90-121 · components/ContentStudio.tsx 198-237 · docs/11-agency-system.md 70-74 · supabase/migrations/0001_panel.sql 62-73</bpmn:documentation>
+    <bpmn:laneSet id="P12_LaneSet">
+      <bpmn:lane id="P12_Lane0" name="Operador">
+        <bpmn:flowNodeRef>P12_ini</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P12_pick</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P12_edit</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P12_look</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P12_down</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="P12_Lane1" name="Aplicación">
+        <bpmn:flowNodeRef>P12_photos</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P12_has</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P12_empty</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P12_save</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P12_ok</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P12_fail</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P12_gen</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P12_end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="P12_ini" name="Abrir Contenido">
+      <bpmn:outgoing>P12_F0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="P12_photos" name="Filtrar fichas con fotos">
+      <bpmn:incoming>P12_F0</bpmn:incoming>
+      <bpmn:outgoing>P12_F1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="P12_has" name="¿Hay fichas?" gatewayDirection="Diverging">
+      <bpmn:incoming>P12_F1</bpmn:incoming>
+      <bpmn:outgoing>P12_F2</bpmn:outgoing>
+      <bpmn:outgoing>P12_F10</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="P12_empty" name="Sin material">
+      <bpmn:incoming>P12_F2</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="P12_pick" name="Elegir ficha y motivo">
+      <bpmn:incoming>P12_F10</bpmn:incoming>
+      <bpmn:outgoing>P12_F3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="P12_edit" name="Ajustar estilo y orden de fotos">
+      <bpmn:incoming>P12_F3</bpmn:incoming>
+      <bpmn:outgoing>P12_F4</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="P12_save" name="Intentar guardar preferencias">
+      <bpmn:incoming>P12_F4</bpmn:incoming>
+      <bpmn:outgoing>P12_F5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="P12_ok" name="¿Se guardó?" gatewayDirection="Diverging">
+      <bpmn:incoming>P12_F5</bpmn:incoming>
+      <bpmn:outgoing>P12_F6</bpmn:outgoing>
+      <bpmn:outgoing>P12_F11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="P12_fail" name="Guardado pendiente">
+      <bpmn:incoming>P12_F6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="P12_look" name="Revisar vista previa">
+      <bpmn:incoming>P12_F11</bpmn:incoming>
+      <bpmn:outgoing>P12_F7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="P12_down" name="Pedir descarga">
+      <bpmn:incoming>P12_F7</bpmn:incoming>
+      <bpmn:outgoing>P12_F8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="P12_gen" name="Generar pieza en el navegador">
+      <bpmn:incoming>P12_F8</bpmn:incoming>
+      <bpmn:outgoing>P12_F9</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="P12_end" name="Archivo local">
+      <bpmn:incoming>P12_F9</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="P12_F0" sourceRef="P12_ini" targetRef="P12_photos"/>
+    <bpmn:sequenceFlow id="P12_F1" sourceRef="P12_photos" targetRef="P12_has"/>
+    <bpmn:sequenceFlow id="P12_F2" sourceRef="P12_has" targetRef="P12_empty" name="No"/>
+    <bpmn:sequenceFlow id="P12_F3" sourceRef="P12_pick" targetRef="P12_edit"/>
+    <bpmn:sequenceFlow id="P12_F4" sourceRef="P12_edit" targetRef="P12_save"/>
+    <bpmn:sequenceFlow id="P12_F5" sourceRef="P12_save" targetRef="P12_ok"/>
+    <bpmn:sequenceFlow id="P12_F6" sourceRef="P12_ok" targetRef="P12_fail" name="No"/>
+    <bpmn:sequenceFlow id="P12_F7" sourceRef="P12_look" targetRef="P12_down"/>
+    <bpmn:sequenceFlow id="P12_F8" sourceRef="P12_down" targetRef="P12_gen"/>
+    <bpmn:sequenceFlow id="P12_F9" sourceRef="P12_gen" targetRef="P12_end"/>
+    <bpmn:sequenceFlow id="P12_F10" sourceRef="P12_has" targetRef="P12_pick" name="Sí"/>
+    <bpmn:sequenceFlow id="P12_F11" sourceRef="P12_ok" targetRef="P12_look" name="Sí"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="P12_Diagram" name="P12 · Componer y exportar contenido">
+    <bpmndi:BPMNPlane id="P12_Plane" bpmnElement="P12_Collaboration">
+      <bpmndi:BPMNShape id="P12_Pool_di" bpmnElement="P12_Pool" isHorizontal="true" bioc:stroke="#23474A" bioc:fill="#FFFFFF">
+        <dc:Bounds x="20" y="36" width="1290" height="474"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P12_Lane0_di" bpmnElement="P12_Lane0" isHorizontal="true" bioc:stroke="#547374" bioc:fill="#F4FAF9">
+        <dc:Bounds x="50" y="36" width="1260" height="158"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P12_Lane1_di" bpmnElement="P12_Lane1" isHorizontal="true" bioc:stroke="#547374" bioc:fill="#FFFFFF">
+        <dc:Bounds x="50" y="194" width="1260" height="316"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P12_ini_di" bpmnElement="P12_ini" bioc:stroke="#006153" bioc:fill="#DCF6ED">
+        <dc:Bounds x="144.0" y="97.0" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="117.0" y="62.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P12_photos_di" bpmnElement="P12_photos" bioc:stroke="#285671" bioc:fill="#EBF4FC">
+        <dc:Bounds x="104.0" y="234.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P12_has_di" bpmnElement="P12_has" isMarkerVisible="true" bioc:stroke="#885313" bioc:fill="#FFF2D9">
+        <dc:Bounds x="288.0" y="248.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="268.0" y="214.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P12_empty_di" bpmnElement="P12_empty" bioc:stroke="#203E49" bioc:fill="#EDF2F5">
+        <dc:Bounds x="295.0" y="413.0" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="268.0" y="457.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P12_pick_di" bpmnElement="P12_pick" bioc:stroke="#096657" bioc:fill="#E6F6EE">
+        <dc:Bounds x="406.0" y="76.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P12_edit_di" bpmnElement="P12_edit" bioc:stroke="#096657" bioc:fill="#E6F6EE">
+        <dc:Bounds x="557.0" y="76.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P12_save_di" bpmnElement="P12_save" bioc:stroke="#285671" bioc:fill="#EBF4FC">
+        <dc:Bounds x="557.0" y="234.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P12_ok_di" bpmnElement="P12_ok" isMarkerVisible="true" bioc:stroke="#885313" bioc:fill="#FFF2D9">
+        <dc:Bounds x="741.0" y="248.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="721.0" y="214.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P12_fail_di" bpmnElement="P12_fail" bioc:stroke="#203E49" bioc:fill="#EDF2F5">
+        <dc:Bounds x="748.0" y="413.0" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="721.0" y="457.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P12_look_di" bpmnElement="P12_look" bioc:stroke="#096657" bioc:fill="#E6F6EE">
+        <dc:Bounds x="859.0" y="76.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P12_down_di" bpmnElement="P12_down" bioc:stroke="#096657" bioc:fill="#E6F6EE">
+        <dc:Bounds x="1010.0" y="76.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P12_gen_di" bpmnElement="P12_gen" bioc:stroke="#285671" bioc:fill="#EBF4FC">
+        <dc:Bounds x="1010.0" y="234.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P12_end_di" bpmnElement="P12_end" bioc:stroke="#203E49" bioc:fill="#EDF2F5">
+        <dc:Bounds x="1201.0" y="255.0" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1174.0" y="299.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P12_F0_di" bpmnElement="P12_F0" bioc:stroke="#385356">
+        <di:waypoint x="162" y="133"/>
+        <di:waypoint x="162" y="234"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P12_F1_di" bpmnElement="P12_F1" bioc:stroke="#385356">
+        <di:waypoint x="220" y="273"/>
+        <di:waypoint x="288" y="273"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P12_F2_di" bpmnElement="P12_F2" bioc:stroke="#385356">
+        <di:waypoint x="313" y="298"/>
+        <di:waypoint x="313" y="413"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="329.0" y="325.6" width="20" height="16"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P12_F3_di" bpmnElement="P12_F3" bioc:stroke="#385356">
+        <di:waypoint x="522" y="115"/>
+        <di:waypoint x="557" y="115"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P12_F4_di" bpmnElement="P12_F4" bioc:stroke="#385356">
+        <di:waypoint x="615" y="154"/>
+        <di:waypoint x="615" y="234"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P12_F5_di" bpmnElement="P12_F5" bioc:stroke="#385356">
+        <di:waypoint x="673" y="273"/>
+        <di:waypoint x="741" y="273"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P12_F6_di" bpmnElement="P12_F6" bioc:stroke="#385356">
+        <di:waypoint x="766" y="298"/>
+        <di:waypoint x="766" y="413"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="782.0" y="325.6" width="20" height="16"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P12_F7_di" bpmnElement="P12_F7" bioc:stroke="#385356">
+        <di:waypoint x="975" y="115"/>
+        <di:waypoint x="1010" y="115"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P12_F8_di" bpmnElement="P12_F8" bioc:stroke="#385356">
+        <di:waypoint x="1068" y="154"/>
+        <di:waypoint x="1068" y="234"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P12_F9_di" bpmnElement="P12_F9" bioc:stroke="#385356">
+        <di:waypoint x="1126" y="273"/>
+        <di:waypoint x="1201" y="273"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P12_F10_di" bpmnElement="P12_F10" bioc:stroke="#385356">
+        <di:waypoint x="338" y="273"/>
+        <di:waypoint x="464" y="273"/>
+        <di:waypoint x="464" y="154"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="391.0" y="252.0" width="20" height="16"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P12_F11_di" bpmnElement="P12_F11" bioc:stroke="#385356">
+        <di:waypoint x="791" y="273"/>
+        <di:waypoint x="917" y="273"/>
+        <di:waypoint x="917" y="154"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="844.0" y="252.0" width="20" height="16"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

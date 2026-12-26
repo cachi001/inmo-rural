@@ -1,0 +1,247 @@
+{
+  "node": "v24.12.0",
+  "plataforma": "win32",
+  "arquitectura": "x64",
+  "casos": [
+    {
+      "id": "RN08-01",
+      "modelo": "RN08",
+      "capa": "ZEN",
+      "obtenido": [
+        "COMPLETAR",
+        "superficie_ha"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN08-02",
+      "modelo": "RN08",
+      "capa": "ZEN",
+      "obtenido": [
+        "CONFORME",
+        "minimos_tipo"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN08-03",
+      "modelo": "RN08",
+      "capa": "ZEN",
+      "obtenido": [
+        "COMPLETAR",
+        "superficie_m2"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN08-04",
+      "modelo": "RN08",
+      "capa": "ZEN",
+      "obtenido": [
+        "CONFORME",
+        "minimos_tipo"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN08-05",
+      "modelo": "RN08",
+      "capa": "ZEN",
+      "obtenido": [
+        "COMPLETAR",
+        "foto"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN08-06",
+      "modelo": "RN08",
+      "capa": "ZEN",
+      "obtenido": [
+        "CONFORME",
+        "minimos_tipo"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN08-07",
+      "modelo": "RN08",
+      "capa": "contrato",
+      "obtenido": [
+        "INVALIDO",
+        "entrada"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN08-08",
+      "modelo": "RN08",
+      "capa": "contrato",
+      "obtenido": [
+        "INVALIDO",
+        "entrada"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN31-01",
+      "modelo": "RN31",
+      "capa": "ZEN",
+      "obtenido": [
+        "EXCLUIR",
+        "tipo"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN31-02",
+      "modelo": "RN31",
+      "capa": "ZEN",
+      "obtenido": [
+        "EXCLUIR",
+        "operacion"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN31-03",
+      "modelo": "RN31",
+      "capa": "ZEN",
+      "obtenido": [
+        "EXCLUIR",
+        "zona"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN31-04",
+      "modelo": "RN31",
+      "capa": "ZEN",
+      "obtenido": [
+        "EXCLUIR",
+        "superficie"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN31-05",
+      "modelo": "RN31",
+      "capa": "ZEN",
+      "obtenido": [
+        "EXCLUIR",
+        "tope"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN31-06",
+      "modelo": "RN31",
+      "capa": "ZEN",
+      "obtenido": [
+        "REVISAR",
+        "precio"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN31-07",
+      "modelo": "RN31",
+      "capa": "ZEN",
+      "obtenido": [
+        "COINCIDE",
+        "criterios"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN31-08",
+      "modelo": "RN31",
+      "capa": "ZEN",
+      "obtenido": [
+        "COINCIDE",
+        "criterios"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN31-09",
+      "modelo": "RN31",
+      "capa": "contrato",
+      "obtenido": [
+        "INVALIDO",
+        "entrada"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN31-10",
+      "modelo": "RN31",
+      "capa": "contrato",
+      "obtenido": [
+        "INVALIDO",
+        "entrada"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN33-01",
+      "modelo": "RN33",
+      "capa": "ZEN",
+      "obtenido": [
+        "PROPONER",
+        "primera"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN33-02",
+      "modelo": "RN33",
+      "capa": "ZEN",
+      "obtenido": [
+        "REVISAR",
+        "rebaja"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN33-03",
+      "modelo": "RN33",
+      "capa": "ZEN",
+      "obtenido": [
+        "REVISAR",
+        "reingreso"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN33-04",
+      "modelo": "RN33",
+      "capa": "ZEN",
+      "obtenido": [
+        "OMITIR",
+        "editorial"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN33-05",
+      "modelo": "RN33",
+      "capa": "ZEN",
+      "obtenido": [
+        "OMITIR",
+        "otro"
+      ],
+      "ok": true
+    },
+    {
+      "id": "RN33-06",
+      "modelo": "RN33",
+      "capa": "contrato",
+      "obtenido": [
+        "INVALIDO",
+        "entrada"
+      ],
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+﻿Unidad;Horas propias;Operaciones activas;Contraste
+E01;99;13;H03, H04. Delimitar P y los motivos. AC5 y PR02 precisan el perfil y el último R.
+E02;242;13;H04–H08. Acotar versiones, evidencia de descarte y orden de aceptación. La casa por ha queda en borrador.
+E03;104;3;H02. El orden 400/403/409/422 es explícito. Falta identificar el origen del permiso exacto.
+E04;265;6;H02, H05. Verificar la retirada de ubicación, la versión de preparación y las respuestas caducadas.
+E05;94;8;H07, H09. Hacer reproducible la carrera, la liberación en Oculta y el conflicto de clave con otra oferta.
+E06;0;0;RN28 manual en B17. Exigir retiro comprobado. CRM, coincidencias y avisos están excluidos.
+E07;106;5;H04, H06, H09. Separar validación de respaldo, reutilización de foto y revocación por revisión.
+E08;0;0;H08. Sin API de actividad. El registro interno de oferta descartada debe admitir conciliación con el motivo externo.
+E09;40;0;H01. La comparación de doce pares y el cierre son operativos. B64 requiere decisión humana.
+ET;564;1;H01, H03, H06, H08. Aplicar los controles en API, trabajador, recuperación y aceptación.

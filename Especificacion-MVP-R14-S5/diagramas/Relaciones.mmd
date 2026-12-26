@@ -1,0 +1,23 @@
+erDiagram
+    agencia ||--o{ invitacion : emite
+    agencia ||--o{ membresia : delimita
+    persona ||--o{ membresia : participa
+    agencia ||--o{ inmueble : contiene
+    inmueble ||--o{ oferta : origina
+    oferta ||--o{ revision : versiona
+    revision ||--o| autorizacion : documenta
+    oferta ||--o{ publicacion : registra
+    revision ||--o| ubicacion : ubica
+    revision ||--o{ foto_revision : ordena
+    archivo ||--o{ foto_revision : ilustra
+    revision ||--o{ preparacion : sustenta
+    oferta ||--o{ reserva : admite
+    oferta ||--o| cierre : concluye
+    cierre ||--o{ importe_cierre : historiza
+    agencia ||--o{ comando : delimita
+    comando ||--o{ actividad : identifica
+    comando ||--o{ trabajo : difiere
+    revision ||--o{ archivo : origina
+    revision ||--o| permiso_precision : respalda
+    membresia ||--o{ permiso_precision : acredita
+    agencia ||--o{ permiso_precision : delimita

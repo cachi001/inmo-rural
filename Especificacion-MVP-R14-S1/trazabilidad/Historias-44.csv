@@ -1,0 +1,45 @@
+﻿HU;Proceso;Módulo;Historia original;Tratamiento;Límite;Tareas aplicables;Sprints;Enlaces originales
+HU01;P01;E04;Como integrante de Romero quiero reutilizar la ficha para responder sin volver a reunir fotos y datos.;Parcial;R u O preparan texto y enlace verificados para copiar o cancelar. No abrir canales.;B33, B37, B39, B61, B63;R09, R10, R11, R13, R14;B33, B37, B39, B61, B63
+HU02;P01;E04;Como integrante de la inmobiliaria quiero ubicar y clasificar mi inventario para poder mostrarlo en conjunto.;En piloto;Clasificar once referencias y conservar la ocultación ante cualquier duda.;B18, B25, B34, B35, B39, B56, B61, B63;R04, R05, R09, R11, R13, R14;B18, B25, B34, B35, B39, B56, B61, B63
+HU03;P02;E01;Como miembro invitado quiero abrir el panel de mi agencia para operar su inventario.;En piloto;La invitación aceptada deja un vínculo pendiente hasta su activación por R.;B13, B15;R03, R04;B13, B15
+HU04;P02;E01;Como integrante de una agencia quiero que cada equipo trabaje con su propia cartera.;En piloto;Sesión y acción autorizada en la agencia elegida. Revocar A no elimina B.;B16;R04;B16
+HU05;P02;E01;Como operador de Coevo quiero incorporar una inmobiliaria para preparar su sitio.;En piloto;Dos agencias de ensayo con marca autorizada y canal institucional de prueba.;B13, B14, B60a, B60b;R03, R04, R11, R13;B13, B14, B60
+HU06;P03;E02;Como operador quiero pegar el aviso existente para aprovechar su información.;Postergada;No habilitar esta función en el piloto.;—;—;B19
+HU07;P03;E02;Como operador quiero iniciar la carga aunque todavía no tenga una descripción preparada.;En piloto;Borrador editable incompleto sin difusión. Verificar mínimos por tipo al revisar.;B18;R04;B18
+HU08;P03;E02;Como operador quiero distinguir lo confirmado de lo supuesto para evitar publicar datos falsos.;Parcial;Carga manual y precio confirmado con base o consulta explícita. Sin inferencia de texto.;B20, B28, B77;R05, R06, R08;B19, B20, B28, B77
+HU09;P04;E03;Como operador quiero indicar un paraje para mostrar la zona sin entregar el punto privado.;En piloto;Sólo zona autorizada. Nunca divulgar coordenadas privadas.;B22;R05;B22
+HU10;P04;E03;Como visitante quiero reconocer si puedo usar la ubicación para llegar.;En piloto;Navegación exacta únicamente con entrada confirmada y permitida por R.;B23;R05;B23
+HU11;P04;E03;Como operador quiero continuar la localización si falla la fuente externa.;En piloto;Admitir corrección manual sin deducir entrada o superficie de los dibujos.;B22;R05;B22
+HU12;P05;E02;Como operador quiero retirar una ficha para que deje de verse en el catálogo.;Parcial;R ejecuta ocultación o retiro. O carece de permiso para hacerlo. Resolver reserva activa antes de retirar.;B06, B29, B32;R02, R08;B06, B29, B32
+HU13;P05;E02;Como operador quiero detectar una edición simultánea de la misma ficha.;En piloto;Rechazar versión obsoleta y exigir recarga. Sin sobrescribir la publicación vigente.;B21, B29;R05, R08;B21, B29
+HU14;P05;E02;Como agencia quiero identificar quién autorizó publicar el inmueble.;En piloto;R aprueba cada versión. RN08 sólo describe faltantes.;B28, B29, B56, B77;R06, R08, R13;B28, B29, B56, B77
+HU15;P06;E04;Como comprador quiero encontrar propiedades de un grupo en el mapa.;En piloto;Sólo fracciones elegibles, sin stock calculado a partir del conjunto.;B34, B35;R09;B34, B35
+HU16;P06;E04;Como visitante quiero consultar alternativas desde el detalle.;Postergada;No habilitar esta función en el piloto.;—;—;—
+HU17;P06;E04;Como comprador quiero saber qué significa superar una superficie.;En piloto;Aplicar el comparador literal y la clase de superficie correcta en mapa y lista.;B34;R09;B34
+HU18;P07;E04;Como visitante quiero iniciar una consulta sin tener que describir el inmueble.;Parcial;Referencia y contacto institucional de prueba. Sin alta ni envío.;B33;R09;B33
+HU19;P07;E04;Como comprador quiero llevar una copia de la propiedad.;Parcial;Impresión pública sólo de una oferta elegible y QR estable sin redirección.;B36;R09;B36
+HU20;P07;E04;Como interesado quiero saber cuándo debo preguntar el valor.;En piloto;Consulta explícita. No tratar un importe pendiente como «a consultar».;B05, B20, B33;R01, R05, R09;B05, B20, B33
+HU21;P08;E04;Como vendedor quiero responder con los datos y el enlace ya reunidos.;Parcial;Copia local con revisión manual. Sin destinatario ni canal.;B07, B37;R02, R10;B07, B37
+HU22;P08;E04;Como vendedor quiero evitar mandar como oferta una propiedad ya cerrada.;Parcial;Releer en el primario antes de copiar. Una reserva o cambio invalida el texto previo.;B06, B07, B38;R02, R10;B06, B07, B38
+HU23;P08;E04;Como operador quiero revisar el destinatario antes del envío.;Postergada;No se recibe ni revisa destinatario en esta prueba.;—;—;B37, B38
+HU24;P09;E05;Como vendedor quiero registrar una reserva para informar al equipo.;En piloto;R u O confirman. Sólo R libera con motivo. Sin vencimiento automático.;B04, B30;R01, R08;B04, B30
+HU25;P09;E05;Como integrante de la agencia quiero registrar correctamente la venta para consultar el total.;Parcial;Sólo R cierra y consulta el importe privado de venta, sin tablero ni total mensual. Cierre directo documentado en ensayo.;B03, B31;R01, R08;B03, B31
+HU26;P09;E05;Como operador quiero conocer el efecto de volver a ofrecer una propiedad.;En piloto;R reoferta con referencia nueva y mantiene el cierre anterior. O consulta el historial permitido sin monto privado.;B04, B31;R01, R08;B04, B31
+HU27;P10;E06;Como operador quiero anotar una llamada para encontrar opciones más tarde.;Postergada;No habilitar esta función en el piloto.;—;—;B41, B42, B43
+HU28;P10;E06;Como operador quiero registrar qué tipo de operación pide el interesado.;Postergada;No habilitar esta función en el piloto.;—;—;B42
+HU29;P10;E06;Como miembro del equipo quiero retirar un interesado que pide dejar de figurar.;Postergada;No habilitar esta función en el piloto.;—;—;B44
+HU30;P11;E06;Como asesor quiero ver los avisos pendientes para organizar mi trabajo.;Postergada;No habilitar esta función en el piloto.;—;—;B45, B46, B47, B79, B80
+HU31;P11;E06;Como asesor quiero interpretar bien el presupuesto al ofrecer campos.;Parcial;Conversión exacta y filtros comparables sin guardar búsquedas de compradores.;B05, B20, B34;R01, R05, R09;B05, B20, B34, B42, B45, B79
+HU32;P11;E06;Como vendedor quiero marcar a quién ya avisé para quitar un pendiente.;Postergada;No habilitar esta función en el piloto.;—;—;B46, B47, B80
+HU33;P12;E07;Como operador quiero reutilizar la propiedad para armar un post.;Opcional;Video fuera del alcance.;—;—;B58, B62, B65
+HU34;P12;E07;Como responsable de la agencia quiero evitar anuncios comerciales incorrectos.;Parcial;Fotos autorizadas o ficha textual autorizada. No producir video.;B26;R07;B26, B58
+HU35;P12;E07;Como editor quiero saber si mis cambios quedaron guardados.;Opcional;Video fuera del alcance.;—;—;B58, B62, B65
+HU36;P13;E03;Como visitante quiero ver cuántos lotes figuran disponibles.;Postergada;No habilitar esta función en el piloto.;—;—;—
+HU37;P13;E03;Como operador quiero preparar material sin modificar por accidente las indicaciones de llegada.;Parcial;La entrada autorizada es independiente del contorno.;B08, B23;R01, R05;B08, B23, B58
+HU38;P13;E03;Como integrante de la agencia quiero confirmar el terreno antes de difundirlo.;Parcial;Confirmar cada fracción y su superficie. Sin generar piezas.;B08, B24, B25;R01, R05;B08, B24, B25, B58
+HU39;P14;E08;Como integrante de la inmobiliaria quiero saber qué ventas carecen de importe.;Postergada;No habilitar esta función en el piloto.;—;—;B50
+HU40;P14;E08;Como responsable quiero interpretar la demanda por tipo.;Postergada;No habilitar esta función en el piloto.;—;—;—
+HU41;P14;E08;Como integrante del equipo quiero revisar lo último que se cambió.;Postergada;No habilitar esta función en el piloto.;—;—;B49
+HU42;P15;E09;Como operador de Coevo quiero mantener alineados los avisos de portales con las fichas de la inmobiliaria.;Parcial;Control manual de dos canales de ensayo con titular, suplente y evidencia independiente.;B60a, B60b, B64;R11, R13, R14;B40, B51, B52, B60, B64
+HU43;P15;E09;Como visitante quiero dejar mis preferencias para que me contacten si aparece algo adecuado.;Postergada;No habilitar esta función en el piloto.;—;—;—
+HU44;P15;E09;Como inmobiliaria quiero conservar las búsquedas de mi planilla al cambiar de herramienta.;Postergada;Conciliar once referencias. No migrar personas, contactos ni pedidos.;—;—;B40, B53, B56, B60, B64

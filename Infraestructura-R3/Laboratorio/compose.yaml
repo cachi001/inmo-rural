@@ -1,0 +1,44 @@
+# Ensayo local aislado de Coevo. Los datos sintéticos son efímeros.
+services:
+  datos:
+    image: postgis/postgis:16-3.4-alpine
+    environment:
+      POSTGRES_USER: ensayo
+      POSTGRES_DB: pruebas
+      POSTGRES_PASSWORD: solo-laboratorio-efimero
+    tmpfs:
+      - /var/lib/postgresql/data:size=384m
+    mem_limit: 768m
+    cpus: 2
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ensayo -d pruebas -h 127.0.0.1"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  cache:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "32mb", "--maxmemory-policy", "allkeys-lfu"]
+    tmpfs:
+      - /data:size=48m
+    mem_limit: 128m
+    cpus: 1
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  prueba:
+    image: node:24-alpine
+    profiles: ["ensayo"]
+    working_dir: /ensayo
+    volumes:
+      - ./:/ensayo:ro
+    tmpfs:
+      - /memoria:size=96m
+    entrypoint: ["sh", "/ensayo/iniciar.sh"]
+    read_only: true
+    mem_limit: 384m
+    cpus: 1
+networks:
+  default:
+    internal: true

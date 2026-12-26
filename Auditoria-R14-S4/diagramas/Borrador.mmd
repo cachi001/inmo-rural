@@ -1,0 +1,11 @@
+flowchart TB
+  A["V1 publicada y borrador V2 con permiso para la entrada A"]
+  A --> B["Cambia la entrada a B y falta la superficie"]
+  B --> C["RN38 exige abrir V3 sin heredar el permiso"]
+  B --> D["Enviar V2 exige los mínimos de RN08"]
+  C --> E["El índice sólo admite una revisión abierta"]
+  D --> F["El envío da 422 y V2 sigue en borrador"]
+  E --> G["Falta definir cómo reemplazar V2 y conservar V1"]
+  F --> G
+  classDef alerta fill:#fff1da,stroke:#ae5c12,color:#633217
+  class G alerta

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RN08 S2 · entrada de decisión",
+  "type": "object",
+  "required": [
+    "tipo",
+    "medidaApta",
+    "fraccionConfirmada"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "tipo": {
+      "enum": [
+        "campo",
+        "casa",
+        "lote"
+      ]
+    },
+    "medidaApta": {
+      "type": "boolean"
+    },
+    "fraccionConfirmada": {
+      "type": "boolean"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "tipo": {
+            "enum": [
+              "campo",
+              "casa"
+            ]
+          }
+        },
+        "required": [
+          "tipo"
+        ]
+      },
+      "then": {
+        "properties": {
+          "fraccionConfirmada": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}

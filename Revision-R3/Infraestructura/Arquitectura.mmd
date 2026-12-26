@@ -1,0 +1,15 @@
+flowchart TB
+    N["Navegador"] --> C["Clerk"]
+    N --> LB["Balanceador y NGINX"]
+    LB --> W["Next.js"]
+    LB --> A["API modular + ZEN local"]
+    W --> A
+    A --> P["Conexiones limitadas · acceso al líder"]
+    A --> O["Archivos privados y copias autorizadas"]
+    A -.-> R["Redis opcional · datos reconstruibles"]
+    T["Trabajador + ZEN local"] --> P
+    P --> DB["PostgreSQL + PostGIS"]
+    DB --- Q["Comandos, actividad y trabajos"]
+    DB --> HA["Réplicas y recuperación por WAL"]
+    A -.-> M["Métricas y trazas"]
+    T -.-> M

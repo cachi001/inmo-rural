@@ -1,0 +1,44 @@
+﻿Caso;Prueba;Tarea;Sprint de tarea;Integración;Función;API;Unión;Operaciones;Agregadas desde S3;Regresión;Estado
+PR01;Revocación con dos agencias;B17;R04;R07;E01;E01, E02, E07;E01, E02, E07;E01_01, E01_13, E02_06, E07_04;—;R13;Pendiente
+PR02;Último responsable;B17;R04;R04;E01;E01;E01;E01_13;—;R13;Pendiente
+PR03;Cambios sin publicar;B29;R08;R09;E02, E04, E01;E01, E02, E04;E01, E02, E04;E02_08, E02_12, E04_02, E01_03, E04_03;—;R13;Pendiente
+PR04;Retiro al editar;B32;R08;R09;E02;E02, E04;E02, E04;E02_12, E02_13, E04_02;—;R13;Pendiente
+PR05;Dos reservas;B32;R08;R08;E05, E08;E02, E05;E02, E05, E08;E05_02, E05_01, E05_03, E02_13, E02_06;E02_06, E02_13;R13;Pendiente
+PR06;Confirmación perdida;B30;R08;R08;E05, ET;E05, ET;E05, ET;E05_02, ET_01, E05_01;E05_01;R13;Pendiente
+PR07;Nueva oferta e historial;B31;R08;R08;E05, E08;E05;E05, E08;E05_04, E05_05, E05_06, E05_08, E05_07;—;R13;Pendiente
+PR08;Acceso privado;B33;R09;R09;E03, E04, E02;E02, E03, E04;E02, E03, E04;E03_03, E04_02, E04_03, E03_01, E03_02, E02_13, E02_12, E04_01;—;R13;Pendiente
+PR09;Parcela sin validar;B28;R08;R08;E03;E02, E03;E02, E03;E02_02, E03_03, E02_12;—;R13;Pendiente
+PR10;Reserva durante la respuesta;B38;R10;R10;E04, E05, E02;E02, E04, E05, E07;E02, E04, E05, E07;E04_04, E05_02, E04_06, E04_05, E02_13, E02_12, E07_05, E02_08, E02_06, E02_10;E02_06, E02_08, E02_10;R13;Pendiente
+PR11;Precio por hectárea;B34;R09;R09;E03, E04, E06;E02, E04;E02, E03, E04, E06;E02_08, E04_01, E02_11, E02_12;—;R13;Pendiente
+PR14;Imagen revocada;B33;R09;R09;E04, E07;E04, E07;E04, E07;E07_05, E04_03, E04_02;—;R13;Pendiente
+PR20;Política aislada;B82;R11;R11;E01, ET;E01, E02;E01, E02, ET;E01_13, E02_11;—;R13;Pendiente
+PR21;Mínimos y permisos;B29;R08;R08;E02;E02, E07;E02, E07;E02_08, E02_11, E02_12, E02_10, E07_05;—;R13;Pendiente
+PR22;Denegación y salida segura;B32;R08;R08;E02, ET;E02;E02, ET;E02_13;—;R13;Pendiente
+PR23;Dato privado;B28;R08;R08;E02, E03;E02, E03;E02, E03;E03_03, E02_11, E03_02;—;R13;Pendiente
+PR24;Paridad del filtro;B35;R09;R09;E04, E06;E04;E04, E06;E04_01;—;R13;Pendiente
+PR29;Foto revocada;B29;R08;R08;E02, E07;E02, E07;E02, E07;E07_05, E02_11, E02_12;—;R13;Pendiente
+PR30;Modo sombra;B82;R11;R11;E02, E08, ET;E02;E02, E08, ET;E02_11, E02_12;—;R13;Pendiente
+PR32;Promoción y reversión;B78;R06;R08;E02, ET;E02;E02, ET;E02_11, E02_12;—;R13;Pendiente
+PR33;Entrega defectuosa;B83;R03;R03;ET;ET;ET;ET_01;—;R13;Pendiente
+PR34;Reutilización de conexión;B17;R04;R04;E01, ET, E02;E01, E02;E01, E02, ET;E01_13, E01_01, E02_06;—;R13;Pendiente
+PR35;Exportador fuera de servicio;B55;R12;R12;E08, ET;ET;E08, ET;ET_01;—;R13;Pendiente
+PR36;Original y copia;B26;R07;R07;E07, ET, E02;E02, E07;E02, E07, ET;E07_01, E07_04, E07_03, E07_05, E02_08;—;R13;Pendiente
+PR37;Atomicidad;B29;R08;R08;E02, E07, E08, ET;E02, E07, ET;E02, E07, E08, ET;E07_01, E02_12, ET_01;—;R13;Pendiente
+PR38;Concesión vencida;B48;R11;R11;E06, E07, ET;E07, ET;E06, E07, ET;E07_01, E07_03, ET_01;—;R13;Pendiente
+PR39;Revocación durante procesamiento;B27;R07;R09;E07, ET, E02, E04;E02, E04, E07;E02, E04, E07, ET;E07_05, E04_03, E02_11, E07_01, E07_03;—;R13;Pendiente
+PR40;QR puntual;B89;R09;R09;E02, E04, E09;E02, E04, E05;E02, E04, E05, E09;E04_02, E02_13, E05_02, E05_04, E05_08;—;R13;Pendiente
+PR41;Ventana espacial;B90;R10;R10;E03, E04;E03, E04;E03, E04;E04_01, E03_01;—;R13;Pendiente
+PR42;Cursor y topes;B90;R10;R10;E03, E04;E04;E03, E04;E04_01;—;R13;Pendiente
+PR43;Agencia saturada;B91;R10;R10;E04, E05, ET;E02, E04, E05;E02, E04, E05, ET;E04_01, E05_02, E02_13;—;R13;Pendiente
+PR44;Guardia y métricas;B92;R12;R12;E08, ET;ET;E08, ET;ET_01;—;R13;Pendiente
+PR45;Carga interrumpida;B93;R12;R12;E07, E09, ET, E02, E04;E02, E04, E07;E02, E04, E07, E09, ET;E07_01, E07_03, E07_05, E02_13, E04_01;—;R13;Pendiente
+PR46;Restauración conjunta;B94;R12;R12;E07, E09, ET, E02, E03, E04;E02, E04, E07, ET;E02, E03, E04, E07, E09, ET;ET_01, E04_03, E07_03, E02_13, E04_02;—;R13;Pendiente
+AC1;Acceso a funciones aplazadas;B17;R04;R04;E01, E06, E07, E08, E09, ET;—;E01, E06, E07, E08, E09, ET;—;—;R13;Pendiente
+AC2;Salida sin pedido;B38;R10;R10;E04, E06, ET;E04;E04, E06, ET;E04_04, E04_06;—;R13;Pendiente
+AC3;Planilla y canal manual;B60b;R13;R13;E09, ET;E02;E02, E09, ET;E02_13;—;R13;Pendiente
+AC4;Crear, configurar y suspender;B17;R04;R04;E01;E01, E02, ET;E01, E02, ET;E01_02, E01_03, E01_04, E01_05, E02_06, ET_01;ET_01;R13;Pendiente
+AC5;Ciclo de invitación y vínculo;B17;R04;R04;E01;E01;E01;E01_06, E01_07, E01_08, E01_09, E01_10, E01_11, E01_12, E01_13;—;R13;Pendiente
+AC6;Inventario y tipos no publicables;B28;R08;R08;E02, E03, ET;E02;E02, E03, ET;E02_01, E02_02, E02_03, E02_04, E02_05, E02_08, E02_09, E02_11, E02_12, E02_13;—;R13;Pendiente
+AC7;Permiso y barrera persistente;B38;R10;R10;E02, E03, E04;E02, E03, E04;E02, E03, E04;E02_10, E02_12, E02_13, E02_14, E03_02, E04_02, E04_04, E04_05, E04_06;—;R13;Pendiente
+AC8;Archivos y revisión de origen;B27;R07;R07;E02, E07;E02, E07;E02, E07;E07_01, E07_02, E07_03, E07_04, E07_05, E02_08;—;R13;Pendiente
+AC9;Visibilidad y cierre;B32;R08;R08;E02, E05;E02, E05, ET;E02, E05, ET;E02_13, E05_01, E05_02, E05_03, E05_04, E05_05, E05_08, E02_04, E02_08, E02_14, ET_01;ET_01;R13;Pendiente

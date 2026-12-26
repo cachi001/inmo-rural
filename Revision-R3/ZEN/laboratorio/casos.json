@@ -1,0 +1,321 @@
+[
+  {
+    "id": "RN08-01",
+    "modelo": "RN08",
+    "entrada": {
+      "tipo": "campo",
+      "fotoApta": true,
+      "medidaApta": false
+    },
+    "esperado": [
+      "COMPLETAR",
+      "superficie_ha"
+    ]
+  },
+  {
+    "id": "RN08-02",
+    "modelo": "RN08",
+    "entrada": {
+      "tipo": "campo",
+      "fotoApta": false,
+      "medidaApta": true
+    },
+    "esperado": [
+      "CONFORME",
+      "minimos_tipo"
+    ]
+  },
+  {
+    "id": "RN08-03",
+    "modelo": "RN08",
+    "entrada": {
+      "tipo": "lote",
+      "fotoApta": true,
+      "medidaApta": false
+    },
+    "esperado": [
+      "COMPLETAR",
+      "superficie_m2"
+    ]
+  },
+  {
+    "id": "RN08-04",
+    "modelo": "RN08",
+    "entrada": {
+      "tipo": "lote",
+      "fotoApta": false,
+      "medidaApta": true
+    },
+    "esperado": [
+      "CONFORME",
+      "minimos_tipo"
+    ]
+  },
+  {
+    "id": "RN08-05",
+    "modelo": "RN08",
+    "entrada": {
+      "tipo": "casa",
+      "fotoApta": false,
+      "medidaApta": true
+    },
+    "esperado": [
+      "COMPLETAR",
+      "foto"
+    ]
+  },
+  {
+    "id": "RN08-06",
+    "modelo": "RN08",
+    "entrada": {
+      "tipo": "casa",
+      "fotoApta": true,
+      "medidaApta": false
+    },
+    "esperado": [
+      "CONFORME",
+      "minimos_tipo"
+    ]
+  },
+  {
+    "id": "RN08-07",
+    "modelo": "RN08",
+    "entrada": {
+      "tipo": "otro",
+      "fotoApta": true,
+      "medidaApta": true
+    },
+    "esperado": [
+      "INVALIDO",
+      "entrada"
+    ]
+  },
+  {
+    "id": "RN08-08",
+    "modelo": "RN08",
+    "entrada": {
+      "tipo": "campo",
+      "fotoApta": true
+    },
+    "esperado": [
+      "INVALIDO",
+      "entrada"
+    ]
+  },
+  {
+    "id": "RN31-01",
+    "modelo": "RN31",
+    "entrada": {
+      "tipoOk": false,
+      "operacionOk": true,
+      "zonaOk": true,
+      "superficieOk": true,
+      "precio": "cumple"
+    },
+    "esperado": [
+      "EXCLUIR",
+      "tipo"
+    ]
+  },
+  {
+    "id": "RN31-02",
+    "modelo": "RN31",
+    "entrada": {
+      "tipoOk": true,
+      "operacionOk": false,
+      "zonaOk": true,
+      "superficieOk": true,
+      "precio": "cumple"
+    },
+    "esperado": [
+      "EXCLUIR",
+      "operacion"
+    ]
+  },
+  {
+    "id": "RN31-03",
+    "modelo": "RN31",
+    "entrada": {
+      "tipoOk": true,
+      "operacionOk": true,
+      "zonaOk": false,
+      "superficieOk": true,
+      "precio": "incomparable"
+    },
+    "esperado": [
+      "EXCLUIR",
+      "zona"
+    ]
+  },
+  {
+    "id": "RN31-04",
+    "modelo": "RN31",
+    "entrada": {
+      "tipoOk": true,
+      "operacionOk": true,
+      "zonaOk": true,
+      "superficieOk": false,
+      "precio": "cumple"
+    },
+    "esperado": [
+      "EXCLUIR",
+      "superficie"
+    ]
+  },
+  {
+    "id": "RN31-05",
+    "modelo": "RN31",
+    "entrada": {
+      "tipoOk": true,
+      "operacionOk": true,
+      "zonaOk": true,
+      "superficieOk": true,
+      "precio": "excede"
+    },
+    "esperado": [
+      "EXCLUIR",
+      "tope"
+    ]
+  },
+  {
+    "id": "RN31-06",
+    "modelo": "RN31",
+    "entrada": {
+      "tipoOk": true,
+      "operacionOk": true,
+      "zonaOk": true,
+      "superficieOk": true,
+      "precio": "incomparable"
+    },
+    "esperado": [
+      "REVISAR",
+      "precio"
+    ]
+  },
+  {
+    "id": "RN31-07",
+    "modelo": "RN31",
+    "entrada": {
+      "tipoOk": true,
+      "operacionOk": true,
+      "zonaOk": true,
+      "superficieOk": true,
+      "precio": "cumple"
+    },
+    "esperado": [
+      "COINCIDE",
+      "criterios"
+    ]
+  },
+  {
+    "id": "RN31-08",
+    "modelo": "RN31",
+    "entrada": {
+      "tipoOk": true,
+      "operacionOk": true,
+      "zonaOk": true,
+      "superficieOk": true,
+      "precio": "sin_tope"
+    },
+    "esperado": [
+      "COINCIDE",
+      "criterios"
+    ]
+  },
+  {
+    "id": "RN31-09",
+    "modelo": "RN31",
+    "entrada": {
+      "tipoOk": true,
+      "operacionOk": true,
+      "zonaOk": true,
+      "superficieOk": true,
+      "precio": "desconocido"
+    },
+    "esperado": [
+      "INVALIDO",
+      "entrada"
+    ]
+  },
+  {
+    "id": "RN31-10",
+    "modelo": "RN31",
+    "entrada": {
+      "tipoOk": true,
+      "operacionOk": true,
+      "zonaOk": null,
+      "superficieOk": true,
+      "precio": "cumple"
+    },
+    "esperado": [
+      "INVALIDO",
+      "entrada"
+    ]
+  },
+  {
+    "id": "RN33-01",
+    "modelo": "RN33",
+    "entrada": {
+      "evento": "primera"
+    },
+    "esperado": [
+      "PROPONER",
+      "primera"
+    ]
+  },
+  {
+    "id": "RN33-02",
+    "modelo": "RN33",
+    "entrada": {
+      "evento": "rebaja"
+    },
+    "esperado": [
+      "REVISAR",
+      "rebaja"
+    ]
+  },
+  {
+    "id": "RN33-03",
+    "modelo": "RN33",
+    "entrada": {
+      "evento": "reingreso"
+    },
+    "esperado": [
+      "REVISAR",
+      "reingreso"
+    ]
+  },
+  {
+    "id": "RN33-04",
+    "modelo": "RN33",
+    "entrada": {
+      "evento": "editorial"
+    },
+    "esperado": [
+      "OMITIR",
+      "editorial"
+    ]
+  },
+  {
+    "id": "RN33-05",
+    "modelo": "RN33",
+    "entrada": {
+      "evento": "otro"
+    },
+    "esperado": [
+      "OMITIR",
+      "otro"
+    ]
+  },
+  {
+    "id": "RN33-06",
+    "modelo": "RN33",
+    "entrada": {
+      "evento": "sin_datos"
+    },
+    "esperado": [
+      "INVALIDO",
+      "entrada"
+    ]
+  }
+]

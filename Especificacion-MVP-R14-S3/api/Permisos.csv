@@ -1,0 +1,81 @@
+﻿ID;Estado;R;O;S;V;U;P;Condición
+E01_01;Incluida;No;No;No;No;Sí;No;El sujeto proviene de Clerk. Devuelve únicamente sus propios vínculos activos.
+E01_02;Acotada;No;No;No;No;No;Sí;Alta asistida de una agencia de ensayo y su primer responsable verificado en una unidad. Conservar el identificador propuesto para conciliar.
+E01_03;Incluida;No;No;No;No;No;Sí;Acción administrativa fuera del panel. La suspensión exige invalidar acceso, enlaces y procesamiento comercial.
+E01_04;Incluida;Sí;Sí;Sí;No;No;Sí;P sólo accede a la configuración de plataforma. No obtiene cartera.
+E01_05;Incluida;Sí;No;No;No;No;No;Mantener el slug reservado y registrar el cambio.
+E01_06;Incluida;Sí;No;No;No;No;No;Filtrar por agencia y estado.
+E01_07;Incluida;Sí;No;No;No;No;No;Alta pendiente con prueba de destinatario. El mecanismo de envío queda fuera del contrato de datos.
+E01_08;Incluida;Sí;No;No;No;No;No;Refrescar versión y comprobar vencimiento.
+E01_09;Incluida;Sí;No;No;No;No;No;Exigir pendiente y sin vencer. Impedir uso posterior.
+E01_10;Incluida;No;No;No;No;Sí;No;Resolver agencia y correo verificado por comprobante de un uso. Sólo genera membresía pendiente.
+E01_11;Incluida;Sí;Sí;No;No;No;No;Para asignación sólo se devuelven miembros locales y sus identificadores.
+E01_12;Incluida;Sí;No;No;No;No;No;Limitar lectura a la agencia sobre la que se administra.
+E01_13;Incluida;Sí;No;No;No;No;No;Sólo R. activar desde pendiente o suspendida, suspender desde activa, revocar desde pendiente, activa o suspendida. perfil sólo en activa. Revocada es terminal. Motivo obligatorio. Proteger al último R activo. El cambio de perfil conserva Activa. Faltante 400, conflicto 409 y degradación del último R 422.
+E02_01;Incluida;Sí;Sí;Sí;No;No;No;Filtrar por tipo o código, incluidos los que carecen de oferta.
+E02_02;Incluida;Sí;Sí;Sí;No;No;No;Validar los seis tipos, código, conjunto y número de lote en la misma agencia. Loteo sólo agrupa, sin stock.
+E02_03;Incluida;Sí;Sí;Sí;No;No;No;Nunca incluir ventas privadas en los datos del inmueble.
+E02_04;Incluida;Sí;Sí;Sí;No;No;No;Loteo como agrupador no abre oferta y da 422. Local y departamento sólo admiten borrador privado. Referencia única e inmutable por agencia. La oferta puede existir sin revisión. Referencia única retenida aun tras descartar.
+E02_05;Incluida;Sí;Sí;Sí;No;No;No;Filtros por referencia, inmueble, visibilidad y disponibilidad. Borradores restringidos al panel.
+E02_06;Incluida;Sí;Sí;Sí;No;No;No;Devuelve los identificadores de la revisión de trabajo y última aprobada cuando existen.
+E02_07;Postergada;No;No;No;No;No;No;B19. Entrada manual, sin interpretación de texto.
+E02_08;Acotada;Sí;Sí;Sí;No;No;No;Borrador editable. Pendientes expresos, sin texto de origen. Asociar fotos de la misma agencia y oferta por foto_revision. La asociación no otorga derechos. Una revisión enviada queda congelada. Casa con base ha sólo puede conservarse como borrador.
+E02_09;Acotada;Sí;Sí;Sí;No;No;No;Sólo revisión propia de esa oferta y agencia. El contenido de la edición nunca devuelve texto_origen.
+E02_10;Incluida;Sí;No;No;No;No;No;Sólo en borrador. Se invalida al cambiar contenido, fotos o lugar. Sin permiso conservar fuera de publicación.
+E02_11;Incluida;Sí;Sí;Sí;No;No;No;Si existen faltantes, devolver 200 con lista y sin ficha. Sin cubierta no hay ficha de casa. Usar tipo_fuera_piloto para los tipos sin política. Sin RN08 indispensable, 503. Si la casa tiene base ha agregar base_no_admitida. Sin faltantes, incluir ficha de previa sólo si es elegible para esa proyección. Si no puede proyectarse, indicar el motivo en faltantes.
+E02_12;Acotada;Sí;Condicional;Condicional;No;No;No;R, O y S asignado envían. Sólo R aprueba o rechaza con motivo. RN08 al enviar y aprobar. Con faltantes devolver 422 sin transición, incluso si el tipo queda fuera del piloto. Rechazar no usa el motor. Aprobar no desoculta. Casa con base ha no pasa a revisión ni se aprueba. Devuelve 422.
+E02_13;Incluida;Sí;No;No;No;No;No;R puede ocultar, proteger_ubicacion o retirar sin ZEN. Proteger oculta y marca la revisión vigente incluso si ya estaba oculta. Reabrir sólo con sucesora aproximada aprobada. Mostrar exige RN08. Resolver reserva antes de retirar. Retirada es terminal. En borrador retirar equivale a descartar. Sin revisión usar actividad y comando. Con revisión en decisión devolver 422. Para mostrar partir de Oculta, sin barrera pendiente y con base admitida.
+E02_14;Incluida;Sí;Sí;Sí;No;No;No;Orden descendente por versión resultante. Nunca exponer el dossier privado en el catálogo. Sin revisión no hay fila editorial en el descarte. Su constancia queda en actividad.
+E03_01;Incluida;Sí;Sí;Sí;No;No;No;La lectura queda acotada a revisores y editores asignados.
+E03_02;Incluida;Sí;Condicional;Condicional;No;No;No;O y S proponen. R confirma y autoriza. Usar E02_13 antes de reducir precisión vigente. El borrador no despublica. Exacta sin confirmar_entrada o sin entrada da 400. Cuerpo válido sin rol da 403. Con R, origen privado de zona o ausencia de permiso de precisión da 422. Exacta permitida sin navegación da 200 sin llegada pública.
+E03_03;Incluida;Sí;Condicional;Condicional;No;No;No;Sólo R confirma. Guardar un contorno nunca mueve el acceso. Requiere lugar previo en borrador.
+E04_01;Incluida;No;No;No;Sí;No;No;Sólo elegibles. Sin geometría pública excluir de bbox. Medida obligatoria con min_m2/max_m2, min_m2 con minimo_exclusivo y moneda con max_total/max_ha. Rango invertido o combinación incompleta da 400. Comparar decimales sin redondear, misma base y moneda. Casas sólo por total o consulta. No participan en max_ha.
+E04_02;Acotada;No;No;No;Sí;No;No;Sólo ficha elegible con canal de ensayo o antecedente mínimo de reserva o cierre. Admitir texto autorizado sin fotos. Oculta o borrador 404, retirada 410 neutro.
+E04_03;Incluida;No;No;No;Sí;No;No;Revalidar publicación, disponibilidad, revisión y permiso del archivo. Desactivar caché compartida y no redirigir al original.
+E04_04;Acotada;Sí;Sí;No;No;No;No;Sólo oferta y versión. Devolver 201 con preparación propia, texto y url para revisión. No termina la medición. Sin pedido, saludo ni destinatario.
+E04_05;Acotada;Sí;Sí;No;No;No;No;Sólo el autor autorizado. Revalidar en primario. Preparada o habilitada requiere texto y url. Cambios invalidan la preparación. Caducada o cancelada omite ambos. Habilitada también caduca por vencimiento, baja o cambio. GET autorizado 200 caducada sin texto ni url, sin escribir.
+E04_06;Acotada;Sí;Sí;No;No;No;No;Sólo accion copiar o cancelar. Rechazar todo campo adicional con 400. Revalidar al copiar. Habilitada exige texto y enlace vigente, equivalente a url de la preparación. Cancelar omite ambos. Sin envío. Al copiar una preparación caducada devolver 409 sin texto ni enlace, incluso con la misma clave. Si falla la comprobación indispensable, 503.
+E05_01;Incluida;Sí;Sí;No;No;No;No;La respuesta omite importes y sólo resume la integridad de la venta.
+E05_02;Incluida;Sí;Sí;No;No;No;No;R u O confirman una reserva activa por oferta publicada. El bloqueo es transaccional y no vence solo. No cobrar señas.
+E05_03;Incluida;Sí;No;No;No;No;No;Verificar identidad y estado de la reserva. Conservar visibilidad previa, incluso oculta.
+E05_04;Incluida;Sí;No;No;No;No;No;Sólo R. Fecha no futura y tipo compatible. Cierre directo respaldado sólo en publicada disponible. Consumir reserva en publicada u oculta sin desocultar. Sin cierres de borrador ni retirada. Importe privado opcional sólo para venta.
+E05_05;Incluida;Sí;Sí;No;No;No;No;Exponer el indicador de monto faltante. No mezclarlo con un precio público.
+E05_06;Incluida;Sí;No;No;No;No;No;Sólo para venta. Ordenar por número de corrección. Lista vacía indica monto pendiente.
+E05_07;Incluida;Sí;No;No;No;No;No;Agregar una versión con motivo. Confirmar visualmente el importe argentino convertido al formato del contrato.
+E05_08;Incluida;Sí;No;No;No;No;No;Desde una cerrada o retirada conservar inmueble y crear otra referencia, borrador y precio pendiente. No arrastrar reservas.
+E06_01;Postergada;No;No;No;No;No;No;CRM y avisos cerrados. Antes de cualquier contacto se exige D06 completa y B44 verificada.
+E06_02;Postergada;No;No;No;No;No;No;CRM y avisos cerrados. Antes de cualquier contacto se exige D06 completa y B44 verificada.
+E06_03;Postergada;No;No;No;No;No;No;CRM y avisos cerrados. Antes de cualquier contacto se exige D06 completa y B44 verificada.
+E06_04;Postergada;No;No;No;No;No;No;CRM y avisos cerrados. Antes de cualquier contacto se exige D06 completa y B44 verificada.
+E06_05;Postergada;No;No;No;No;No;No;CRM y avisos cerrados. Antes de cualquier contacto se exige D06 completa y B44 verificada.
+E06_06;Postergada;No;No;No;No;No;No;CRM y avisos cerrados. Antes de cualquier contacto se exige D06 completa y B44 verificada.
+E06_07;Postergada;No;No;No;No;No;No;CRM y avisos cerrados. Antes de cualquier contacto se exige D06 completa y B44 verificada.
+E06_08;Postergada;No;No;No;No;No;No;CRM y avisos cerrados. Antes de cualquier contacto se exige D06 completa y B44 verificada.
+E06_09;Postergada;No;No;No;No;No;No;CRM y avisos cerrados. Antes de cualquier contacto se exige D06 completa y B44 verificada.
+E06_10;Postergada;No;No;No;No;No;No;CRM y avisos cerrados. Antes de cualquier contacto se exige D06 completa y B44 verificada.
+E06_11;Postergada;No;No;No;No;No;No;CRM y avisos cerrados. Antes de cualquier contacto se exige D06 completa y B44 verificada.
+E06_12;Postergada;No;No;No;No;No;No;CRM y avisos cerrados. Antes de cualquier contacto se exige D06 completa y B44 verificada.
+E07_01;Acotada;Sí;Sí;Sí;No;No;No;JPEG o PNG válido. El mismo intento conserva la revisión. Repetir la clave con otra revisión da 409. Falta de cabecera da 400. Sin pertenencia o permiso, no registrar efectos. La revisión de destino en foto_revision no redefine el origen de archivo.
+E07_02;Incluida;Sí;Sí;Sí;No;No;No;Consultar disponibles y pendientes de procesamiento.
+E07_03;Incluida;Sí;Sí;Sí;No;No;No;No exponer las claves de almacenamiento.
+E07_04;Acotada;Sí;Sí;Sí;No;No;No;Sólo contenido privado de fotografía JPEG o PNG dentro de la agencia. Sin contenido revocado ni video.
+E07_05;Acotada;Sí;No;No;No;No;No;Sólo R con evidencia. Autorizar desde Listo. Revocar desde Pendiente, Listo o Autorizado. Revocado es terminal y afecta todas las revisiones vinculadas. Un intento tardío nunca habilita la imagen.
+E07_06;Opcional;No;No;No;No;No;No;Video opcional sin D09. Sólo fotografías.
+E07_07;Opcional;No;No;No;No;No;No;Video opcional sin D09. Sólo fotografías.
+E07_08;Opcional;No;No;No;No;No;No;Video opcional sin D09. Sólo fotografías.
+E08_01;Postergada;No;No;No;No;No;No;Panel comercial diferido. Se registran los hechos de negocio.
+E08_02;Postergada;No;No;No;No;No;No;Panel comercial diferido. Se registran los hechos de negocio.
+E08_03;Postergada;No;No;No;No;No;No;Panel comercial diferido. Se registran los hechos de negocio.
+E08_04;Postergada;No;No;No;No;No;No;Panel comercial diferido. Se registran los hechos de negocio.
+E09_01;Postergada;No;No;No;No;No;No;Sin conexión a portales ni importación de personas. Conciliación manual fuera del producto.
+E09_02;Postergada;No;No;No;No;No;No;Sin conexión a portales ni importación de personas. Conciliación manual fuera del producto.
+E09_03;Postergada;No;No;No;No;No;No;Sin conexión a portales ni importación de personas. Conciliación manual fuera del producto.
+E09_04;Postergada;No;No;No;No;No;No;Sin conexión a portales ni importación de personas. Conciliación manual fuera del producto.
+E09_05;Postergada;No;No;No;No;No;No;Sin conexión a portales ni importación de personas. Conciliación manual fuera del producto.
+E09_06;Postergada;No;No;No;No;No;No;Sin conexión a portales ni importación de personas. Conciliación manual fuera del producto.
+E09_07;Postergada;No;No;No;No;No;No;Sin conexión a portales ni importación de personas. Conciliación manual fuera del producto.
+E09_08;Postergada;No;No;No;No;No;No;Sin conexión a portales ni importación de personas. Conciliación manual fuera del producto.
+E09_09;Postergada;No;No;No;No;No;No;Sin conexión a portales ni importación de personas. Conciliación manual fuera del producto.
+E09_10;Postergada;No;No;No;No;No;No;Sin conexión a portales ni importación de personas. Conciliación manual fuera del producto.
+E09_11;Postergada;No;No;No;No;No;No;Sin conexión a portales ni importación de personas. Conciliación manual fuera del producto.
+ET_01;Incluida;Sí;Sí;Sí;No;No;Sí;Sólo autor autenticado y autorizado para el recurso original. Ausencia no prueba que falló la operación. Reintentar con la misma clave.

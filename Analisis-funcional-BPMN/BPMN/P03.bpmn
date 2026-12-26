@@ -1,0 +1,153 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:bioc="http://bpmn.io/schema/bpmn/biocolor/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="P03_Definitions" targetNamespace="urn:coevo:inmobiliarias:procesos:21a9866" exporter="Coevo | Análisis funcional" exporterVersion="1">
+  <bpmn:collaboration id="P03_Collaboration">
+    <bpmn:participant id="P03_Pool" name="Preparación del alta" processRef="P03_Process"/>
+  </bpmn:collaboration>
+  <bpmn:process id="P03_Process" name="P03 · Preparar la ficha de un inmueble" isExecutable="false">
+    <bpmn:documentation>Alta a partir de texto o carga manual · Panel conectado
+Continuar sin texto también permite llegar al formulario. La lectura del texto propone valores que el operador puede corregir antes de guardar.
+El final representa un formulario abierto. Completar la ubicación corresponde a P04 y la confirmación de la ficha, a P05.
+Fuentes de la versión 21a9866 · components/EditListing.tsx 27-45 · components/EditListing.tsx 81-93 · lib/draft.ts 39-69 · supabase/migrations/0003_listings.sql 17-37 · ESTADO.md 18</bpmn:documentation>
+    <bpmn:laneSet id="P03_LaneSet">
+      <bpmn:lane id="P03_Lane0" name="Operador">
+        <bpmn:flowNodeRef>P03_ini</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P03_agr</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P03_txt</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P03_pega</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P03_join</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P03_rev</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>P03_fin</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="P03_Lane1" name="Aplicación">
+        <bpmn:flowNodeRef>P03_parse</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="P03_ini" name="Nueva ficha">
+      <bpmn:outgoing>P03_F0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="P03_agr" name="Abrir Agregar">
+      <bpmn:incoming>P03_F0</bpmn:incoming>
+      <bpmn:outgoing>P03_F1</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="P03_txt" name="¿Hay texto?" gatewayDirection="Diverging">
+      <bpmn:incoming>P03_F1</bpmn:incoming>
+      <bpmn:outgoing>P03_F2</bpmn:outgoing>
+      <bpmn:outgoing>P03_F6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="P03_pega" name="Pegar descripción">
+      <bpmn:incoming>P03_F2</bpmn:incoming>
+      <bpmn:outgoing>P03_F3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="P03_parse" name="Interpretar texto y señalar faltantes">
+      <bpmn:incoming>P03_F3</bpmn:incoming>
+      <bpmn:outgoing>P03_F7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="P03_join" gatewayDirection="Converging">
+      <bpmn:incoming>P03_F6</bpmn:incoming>
+      <bpmn:incoming>P03_F7</bpmn:incoming>
+      <bpmn:outgoing>P03_F4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="P03_rev" name="Revisar tipo, operación y datos">
+      <bpmn:incoming>P03_F4</bpmn:incoming>
+      <bpmn:outgoing>P03_F5</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="P03_fin" name="Ficha en edición">
+      <bpmn:incoming>P03_F5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="P03_F0" sourceRef="P03_ini" targetRef="P03_agr"/>
+    <bpmn:sequenceFlow id="P03_F1" sourceRef="P03_agr" targetRef="P03_txt"/>
+    <bpmn:sequenceFlow id="P03_F2" sourceRef="P03_txt" targetRef="P03_pega" name="Sí"/>
+    <bpmn:sequenceFlow id="P03_F3" sourceRef="P03_pega" targetRef="P03_parse"/>
+    <bpmn:sequenceFlow id="P03_F4" sourceRef="P03_join" targetRef="P03_rev"/>
+    <bpmn:sequenceFlow id="P03_F5" sourceRef="P03_rev" targetRef="P03_fin"/>
+    <bpmn:sequenceFlow id="P03_F6" sourceRef="P03_txt" targetRef="P03_join" name="No"/>
+    <bpmn:sequenceFlow id="P03_F7" sourceRef="P03_parse" targetRef="P03_join"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="P03_Diagram" name="P03 · Preparar la ficha de un inmueble">
+    <bpmndi:BPMNPlane id="P03_Plane" bpmnElement="P03_Collaboration">
+      <bpmndi:BPMNShape id="P03_Pool_di" bpmnElement="P03_Pool" isHorizontal="true" bioc:stroke="#23474A" bioc:fill="#FFFFFF">
+        <dc:Bounds x="20" y="36" width="1139" height="316"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P03_Lane0_di" bpmnElement="P03_Lane0" isHorizontal="true" bioc:stroke="#547374" bioc:fill="#F4FAF9">
+        <dc:Bounds x="50" y="36" width="1109" height="158"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P03_Lane1_di" bpmnElement="P03_Lane1" isHorizontal="true" bioc:stroke="#547374" bioc:fill="#FFFFFF">
+        <dc:Bounds x="50" y="194" width="1109" height="158"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P03_ini_di" bpmnElement="P03_ini" bioc:stroke="#006153" bioc:fill="#DCF6ED">
+        <dc:Bounds x="144.0" y="97.0" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="117.0" y="141.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P03_agr_di" bpmnElement="P03_agr" bioc:stroke="#096657" bioc:fill="#E6F6EE">
+        <dc:Bounds x="255.0" y="76.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P03_txt_di" bpmnElement="P03_txt" isMarkerVisible="true" bioc:stroke="#885313" bioc:fill="#FFF2D9">
+        <dc:Bounds x="439.0" y="90.0" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="419.0" y="148.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P03_pega_di" bpmnElement="P03_pega" bioc:stroke="#096657" bioc:fill="#E6F6EE">
+        <dc:Bounds x="557.0" y="76.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P03_parse_di" bpmnElement="P03_parse" bioc:stroke="#285671" bioc:fill="#EBF4FC">
+        <dc:Bounds x="557.0" y="234.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P03_join_di" bpmnElement="P03_join" isMarkerVisible="true" bioc:stroke="#885313" bioc:fill="#FFF2D9">
+        <dc:Bounds x="741.0" y="90.0" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P03_rev_di" bpmnElement="P03_rev" bioc:stroke="#096657" bioc:fill="#E6F6EE">
+        <dc:Bounds x="859.0" y="76.0" width="116" height="78"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P03_fin_di" bpmnElement="P03_fin" bioc:stroke="#203E49" bioc:fill="#EDF2F5">
+        <dc:Bounds x="1050.0" y="97.0" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1023.0" y="141.0" width="90" height="26"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="P03_F0_di" bpmnElement="P03_F0" bioc:stroke="#385356">
+        <di:waypoint x="180" y="115"/>
+        <di:waypoint x="255" y="115"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P03_F1_di" bpmnElement="P03_F1" bioc:stroke="#385356">
+        <di:waypoint x="371" y="115"/>
+        <di:waypoint x="439" y="115"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P03_F2_di" bpmnElement="P03_F2" bioc:stroke="#385356">
+        <di:waypoint x="489" y="115"/>
+        <di:waypoint x="557" y="115"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="513.0" y="94.0" width="20" height="16"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P03_F3_di" bpmnElement="P03_F3" bioc:stroke="#385356">
+        <di:waypoint x="615" y="154"/>
+        <di:waypoint x="615" y="234"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P03_F4_di" bpmnElement="P03_F4" bioc:stroke="#385356">
+        <di:waypoint x="791" y="115"/>
+        <di:waypoint x="859" y="115"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P03_F5_di" bpmnElement="P03_F5" bioc:stroke="#385356">
+        <di:waypoint x="975" y="115"/>
+        <di:waypoint x="1050" y="115"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P03_F6_di" bpmnElement="P03_F6" bioc:stroke="#385356">
+        <di:waypoint x="464" y="90"/>
+        <di:waypoint x="464" y="45"/>
+        <di:waypoint x="766" y="45"/>
+        <di:waypoint x="766" y="90"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="480.0" y="68.0" width="20" height="16"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="P03_F7_di" bpmnElement="P03_F7" bioc:stroke="#385356">
+        <di:waypoint x="673" y="273"/>
+        <di:waypoint x="766" y="273"/>
+        <di:waypoint x="766" y="140"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

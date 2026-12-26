@@ -1,0 +1,207 @@
+{
+  "alcance": "Validación local de esquemas. No se hicieron peticiones al sistema.",
+  "pruebas": [
+    {
+      "id": "T01",
+      "esquema": "VistaPrevia",
+      "entrada": {
+        "revision_id": "39c8b514-316d-40ed-a7b5-49bd6da557c1",
+        "version_oferta": 1,
+        "faltantes": [
+          "vigencia"
+        ],
+        "ficha": {
+          "referencia": "campo-50",
+          "agencia": "Agencia de ensayo",
+          "contacto": "Canal de ensayo",
+          "url": "https://example.invalid/ensayo/campo-50",
+          "operacion": "venta",
+          "tipo": "campo",
+          "titulo": "Campo de 50 ha",
+          "zona": "Zona de prueba",
+          "precio": {
+            "modo": "informado",
+            "importe": "2000.00",
+            "moneda": "USD",
+            "base": "ha"
+          },
+          "total": "100000.00",
+          "ofrecida_m2": "500000.0000",
+          "imagenes": [],
+          "estado": "disponible",
+          "ubicacion": {
+            "precision": "zona",
+            "punto": {
+              "type": "Point",
+              "coordinates": [
+                -60.2,
+                -35.5
+              ]
+            }
+          }
+        }
+      },
+      "admitido": true
+    },
+    {
+      "id": "T02",
+      "esquema": "Ficha",
+      "entrada": {
+        "referencia": "casa",
+        "agencia": "Agencia de ensayo",
+        "contacto": "Canal de ensayo",
+        "url": "https://example.invalid/ensayo/campo-50",
+        "operacion": "venta",
+        "tipo": "casa",
+        "titulo": "Casa",
+        "zona": "Zona de prueba",
+        "precio": {
+          "modo": "informado",
+          "importe": "2000.00",
+          "moneda": "USD",
+          "base": "total"
+        },
+        "imagenes": [],
+        "estado": "disponible",
+        "ubicacion": {
+          "precision": "zona",
+          "punto": {
+            "type": "Point",
+            "coordinates": [
+              -60.2,
+              -35.5
+            ]
+          }
+        },
+        "terreno_m2": "450.0000"
+      },
+      "admitido": true
+    },
+    {
+      "id": "T03",
+      "esquema": "Preparacion",
+      "entrada": {
+        "id": "39c8b514-316d-40ed-a7b5-49bd6da557c1",
+        "version": 1,
+        "estado": "preparada",
+        "vence_en": "2027-03-17T11:00:00Z",
+        "version_oferta": 2
+      },
+      "admitido": true
+    },
+    {
+      "id": "T04",
+      "esquema": "Preparacion",
+      "entrada": {
+        "id": "39c8b514-316d-40ed-a7b5-49bd6da557c1",
+        "version": 1,
+        "estado": "habilitada",
+        "vence_en": "2027-03-17T11:00:00Z",
+        "version_oferta": 2
+      },
+      "admitido": true
+    },
+    {
+      "id": "T05",
+      "esquema": "Salida",
+      "entrada": {
+        "accion": "copiar",
+        "saludo": "Para PERSONA_DE_PRUEBA, teléfono 000000000"
+      },
+      "admitido": true
+    },
+    {
+      "id": "T06",
+      "esquema": "Salida",
+      "entrada": {
+        "accion": "cancelar",
+        "saludo": "Hola"
+      },
+      "admitido": true
+    },
+    {
+      "id": "T07",
+      "esquema": "Salida",
+      "entrada": {
+        "accion": "copiar",
+        "destinatario": "PRUEBA"
+      },
+      "admitido": false
+    },
+    {
+      "id": "T08",
+      "esquema": "Lugar",
+      "entrada": {
+        "precision": "zona",
+        "punto_privado": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        },
+        "punto_publico": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        },
+        "permitir_llegada": false,
+        "confirmar_entrada": false
+      },
+      "admitido": true
+    },
+    {
+      "id": "T09",
+      "esquema": "Lugar",
+      "entrada": {
+        "precision": "exacta",
+        "permitir_llegada": false,
+        "confirmar_entrada": false
+      },
+      "admitido": true
+    },
+    {
+      "id": "T10",
+      "esquema": "Importe",
+      "entrada": "150.015",
+      "admitido": false
+    },
+    {
+      "id": "T11",
+      "esquema": "Importe",
+      "entrada": "0.00",
+      "admitido": false
+    },
+    {
+      "id": "T12",
+      "esquema": "Importe",
+      "entrada": "150.02",
+      "admitido": true
+    },
+    {
+      "id": "T13",
+      "esquema": "Preparacion",
+      "entrada": {
+        "id": "39c8b514-316d-40ed-a7b5-49bd6da557c1",
+        "version": 1,
+        "estado": "cancelada",
+        "vence_en": "2027-03-17T11:00:00Z",
+        "version_oferta": 2,
+        "texto": "Texto"
+      },
+      "admitido": false
+    },
+    {
+      "id": "T14",
+      "esquema": "Habilitacion",
+      "entrada": {
+        "preparacion_id": "39c8b514-316d-40ed-a7b5-49bd6da557c1",
+        "version": 1,
+        "estado": "habilitada"
+      },
+      "admitido": false
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "contentType": "application/vnd.gorules.decision",
+  "nodes": [
+    {
+      "id": "entrada",
+      "name": "entrada",
+      "type": "inputNode",
+      "position": {
+        "x": 0,
+        "y": 60
+      }
+    },
+    {
+      "id": "RN08",
+      "name": "RN08",
+      "type": "decisionTableNode",
+      "position": {
+        "x": 330,
+        "y": 60
+      },
+      "content": {
+        "hitPolicy": "first",
+        "inputs": [
+          {
+            "id": "tipo",
+            "field": "tipo",
+            "name": "tipo"
+          },
+          {
+            "id": "medidaApta",
+            "field": "medidaApta",
+            "name": "medidaApta"
+          },
+          {
+            "id": "fraccionConfirmada",
+            "field": "fraccionConfirmada",
+            "name": "fraccionConfirmada"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "decision",
+            "field": "decision",
+            "name": "decision"
+          },
+          {
+            "id": "faltantes",
+            "field": "faltantes",
+            "name": "faltantes"
+          }
+        ],
+        "rules": [
+          {
+            "_id": "s2_1",
+            "tipo": "'campo'",
+            "medidaApta": "true",
+            "fraccionConfirmada": "false",
+            "decision": "'CONFORME'",
+            "faltantes": "[]"
+          },
+          {
+            "_id": "s2_2",
+            "tipo": "'campo'",
+            "medidaApta": "false",
+            "fraccionConfirmada": "false",
+            "decision": "'COMPLETAR'",
+            "faltantes": "['ofrecida_m2']"
+          },
+          {
+            "_id": "s2_3",
+            "tipo": "'casa'",
+            "medidaApta": "true",
+            "fraccionConfirmada": "false",
+            "decision": "'CONFORME'",
+            "faltantes": "[]"
+          },
+          {
+            "_id": "s2_4",
+            "tipo": "'casa'",
+            "medidaApta": "false",
+            "fraccionConfirmada": "false",
+            "decision": "'COMPLETAR'",
+            "faltantes": "['cubierta_m2']"
+          },
+          {
+            "_id": "s2_5",
+            "tipo": "'lote'",
+            "medidaApta": "true",
+            "fraccionConfirmada": "true",
+            "decision": "'CONFORME'",
+            "faltantes": "[]"
+          },
+          {
+            "_id": "s2_6",
+            "tipo": "'lote'",
+            "medidaApta": "true",
+            "fraccionConfirmada": "false",
+            "decision": "'COMPLETAR'",
+            "faltantes": "['fraccion_confirmada']"
+          },
+          {
+            "_id": "s2_7",
+            "tipo": "'lote'",
+            "medidaApta": "false",
+            "fraccionConfirmada": "true",
+            "decision": "'COMPLETAR'",
+            "faltantes": "['ofrecida_m2']"
+          },
+          {
+            "_id": "s2_8",
+            "tipo": "'lote'",
+            "medidaApta": "false",
+            "fraccionConfirmada": "false",
+            "decision": "'COMPLETAR'",
+            "faltantes": "['fraccion_confirmada', 'ofrecida_m2']"
+          }
+        ]
+      }
+    },
+    {
+      "id": "salida",
+      "name": "salida",
+      "type": "outputNode",
+      "position": {
+        "x": 660,
+        "y": 60
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "sourceId": "entrada",
+      "targetId": "RN08",
+      "type": "edge"
+    },
+    {
+      "id": "e1",
+      "sourceId": "RN08",
+      "targetId": "salida",
+      "type": "edge"
+    }
+  ]
+}

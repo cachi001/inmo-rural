@@ -1,0 +1,7 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Pendiente : registrar
+    Pendiente --> Autorizado : acreditar
+    Pendiente --> Baja : retirar
+    Autorizado --> Baja : retirar
+    Baja --> Autorizado : renovar

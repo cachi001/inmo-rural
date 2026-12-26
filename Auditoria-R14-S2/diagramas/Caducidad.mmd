@@ -1,0 +1,8 @@
+flowchart TD
+    P["Preparada"] -->|copiar y revalidar| H["Habilitada"]
+    P -->|cancelar| C["Cancelada"]
+    P -->|cambio o vencimiento| V["Caducada"]
+    H -.->|N03 · falta definir| V
+    H -->|vigente según E04_05| T["Texto y URL"]
+    V --> S["Sin texto ni URL"]
+    C --> S

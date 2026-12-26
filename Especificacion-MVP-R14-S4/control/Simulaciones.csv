@@ -1,0 +1,110 @@
+﻿ID;Ensayo sintético;Horas;Total USD;Capacidad;Control C15;Pares;Errores adicionales;Control C24
+X01;Libro entregado;1514;46608,99;Dentro;Pendiente;0;Pendiente;Faltan pares
+X02;Sin intentos;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Faltan pares
+X03;Base completa sintética;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+X04;B94 bloqueado;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X05;Lote observado cruzado;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X06;Firma ausente;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X07;Referencias D17 iguales;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X08;RN08 discrepante;1514;46608,99;Dentro;Detener;12;0;Detener
+X09;B59 con otra acta;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X10;V8 con registros V7;1514;46608,99;Dentro;Pendiente;0;Pendiente;Corregir datos
+X11;Registro de caso duplicado;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+X12;Duración cero;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+X13;Sin segundo método;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+X14;Nueve jornadas informadas;1514;46608,99;Dentro;Revisar acta;12;0;Falta evidencia
+X15;Diez días y medio;1514;46608,99;Dentro;Revisar acta;12;0;Falta evidencia
+X16;Sin fecha de intento;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+X17;Sin inicio;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+X18;Duración incorrecta;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+X19;Fin anterior a inicio;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+X20;Incidente crítico;1514;46608,99;Dentro;Detener;0;Pendiente;Detener
+X21;Fecha diaria duplicada;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+X22;Caso sin evidencia;1514;46608,99;Dentro;Revisar acta;11;Pendiente;Faltan pares
+X23;Sin horas;Revisar;Revisar;Revisar;Pendiente;12;0;Falta evidencia
+X24;Sprint R99;Revisar;Revisar;Revisar;Pendiente;12;0;Falta evidencia
+X25;Sin tarifa;Revisar;Revisar;Dentro;Pendiente;12;0;Falta evidencia
+X26;Prueba fallida;1514;46608,99;Dentro;Detener;12;0;Detener
+X27;Sin cierre diario;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+X28;Acta D12 sin lote A;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X29;Candidata diferente en el acta;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X30;Misma referencia entre casos;1514;46608,99;Dentro;Revisar acta;10;Pendiente;Faltan pares
+X31;D17 con espacio final;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X32;D17 titular sin acta;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X33;Resultado incompatible con Z01;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X34;B63 pendiente;1514;46608,99;Dentro;Revisar acta;12;0;Falta evidencia
+X35;Falta un dato de esfuerzo;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+X36;Minutos negativos;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+X37;Orden de ronda inválido;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+X38;Evidencia vacía;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+X39;Rechazo comercial;1514;46608,99;Dentro;Revisar acta;12;0;Revisar
+X40;Reintento tras error;1514;46608,99;Dentro;Revisar acta;12;1;Revisar
+X41;V8 con pruebas y críticos V8 pero actas previas;1514;46608,99;Dentro;Pendiente;0;Pendiente;Corregir datos
+X42;Sólo cambia lote asignado;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X43;A2 en asignación y 9 resultados con actas A1;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X44;Dos referencias de par con espacio final;1514;46608,99;Dentro;Revisar acta;11;Pendiente;Faltan pares
+X45;Actas y candidata con firmas duplicadas;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X46;Identificador de prueba repetido;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X47;Control D17 sustituido;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X48;Decisión repetida;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X49;Sin inicio ante bloqueo explícito;1514;46608,99;Dentro;Detener;12;0;Detener
+X50;Falta D12 con lote A2;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X51;A2 renovado sólo en D12;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X52;A2 renovado en D12 y B59 sin firmas;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X53;Faltan lotes aceptados en D17;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X54;D17 con espacios en ambas hojas;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+X55;Sólo nueve fechas respaldadas con C16 en diez;1514;46608,99;Dentro;Revisar acta;12;0;Falta evidencia
+X56;Repetición sin motivo;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+X57;Sustitución documentada de ambos métodos;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+X58;Base restituida;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+Y01;Control favorable de referencia;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+Y02;Misma referencia D17 con mayúsculas distintas en las dos hojas;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y03;D17 separada por espacio no separable en ambas hojas;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y04;Mantener lotes y retirar acta B59;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y05;Cambiar B1 a B2 en declaración y sus nueve filas con actas B1;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y06;Resultado Z01 incompatible, L7 sigue Conforme;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y07;Misma referencia de ambas firmas con tabulación final;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y08;Misma referencia de ambas firmas con salto de línea final;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y09;Cambiar asignación y resultados sólo en mayúsculas a1 con A1 en actas;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+Y10;Lote A2 transcrito en las cinco actas conservando folios A1;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+Y11;V8 en todas las planillas salvo versión de las actas, igual lote y referencias;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y12;Sin acuerdo D10;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y13;B60b sin aceptar;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y14;Intento en día distinto de su par;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+Y15;Métodos del primer par solapados;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+Y16;El caso C02 se cronometra a la vez que C01;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+Y17;Ronda 2 anterior a la primera en el mismo caso;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+Y18;Sustitución con motivo genérico sin equivalencia;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+Y19;Diez fechas con una jornada sin constancia;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+Y20;Jornada marcada como no hábil por el responsable;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+Y21;Datos correctos salvo fecha de sábado ya acreditada;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+Y22;Firma sin referencia, sólo tabulación;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y23;Falla declarada sobre una prueba de aceptación;1514;46608,99;Dentro;Detener;12;0;Detener
+Y24;Muestra con minutos 0 para ambos equipos y 70 segundos en el intento;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+Y25;Falta segunda firma de D17 en la copia de actas;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y26;Incidente crítico en un reintento;1514;46608,99;Dentro;Detener;0;Pendiente;Detener
+Y27;Reintento con error y esfuerzo acumulados;1514;46608,99;Dentro;Revisar acta;12;1;Revisar
+Y28;Referencia del par C02 con tabulación final respecto de C01;1514;46608,99;Dentro;Revisar acta;11;Pendiente;Faltan pares
+Y29;B61 sin evidencia de verificación;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y30;D17 sin aprobación global;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y31;Control restituido sin cambios;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+Y32;Sustitución a las 05:33 antes de la ronda 1 de las 08:20;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+Y33;Repetición anterior a la ronda 1 con un error en cada método;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+Y34;Evidencia de intento con tabulación;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+Y35;Segunda ronda previa en otro día;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+Y36;Segundo motivo distinto del primero;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+Y37;Método informado como correcto con dos errores de Coevo;1514;46608,99;Dentro;Revisar acta;12;2;Revisar
+Y38;Mismo resultado correcto con dos errores por método;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+Y39;Falla de planilla sin errores ni repetición;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+Y40;Segunda ronda sólo de Coevo;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+Y41;D17 titular con referencia igual al acta D12 A;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y42;Falta aceptación B94;1514;46608,99;Dentro;Pendiente;12;0;Falta evidencia
+Y43;D12 A y B con igual lote declarado y aceptado;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+Y44;Diferencia en código con rótulo Diferencia;1514;46608,99;Dentro;Detener;12;0;Detener
+Y45;Ronda 2 válida con primera anterior y misma fecha;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+Y46;Restitución de control;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+Y47;Inicio justo al finalizar el método anterior;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+Y48;Solape de un segundo entre rondas tras otros once casos;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+Y49;Ronda 3 anterior a la 2;1514;46608,99;Dentro;Revisar acta;0;Pendiente;Corregir datos
+Y50;Tercera ronda posterior a la segunda;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero
+Y51;Control limpio tras pruebas de frontera;1514;46608,99;Dentro;Revisar acta;12;0;Evaluar con Romero

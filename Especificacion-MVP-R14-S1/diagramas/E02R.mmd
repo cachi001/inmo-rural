@@ -1,0 +1,8 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Borrador : crear o copiar
+    Borrador --> Borrador : editar
+    Borrador --> En_revision : enviar
+    En_revision --> Rechazada : rechazar
+    En_revision --> Aprobada : aprobar
+    Aprobada --> Sustituida : aprobar sucesora

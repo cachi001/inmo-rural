@@ -1,0 +1,28 @@
+﻿Fuente;SHA-256 comprobado;Archivo;Nota del origen;Observación
+Revision-R3/Infraestructura/Arquitectura-R3.md;aac47bf26e3b9ba74b065e69d93d5f332973d99f575d47274f67cfee947235c3;Coincide;Referencia. Aplicar sólo lo incorporado en S4.;F09 · remite a S4
+Revision-R3/Especificacion-funcional/Infraestructura.md;476c2b098e958d786ec13a0009345b45ca34007ebba565df33521506bfd3531d;Coincide;Referencia. Aplicar sólo lo incorporado en S4.;F09 · remite a S4
+Revision-R3/ZEN/Politicas.md;5ba7c46e7be68203f1916cde40882819ccb99b783bab0be5504edd7728989725;Coincide;Referencia. Aplicar sólo lo incorporado en S4.;F09 · remite a S4
+Revision-R3/ZEN/laboratorio/RN08.json;a0c1c084eb79343381443a3e6a8232a21c9266b76cd58b2b172e11ae8fa2455b;Coincide;Referencia. Aplicar sólo lo incorporado en S4.;F09 · remite a S4
+Validacion-Romero-R14/Impactos-162.csv;312961ee50941c589ddfe40e62e63537263f6ca03173c6e07cf545909458e216;Coincide;Referencia. Aplicar sólo lo incorporado en S4.;F09 · remite a S4
+Coevo-Piloto-R14-S1.zip;5f693b0719da5ab5d0254d8480e6d29b7355802319d1789e95c025b33b838a67;Coincide;Referencia. Aplicar sólo lo incorporado en S4.;F09 · remite a S4
+Auditoria-R14-S1/Hallazgos.csv;3ef5091c4dc4bc1f936cfc2b9a0094e9ec08c8572a148697decda37327ccc4d0;Coincide;Referencia. Aplicar sólo lo incorporado en S4.;F09 · remite a S4
+Auditoria-R14-S1/Evidencia-por-hallazgo.csv;175355a4a7652c2de9988c09576d8216bd9f3437f52ac679ec3f6f26037b9370;Coincide;Referencia. Aplicar sólo lo incorporado en S4.;F09 · remite a S4
+Coevo-Piloto-R14-S2.zip;f0483913bce378cbc6ec364d1faf9a97258e4b5a45256a1236259fefff9b462a;Coincide;Antecedente R14-S2. Usar la proyección S4 para implementar.;F09 · remite a S4
+Auditoria-R14-S2/Revision-20.csv;3eb06a79e1cd6aa099954edc8b4616e7edd737fe80f5db2682467bc1e7228a88;Coincide;Antecedente R14-S2. Usar la proyección S4 para implementar.;F09 · remite a S4
+Auditoria-R14-S2/Hallazgos-11.csv;aa0dcf5eae986c49f156fad90654d019af3677529db3a08042c157ceccf68fb1;Coincide;Antecedente R14-S2. Usar la proyección S4 para implementar.;F09 · remite a S4
+Auditoria-R14-S2/evidencia/Libro-50.csv;018f7b2ac8631135f3e8d01fb2d8caeaa3bdfada632df7e6bea7490a7a7d54dc;Coincide;Antecedente R14-S2. Usar la proyección S4 para implementar.;F09 · remite a S4
+Especificacion-MVP-R14-S2/control/Inventario-S2.csv;0b48ccd6a80e3d26627b224a3cbb83b9ef49efa8d0622efdf6fbd618b749f868;Coincide;Antecedente R14-S2. Usar la proyección S4 para implementar.;F09 · remite a S4
+Especificacion-MVP-R14-S3/control/Inventario-S3.csv;dee15667add8571ecfebc377249333d39722fd5f40814e3ca98c38c5e609b64b;Coincide;Antecedente de comprobación. Para implementar usar el perfil vigente R14-S4.;F09 · remite a S4
+Auditoria-R14-S3/Informe.md;80c88b74a50df5a4620ffc82ef4c8304477002ab259de772d26507dd96e1b8a2;Coincide;Antecedente de comprobación. Para implementar usar el perfil vigente R14-S4.;F09 · remite a S4
+Auditoria-R14-S3/Cierre-12.csv;67ce4edaa3b5bb5b4cb99bd8f8d5d32316e3a150f7a399823dcf6335a2bf6533;Coincide;Antecedente de comprobación. Para implementar usar el perfil vigente R14-S4.;F09 · remite a S4
+Auditoria-R14-S3/Hallazgos-9.csv;3f31ec24053c0c2306c63ae126c1cf18277e41eed3f7e1a7d6d12182eed6d119;Coincide;Antecedente de comprobación. Para implementar usar el perfil vigente R14-S4.;F09 · remite a S4
+Auditoria-R14-S3/evidencia/Libro-104.csv;ed35771c65c036a6aeaf436add626f5627b91aa2f4d9c2b4f9d1b30f51a94799;Coincide;Antecedente de comprobación. Para implementar usar el perfil vigente R14-S4.;F09 · remite a S4
+Especificacion-MVP-R14-S4/control/Inventario-S4.csv;03d8610eb5996c9df5d55d5bc7e657b64f35b94c33d3f1f5159adeea539db554;Coincide;Base de R14-S5. La auditoría registra observaciones anteriores al ajuste.;Base S5
+Especificacion-MVP-R14-S4/control/Entradas-simulaciones.json;3c49fae4a8276c402e584ca432e6355770274c0410bff0eeffc78c2892ade9c4;Coincide;Base de R14-S5. La auditoría registra observaciones anteriores al ajuste.;Base S5
+Especificacion-MVP-R14-S4/api/openapi.json;240a3f005a3b249de2dfeec1a3b6c3e59c1b1050fdea72f44b8bf31fe71879e2;Coincide;Base de R14-S5. La auditoría registra observaciones anteriores al ajuste.;Base S5
+Auditoria-R14-S4/Informe.md;2b2b3b85e13b0868ee6bf2fcc1c4ad16c8b3a3ca85b8b7077109ef65a7feab37;Coincide;Base de R14-S5. La auditoría registra observaciones anteriores al ajuste.;Base S5
+Auditoria-R14-S4/Hallazgos-10.csv;786702bcf5e95fc93a7682a2962e5a025a1f55f81a287d27830ae245003a20f2;Coincide;Base de R14-S5. La auditoría registra observaciones anteriores al ajuste.;Base S5
+Auditoria-R14-S4/Cierre-10.csv;df3d7ef7c46e115e9b80f3d9f6917c1b4c8afa2ef8f4766de923c357dc098542;Coincide;Base de R14-S5. La auditoría registra observaciones anteriores al ajuste.;Base S5
+Auditoria-R14-S4/evidencia/Libro-153.csv;662e6c4e5c15a08d59982b769d9494a102bc7fee83a3cef4c41304512d0c9169;Coincide;Base de R14-S5. La auditoría registra observaciones anteriores al ajuste.;Base S5
+Auditoria-R14-S4/evidencia/Entradas-W01-W44.json;5f40f2360294006b7f72c040036ca551a54fa4e10c005604fa0bc3533933a74e;Coincide;Base de R14-S5. La auditoría registra observaciones anteriores al ajuste.;Base S5
+Auditoria-R14-S4/evidencia/Contratos-Z01-Z18.json;2f15080d5e2077521a3d5b06fc54cf67e80698f72bcc90fa44ea025bf176b629;Coincide;Base de R14-S5. La auditoría registra observaciones anteriores al ajuste.;Base S5

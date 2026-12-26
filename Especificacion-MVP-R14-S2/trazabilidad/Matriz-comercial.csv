@@ -1,0 +1,8 @@
+﻿Visibilidad;Disponibilidad;Reservar;Cierre directo;Con reserva;Retirar por R
+Borrador;Disponible;No;No;No;Descartar por R
+Publicada;Disponible;R u O;R con respaldo;No;Sí
+Publicada;Reservada;No;No;R libera o consume al cerrar;Resolver antes
+Oculta;Disponible;No;No;No;Sí
+Oculta;Reservada;No;No;R libera o consume sin desocultar;Resolver antes
+Publicada u oculta;Vendida o alquilada;No;No;No;Sí, sin borrar cierre
+Retirada;Sin reserva activa;No;No;No;Terminal

@@ -1,0 +1,210 @@
+﻿Módulo;Tabla;Campo;Tipo PostgreSQL;Admite nulo;Clave;Destino;Descripción
+E01;agencia;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E01;agencia;version;bigint;No;;;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E01;agencia;slug;text;No;;;Segmento web estable, único y normalizado.
+E01;agencia;nombre;text;No;;;Marca visible.
+E01;agencia;contacto;text;No;;;Canal institucional de prueba de la agencia. No representa un comprador.
+E01;agencia;estado;text;No;;;activa o suspendida.
+E01;agencia;motivo_estado;text;Sí;;;Justificación interna del último cambio.
+E01;agencia;zona_horaria;text;No;;;Zona IANA para informes.
+E01;agencia;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E01;persona;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E01;persona;emisor;text;No;;;Emisor verificado de Clerk.
+E01;persona;sujeto;text;No;;;Identificador textual de Clerk.
+E01;persona;nombre;text;No;;;Nombre interno.
+E01;persona;legado_id;uuid;Sí;;;Referencia anterior para conciliar migración.
+E01;persona;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E01;invitacion;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E01;invitacion;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E01;invitacion;version;bigint;No;;;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E01;invitacion;destino;text;No;;;Correo restringido para la invitación.
+E01;invitacion;referencia_prueba;text;No;;;Referencia privada del comprobante de un uso.
+E01;invitacion;perfil;text;No;;;responsable, operador o soporte.
+E01;invitacion;vence_en;timestamptz;No;;;Fin de la vigencia.
+E01;invitacion;estado;text;No;;;pendiente, aceptada, vencida o cancelada.
+E01;invitacion;motivo_cancelacion;text;Sí;;;Causa de anulación.
+E01;invitacion;aceptada_por;uuid;Sí;FK;persona;Identidad que aceptó.
+E01;invitacion;emitida_por;uuid;No;FK;persona;Actor de alta.
+E01;invitacion;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E01;membresia;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E01;membresia;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E01;membresia;version;bigint;No;;;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E01;membresia;persona_id;uuid;No;FK;persona;Identidad verificada.
+E01;membresia;perfil;text;No;;;responsable, operador o soporte.
+E01;membresia;estado;text;No;;;pendiente, activa, suspendida o revocada.
+E01;membresia;invitacion_id;uuid;Sí;FK;invitacion;Origen aceptado. Nulo sólo en alta inicial autorizada.
+E01;membresia;cambio_en;timestamptz;No;;;Última modificación.
+E01;membresia;cambio_por;uuid;No;FK;persona;Autor de la decisión.
+E01;membresia;motivo;text;Sí;;;Justificación interna del cambio.
+E01;membresia;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E02;inmueble;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E02;inmueble;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E02;inmueble;tipo;text;No;;;campo, lote, loteo, casa, departamento o local.
+E02;inmueble;codigo;text;No;;;Código privado persistente.
+E02;inmueble;conjunto_id;uuid;Sí;FK;inmueble;Conjunto superior para un lote simple.
+E02;inmueble;numero_lote;text;Sí;;;Identificador dentro del conjunto.
+E02;inmueble;fuente;text;No;;;Referencia privada de procedencia.
+E02;inmueble;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E02;oferta;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E02;oferta;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E02;oferta;version;bigint;No;;;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E02;oferta;inmueble_id;uuid;No;FK;inmueble;Bien que se negocia.
+E02;oferta;referencia;text;No;;;Identificador de ruta de 1 a 40 caracteres.
+E02;oferta;operacion;text;No;;;venta o alquiler, inmutable.
+E02;oferta;visibilidad;text;No;;;borrador, publicada, oculta o retirada.
+E02;oferta;disponibilidad;text;No;;;disponible, reservada, vendida o alquilada.
+E02;oferta;revision_publica_id;uuid;Sí;FK;revision;Última versión aprobada, aun si se ocultó.
+E02;oferta;version_comercial;bigint;No;;;Contador de vigencia comercial. Una edición privada sin impacto público lo conserva.
+E02;oferta;origen_id;uuid;Sí;FK;oferta;Oferta anterior en una reoferta.
+E02;oferta;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E02;revision;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E02;revision;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E02;revision;oferta_id;uuid;No;FK;oferta;Propietaria de la versión.
+E02;revision;numero;integer;No;;;Secuencia editorial ascendente.
+E02;revision;estado;text;No;;;borrador, en_revision, aprobada, rechazada, sustituida o reemplazada. Reemplazada es terminal y no ocupa el índice de trabajo.
+E02;revision;autor_id;uuid;No;FK;membresia;Quien preparó la versión.
+E02;revision;titulo;text;Sí;;;1 a 80 caracteres al publicar.
+E02;revision;zona;text;Sí;;;Zona comercial normalizada de 1 a 80 caracteres.
+E02;revision;descripcion;text;Sí;;;Texto público de hasta 2000 caracteres.
+E02;revision;precio_tipo;text;No;;;pendiente, consultar o informado.
+E02;revision;importe;numeric(18,2);Sí;;;Importe de la base elegida.
+E02;revision;moneda;text;Sí;;;USD o ARS propuestos.
+E02;revision;base;text;Sí;;;total o ha. En una casa, ha sólo se conserva en borrador y bloquea difusión bajo D04.
+E02;revision;ofrecida_m2;numeric(18,4);Sí;;;Superficie comercial confirmada. Se exige para difundir campos y lotes individuales. Admite nulo en borrador.
+E02;revision;terreno_m2;numeric(18,4);Sí;;;Terreno separado de la superficie cubierta. En casa es opcional.
+E02;revision;cubierta_m2;numeric(18,4);Sí;;;Superficie cubierta. Obligatoria en una casa al solicitar aprobación. Admite nulo en borrador.
+E02;revision;financiacion;text;Sí;;;Texto autorizado de hasta 200 caracteres.
+E02;revision;destacados;jsonb;Sí;;;Lista ordenada de hasta 12 textos.
+E02;revision;pendientes;jsonb;No;;;Lista de campos aún sin confirmar.
+E02;revision;motivo;text;Sí;;;Motivo privado obligatorio y significativo al reemplazar un borrador. Conservarlo en la revisión anterior.
+E02;revision;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E02;autorizacion;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E02;autorizacion;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E02;autorizacion;revision_id;uuid;No;FK;revision;Alcance exacto.
+E02;autorizacion;decision;text;No;;;autorizada o bloqueada.
+E02;autorizacion;evidencia;text;No;;;Folio privado de difusión con contenido significativo. No sustituye permiso_precision.
+E02;autorizacion;confirmada_en;timestamptz;No;;;Fecha de verificación.
+E02;autorizacion;responsable_id;uuid;No;FK;membresia;Responsable local.
+E02;autorizacion;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E02;publicacion;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E02;publicacion;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E02;publicacion;oferta_id;uuid;No;FK;oferta;Oferta afectada.
+E02;publicacion;revision_id;uuid;No;FK;revision;Referencia obligatoria en un evento editorial. Descarte previo a la primera revisión sólo genera comando y actividad.
+E02;publicacion;accion;text;No;;;enviar, rechazar, publicar, ocultar, proteger_ubicacion, mostrar o retirar.
+E02;publicacion;actor_id;uuid;No;FK;membresia;Autor de la acción.
+E02;publicacion;motivo;text;Sí;;;Justificación del rechazo o baja.
+E02;publicacion;version_resultado;bigint;No;;;Versión de oferta tras el cambio.
+E02;publicacion;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E05;reserva;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E05;reserva;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E05;reserva;oferta_id;uuid;No;FK;oferta;Oferta bloqueada.
+E05;reserva;responsable_id;uuid;No;FK;membresia;Actor de la reserva.
+E05;reserva;estado;text;No;;;activa, liberada o consumida.
+E05;reserva;final_en;timestamptz;Sí;;;Fecha de resolución.
+E05;reserva;final_por;uuid;Sí;FK;membresia;Actor que resolvió.
+E05;reserva;motivo;text;Sí;;;Referencia interna de liberación.
+E05;reserva;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E05;cierre;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E05;cierre;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E05;cierre;version;bigint;No;;;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E05;cierre;oferta_id;uuid;No;FK;oferta;Negocio terminado.
+E05;cierre;reserva_id;uuid;Sí;FK;reserva;Reserva consumida si existía. Nulo para cierre directo documentado sin reserva artificial.
+E05;cierre;tipo;text;No;;;venta o alquiler compatible.
+E05;cierre;fecha;timestamptz;No;;;Fecha efectiva del negocio.
+E05;cierre;actor_id;uuid;No;FK;membresia;Responsable que confirma.
+E05;cierre;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E05;importe_cierre;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E05;importe_cierre;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E05;importe_cierre;cierre_id;uuid;No;FK;cierre;Venta asociada.
+E05;importe_cierre;numero;integer;No;;;Orden de la corrección.
+E05;importe_cierre;importe;numeric(18,2);No;;;Monto exacto positivo en USD.
+E05;importe_cierre;moneda;text;No;;;USD para el piloto.
+E05;importe_cierre;actor_id;uuid;No;FK;membresia;Responsable autorizado.
+E05;importe_cierre;motivo;text;No;;;Carga inicial o motivo documentado de corrección.
+E05;importe_cierre;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E03;ubicacion;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E03;ubicacion;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E03;ubicacion;revision_id;uuid;No;FK;revision;Contenido al que pertenece.
+E03;ubicacion;precision;text;No;;;exacta, cercania, paraje, zona o partido.
+E03;ubicacion;punto_privado;geometry(Point,4326);Sí;;;Referencia interna del inmueble.
+E03;ubicacion;punto_publico;geometry(Point,4326);Sí;;;Representación apta para difusión.
+E03;ubicacion;entrada;geometry(Point,4326);Sí;;;Punto de llegada real.
+E03;ubicacion;entrada_confirmada_por;uuid;Sí;FK;membresia;Persona que verificó el acceso.
+E03;ubicacion;entrada_confirmada_en;timestamptz;Sí;;;Fecha de comprobación.
+E03;ubicacion;permitir_llegada;boolean;No;;;Navegación autorizada por R. No otorga precisión exacta.
+E03;ubicacion;contorno;geometry(MultiPolygon,4326);Sí;;;Geometría privada en coordenadas reales.
+E03;ubicacion;fuente;text;Sí;;;manual o arba.
+E03;ubicacion;validado_por;uuid;Sí;FK;membresia;Revisor de parcela.
+E03;ubicacion;area_calculada_m2;numeric(18,4);Sí;;;Medición técnica, nunca comercial.
+E03;ubicacion;fraccion_confirmada;boolean;No;;;La fracción del lote individual requiere confirmación expresa. Un plano por sí solo no confirma.
+E03;ubicacion;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E04;preparacion;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E04;preparacion;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E04;preparacion;version;bigint;No;;;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E04;preparacion;oferta_id;uuid;No;FK;oferta;Enlace seleccionado.
+E04;preparacion;revision_id;uuid;No;FK;revision;Versión mostrada al vendedor.
+E04;preparacion;version_oferta;bigint;No;;;Copia de oferta.version_comercial al preparar. Conservar además revision_id y versión propia.
+E04;preparacion;actor_id;uuid;No;FK;membresia;Usuario que prepara.
+E04;preparacion;vence_en;timestamptz;No;;;Límite para revalidación.
+E04;preparacion;estado;text;No;;;preparada, habilitada, caducada o cancelada. Habilitada puede caducar. La lectura proyecta el vencimiento sin modificar el registro.
+E04;preparacion;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E07;archivo;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E07;archivo;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E07;archivo;revision_origen_id;uuid;No;FK;revision.id;Revisión de trabajo de origen, obligatoria e inmutable. Misma agencia. Reutilización sólo por la misma oferta.
+E07;archivo;version;bigint;No;;;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E07;archivo;clave;text;No;;;Referencia interna de almacenamiento.
+E07;archivo;tipo;text;No;;;MIME verificado. Únicamente image/jpeg o image/png.
+E07;archivo;bytes;bigint;No;;;Tamaño positivo.
+E07;archivo;estado;text;No;;;pendiente, listo, autorizado, revocado o fallido.
+E07;archivo;copia;text;Sí;;;Clave de copia depurada.
+E07;archivo;derecho;text;Sí;;;Evidencia de autorización.
+E07;archivo;actor_id;uuid;No;FK;membresia;Último responsable.
+E07;archivo;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E07;foto_revision;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E07;foto_revision;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E07;foto_revision;revision_id;uuid;No;FK;revision;Revisión de destino de la asociación. Puede diferir de archivo.revision_origen_id dentro de la misma oferta y agencia.
+E07;foto_revision;archivo_id;uuid;No;FK;archivo;Imagen autorizada.
+E07;foto_revision;posicion;integer;No;;;De 1 a 30. El primer lugar es la portada.
+E07;foto_revision;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E08;actividad;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E08;actividad;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+E08;actividad;comando_id;uuid;No;FK;comando;Origen del cambio confirmado.
+E08;actividad;secuencia;integer;No;;;Posición dentro del resultado.
+E08;actividad;tipo;text;No;;;Hecho vinculado al comando. revision_reemplazada identifica el relevo de borrador. oferta_descartada identifica el descarte. La preparación no acredita envío.
+E08;actividad;recurso;text;No;;;Clase del objeto.
+E08;actividad;recurso_id;uuid;No;;;Identificador dentro de la agencia.
+E08;actividad;actor_id;uuid;Sí;FK;membresia;Responsable si pertenece a esa agencia.
+E08;actividad;ocurrido_en;timestamptz;No;;;Momento del hecho.
+E08;actividad;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+ET;comando;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+ET;comando;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+ET;comando;persona_id;uuid;No;FK;persona;Autor autenticado.
+ET;comando;clave;uuid;No;;;Clave del cliente. Con agencia_id y persona_id identifica la intención y el respaldo OP-D.
+ET;comando;operacion;text;No;;;Identificador de operación API.
+ET;comando;firma;text;No;;;Identidad del contenido y ruta solicitados.
+ET;comando;estado;text;No;;;pendiente, confirmado o rechazado.
+ET;comando;recurso_id;uuid;Sí;;;ID original obligatorio al confirmar E02_13, E05_02 y E04_04.
+ET;comando;codigo;integer;Sí;;;Código original obligatorio en confirmación de E02_13 y E05_02 (200) y E04_04 (201).
+ET;comando;version_resultado;bigint;Sí;;;En esos tres confirmados exigir la versión original positiva de oferta para E02_13 y E05_02 y de preparación para E04_04.
+ET;comando;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+ET;comando;politicas;jsonb;Sí;;;Sólo la decisión activa RN08 cuando corresponde, con versión y motivo. Sin hechos privados ni ejecuciones en sombra.
+ET;trabajo;agencia_id;uuid;No;PK FK;agencia;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+ET;trabajo;id;uuid;No;PK ;;Identificador estable interno asignado por el servicio.
+ET;trabajo;comando_id;uuid;No;FK;comando;Operación que generó la tarea.
+ET;trabajo;tipo;text;No;;;Únicamente preparar_copia. No generar tareas de CRM, portales o planilla.
+ET;trabajo;recurso_id;uuid;No;;;Archivo de la misma agencia verificado por el trabajador. No aceptar otros tipos de recurso.
+ET;trabajo;estado;text;No;;;pendiente, procesando, completo o revision.
+ET;trabajo;intentos;integer;No;;;Número de concesión creciente. Inicia en cero y aumenta en cada adquisición, incluso tras una expiración.
+ET;trabajo;disponible_en;timestamptz;No;;;Fecha del próximo intento o vencimiento de la concesión si está procesando.
+ET;trabajo;creado_en;timestamptz;No;;;Instante de alta asignado por el servidor.
+E03;permiso_precision;agencia_id;uuid;No;PK FK;agencia;Agencia propietaria del permiso.
+E03;permiso_precision;revision_id;uuid;No;PK FK;revision;Una única constancia por revisión. Sin herencia al copiar.
+E03;permiso_precision;entrada;geometry(Point,4326);No;;;Punto autorizado exacto y privado. Comparar coordenadas sin redondeo.
+E03;permiso_precision;evidencia;text;No;;;Folio de la fuente externa comprobada por R. Nunca difundir.
+E03;permiso_precision;responsable_id;uuid;No;FK;membresia;Responsable activo de la agencia que verificó la constancia.
+E03;permiso_precision;registrada_en;timestamptz;No;;;Instante de alta por el servidor en OP-P.
+E03;permiso_precision;desde;timestamptz;No;;;Inicio inclusivo de vigencia.
+E03;permiso_precision;hasta;timestamptz;No;;;Fin exclusivo, posterior a desde. Nunca prorrogar automáticamente.
+E03;permiso_precision;revocada_en;timestamptz;Sí;;;Instante de baja terminal. Nulo mientras no se revoque.
+E03;permiso_precision;revocada_por;uuid;Sí;FK;membresia;R local que revoca. Obligatorio al registrar la baja.
+E03;permiso_precision;motivo_revocacion;text;Sí;;;Motivo privado obligatorio y significativo al revocar.

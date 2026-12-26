@@ -1,0 +1,12 @@
+flowchart TD
+ A["Propuesta privada en borrador"] --> B["R acredita la entrada mediante OP-P"]
+ B --> C{"Permiso local vigente y coincidente"}
+ C -->|Ausente o vencido| D["422 sin escritura"]
+ C -->|Lectura incierta| E["503 sin contenido"]
+ C -->|Sí| F["Guardar exacta por R"]
+ F --> G["Confirmar difusión y aprobar"]
+ G --> H{"Llegada autorizada y ficha elegible"}
+ H -->|Sí| I["Navegación habilitada"]
+ H -->|Sin permiso de llegada| J["Sin navegación"]
+ G -->|Revocación o vencimiento| K["Cortar y proteger"]
+ K --> L["Sucesora aproximada antes de mostrar"]

@@ -1,0 +1,265 @@
+﻿Regla;Tarea;Sprint;Estado RN;Vínculo;Fila Reglas-50;Fila Backlog-14
+RN01;B18;R04;Acotada;Sólo tarea relacionada en regla;2;22
+RN01;B25;R05;Acotada;Sólo tarea relacionada en regla;2;28
+RN01;B33;R09;Acotada;Sólo tarea relacionada en regla;2;43
+RN01;B34;R09;Acotada;Sólo tarea relacionada en regla;2;44
+RN01;B35;R09;Acotada;Sólo tarea relacionada en regla;2;45
+RN01;B37;R10;Acotada;Comprobación en tarea;2;50
+RN01;B38;R10;Acotada;Comprobación en tarea;2;51
+RN01;B39;R11;Acotada;Comprobación en tarea;2;52
+RN01;B56;R13;Acotada;Sólo tarea relacionada en regla;2;62
+RN01;B61;R13;Acotada;Sólo tarea relacionada en regla;2;66
+RN01;B63;R14;Acotada;Comprobación en tarea;2;67
+RN02;B39;R11;Acotada;Comprobación en tarea;3;52
+RN02;B61;R13;Acotada;Comprobación en tarea;3;66
+RN02;B63;R14;Acotada;Comprobación en tarea;3;67
+RN02;B64;R14;Acotada;Comprobación en tarea;3;68
+RN03;B01;R01;Manual;Sólo tarea relacionada en regla;4;2
+RN03;B13;R03;Manual;Sólo tarea relacionada en regla;4;14
+RN03;B18;R04;Manual;Sólo tarea relacionada en regla;4;22
+RN03;B25;R05;Manual;Sólo tarea relacionada en regla;4;28
+RN03;B34;R09;Manual;Sólo tarea relacionada en regla;4;44
+RN03;B35;R09;Manual;Sólo tarea relacionada en regla;4;45
+RN03;B39;R11;Manual;Sólo tarea relacionada en regla;4;52
+RN03;B60a;R11;Manual;Comprobación en tarea;4;57
+RN03;B92;R12;Manual;Comprobación en tarea;4;59
+RN03;B56;R13;Manual;Sólo tarea relacionada en regla;4;62
+RN03;B60b;R13;Manual;Comprobación en tarea;4;63
+RN03;B61;R13;Manual;Comprobación en tarea;4;66
+RN03;B63;R14;Manual;Comprobación en tarea;4;67
+RN03;B64;R14;Manual;Comprobación en tarea;4;68
+RN04;B13;R03;Vigente;Comprobación en tarea;5;14
+RN04;B14;R04;Vigente;Comprobación en tarea;5;18
+RN04;B15;R04;Vigente;Sólo tarea relacionada en regla;5;19
+RN04;B16;R04;Vigente;Sólo tarea relacionada en regla;5;20
+RN05;B13;R03;Vigente;Comprobación en tarea;6;14
+RN05;B15;R04;Vigente;Comprobación en tarea;6;19
+RN05;B16;R04;Vigente;Comprobación en tarea;6;20
+RN05;B17;R04;Vigente;Comprobación en tarea;6;21
+RN05;B76;R06;Vigente;Comprobación en tarea;6;30
+RN05;B30;R08;Vigente;Comprobación en tarea;6;40
+RN05;B91;R10;Vigente;Comprobación en tarea;6;49
+RN06;B02;R01;Vigente;Comprobación en tarea;7;3
+RN06;B13;R03;Vigente;Comprobación en tarea;7;14
+RN06;B14;R04;Vigente;Sólo tarea relacionada en regla;7;18
+RN06;B15;R04;Vigente;Comprobación en tarea;7;19
+RN06;B16;R04;Vigente;Comprobación en tarea;7;20
+RN06;B17;R04;Vigente;Comprobación en tarea;7;21
+RN06;B60a;R11;Vigente;Sólo tarea relacionada en regla;7;57
+RN06;B60b;R13;Vigente;Sólo tarea relacionada en regla;7;63
+RN07;B18;R04;Acotada;Comprobación en tarea;8;22
+RN07;B20;R05;Acotada;Sólo tarea relacionada en regla;8;23
+RN07;B28;R08;Acotada;Sólo tarea relacionada en regla;8;38
+RN08;B18;R04;Acotada;Comprobación en tarea;9;22
+RN08;B20;R05;Acotada;Sólo tarea relacionada en regla;9;23
+RN08;B76;R06;Acotada;Comprobación en tarea;9;30
+RN08;B77;R06;Acotada;Comprobación en tarea;9;31
+RN08;B78;R06;Acotada;Comprobación en tarea;9;32
+RN08;B28;R08;Acotada;Comprobación en tarea;9;38
+RN08;B29;R08;Acotada;Comprobación en tarea;9;39
+RN08;B81;R11;Acotada;Comprobación en tarea;9;53
+RN08;B82;R11;Acotada;Comprobación en tarea;9;54
+RN08;B59;R13;Acotada;Comprobación en tarea;9;65
+RN09;B18;R04;Acotada;Comprobación en tarea;10;22
+RN09;B25;R05;Acotada;Comprobación en tarea;10;28
+RN09;B76;R06;Acotada;Comprobación en tarea;10;30
+RN09;B77;R06;Acotada;Comprobación en tarea;10;31
+RN10;B08;R01;Vigente;Comprobación en tarea;11;7
+RN10;B22;R05;Vigente;Comprobación en tarea;11;25
+RN10;B35;R09;Vigente;Comprobación en tarea;11;45
+RN10;B90;R10;Vigente;Comprobación en tarea;11;48
+RN10;B94;R12;Vigente;Comprobación en tarea;11;61
+RN11;B22;R05;Vigente;Comprobación en tarea;12;25
+RN11;B24;R05;Vigente;Comprobación en tarea;12;27
+RN12;B08;R01;Vigente;Comprobación en tarea;13;7
+RN12;B23;R05;Vigente;Comprobación en tarea;13;26
+RN12;B27;R07;Vigente;Comprobación en tarea;13;37
+RN12;B35;R09;Vigente;Comprobación en tarea;13;45
+RN13;B18;R04;Vigente;Comprobación en tarea;14;22
+RN13;B21;R05;Vigente;Comprobación en tarea;14;24
+RN13;B29;R08;Vigente;Sólo tarea relacionada en regla;14;39
+RN13;B89;R09;Vigente;Comprobación en tarea;14;47
+RN14;B12;R02;Acotada;Comprobación en tarea;15;12
+RN14;B86;R07;Acotada;Comprobación en tarea;15;34
+RN14;B88;R07;Acotada;Comprobación en tarea;15;35
+RN14;B26;R07;Acotada;Comprobación en tarea;15;36
+RN14;B27;R07;Acotada;Comprobación en tarea;15;37
+RN14;B33;R09;Acotada;Comprobación en tarea;15;43
+RN14;B89;R09;Acotada;Comprobación en tarea;15;47
+RN15;B01;R01;Vigente;Comprobación en tarea;16;2
+RN15;B06;R02;Vigente;Comprobación en tarea;16;8
+RN15;B12;R02;Vigente;Comprobación en tarea;16;12
+RN15;B16;R04;Vigente;Comprobación en tarea;16;20
+RN15;B21;R05;Vigente;Comprobación en tarea;16;24
+RN15;B77;R06;Vigente;Sólo tarea relacionada en regla;16;31
+RN15;B78;R06;Vigente;Comprobación en tarea;16;32
+RN15;B28;R08;Vigente;Comprobación en tarea;16;38
+RN15;B29;R08;Vigente;Comprobación en tarea;16;39
+RN15;B32;R08;Vigente;Comprobación en tarea;16;42
+RN15;B33;R09;Vigente;Comprobación en tarea;16;43
+RN15;B89;R09;Vigente;Comprobación en tarea;16;47
+RN15;B56;R13;Vigente;Comprobación en tarea;16;62
+RN16;B01;R01;Vigente;Comprobación en tarea;17;2
+RN16;B02;R01;Vigente;Sólo tarea relacionada en regla;17;3
+RN16;B06;R02;Vigente;Comprobación en tarea;17;8
+RN16;B07;R02;Vigente;Comprobación en tarea;17;9
+RN16;B32;R08;Vigente;Comprobación en tarea;17;42
+RN16;B33;R09;Vigente;Comprobación en tarea;17;43
+RN16;B34;R09;Vigente;Sólo tarea relacionada en regla;17;44
+RN16;B36;R09;Vigente;Comprobación en tarea;17;46
+RN16;B89;R09;Vigente;Sólo tarea relacionada en regla;17;47
+RN16;B90;R10;Vigente;Sólo tarea relacionada en regla;17;48
+RN16;B91;R10;Vigente;Sólo tarea relacionada en regla;17;49
+RN16;B38;R10;Vigente;Comprobación en tarea;17;51
+RN16;B39;R11;Vigente;Sólo tarea relacionada en regla;17;52
+RN16;B55;R12;Vigente;Comprobación en tarea;17;58
+RN17;B20;R05;Vigente;Comprobación en tarea;18;23
+RN17;B34;R09;Vigente;Comprobación en tarea;18;44
+RN17;B35;R09;Vigente;Comprobación en tarea;18;45
+RN17;B90;R10;Vigente;Comprobación en tarea;18;48
+RN19;B05;R01;Vigente;Sólo tarea relacionada en regla;20;6
+RN19;B20;R05;Vigente;Comprobación en tarea;20;23
+RN19;B77;R06;Vigente;Comprobación en tarea;20;31
+RN19;B26;R07;Vigente;Comprobación en tarea;20;36
+RN19;B28;R08;Vigente;Comprobación en tarea;20;38
+RN19;B33;R09;Vigente;Comprobación en tarea;20;43
+RN20;B14;R04;Acotada;Comprobación en tarea;21;18
+RN20;B33;R09;Acotada;Comprobación en tarea;21;43
+RN20;B37;R10;Acotada;Comprobación en tarea;21;50
+RN21;B36;R09;Vigente;Comprobación en tarea;22;46
+RN21;B89;R09;Vigente;Comprobación en tarea;22;47
+RN22;B06;R02;Acotada;Sólo tarea relacionada en regla;23;8
+RN22;B07;R02;Acotada;Comprobación en tarea;23;9
+RN22;B33;R09;Acotada;Sólo tarea relacionada en regla;23;43
+RN22;B37;R10;Acotada;Comprobación en tarea;23;50
+RN22;B38;R10;Acotada;Sólo tarea relacionada en regla;23;51
+RN23;B06;R02;Acotada;Comprobación en tarea;24;8
+RN23;B07;R02;Acotada;Sólo tarea relacionada en regla;24;9
+RN23;B89;R09;Acotada;Comprobación en tarea;24;47
+RN23;B38;R10;Acotada;Comprobación en tarea;24;51
+RN23;B39;R11;Acotada;Comprobación en tarea;24;52
+RN23;B81;R11;Acotada;Comprobación en tarea;24;53
+RN24;B37;R10;Acotada;Comprobación en tarea;25;50
+RN24;B38;R10;Acotada;Comprobación en tarea;25;51
+RN25;B04;R01;Vigente;Comprobación en tarea;26;5
+RN25;B07;R02;Vigente;Comprobación en tarea;26;9
+RN25;B16;R04;Vigente;Comprobación en tarea;26;20
+RN25;B30;R08;Vigente;Comprobación en tarea;26;40
+RN25;B31;R08;Vigente;Comprobación en tarea;26;41
+RN25;B32;R08;Vigente;Comprobación en tarea;26;42
+RN26;B03;R01;Vigente;Sólo tarea relacionada en regla;27;4
+RN26;B04;R01;Vigente;Comprobación en tarea;27;5
+RN26;B16;R04;Vigente;Comprobación en tarea;27;20
+RN26;B31;R08;Vigente;Comprobación en tarea;27;41
+RN27;B03;R01;Vigente;Comprobación en tarea;28;4
+RN27;B20;R05;Vigente;Comprobación en tarea;28;23
+RN27;B31;R08;Vigente;Comprobación en tarea;28;41
+RN28;B13;R03;Postergada;Comprobación en tarea;29;14
+RN28;B17;R04;Postergada;Comprobación en tarea;29;21
+RN30;B05;R01;Acotada;Comprobación en tarea;31;6
+RN30;B20;R05;Acotada;Comprobación en tarea;31;23
+RN30;B34;R09;Acotada;Comprobación en tarea;31;44
+RN30;B93;R12;Acotada;Sólo tarea relacionada en regla;31;60
+RN31;B17;R04;Postergada;Comprobación en tarea;32;21
+RN32;B05;R01;Acotada;Comprobación en tarea;33;6
+RN32;B20;R05;Acotada;Comprobación en tarea;33;23
+RN32;B34;R09;Acotada;Comprobación en tarea;33;44
+RN32;B90;R10;Acotada;Comprobación en tarea;33;48
+RN33;B17;R04;Postergada;Comprobación en tarea;34;21
+RN34;B88;R07;Acotada;Comprobación en tarea;35;35
+RN34;B26;R07;Acotada;Sólo tarea relacionada en regla;35;36
+RN37;B02;R01;Acotada;Sólo tarea relacionada en regla;38;3
+RN37;B25;R05;Acotada;Comprobación en tarea;38;28
+RN38;B08;R01;Acotada;Comprobación en tarea;39;7
+RN38;B12;R02;Acotada;Comprobación en tarea;39;12
+RN38;B22;R05;Acotada;Comprobación en tarea;39;25
+RN38;B23;R05;Acotada;Comprobación en tarea;39;26
+RN38;B27;R07;Acotada;Comprobación en tarea;39;37
+RN38;B29;R08;Acotada;Comprobación en tarea;39;39
+RN38;B32;R08;Acotada;Comprobación en tarea;39;42
+RN38;B33;R09;Acotada;Comprobación en tarea;39;43
+RN39;B08;R01;Vigente;Sólo tarea relacionada en regla;40;7
+RN39;B24;R05;Vigente;Comprobación en tarea;40;27
+RN39;B25;R05;Vigente;Comprobación en tarea;40;28
+RN39;B77;R06;Vigente;Comprobación en tarea;40;31
+RN40;B03;R01;Acotada;Comprobación en tarea;41;4
+RN40;B31;R08;Acotada;Comprobación en tarea;41;41
+RN41;B64;R14;Postergada;Comprobación en tarea;42;68
+RN42;B87;R06;Acotada;Comprobación en tarea;43;33
+RN42;B29;R08;Acotada;Comprobación en tarea;43;39
+RN42;B30;R08;Acotada;Sólo tarea relacionada en regla;43;40
+RN42;B31;R08;Acotada;Sólo tarea relacionada en regla;43;41
+RN42;B82;R11;Acotada;Comprobación en tarea;43;54
+RN43;B32;R08;Manual;Comprobación en tarea;44;42
+RN43;B60a;R11;Manual;Comprobación en tarea;44;57
+RN43;B93;R12;Manual;Comprobación en tarea;44;60
+RN43;B60b;R13;Manual;Comprobación en tarea;44;63
+RN43;B64;R14;Manual;Sólo tarea relacionada en regla;44;68
+RN45;B01;R01;Manual;Comprobación en tarea;46;2
+RN45;B02;R01;Manual;Comprobación en tarea;46;3
+RN45;B60a;R11;Manual;Comprobación en tarea;46;57
+RN45;B93;R12;Manual;Sólo tarea relacionada en regla;46;60
+RN45;B56;R13;Manual;Comprobación en tarea;46;62
+RN45;B60b;R13;Manual;Comprobación en tarea;46;63
+RN45;B64;R14;Manual;Sólo tarea relacionada en regla;46;68
+RN46;B10;R02;Acotada;Comprobación en tarea;47;11
+RN46;B12;R02;Acotada;Comprobación en tarea;47;12
+RN46;B11;R03;Acotada;Comprobación en tarea;47;13
+RN46;B83;R03;Acotada;Comprobación en tarea;47;15
+RN46;B84;R03;Acotada;Comprobación en tarea;47;16
+RN46;B85;R03;Acotada;Comprobación en tarea;47;17
+RN46;B75;R06;Acotada;Comprobación en tarea;47;29
+RN46;B91;R10;Acotada;Comprobación en tarea;47;49
+RN46;B55;R12;Acotada;Sólo tarea relacionada en regla;47;58
+RN46;B92;R12;Acotada;Comprobación en tarea;47;59
+RN46;B93;R12;Acotada;Comprobación en tarea;47;60
+RN47;B09;R02;Vigente;Comprobación en tarea;48;10
+RN47;B11;R03;Vigente;Comprobación en tarea;48;13
+RN47;B83;R03;Vigente;Comprobación en tarea;48;15
+RN47;B84;R03;Vigente;Sólo tarea relacionada en regla;48;16
+RN47;B85;R03;Vigente;Comprobación en tarea;48;17
+RN47;B17;R04;Vigente;Sólo tarea relacionada en regla;48;21
+RN47;B75;R06;Vigente;Comprobación en tarea;48;29
+RN47;B76;R06;Vigente;Comprobación en tarea;48;30
+RN47;B78;R06;Vigente;Sólo tarea relacionada en regla;48;32
+RN47;B87;R06;Vigente;Sólo tarea relacionada en regla;48;33
+RN47;B91;R10;Vigente;Comprobación en tarea;48;49
+RN47;B82;R11;Vigente;Comprobación en tarea;48;54
+RN47;B48;R11;Vigente;Sólo tarea relacionada en regla;48;55
+RN47;B55;R12;Vigente;Comprobación en tarea;48;58
+RN47;B92;R12;Vigente;Comprobación en tarea;48;59
+RN47;B94;R12;Vigente;Comprobación en tarea;48;61
+RN47;B57;R13;Vigente;Comprobación en tarea;48;64
+RN47;B59;R13;Vigente;Comprobación en tarea;48;65
+RN47;B61;R13;Vigente;Comprobación en tarea;48;66
+RN47;B63;R14;Vigente;Comprobación en tarea;48;67
+RN47;B64;R14;Vigente;Comprobación en tarea;48;68
+RN48;B12;R02;Acotada;Comprobación en tarea;49;12
+RN48;B83;R03;Acotada;Sólo tarea relacionada en regla;49;15
+RN48;B84;R03;Acotada;Comprobación en tarea;49;16
+RN48;B76;R06;Acotada;Sólo tarea relacionada en regla;49;30
+RN48;B78;R06;Acotada;Comprobación en tarea;49;32
+RN48;B87;R06;Acotada;Comprobación en tarea;49;33
+RN48;B88;R07;Acotada;Comprobación en tarea;49;35
+RN48;B81;R11;Acotada;Comprobación en tarea;49;53
+RN48;B48;R11;Acotada;Comprobación en tarea;49;55
+RN48;B54;R11;Acotada;Comprobación en tarea;49;56
+RN48;B55;R12;Acotada;Comprobación en tarea;49;58
+RN48;B92;R12;Acotada;Comprobación en tarea;49;59
+RN48;B93;R12;Acotada;Comprobación en tarea;49;60
+RN48;B94;R12;Acotada;Comprobación en tarea;49;61
+RN48;B57;R13;Acotada;Comprobación en tarea;49;64
+RN48;B59;R13;Acotada;Comprobación en tarea;49;65
+RN49;B86;R07;Vigente;Comprobación en tarea;50;34
+RN49;B88;R07;Vigente;Comprobación en tarea;50;35
+RN49;B26;R07;Vigente;Comprobación en tarea;50;36
+RN49;B27;R07;Vigente;Comprobación en tarea;50;37
+RN49;B89;R09;Vigente;Comprobación en tarea;50;47
+RN49;B81;R11;Vigente;Comprobación en tarea;50;53
+RN49;B54;R11;Vigente;Comprobación en tarea;50;56
+RN49;B93;R12;Vigente;Comprobación en tarea;50;60
+RN49;B94;R12;Vigente;Comprobación en tarea;50;61
+RN49;B57;R13;Vigente;Sólo tarea relacionada en regla;50;64
+RN49;B59;R13;Vigente;Sólo tarea relacionada en regla;50;65
+RN50;B59;R13;Postergada;Comprobación en tarea;51;65
+RN50;B61;R13;Postergada;Comprobación en tarea;51;66

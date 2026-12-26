@@ -1,0 +1,348 @@
+{
+  "ambito": "Dos instancias locales. Sin integración de servicios y sin aprobación D12.",
+  "pruebas": [
+    {
+      "agencia": "A",
+      "caso": "Z01",
+      "entrada": {
+        "tipo": "campo",
+        "medidaApta": true,
+        "fraccionConfirmada": false
+      },
+      "esperado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      },
+      "observado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      }
+    },
+    {
+      "agencia": "A",
+      "caso": "Z02",
+      "entrada": {
+        "tipo": "campo",
+        "medidaApta": false,
+        "fraccionConfirmada": false
+      },
+      "esperado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "ofrecida_m2"
+        ]
+      },
+      "observado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "ofrecida_m2"
+        ]
+      }
+    },
+    {
+      "agencia": "A",
+      "caso": "Z03",
+      "entrada": {
+        "tipo": "campo",
+        "medidaApta": true,
+        "fraccionConfirmada": false
+      },
+      "esperado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      },
+      "observado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      }
+    },
+    {
+      "agencia": "A",
+      "caso": "Z04",
+      "entrada": {
+        "tipo": "casa",
+        "medidaApta": true,
+        "fraccionConfirmada": false
+      },
+      "esperado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      },
+      "observado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      }
+    },
+    {
+      "agencia": "A",
+      "caso": "Z05",
+      "entrada": {
+        "tipo": "casa",
+        "medidaApta": false,
+        "fraccionConfirmada": false
+      },
+      "esperado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "cubierta_m2"
+        ]
+      },
+      "observado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "cubierta_m2"
+        ]
+      }
+    },
+    {
+      "agencia": "A",
+      "caso": "Z06",
+      "entrada": {
+        "tipo": "casa",
+        "medidaApta": true,
+        "fraccionConfirmada": false
+      },
+      "esperado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      },
+      "observado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      }
+    },
+    {
+      "agencia": "A",
+      "caso": "Z07",
+      "entrada": {
+        "tipo": "lote",
+        "medidaApta": true,
+        "fraccionConfirmada": true
+      },
+      "esperado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      },
+      "observado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      }
+    },
+    {
+      "agencia": "A",
+      "caso": "Z08",
+      "entrada": {
+        "tipo": "lote",
+        "medidaApta": false,
+        "fraccionConfirmada": false
+      },
+      "esperado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "fraccion_confirmada",
+          "ofrecida_m2"
+        ]
+      },
+      "observado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "fraccion_confirmada",
+          "ofrecida_m2"
+        ]
+      }
+    },
+    {
+      "agencia": "A",
+      "caso": "Z09",
+      "entrada": {
+        "tipo": "lote",
+        "medidaApta": false,
+        "fraccionConfirmada": true
+      },
+      "esperado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "ofrecida_m2"
+        ]
+      },
+      "observado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "ofrecida_m2"
+        ]
+      }
+    },
+    {
+      "agencia": "B",
+      "caso": "Z01",
+      "entrada": {
+        "tipo": "campo",
+        "medidaApta": true,
+        "fraccionConfirmada": false
+      },
+      "esperado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      },
+      "observado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      }
+    },
+    {
+      "agencia": "B",
+      "caso": "Z02",
+      "entrada": {
+        "tipo": "campo",
+        "medidaApta": false,
+        "fraccionConfirmada": false
+      },
+      "esperado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "ofrecida_m2"
+        ]
+      },
+      "observado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "ofrecida_m2"
+        ]
+      }
+    },
+    {
+      "agencia": "B",
+      "caso": "Z03",
+      "entrada": {
+        "tipo": "campo",
+        "medidaApta": true,
+        "fraccionConfirmada": false
+      },
+      "esperado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      },
+      "observado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      }
+    },
+    {
+      "agencia": "B",
+      "caso": "Z04",
+      "entrada": {
+        "tipo": "casa",
+        "medidaApta": true,
+        "fraccionConfirmada": false
+      },
+      "esperado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      },
+      "observado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      }
+    },
+    {
+      "agencia": "B",
+      "caso": "Z05",
+      "entrada": {
+        "tipo": "casa",
+        "medidaApta": false,
+        "fraccionConfirmada": false
+      },
+      "esperado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "cubierta_m2"
+        ]
+      },
+      "observado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "cubierta_m2"
+        ]
+      }
+    },
+    {
+      "agencia": "B",
+      "caso": "Z06",
+      "entrada": {
+        "tipo": "casa",
+        "medidaApta": true,
+        "fraccionConfirmada": false
+      },
+      "esperado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      },
+      "observado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      }
+    },
+    {
+      "agencia": "B",
+      "caso": "Z07",
+      "entrada": {
+        "tipo": "lote",
+        "medidaApta": true,
+        "fraccionConfirmada": true
+      },
+      "esperado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      },
+      "observado": {
+        "decision": "CONFORME",
+        "faltantes": []
+      }
+    },
+    {
+      "agencia": "B",
+      "caso": "Z08",
+      "entrada": {
+        "tipo": "lote",
+        "medidaApta": false,
+        "fraccionConfirmada": false
+      },
+      "esperado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "fraccion_confirmada",
+          "ofrecida_m2"
+        ]
+      },
+      "observado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "fraccion_confirmada",
+          "ofrecida_m2"
+        ]
+      }
+    },
+    {
+      "agencia": "B",
+      "caso": "Z09",
+      "entrada": {
+        "tipo": "lote",
+        "medidaApta": false,
+        "fraccionConfirmada": true
+      },
+      "esperado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "ofrecida_m2"
+        ]
+      },
+      "observado": {
+        "decision": "COMPLETAR",
+        "faltantes": [
+          "ofrecida_m2"
+        ]
+      }
+    }
+  ],
+  "adicionales": "Una fracción faltante con área válida y cuatro entradas inválidas verificadas."
+}

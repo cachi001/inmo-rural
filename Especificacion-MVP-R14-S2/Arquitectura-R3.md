@@ -1,0 +1,59 @@
+# Arquitectura R3 del piloto · R14-S2
+
+**Romero · Arquitectura R3 · Propuesta interna.** Las once decisiones siguen pendientes. Para iniciar se exige evidencia y doble conformidad D17.
+
+[Índice](LEEME.md) · [Resolución de auditoría](Resolucion.md) · [Reglas](Reglas.md) · [Backlog](Backlog.md) · [Plan](Plan.md) · [Supuestos](Supuestos.md)
+
+Se conserva la separación de R3, con el perfil de 14 sprints. Las líneas continuas expresan dependencias del diseño. Redis sigue como opción. La prueba de una única instalación no demuestra continuidad distribuida.
+
+[Mermaid editable](diagramas/Arquitectura-R3.mmd) · [Gráfico](diagramas/Arquitectura-R3.svg)
+
+```mermaid
+flowchart LR
+ C["Panel y catálogo de ensayo"] --> N["NGINX"]
+ N --> W["Web Next.js"]
+ N --> A["API por agencia"]
+ W --> A
+ K["Clerk · identidad"] --> A
+ A --> D[("PostgreSQL y PostGIS")]
+ A --> P["ZEN local · sólo RN08"]
+ T["Trabajador"] --> D
+ T --> J["ZEN local · mismo lote asignado"]
+ T --> O["Almacén privado de objetos"]
+ A --> O
+ A --> M["Métricas, trazas y alertas"]
+ T --> M
+ A -.-> R["Redis opcional B100 y B101"]
+```
+
+| Componente | Trabajo | Responsabilidad |
+| --- | --- | --- |
+| Entrada | B10, B11, B14–B17 | NGINX enruta web y API separadas en Docker. La web no accede a SQL ni al motor. Clerk acredita identidad. La API vuelve a comprobar agencia, perfil y acción. |
+| Persistencia | B12, B84, B87 | PostgreSQL con PostGIS en red privada. Hacer atómicos el cambio, el comando propio, la actividad aplicable y la tarea. Tras incertidumbre conciliar con ET_01 si se conserva permiso. E01_10 reutiliza la clave original. |
+| Políticas | B75–B78, B81, B82 | RN08 embebida en API y trabajador con manifiesto por agencia. Hechos mínimos sin datos privados. Comparación en sombra sin efecto comercial. Reversión mediante último lote sano verificado. |
+| Imágenes | B26, B27, B86, B88 | Original y copia privados en almacén compatible con S3. Revisión de origen obligatoria. Tarea con intento creciente y vencimiento. La baja prevalece sobre resultados tardíos. |
+| Entrega | B33–B38, B89, B90 | Lectura SQL puntual e índice de referencia, geometría pública con GiST y cursor estable. Revalidar contra el primario. no-store para información revocable, 404 para oculta y 410 para retirada. |
+| Observación | B85, B91–B93 | NGINX limita tráfico grueso. API reserva capacidad por agencia y operación. OpenTelemetry, métricas y alertas con Prometheus y Grafana. Aislar los fallos del colector. |
+| Continuidad | B48, B54, B55, B60a/b, B94 | Restaurar base, permisos, imágenes, trabajo y políticas. Conciliar bajas posteriores y verificar D08. Si una dependencia imprescindible es incierta, bloquear la acción y pasar a manual. |
+
+## Condición previa a B93
+
+D02 delimita el entorno y la autorización técnica. Antes de ejecutar, completar y aprobar la [ficha de carga](control/Carga-D02.csv) por versión y ámbito. B92 demuestra la alerta y precede a B93. No reutilizar cifras sintéticas como objetivos de producción. Si falta cualquier límite, titular, canal o acta, el informe queda pendiente.
+
+| Ruta o clase | Carga de ensayo | Medida a acordar | Resultado mínimo |
+| --- | --- | --- | --- |
+| E04_01 mapa y lista | Agencias A y B, ventana, filtros, cardinalidad y concurrencia | p50, p95, p99, filas, bytes, tiempo de espera y cancelación | Resultados equivalentes. Desechar consultas tardías. Cupo agotado devuelve 429. |
+| E04_02 y E04_03 | QR repetidos y descargas mientras cambian permisos | Tiempo y errores, saturación y caché | Lectura del primario. No entregar datos anteriores a una baja. Sin acceso al original. |
+| E02_13 | Baja de A mientras A satura y B consulta | Latencia máxima de baja y reserva de escritura | Ocultar y proteger incluso con ZEN indisponible. Sin primario fiable interrumpir servicio, 503. |
+| E07_01 y trabajo | Tamaño de fotos, ráfagas, pausa y reanudación | Concurrencia, antigüedad de cola, plazo, espera, dispersión y tope de reintentos | Una copia válida por encargo. Un intento vencido no confirma. Intervención humana si el efecto es incierto. |
+| API, trabajador y base | Despliegue transitorio, agotamiento del pool o caída del exportador | Conexiones, CPU, memoria, error, plazo de adquisición y alerta | Preservar capacidad de bajas y de la segunda agencia. Cola de telemetría acotada y sin información personal. |
+
+
+## Medición de continuidad
+
+Acordar los tres [umbrales de D08](control/Recuperacion-D08.csv) antes de B54. B94 compara cada medida con su límite y enumera hechos por conciliar. Pérdida tolerada no habilita republicar material revocado. Comparar contra el registro de cambios y la planilla controlada por canal. Si falta evidencia externa de una baja, no abrir esa oferta. En incertidumbre de ámbito amplio mantener el canal aislado y usar contingencia hasta conciliar. Registrar detección, alerta, responsable, retorno manual y reapertura.
+
+
+## Opciones de escala
+
+Calcular para B84 las conexiones máximas por cliente multiplicadas por réplicas simultáneas, incluidas las de transición, más procesos auxiliares. Reservar administración y monitorización. Medir presión antes de evaluar PgBouncer B98. B99 sólo contempla recursos públicos inmutables. B100 coordina cuotas con Redis si se demuestra necesidad entre réplicas. B101 requiere un beneficio medido con datos reconstruibles. Nunca trasladar permiso, sesión, vigencia, cola durable o decisión final a una caché. Mantener SQL directo en el piloto. D11 y D18 siguen fuera, como la habilitación de tráfico distribuido.

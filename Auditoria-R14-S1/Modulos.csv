@@ -1,0 +1,11 @@
+﻿Unidad;Líneas propias;Horas;USD equipo;API del piloto;API con cita directa;Tablas propias;Hallazgos principales;Resultado de la revisión
+E01;5;99;2950;13;2;4;S08, S13, S16;Clerk acredita identidad. El vínculo local determina el permiso. Falta cerrar la traducción de acciones y la lectura de PR34.
+E02;11;242;7280;13;6;5;S02, S03, S04, S07, S12, S14, S18;Distinguir guardar, enviar, rechazar y volver a mostrar. Adaptar RN08 y resolver el alcance de tipos.
+E03;5;104;3175;3;2;1;S03, S04, S12, S17;Las medidas comerciales siguen separadas del contorno. Definir la baja inmediata de la entrada exacta.
+E04;12;265;7980;6;5;1;S04, S07, S10, S11, S13, S14, S17;Filtros y descarga dependen de vigencia. Completar la previa, el saludo local y el punto final de medición.
+E05;4;94;2875;8;7;3;S13, S15, S18;Sólo R cierra y rectifica. Probar historia, reserva y combinaciones de visibilidad. El respaldo directo es externo.
+E06;0;0;0;0;0;0;S11, S17;CRM, pedidos y avisos excluidos. RN30 y RN32 se conservan en el backend. Evitar texto personal en E04.
+E07;4;106;3255;5;4;2;S01, S02, S03, S05, S14;La carga y la revocación necesitan una sola definición compartida entre estados, API, almacenamiento y cola.
+E08;0;0;0;0;0;1;S06, S15;Se conserva actividad interna sin tablero. Los intentos del ensayo se registran externamente.
+E09;3;40;1180;0;0;0;S05, S06, S08, S10;Conciliación manual por canal. La baja local no acredita la externa. B60b debe preceder AC3.
+ET;23;564;17170;1;1;2;S01–S03, S05, S08, S09, S19, S20;NGINX, web, API y trabajador separados. Verificar la carga, recuperación y vigencia de la evidencia antes de D17.

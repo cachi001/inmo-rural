@@ -1,0 +1,100 @@
+{
+  "contentType": "application/vnd.gorules.decision",
+  "nodes": [
+    {
+      "id": "entrada",
+      "name": "entrada",
+      "type": "inputNode",
+      "position": {
+        "x": 0,
+        "y": 60
+      }
+    },
+    {
+      "id": "RN33",
+      "name": "RN33",
+      "type": "decisionTableNode",
+      "position": {
+        "x": 330,
+        "y": 60
+      },
+      "content": {
+        "hitPolicy": "first",
+        "inputs": [
+          {
+            "id": "evento",
+            "name": "evento",
+            "field": "evento"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "decision",
+            "name": "decision",
+            "field": "decision"
+          },
+          {
+            "id": "motivo",
+            "name": "motivo",
+            "field": "motivo"
+          }
+        ],
+        "rules": [
+          {
+            "_id": "r1",
+            "decision": "'PROPONER'",
+            "motivo": "'primera'",
+            "evento": "'primera'"
+          },
+          {
+            "_id": "r2",
+            "decision": "'REVISAR'",
+            "motivo": "'rebaja'",
+            "evento": "'rebaja'"
+          },
+          {
+            "_id": "r3",
+            "decision": "'REVISAR'",
+            "motivo": "'reingreso'",
+            "evento": "'reingreso'"
+          },
+          {
+            "_id": "r4",
+            "decision": "'OMITIR'",
+            "motivo": "'editorial'",
+            "evento": "'editorial'"
+          },
+          {
+            "_id": "r5",
+            "decision": "'OMITIR'",
+            "motivo": "'otro'",
+            "evento": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "salida",
+      "name": "salida",
+      "type": "outputNode",
+      "position": {
+        "x": 660,
+        "y": 60
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "sourceId": "entrada",
+      "targetId": "RN33",
+      "type": "edge"
+    },
+    {
+      "id": "e1",
+      "sourceId": "RN33",
+      "targetId": "salida",
+      "type": "edge"
+    }
+  ]
+}

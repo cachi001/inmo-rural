@@ -1,0 +1,54 @@
+﻿Ámbito;Origen;Destino;Acción;Responsable;Condición y efecto
+E01;Inicio;Invitada;emitir invitación;R;Sin permisos. Comprobar destinatario y vigencia.
+E01;Invitada;Pendiente;aceptar;U;Vincular identidad verificada. La invitación queda aceptada.
+E01;Invitada;Finalizada;cancelar o vencer;R o reloj;Se invalida el comprobante. No se crea vínculo.
+E01;Pendiente;Activa;activar;R;Autorizar el perfil revisado. Sólo el alta inicial permite a P crear un responsable directamente activo.
+E01;Pendiente;Revocada;denegar;R;Finalizar sin habilitar acceso.
+E01;Activa;Suspendida;suspender;R;Revocar acceso local en la solicitud siguiente.
+E01;Suspendida;Activa;reactivar;R;Volver a comprobar perfil e identidad.
+E01;Activa;Revocada;revocar;R;Bloquear acceso y conservar las decisiones previas.
+E01;Suspendida;Revocada;revocar;R;Un vínculo revocado requiere nueva invitación.
+E02;Inicio;Borrador;abrir negocio;R O S;Crear referencia propia con disponibilidad inicial. Sin entrega pública.
+E02;Borrador;Publicada;aprobar;R;Elegir una revisión autorizada. La referencia se mantiene.
+E02;Publicada;Publicada;sustituir versión;R;Cambiar la versión pública de manera atómica. Invalidar respuestas pendientes.
+E02;Publicada;Oculta;ocultar;R;Cortar la entrega pública. El responsable revisa los canales externos de forma manual.
+E02;Oculta;Oculta;aprobar edición;R;Sustituir la versión sin levantar la ocultación.
+E02;Oculta;Publicada;mostrar;R;Exigir vigencia y permiso de la versión aprobada. No cambia la disponibilidad.
+E02;Publicada;Retirada;retirar;R;Sin reserva activa. El enlace deja de ofrecer. La referencia queda ocupada.
+E02;Oculta;Retirada;retirar;R;La ocultación puede ser temporal. Retirar es terminal.
+E02;Borrador;Retirada;descartar;R;Conservar el rastro interno sin habilitar el enlace.
+E02R;Inicio;Borrador;crear o copiar;R O S;Al modificar la publicada, iniciar otra revisión. Conservar la anterior.
+E02R;Borrador;Borrador;editar;R O S;Cambiar datos, fotos o lugar invalida la autorización previa.
+E02R;Borrador;En revision;enviar;R O S;Validar mínimos comunes y de RN08 por tipo. Ficha textual autorizada admisible sin fotos. Congelar el contenido.
+E02R;En revision;Rechazada;rechazar;R;Exigir motivo. Para corregir crear otro número de revisión.
+E02R;En revision;Aprobada;aprobar;R;Comprobar versión y vigencia en el mismo cambio que publica.
+E02R;Aprobada;Sustituida;aprobar sucesora;R;La revisión anterior queda inmutable en el historial.
+E05;Inicio;Disponible;crear oferta;R O S;Empieza en borrador. Por sí sola la disponibilidad no permite ofrecer.
+E05;Disponible;Reservada;reservar;R O;Publicación vigente, confirmación expresa y una reserva activa como máximo. Sin vencimiento automático.
+E05;Reservada;Disponible;liberar;R;Cerrar reserva con motivo. Una oferta oculta sigue oculta.
+E05;Disponible;Vendida;cierre directo;R;Sólo R. En S1 ensayar venta directa respaldada, sin crear reserva artificial. Su uso con Romero requiere D05.
+E05;Disponible;Alquilada;cierre directo;R;Sólo R. En S1 ensayar alquiler directo respaldado, sin importe de venta. Su uso con Romero requiere D05.
+E05;Reservada;Vendida;vender;R;Consumir la reserva y registrar venta en la misma transacción.
+E05;Reservada;Alquilada;alquilar;R;Consumir la reserva y registrar alquiler. No borrar antecedentes.
+E03;Inicio;Sin punto;crear revisión;R O S;La ubicación queda pendiente.
+E03;Sin punto;Aproximada;situar zona;R O S;La agencia elige una zona independiente de las coordenadas privadas.
+E03;Aproximada;Propuesta;proponer entrada;R O S;Guardar candidato sin habilitar indicaciones.
+E03;Propuesta;Exacta;confirmar y permitir;R;Exigir entrada, fecha, precisión exacta y autorización.
+E03;Exacta;Propuesta;modificar acceso;R O S;Revocar la confirmación sobre el punto anterior.
+E03;Exacta;Aproximada;reducir precisión;R;Ocultar navegación con efecto inmediato si hay riesgo y revisar publicación.
+E04;Inicio;Preparada;revisar oferta;R O;Oferta elegible y versión coincidente. Texto generado desde la ficha.
+E04;Preparada;Habilitada;copiar;R O;Releer la oferta en el primario. Habilitar copia local sin destinatario ni emisión.
+E04;Preparada;Cancelada;cancelar;R O;Omitir texto y enlace. Sin aviso ni salida.
+E04;Preparada;Caducada;cambio o vencimiento;Sistema;Denegar el texto anterior y solicitar otra preparación.
+E07;Inicio;Pendiente;cargar;R O S;Guardar original privado en espera de verificación.
+E07;Pendiente;Listo;procesar;Sistema;Validar contenido y preparar copia sin metadatos privados.
+E07;Pendiente;Fallido;fallar;Sistema;Indicar archivo afectado. El reintento de transferencia conserva su clave.
+E07;Listo;Autorizado;autorizar;R;Registrar derecho sobre la copia. Requiere además ficha elegible para entregar.
+E07;Autorizado;Revocado;revocar;R;Cortar nuevas descargas. Conservar sólo texto si sigue autorizado y elegible. Un nuevo permiso requiere otro archivo.
+E07;Listo;Revocado;descartar;R;Foto privada descartada sin publicación.
+E01A;Inicio;Activa;alta asistida;P;Sólo con un responsable inicial verificado.
+E01A;Activa;Suspendida;suspender;P;Cortar visibilidad pública y acceso de miembros sin cambiar las ofertas.
+E01A;Suspendida;Activa;reactivar;P;Verificar responsables, vigencia y permisos antes de devolver visibilidad.
+E05R;Inicio;Activa;reservar;R O;La misma transacción cambia disponible a reservada.
+E05R;Activa;Liberada;cancelar;R;Motivo y fecha. La oferta vuelve a disponible.
+E05R;Activa;Consumida;cerrar;R;El cierre histórico referencia esta reserva.

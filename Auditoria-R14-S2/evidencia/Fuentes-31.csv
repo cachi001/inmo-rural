@@ -1,0 +1,328 @@
+﻿Hallazgo;Ruta desde Especificacion-MVP-R14-S2;Línea inicial o celda;Identificador;Extracto de ubicación o explicación
+S01;api/openapi.json;7464;"""Archivo"": {";"      ""Archivo"": {"
+S01;api/openapi.json;7505;"""PermisoArchivo"": {";"      ""PermisoArchivo"": {"
+S01;trazabilidad/Aceptacion-43.csv;28;PR39;PR39 · Revocación durante procesamiento · Adaptada · E07, ET, E02, E04 · B27
+S01;trazabilidad/Aceptacion-43.csv;43;AC8;AC8 · Archivos y revisión de origen · Nueva · E02, E07 · B27
+S01;trazabilidad/Backlog-14.csv;35;B88;B88 · R07 · P1 · E07 · Preparar derivados en segundo plano
+S01;trazabilidad/Backlog-14.csv;37;B27;B27 · R07 · P0 · E07 · Restringir la descarga de archivos
+S01;trazabilidad/Backlog-14.csv;53;B81;B81 · R11 · P0 · ET · Revalidar trabajos y cambios de versión
+S01;trazabilidad/Backlog-14.csv;60;B93;B93 · R12 · P0 · ET · Ensayar saturación y recuperación de colas
+S01;trazabilidad/Reglas-50.csv;15;RN14;RN14 · E07 · E02, E04, E07 · Acotada · Backend y operación
+S01;trazabilidad/Reglas-50.csv;50;RN49;RN49 · E07 · E04, E07, ET · Vigente · Backend y operación
+S01;trazabilidad/Resolucion-20.csv;2;S01;S01 · P0 · La revocación durante el proceso carece de transición · Backend y QA · B27, B88, B81, B93
+S01;trazabilidad/Transiciones.csv;51;"E07;Pendiente;Revocado;";"E07;Pendiente;Revocado;revocar;R;Cancelar en curso con evidencia. Incrementar versión y anular confirmación, reintento y descarga."
+S02;api/openapi.json;7464;"""Archivo"": {";"      ""Archivo"": {"
+S02;datos/Diccionario.csv;153;";archivo;revision_origen_id;";"E07;archivo;revision_origen_id;uuid;No;FK;revision.id;Revisión de trabajo de origen, obligatoria e inmutable. Misma agencia. Reutilización sólo por la misma oferta."
+S02;trazabilidad/Aceptacion-43.csv;25;PR36;PR36 · Original y copia · Adaptada · E07, ET, E02 · B26
+S02;trazabilidad/Aceptacion-43.csv;43;AC8;AC8 · Archivos y revisión de origen · Nueva · E02, E07 · B27
+S02;trazabilidad/Backlog-14.csv;12;B12;B12 · R02 · P0 · ET · Ensayar el esquema de datos
+S02;trazabilidad/Backlog-14.csv;34;B86;B86 · R07 · P0 · E07 · Preparar almacenamiento privado de objetos
+S02;trazabilidad/Backlog-14.csv;35;B88;B88 · R07 · P1 · E07 · Preparar derivados en segundo plano
+S02;trazabilidad/Backlog-14.csv;36;B26;B26 · R07 · P1 · E07 · Preparar fotos y portada
+S02;trazabilidad/Reglas-50.csv;15;RN14;RN14 · E07 · E02, E04, E07 · Acotada · Backend y operación
+S02;trazabilidad/Reglas-50.csv;50;RN49;RN49 · E07 · E04, E07, ET · Vigente · Backend y operación
+S02;trazabilidad/Resolucion-20.csv;3;S02;S02 · P0 · La carga desconoce la revisión que debe identificar · Arquitectura y datos · B12, B26, B86, B88
+S03;Publicacion.md;9;medidaApta se calcula; es campo, casa o lote. medidaApta se calcula sobre el dato positivo confirmado de la clase correspondiente y debe ser falsa si sigue pendiente. No sustituir por datos de terreno, área técnica o contorno. fraccionConfirmada procede de ubicación
+S03;trazabilidad/Aceptacion-43.csv;15;PR21;PR21 · Mínimos y permisos · Adaptada · E02 · B28
+S03;trazabilidad/Aceptacion-43.csv;17;PR23;PR23 · Dato privado · Adaptada · E02, E03 · B28
+S03;trazabilidad/Aceptacion-43.csv;20;PR30;PR30 · Modo sombra · Adaptada · E02, E08, ET · B82
+S03;trazabilidad/Aceptacion-43.csv;21;PR32;PR32 · Promoción y reversión · Adaptada · E02, ET · B78
+S03;trazabilidad/Backlog-14.csv;29;B75;B75 · R06 · P0 · ET · Empaquetar ZEN en la API y el trabajador
+S03;trazabilidad/Backlog-14.csv;30;B76;B76 · R06 · P0 · ET · Aislar y versionar las decisiones
+S03;trazabilidad/Backlog-14.csv;31;B77;B77 · R06 · P0 · E02 · Modelar mínimos por tipo en RN08
+S03;trazabilidad/Backlog-14.csv;32;B78;B78 · R06 · P0 · ET · Ensayar fallas y reversión del paquete
+S03;trazabilidad/Backlog-14.csv;54;B82;B82 · R11 · P0 · ET · Comparar resultados en modo sombra
+S03;trazabilidad/Reglas-50.csv;40;RN39;RN39 · E03 · E02, E03 · Vigente · Backend y operación
+S03;trazabilidad/Reglas-50.csv;9;RN08;RN08 · E02 · E02, E03, E07, ET · Acotada · API + RN08 + responsable
+S03;trazabilidad/Resolucion-20.csv;4;S03;S03 · P0 · El modelo RN08 de R3 no satisface los casos de S1 · Producto y responsable de ZEN · B75, B76, B77, B78, B82
+S04;datos/Modelo.md;119;última barrera;version_resultado de la última barrera con el último evento publicar. Una barrera obliga a aprobar una sucesora distinta, aproximada y sin llegada antes de permitir mostrar. No basta un valor anterior de autorizacion. Consultar el historial com
+S04;trazabilidad/Aceptacion-43.csv;35;PR46;PR46 · Restauración conjunta · Adaptada · E07, E09, ET, E02, E03, E04 · B94
+S04;trazabilidad/Aceptacion-43.csv;42;AC7;AC7 · Permiso y barrera persistente · Nueva · E02, E03, E04 · B38
+S04;trazabilidad/Aceptacion-43.csv;9;PR08;PR08 · Acceso privado · Adaptada · E03, E04, E02 · B33
+S04;trazabilidad/Backlog-14.csv;25;B22;B22 · R05 · P1 · E03 · Separar punto privado y zona pública
+S04;trazabilidad/Backlog-14.csv;26;B23;B23 · R05 · P0 · E03 · Verificar la entrada real
+S04;trazabilidad/Backlog-14.csv;39;B29;B29 · R08 · P0 · E02 · Publicar una versión aprobada
+S04;trazabilidad/Backlog-14.csv;42;B32;B32 · R08 · P0 · E02 · Retirar la publicación
+S04;trazabilidad/Backlog-14.csv;61;B94;B94 · R12 · P0 · ET · Verificar una recuperación integral del piloto
+S04;trazabilidad/Reglas-50.csv;11;RN10;RN10 · E03 · E03, E04 · Vigente · Backend y operación
+S04;trazabilidad/Reglas-50.csv;16;RN15;RN15 · E02 · E02, E04, E05, E07, E09 · Vigente · Backend y operación
+S04;trazabilidad/Reglas-50.csv;39;RN38;RN38 · E03 · E03, E07 · Acotada · Backend y operación
+S04;trazabilidad/Resolucion-20.csv;5;S04;S04 · P0 · La reducción inmediata de precisión queda sin circuito · Producto y backend · B22, B23, B29, B32, B94
+S04;trazabilidad/Transiciones.csv;20;"E02;Publicada;Oculta;proteger";"E02;Publicada;Oculta;proteger ubicacion;R;Registrar barrera proteger_ubicacion y ocultar sin ZEN en una sola transacción. No mostrar la revisión afectada."
+S05;control/Simulaciones.csv;17;V8 con actas;"V8 con actas V7;1514;46608,99;Dentro;Pendiente;0;Corregir datos"
+S05;outputs/01a2aa37-9081-7992-8ef1-7279cbdd00b6/Control-R14-S2.xlsx;Candidata!C9:F10;Libro de control;Lotes y referencias de aprobación
+S05;outputs/01a2aa37-9081-7992-8ef1-7279cbdd00b6/Control-R14-S2.xlsx;Candidata!D15:F16;Libro de control;Control de referencias D17
+S05;outputs/01a2aa37-9081-7992-8ef1-7279cbdd00b6/Control-R14-S2.xlsx;Control!C15;Libro de control;Señal para acta de inicio
+S05;outputs/01a2aa37-9081-7992-8ef1-7279cbdd00b6/Control-R14-S2.xlsx;Control!C24;Libro de control;Señal orientativa posterior
+S05;outputs/01a2aa37-9081-7992-8ef1-7279cbdd00b6/Control-R14-S2.xlsx;RN08!I7:N15;Libro de control;Observados, evidencia y lote de agencia A
+S05;trazabilidad/Aceptacion-43.csv;35;PR46;PR46 · Restauración conjunta · Adaptada · E07, E09, ET, E02, E03, E04 · B94
+S05;trazabilidad/Backlog-14.csv;61;B94;B94 · R12 · P0 · ET · Verificar una recuperación integral del piloto
+S05;trazabilidad/Backlog-14.csv;64;B57;B57 · R13 · P0 · ET · Regresión del piloto de respuestas
+S05;trazabilidad/Backlog-14.csv;65;B59;B59 · R13 · P0 · ET · Aceptar la candidata del piloto acotado
+S05;trazabilidad/Backlog-14.csv;66;B61;B61 · R13 · P1 · ET · Autorizar el ensayo con Romero
+S05;trazabilidad/Reglas-50.csv;48;RN47;RN47 · ET · E01, E02, E08, ET · Vigente · Backend y operación
+S05;trazabilidad/Reglas-50.csv;49;RN48;RN48 · ET · E02, E05, E09, ET · Acotada · Backend y operación
+S05;trazabilidad/Reglas-50.csv;51;RN50;RN50 · ET · ET · Postergada · Sin ejecución
+S05;trazabilidad/Resolucion-20.csv;6;S05;S05 · P1 · La candidata no vincula toda la evidencia del ensayo · QA y responsable del servicio · B57, B59, B61, B94
+S06;control/Simulaciones.csv;16;Reintento con error;"Reintento con error;1514;46608,99;Dentro;Revisar acta;12;Revisar"
+S06;outputs/01a2aa37-9081-7992-8ef1-7279cbdd00b6/Control-R14-S2.xlsx;Intentos!B7:N102;Libro de control;Pares e intentos
+S06;trazabilidad/Aceptacion-43.csv;38;AC3;AC3 · Planilla y canal manual · Nueva · E09, ET · B60b
+S06;trazabilidad/Backlog-14.csv;66;B61;B61 · R13 · P1 · ET · Autorizar el ensayo con Romero
+S06;trazabilidad/Backlog-14.csv;67;B63;B63 · R14 · P1 · E04 · Comparar doce respuestas
+S06;trazabilidad/Backlog-14.csv;68;B64;B64 · R14 · P1 · E09 · Decidir la continuidad
+S06;trazabilidad/Reglas-50.csv;3;RN02;RN02 · E06 · E04, E06, E08 · Acotada · Medición externa
+S06;trazabilidad/Reglas-50.csv;4;RN03;RN03 · E09 · E08, E09 · Manual · Romero y Coevo
+S06;trazabilidad/Resolucion-20.csv;7;S06;S06 · P1 · Los doce pares pueden quedar sin intentos trazables · Producto y QA · B61, B63, B64
+S07;api/openapi.json;6417;"""VistaPrevia"": {";"      ""VistaPrevia"": {"
+S07;api/openapi.json;7071;"""Ficha"": {";"      ""Ficha"": {"
+S07;trazabilidad/Aceptacion-43.csv;15;PR21;PR21 · Mínimos y permisos · Adaptada · E02 · B28
+S07;trazabilidad/Backlog-14.csv;38;B28;B28 · R08 · P1 · E02 · Revisar la vista previa
+S07;trazabilidad/Backlog-14.csv;39;B29;B29 · R08 · P0 · E02 · Publicar una versión aprobada
+S07;trazabilidad/Reglas-50.csv;16;RN15;RN15 · E02 · E02, E04, E05, E07, E09 · Vigente · Backend y operación
+S07;trazabilidad/Reglas-50.csv;20;RN19;RN19 · E02 · E02, E04 · Vigente · Backend y operación
+S07;trazabilidad/Reglas-50.csv;9;RN08;RN08 · E02 · E02, E03, E07, ET · Acotada · API + RN08 + responsable
+S07;trazabilidad/Resolucion-20.csv;8;S07;S07 · P1 · Una previa con faltantes admite una ficha completa · API y QA · B28, B29
+S08;control/Agenda.csv;13;"R14;B64;";"R14;B64;1,00;8;4;6;Después del corte. Reservar una jornada completa de desarrollo y bloques de QA y producto."
+S08;trazabilidad/Aceptacion-43.csv;38;AC3;AC3 · Planilla y canal manual · Nueva · E09, ET · B60b
+S08;trazabilidad/Backlog-14.csv;18;B14;B14 · R04 · P1 · E01 · Configurar dos agencias de ensayo
+S08;trazabilidad/Backlog-14.csv;21;B17;B17 · R04 · P0 · E01 · Probar el aislamiento de forma continua
+S08;trazabilidad/Backlog-14.csv;62;B56;B56 · R13 · P1 · E02 · Ensayar la transición del inventario
+S08;trazabilidad/Backlog-14.csv;63;B60b;B60b · R13 · P1 · E09 · Ensayar operación y vuelta al circuito manual
+S08;trazabilidad/Backlog-14.csv;66;B61;B61 · R13 · P1 · ET · Autorizar el ensayo con Romero
+S08;trazabilidad/Backlog-14.csv;67;B63;B63 · R14 · P1 · E04 · Comparar doce respuestas
+S08;trazabilidad/Backlog-14.csv;68;B64;B64 · R14 · P1 · E09 · Decidir la continuidad
+S08;trazabilidad/Reglas-50.csv;3;RN02;RN02 · E06 · E04, E06, E08 · Acotada · Medición externa
+S08;trazabilidad/Reglas-50.csv;51;RN50;RN50 · ET · ET · Postergada · Sin ejecución
+S08;trazabilidad/Resolucion-20.csv;9;S08;S08 · P1 · Las horas disponibles no garantizan el orden del plan · Planificación y responsables de perfil · B14, B17, B56, B60b, B61, B63, B64
+S09;control/Carga-D02.csv;4;"E02_13;";"E02_13;Baja de A mientras A satura y B consulta;Latencia máxima de baja y reserva de escritura;Ocultar y proteger incluso con ZEN indisponible. Sin primario fiable interrumpir servicio, 503.;;;;;;;;Pendiente"
+S09;trazabilidad/Aceptacion-43.csv;32;PR43;PR43 · Agencia saturada · Íntegra · E04, E05, ET · B91
+S09;trazabilidad/Aceptacion-43.csv;33;PR44;PR44 · Guardia y métricas · Íntegra · E08, ET · B92
+S09;trazabilidad/Aceptacion-43.csv;34;PR45;PR45 · Carga interrumpida · Adaptada · E07, E09, ET, E02, E04 · B93
+S09;trazabilidad/Backlog-14.csv;49;B91;B91 · R10 · P0 · ET · Controlar presión por agencia y ruta
+S09;trazabilidad/Backlog-14.csv;59;B92;B92 · R12 · P0 · ET · Crear paneles y alertas operativas
+S09;trazabilidad/Backlog-14.csv;60;B93;B93 · R12 · P0 · ET · Ensayar saturación y recuperación de colas
+S09;trazabilidad/Reglas-50.csv;47;RN46;RN46 · ET · E01, ET · Acotada · Backend y operación
+S09;trazabilidad/Reglas-50.csv;49;RN48;RN48 · ET · E02, E05, E09, ET · Acotada · Backend y operación
+S09;trazabilidad/Resolucion-20.csv;10;S09;S09 · P1 · La carga de aceptación carece de condición previa explícita · Responsable técnico y operaciones · B91, B92, B93
+S10;api/openapi.json;7290;"""Preparacion"": {";"      ""Preparacion"": {"
+S10;api/openapi.json;7399;"""Habilitacion"": {";"      ""Habilitacion"": {"
+S10;trazabilidad/Aceptacion-43.csv;11;PR10;PR10 · Reserva durante la respuesta · Adaptada · E04, E05, E02 · B38
+S10;trazabilidad/Aceptacion-43.csv;37;AC2;AC2 · Salida sin pedido · Nueva · E04, E06, ET · B38
+S10;trazabilidad/Backlog-14.csv;50;B37;B37 · R10 · P1 · E04 · Armar la respuesta
+S10;trazabilidad/Backlog-14.csv;51;B38;B38 · R10 · P0 · E04 · Comprobar vigencia al salir
+S10;trazabilidad/Backlog-14.csv;67;B63;B63 · R14 · P1 · E04 · Comparar doce respuestas
+S10;trazabilidad/Reglas-50.csv;2;RN01;RN01 · E04 · E04 · Acotada · Backend y operación
+S10;trazabilidad/Reglas-50.csv;23;RN22;RN22 · E04 · E04 · Acotada · Backend y operación
+S10;trazabilidad/Reglas-50.csv;24;RN23;RN23 · E04 · E04, E05, E06, ET · Acotada · Backend y operación
+S10;trazabilidad/Resolucion-20.csv;11;S10;S10 · P1 · La respuesta preparada puede omitir texto y enlace · Producto y API · B37, B38, B63
+S11;api/openapi.json;7383;"""Salida"": {";"      ""Salida"": {"
+S11;trazabilidad/Aceptacion-43.csv;37;AC2;AC2 · Salida sin pedido · Nueva · E04, E06, ET · B38
+S11;trazabilidad/Backlog-14.csv;50;B37;B37 · R10 · P1 · E04 · Armar la respuesta
+S11;trazabilidad/Backlog-14.csv;51;B38;B38 · R10 · P0 · E04 · Comprobar vigencia al salir
+S11;trazabilidad/Reglas-50.csv;23;RN22;RN22 · E04 · E04 · Acotada · Backend y operación
+S11;trazabilidad/Reglas-50.csv;25;RN24;RN24 · E04 · E04, E06, E09 · Acotada · Backend y operación
+S11;trazabilidad/Reglas-50.csv;29;RN28;RN28 · E06 · E06 · Postergada · Sin ejecución
+S11;trazabilidad/Resolucion-20.csv;12;S11;S11 · P1 · El saludo local también viaja en el contrato de salida · Producto y API · B37, B38
+S12;api/openapi.json;5594;"""Tipo"": {";"      ""Tipo"": {"
+S12;trazabilidad/Aceptacion-43.csv;41;AC6;AC6 · Inventario y tipos no publicables · Nueva · E02, E03, ET · B28
+S12;trazabilidad/Backlog-14.csv;22;B18;B18 · R04 · P1 · E02 · Crear un inmueble y su primera oferta
+S12;trazabilidad/Backlog-14.csv;30;B76;B76 · R06 · P0 · ET · Aislar y versionar las decisiones
+S12;trazabilidad/Backlog-14.csv;31;B77;B77 · R06 · P0 · E02 · Modelar mínimos por tipo en RN08
+S12;trazabilidad/Reglas-50.csv;10;RN09;RN09 · E02 · E02 · Acotada · Backend y operación
+S12;trazabilidad/Reglas-50.csv;8;RN07;RN07 · E02 · E02 · Acotada · Backend y operación
+S12;trazabilidad/Reglas-50.csv;9;RN08;RN08 · E02 · E02, E03, E07, ET · Acotada · API + RN08 + responsable
+S12;trazabilidad/Resolucion-20.csv;13;S12;S12 · P1 · Seis tipos admitidos y sólo tres decisiones de publicación · Producto y ZEN · B18, B76, B77
+S13;api/Cobertura-80.csv;29;"E03_01;";"E03_01;E03;Incluida;R05;Consultar geografía privada;PR08, PR41;Pendiente de ejecución"
+S13;trazabilidad/Aceptacion-43.csv;23;PR34;PR34 · Reutilización de conexión · Adaptada · E01, ET, E02 · B17
+S13;trazabilidad/Aceptacion-43.csv;39;AC4;AC4 · Crear, configurar y suspender · Nueva · E01 · B17
+S13;trazabilidad/Aceptacion-43.csv;40;AC5;AC5 · Ciclo de invitación y vínculo · Nueva · E01 · B17
+S13;trazabilidad/Aceptacion-43.csv;41;AC6;AC6 · Inventario y tipos no publicables · Nueva · E02, E03, ET · B28
+S13;trazabilidad/Aceptacion-43.csv;42;AC7;AC7 · Permiso y barrera persistente · Nueva · E02, E03, E04 · B38
+S13;trazabilidad/Aceptacion-43.csv;43;AC8;AC8 · Archivos y revisión de origen · Nueva · E02, E07 · B27
+S13;trazabilidad/Aceptacion-43.csv;44;AC9;AC9 · Visibilidad y cierre · Nueva · E02, E05 · B31
+S13;trazabilidad/Backlog-14.csv;21;B17;B17 · R04 · P0 · E01 · Probar el aislamiento de forma continua
+S13;trazabilidad/Backlog-14.csv;38;B28;B28 · R08 · P1 · E02 · Revisar la vista previa
+S13;trazabilidad/Backlog-14.csv;51;B38;B38 · R10 · P0 · E04 · Comprobar vigencia al salir
+S13;trazabilidad/Backlog-14.csv;64;B57;B57 · R13 · P0 · ET · Regresión del piloto de respuestas
+S13;trazabilidad/Reglas-50.csv;48;RN47;RN47 · ET · E01, E02, E08, ET · Vigente · Backend y operación
+S13;trazabilidad/Reglas-50.csv;6;RN05;RN05 · E01 · E01, ET · Vigente · Backend y operación
+S13;trazabilidad/Resolucion-20.csv;14;S13;S13 · P2 · La aceptación sólo cita directamente 27 de 49 operaciones · QA por módulo · B17, B28, B38, B57
+S14;trazabilidad/Aceptacion-43.csv;13;PR14;PR14 · Imagen revocada · Íntegra · E04, E07 · B33
+S14;trazabilidad/Aceptacion-43.csv;28;PR39;PR39 · Revocación durante procesamiento · Adaptada · E07, ET, E02, E04 · B27
+S14;trazabilidad/Aceptacion-43.csv;29;"PR40;";"PR40;QR puntual;Íntegra;E02, E04, E09;B89;R09;E04_02, E02_13;Dos agencias tienen la misma referencia y distinto precio Consultar un QR y luego retirar una de las ofertas;Se recupera una oferta por índice sin materializar"
+S14;trazabilidad/Aceptacion-43.csv;4;PR03;PR03 · Cambios sin publicar · Adaptada · E02, E04, E01 · B29
+S14;trazabilidad/Aceptacion-43.csv;5;PR04;PR04 · Retiro al editar · Íntegra · E02 · B32
+S14;trazabilidad/Backlog-14.csv;37;B27;B27 · R07 · P0 · E07 · Restringir la descarga de archivos
+S14;trazabilidad/Backlog-14.csv;39;B29;B29 · R08 · P0 · E02 · Publicar una versión aprobada
+S14;trazabilidad/Backlog-14.csv;42;B32;B32 · R08 · P0 · E02 · Retirar la publicación
+S14;trazabilidad/Backlog-14.csv;43;B33;B33 · R09 · P1 · E04 · Abrir una ficha con marca propia
+S14;trazabilidad/Backlog-14.csv;47;B89;B89 · R09 · P0 · E04 · Demostrar acceso puntual y vigencia del QR
+S14;trazabilidad/Reglas-50.csv;15;RN14;RN14 · E07 · E02, E04, E07 · Acotada · Backend y operación
+S14;trazabilidad/Reglas-50.csv;16;RN15;RN15 · E02 · E02, E04, E05, E07, E09 · Vigente · Backend y operación
+S14;trazabilidad/Reglas-50.csv;22;RN21;RN21 · E04 · E04 · Vigente · Backend y operación
+S14;trazabilidad/Resolucion-20.csv;15;S14;S14 · P2 · Los criterios públicos llegan antes que sus rutas · Planificación y QA · B27, B29, B32, B33, B89
+S15;api/openapi.json;6719;"""ImportePrivado"": {";"      ""ImportePrivado"": {"
+S15;trazabilidad/Aceptacion-43.csv;8;PR07;PR07 · Nueva oferta e historial · Adaptada · E05, E08 · B31
+S15;trazabilidad/Backlog-14.csv;41;B31;B31 · R08 · P0 · E05 · Cerrar y reofertar
+S15;trazabilidad/Reglas-50.csv;27;RN26;RN26 · E05 · E05, E08 · Vigente · Backend y operación
+S15;trazabilidad/Reglas-50.csv;28;RN27;RN27 · E05 · E02, E05 · Vigente · Backend y operación
+S15;trazabilidad/Reglas-50.csv;41;RN40;RN40 · E08 · E05, E08 · Acotada · Backend y operación
+S15;trazabilidad/Resolucion-20.csv;16;S15;S15 · P2 · Las correcciones de importes quedan fuera de PR07 · Producto y QA · B31
+S16;api/openapi.json;5974;"""CambiarMiembro"": {";"      ""CambiarMiembro"": {"
+S16;trazabilidad/Aceptacion-43.csv;3;PR02;PR02 · Último responsable · Íntegra · E01 · B17
+S16;trazabilidad/Aceptacion-43.csv;40;AC5;AC5 · Ciclo de invitación y vínculo · Nueva · E01 · B17
+S16;trazabilidad/Backlog-14.csv;20;B16;B16 · R04 · P0 · E01 · Autorizar en la API por agencia
+S16;trazabilidad/Backlog-14.csv;21;B17;B17 · R04 · P0 · E01 · Probar el aislamiento de forma continua
+S16;trazabilidad/Reglas-50.csv;6;RN05;RN05 · E01 · E01, ET · Vigente · Backend y operación
+S16;trazabilidad/Reglas-50.csv;7;RN06;RN06 · E01 · E01, ET · Vigente · Backend y operación
+S16;trazabilidad/Resolucion-20.csv;17;S16;S16 · P2 · La vuelta de suspensión y la denegación usan otros verbos · API y QA · B16, B17
+S16;trazabilidad/Transiciones.csv;8;"E01;Suspendida;Activa;activar";"E01;Suspendida;Activa;activar;R;Reactivar tras verificar identidad y perfil. Acción de API activar."
+S17;api/openapi.json;5582;"""Importe"": {";"      ""Importe"": {"
+S17;trazabilidad/Aceptacion-43.csv;12;PR11;PR11 · Precio por hectárea · Adaptada · E03, E04, E06 · B34
+S17;trazabilidad/Aceptacion-43.csv;18;PR24;PR24 · Paridad del filtro · Adaptada · E04, E06 · B35
+S17;trazabilidad/Backlog-14.csv;23;B20;B20 · R05 · P1 · E02 · Normalizar precios y medidas
+S17;trazabilidad/Backlog-14.csv;44;B34;B34 · R09 · P1 · E04 · Filtrar el catálogo
+S17;trazabilidad/Backlog-14.csv;45;B35;B35 · R09 · P1 · E04 · Alternar entre mapa y lista
+S17;trazabilidad/Reglas-50.csv;18;RN17;RN17 · E04 · E03, E04 · Vigente · Backend y operación
+S17;trazabilidad/Reglas-50.csv;31;RN30;RN30 · E06 · E02, E03, E04, E06, E09 · Acotada · Cálculo del backend
+S17;trazabilidad/Reglas-50.csv;33;RN32;RN32 · E06 · E02, E04, E06 · Acotada · Cálculo del backend
+S17;trazabilidad/Resolucion-20.csv;18;S17;S17 · P2 · Falta cerrar los límites del cálculo y los filtros · Producto y datos · B20, B34, B35
+S18;trazabilidad/Aceptacion-43.csv;44;AC9;AC9 · Visibilidad y cierre · Nueva · E02, E05 · B31
+S18;trazabilidad/Aceptacion-43.csv;6;PR05;PR05 · Dos reservas · Adaptada · E05, E08 · B30
+S18;trazabilidad/Backlog-14.csv;39;B29;B29 · R08 · P0 · E02 · Publicar una versión aprobada
+S18;trazabilidad/Backlog-14.csv;40;B30;B30 · R08 · P0 · E05 · Reservar y liberar
+S18;trazabilidad/Backlog-14.csv;41;B31;B31 · R08 · P0 · E05 · Cerrar y reofertar
+S18;trazabilidad/Backlog-14.csv;42;B32;B32 · R08 · P0 · E02 · Retirar la publicación
+S18;trazabilidad/Matriz-comercial.csv;6;"Oculta;Reservada;";"Oculta;Reservada;No;No;R libera o consume sin desocultar;Resolver antes"
+S18;trazabilidad/Reglas-50.csv;16;RN15;RN15 · E02 · E02, E04, E05, E07, E09 · Vigente · Backend y operación
+S18;trazabilidad/Reglas-50.csv;17;RN16;RN16 · E05 · E02, E04, E05, ET · Vigente · Backend y operación
+S18;trazabilidad/Reglas-50.csv;26;RN25;RN25 · E05 · E05 · Vigente · Backend y operación
+S18;trazabilidad/Resolucion-20.csv;19;S18;S18 · P2 · Los estados comerciales admiten combinaciones sin resolver · Producto y Romero · B29, B30, B31, B32
+S18;trazabilidad/Transiciones.csv;18;"E02;Oculta;Retirada;";"E02;Oculta;Retirada;retirar;R;Resolver reserva antes de retirar. Terminal, sin reutilización de referencia."
+S19;control/Simulaciones.csv;11;"Sin horas;";"Sin horas;Revisar;Revisar;Revisar;Pendiente;12;Falta evidencia"
+S19;outputs/01a2aa37-9081-7992-8ef1-7279cbdd00b6/Control-R14-S2.xlsx;Integridad!B7:H73;Libro de control;Estructura y aceptación
+S19;trazabilidad/Backlog-14.csv;10;B09;B09 · R02 · P0 · ET · Aceptar la contención inicial
+S19;trazabilidad/Backlog-14.csv;64;B57;B57 · R13 · P0 · ET · Regresión del piloto de respuestas
+S19;trazabilidad/Reglas-50.csv;48;RN47;RN47 · ET · E01, E02, E08, ET · Vigente · Backend y operación
+S19;trazabilidad/Resolucion-20.csv;20;S19;S19 · P2 · Una fila incompleta reduce el costo sin advertencia · Responsable del plan · B09, B57
+S20;LEEME.md;54;La documentación vigente;La documentación vigente para el diseño es S2. El inventario Origen-R3-100, las historias originales, las columnas de comparación histórica, el cuestionario y la auditoría S1 se conservan como antecedentes. Para implemen
+S20;trazabilidad/Backlog-14.csv;10;B09;B09 · R02 · P0 · ET · Aceptar la contención inicial
+S20;trazabilidad/Backlog-14.csv;65;B59;B59 · R13 · P0 · ET · Aceptar la candidata del piloto acotado
+S20;trazabilidad/Reglas-50.csv;48;RN47;RN47 · ET · E01, E02, E08, ET · Vigente · Backend y operación
+S20;trazabilidad/Reglas-50.csv;51;RN50;RN50 · ET · ET · Postergada · Sin ejecución
+S20;trazabilidad/Resolucion-20.csv;21;S20;S20 · P2 · Las referencias históricas pueden confundirse con S1 · Responsable documental · B09, B59
+N01;trazabilidad/Backlog-14.csv;14;B13;B13 · R03 · P1 · E01 · Acordar roles y casos de referencia
+N01;trazabilidad/Backlog-14.csv;21;B17;B17 · R04 · P0 · E01 · Probar el aislamiento de forma continua
+N01;trazabilidad/Backlog-14.csv;64;B57;B57 · R13 · P0 · ET · Regresión del piloto de respuestas
+N01;trazabilidad/Backlog-14.csv;65;B59;B59 · R13 · P0 · ET · Aceptar la candidata del piloto acotado
+N01;trazabilidad/Backlog-14.csv;66;B61;B61 · R13 · P1 · ET · Autorizar el ensayo con Romero
+N01;trazabilidad/Decisiones.csv;12;D17;D17 · Romero y titular del servicio · R13 · Romero y titular autorizan sólo la prueba acotada tras B59 y B60b, con evidencia D08, D10 y D12. B61 comprueba el permiso. Sin firma, sólo ensayos internos. · B61
+N01;trazabilidad/Decisiones.csv;5;D06;D06 · Romero y Coevo · R03 · Autorizar la muestra anonimizada, su uso y custodia. Sin datos de compradores ni recontacto. Se admiten las identidades del equipo de ensayo. La parte de CRM queda pendiente. · B13
+N01;trazabilidad/Reglas-50.csv;29;RN28;RN28 · E06 · E06 · Postergada · Sin ejecución
+N01;trazabilidad/Reglas-50.csv;51;RN50;RN50 · ET · ET · Postergada · Sin ejecución
+N02;api/Matriz-80.csv;27;E02_13;E02_13 · E02 · Incluida · R08 · Ocultar, mostrar o retirar
+N02;trazabilidad/Aceptacion-43.csv;16;PR22;PR22 · Denegación y salida segura · Íntegra · E02, ET · B32
+N02;trazabilidad/Backlog-14.csv;32;B78;B78 · R06 · P0 · ET · Ensayar fallas y reversión del paquete
+N02;trazabilidad/Backlog-14.csv;39;B29;B29 · R08 · P0 · E02 · Publicar una versión aprobada
+N02;trazabilidad/Backlog-14.csv;42;B32;B32 · R08 · P0 · E02 · Retirar la publicación
+N02;trazabilidad/Reglas-50.csv;16;RN15;RN15 · E02 · E02, E04, E05, E07, E09 · Vigente · Backend y operación
+N02;trazabilidad/Transiciones.csv;16;"E02;Oculta;Publicada;mostrar";"E02;Oculta;Publicada;mostrar;R;Sólo R con versión vigente, permiso y RN08. Después de proteger_ubicacion, exigir nueva revisión aprobada con zona aproximada y sin llegada."
+N03;api/Matriz-80.csv;36;E04_05;E04_05 · E04 · Acotada · R10 · Recuperar una preparación propia
+N03;api/Matriz-80.csv;37;E04_06;E04_06 · E04 · Acotada · R10 · Revalidar para copiar o cancelar
+N03;api/openapi.json;7290;"""Preparacion"": {";"      ""Preparacion"": {"
+N03;api/openapi.json;7399;"""Habilitacion"": {";"      ""Habilitacion"": {"
+N03;modulos/E04.md;19;habilitada;ración está preparada o habilitada. La revisión humana precede a E04_06. Al copiar, releer en el primario. Un cambio de precio, permiso, ubicación o disponibilidad obliga a descartar y preparar de nuevo. En el instante en que la respuesta habil
+N03;trazabilidad/Aceptacion-43.csv;11;PR10;PR10 · Reserva durante la respuesta · Adaptada · E04, E05, E02 · B38
+N03;trazabilidad/Aceptacion-43.csv;42;AC7;AC7 · Permiso y barrera persistente · Nueva · E02, E03, E04 · B38
+N03;trazabilidad/Backlog-14.csv;50;B37;B37 · R10 · P1 · E04 · Armar la respuesta
+N03;trazabilidad/Backlog-14.csv;51;B38;B38 · R10 · P0 · E04 · Comprobar vigencia al salir
+N03;trazabilidad/Reglas-50.csv;23;RN22;RN22 · E04 · E04 · Acotada · Backend y operación
+N03;trazabilidad/Reglas-50.csv;24;RN23;RN23 · E04 · E04, E05, E06, ET · Acotada · Backend y operación
+N03;trazabilidad/Transiciones.csv;42;"E04;Preparada;Habilitada;";"E04;Preparada;Habilitada;copiar;R O;Releer la oferta en el primario. Habilitar copia local sin destinatario ni emisión."
+N03;trazabilidad/Transiciones.csv;44;"E04;Preparada;Caducada;";"E04;Preparada;Caducada;cambio o vencimiento;Sistema;Denegar el texto anterior y solicitar otra preparación."
+N04;api/Matriz-80.csv;18;E02_04;E02_04 · E02 · Incluida · R04 · Abrir primera oferta
+N04;api/Matriz-80.csv;22;E02_08;E02_08 · E02 · Acotada · R05 · Guardar una revisión manual
+N04;api/Matriz-80.csv;27;E02_13;E02_13 · E02 · Incluida · R08 · Ocultar, mostrar o retirar
+N04;api/Matriz-80.csv;28;E02_14;E02_14 · E02 · Incluida · R08 · Ver decisiones editoriales
+N04;api/openapi.json;6150;"""Oferta"": {";"      ""Oferta"": {"
+N04;api/openapi.json;6504;"""CambioVisibilidad"": {";"      ""CambioVisibilidad"": {"
+N04;api/openapi.json;6526;"""EventoEditorial"": {";"      ""EventoEditorial"": {"
+N04;datos/Diccionario.csv;92;";publicacion;revision_id;";"E02;publicacion;revision_id;uuid;No;FK;revision;Versión evaluada."
+N04;trazabilidad/Aceptacion-43.csv;44;AC9;AC9 · Visibilidad y cierre · Nueva · E02, E05 · B31
+N04;trazabilidad/Backlog-14.csv;22;B18;B18 · R04 · P1 · E02 · Crear un inmueble y su primera oferta
+N04;trazabilidad/Backlog-14.csv;39;B29;B29 · R08 · P0 · E02 · Publicar una versión aprobada
+N04;trazabilidad/Backlog-14.csv;42;B32;B32 · R08 · P0 · E02 · Retirar la publicación
+N04;trazabilidad/Matriz-comercial.csv;2;"Borrador;Disponible;";"Borrador;Disponible;No;No;No;Descartar por R"
+N04;trazabilidad/Transiciones.csv;19;"E02;Borrador;Retirada;";"E02;Borrador;Retirada;descartar;R;Conservar el rastro interno sin habilitar el enlace."
+N05;api/openapi.json;6199;"""Monto"": {";"      ""Monto"": {"
+N05;api/openapi.json;7071;"""Ficha"": {";"      ""Ficha"": {"
+N05;trazabilidad/Aceptacion-43.csv;12;PR11;PR11 · Precio por hectárea · Adaptada · E03, E04, E06 · B34
+N05;trazabilidad/Aceptacion-43.csv;18;PR24;PR24 · Paridad del filtro · Adaptada · E04, E06 · B35
+N05;trazabilidad/Backlog-14.csv;23;B20;B20 · R05 · P1 · E02 · Normalizar precios y medidas
+N05;trazabilidad/Backlog-14.csv;38;B28;B28 · R08 · P1 · E02 · Revisar la vista previa
+N05;trazabilidad/Backlog-14.csv;44;B34;B34 · R09 · P1 · E04 · Filtrar el catálogo
+N05;trazabilidad/Backlog-14.csv;48;B90;B90 · R10 · P0 · E04 · Validar índices, paginado y costo espacial
+N05;trazabilidad/Decisiones.csv;6;D04;D04 · Romero y producto · R04 · Campos mínimos por tipo, superficie comparable, moneda, límites, derechos de fotos, precisión pública y quién aprueba. · B18, B20, B22, B23, B24, B25, B77, B86, B88, B28, B29
+N05;trazabilidad/Reglas-50.csv;31;RN30;RN30 · E06 · E02, E03, E04, E06, E09 · Acotada · Cálculo del backend
+N05;trazabilidad/Reglas-50.csv;33;RN32;RN32 · E06 · E02, E04, E06 · Acotada · Cálculo del backend
+N05;trazabilidad/Reglas-50.csv;9;RN08;RN08 · E02 · E02, E03, E07, ET · Acotada · API + RN08 + responsable
+N06;Plan.md;103;En Intentos cargar;3. En Intentos cargar las dos filas sucesivas de cada ronda en el orden previsto, código y versión de candidata, número creciente desde 1, segundos positivos, acierto, errores, minutos de ambos equipos, indicador de inciden
+N06;outputs/01a2aa37-9081-7992-8ef1-7279cbdd00b6/Control-R14-S2.xlsx;Casos!S7:S18;Libro de control;Referencias de los pares
+N06;outputs/01a2aa37-9081-7992-8ef1-7279cbdd00b6/Control-R14-S2.xlsx;Intentos!B6:N6;Libro de control;Cabeceras sin marcas de inicio y fin
+N06;outputs/01a2aa37-9081-7992-8ef1-7279cbdd00b6/Control-R14-S2.xlsx;Tarifas!C16;Libro de control;Días hábiles declarados
+N06;trazabilidad/Backlog-14.csv;66;B61;B61 · R13 · P1 · ET · Autorizar el ensayo con Romero
+N06;trazabilidad/Backlog-14.csv;67;B63;B63 · R14 · P1 · E04 · Comparar doce respuestas
+N06;trazabilidad/Backlog-14.csv;68;B64;B64 · R14 · P1 · E09 · Decidir la continuidad
+N06;trazabilidad/Decisiones.csv;10;D10;D10 · Producto y Romero · R13 · Antes de D17 acordar muestra, método y reemplazos, meta de tiempo, criterio de fallos y decisión de pago. Incluir precio, zona, vigencia y tiempos de ambos equipos. · B61, B63, B64
+N06;trazabilidad/Reglas-50.csv;3;RN02;RN02 · E06 · E04, E06, E08 · Acotada · Medición externa
+N07;api/Matriz-80.csv;22;E02_08;E02_08 · E02 · Acotada · R05 · Guardar una revisión manual
+N07;api/Matriz-80.csv;26;E02_12;E02_12 · E02 · Acotada · R08 · Enviar o resolver una revisión
+N07;api/Matriz-80.csv;58;E07_01;E07_01 · E07 · Acotada · R07 · Cargar foto al espacio privado
+N07;datos/Diccionario.csv;153;";archivo;revision_origen_id;";"E07;archivo;revision_origen_id;uuid;No;FK;revision.id;Revisión de trabajo de origen, obligatoria e inmutable. Misma agencia. Reutilización sólo por la misma oferta."
+N07;datos/Diccionario.csv;165;";foto_revision;revision_id;";"E07;foto_revision;revision_id;uuid;No;FK;revision;Revisión de origen."
+N07;datos/Modelo-Coevo.dbml;423;// revision UNIQUE (agencia_id, oferta_id) WHERE estado IN;// revision UNIQUE (agencia_id, oferta_id) WHERE estado IN ('borrador','en_revision')
+N07;trazabilidad/Aceptacion-43.csv;25;PR36;PR36 · Original y copia · Adaptada · E07, ET, E02 · B26
+N07;trazabilidad/Aceptacion-43.csv;28;PR39;PR39 · Revocación durante procesamiento · Adaptada · E07, ET, E02, E04 · B27
+N07;trazabilidad/Backlog-14.csv;12;B12;B12 · R02 · P0 · ET · Ensayar el esquema de datos
+N07;trazabilidad/Backlog-14.csv;34;B86;B86 · R07 · P0 · E07 · Preparar almacenamiento privado de objetos
+N07;trazabilidad/Backlog-14.csv;35;B88;B88 · R07 · P1 · E07 · Preparar derivados en segundo plano
+N07;trazabilidad/Backlog-14.csv;36;B26;B26 · R07 · P1 · E07 · Preparar fotos y portada
+N07;trazabilidad/Transiciones.csv;26;"E02R;En revision;Aprobada;";"E02R;En revision;Aprobada;aprobar;R;Comprobar versión y vigencia en el mismo cambio que publica."
+N08;api/Contratos.md;28;Fallos del cuerpo;- Fallos del cuerpo o campo excluido dan 400. Aplicar 401 o 403 según identidad y permiso, 404 o 410 según visibilidad y retiro, 409 por conflicto y 422 por regla donde se declare. La saturación controlada devuelve 429. An
+N08;api/Matriz-80.csv;30;E03_02;E03_02 · E03 · Incluida · R05 · Editar ubicación y acceso
+N08;api/openapi.json;6890;"""Lugar"": {";"      ""Lugar"": {"
+N08;trazabilidad/Backlog-14.csv;25;B22;B22 · R05 · P1 · E03 · Separar punto privado y zona pública
+N08;trazabilidad/Backlog-14.csv;26;B23;B23 · R05 · P0 · E03 · Verificar la entrada real
+N08;trazabilidad/Backlog-14.csv;39;B29;B29 · R08 · P0 · E02 · Publicar una versión aprobada
+N08;trazabilidad/Reglas-50.csv;11;RN10;RN10 · E03 · E03, E04 · Vigente · Backend y operación
+N08;trazabilidad/Reglas-50.csv;13;RN12;RN12 · E03 · E03, E04 · Vigente · Backend y operación
+N08;trazabilidad/Reglas-50.csv;39;RN38;RN38 · E03 · E03, E07 · Acotada · Backend y operación
+N09;api/Matriz-80.csv;33;E04_02;E04_02 · E04 · Acotada · R09 · Consultar un enlace o QR
+N09;trazabilidad/Aceptacion-43.csv;29;PR40;PR40 · QR puntual · Íntegra · E02, E04, E09 · B89
+N09;trazabilidad/Aceptacion-43.csv;5;PR04;PR04 · Retiro al editar · Íntegra · E02 · B32
+N09;trazabilidad/Backlog-14.csv;40;B30;B30 · R08 · P0 · E05 · Reservar y liberar
+N09;trazabilidad/Backlog-14.csv;41;B31;B31 · R08 · P0 · E05 · Cerrar y reofertar
+N09;trazabilidad/Backlog-14.csv;43;B33;B33 · R09 · P1 · E04 · Abrir una ficha con marca propia
+N09;trazabilidad/Backlog-14.csv;47;B89;B89 · R09 · P0 · E04 · Demostrar acceso puntual y vigencia del QR
+N09;trazabilidad/Calendario-14.csv;10;R09;R09 · 17–18 · Catálogo y QR por referencia · B33, B34, B35, B36, B89 · R01, R03, R04, R05, R08
+N09;trazabilidad/Reglas-50.csv;17;RN16;RN16 · E05 · E02, E04, E05, ET · Vigente · Backend y operación
+N09;trazabilidad/Reglas-50.csv;22;RN21;RN21 · E04 · E04 · Vigente · Backend y operación
+N10;api/Contratos.md;62;| Activa | perfil | Activa |;| Activa | perfil | Activa | Exigir perfil nuevo y preservar último R |
+N10;api/Matriz-80.csv;14;E01_13;E01_13 · E01 · Incluida · R04 · Cambiar perfil o vigencia
+N10;api/openapi.json;5974;"""CambiarMiembro"": {";"      ""CambiarMiembro"": {"
+N10;trazabilidad/Aceptacion-43.csv;3;PR02;PR02 · Último responsable · Íntegra · E01 · B17
+N10;trazabilidad/Aceptacion-43.csv;40;AC5;AC5 · Ciclo de invitación y vínculo · Nueva · E01 · B17
+N10;trazabilidad/Backlog-14.csv;14;B13;B13 · R03 · P1 · E01 · Acordar roles y casos de referencia
+N10;trazabilidad/Backlog-14.csv;20;B16;B16 · R04 · P0 · E01 · Autorizar en la API por agencia
+N10;trazabilidad/Backlog-14.csv;21;B17;B17 · R04 · P0 · E01 · Probar el aislamiento de forma continua
+N10;trazabilidad/Transiciones.csv;7;"E01;Activa;Suspendida;";"E01;Activa;Suspendida;suspender;R;Revocar acceso local en la solicitud siguiente."
+N11;control/Agenda.csv;11;"R13;B61;";"R13;B61;2,00;10;4;5;Reservar 5 h de producto. Tras B59 y D10 obtener dos firmas D17 antes de verificar salida."
+N11;trazabilidad/Aceptacion-43.csv;35;PR46;PR46 · Restauración conjunta · Adaptada · E07, E09, ET, E02, E03, E04 · B94
+N11;trazabilidad/Aceptacion-43.csv;38;AC3;AC3 · Planilla y canal manual · Nueva · E09, ET · B60b
+N11;trazabilidad/Backlog-14.csv;63;B60b;B60b · R13 · P1 · E09 · Ensayar operación y vuelta al circuito manual
+N11;trazabilidad/Backlog-14.csv;66;B61;B61 · R13 · P1 · ET · Autorizar el ensayo con Romero
+N11;trazabilidad/Backlog-14.csv;67;B63;B63 · R14 · P1 · E04 · Comparar doce respuestas
+N11;trazabilidad/Backlog-14.csv;68;B64;B64 · R14 · P1 · E09 · Decidir la continuidad
+N11;trazabilidad/Resolucion-20.csv;6;S05;S05 · P1 · La candidata no vincula toda la evidencia del ensayo · QA y responsable del servicio · B57, B59, B61, B94
+N11;trazabilidad/Resolucion-20.csv;7;S06;S06 · P1 · Los doce pares pueden quedar sin intentos trazables · Producto y QA · B61, B63, B64
+N11;trazabilidad/Resolucion-20.csv;9;S08;S08 · P1 · Las horas disponibles no garantizan el orden del plan · Planificación y responsables de perfil · B14, B17, B56, B60b, B61, B63, B64

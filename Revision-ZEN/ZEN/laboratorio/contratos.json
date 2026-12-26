@@ -1,0 +1,50 @@
+{
+  "RN08": {
+    "tipo": [
+      "campo",
+      "casa",
+      "lote"
+    ],
+    "fotoApta": [
+      true,
+      false
+    ],
+    "medidaApta": [
+      true,
+      false
+    ]
+  },
+  "RN31": {
+    "tipoOk": [
+      true,
+      false
+    ],
+    "operacionOk": [
+      true,
+      false
+    ],
+    "zonaOk": [
+      true,
+      false
+    ],
+    "superficieOk": [
+      true,
+      false
+    ],
+    "precio": [
+      "cumple",
+      "excede",
+      "incomparable",
+      "sin_tope"
+    ]
+  },
+  "RN33": {
+    "evento": [
+      "primera",
+      "rebaja",
+      "reingreso",
+      "editorial",
+      "otro"
+    ]
+  }
+}

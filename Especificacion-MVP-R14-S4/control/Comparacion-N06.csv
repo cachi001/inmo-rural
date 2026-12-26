@@ -1,0 +1,18 @@
+﻿Caso;Prueba;C24 anterior;C24 en S4;Pares habilitados;Uso
+X03;Base completa sintética;Evaluar con Romero;Evaluar con Romero;12;Ensayo sintético
+X08;RN08 discrepante;Detener;Detener;12;Ensayo sintético
+X40;Reintento tras error;Revisar;Revisar;12;Ensayo sintético
+X44;Dos referencias de par con espacio final;Faltan pares;Faltan pares;11;Ensayo sintético
+X55;Sólo nueve fechas respaldadas con C16 en diez;Falta evidencia;Falta evidencia;12;Ensayo sintético
+X56;Repetición sin motivo;Corregir datos;Corregir datos;0;Ensayo sintético
+X57;Sustitución documentada de ambos métodos;Evaluar con Romero;Evaluar con Romero;12;Ensayo sintético
+Y15;Métodos del primer par solapados;Corregir datos;Corregir datos;0;Ensayo sintético
+Y17;Ronda 2 anterior a la primera en el mismo caso;Revisar;Corregir datos;0;Ensayo sintético
+Y32;Sustitución a las 05:33 antes de la ronda 1 de las 08:20;Evaluar con Romero;Corregir datos;0;Ensayo sintético
+Y33;Repetición anterior a la ronda 1 con un error en cada método;Evaluar con Romero;Corregir datos;0;Ensayo sintético
+Y35;Segunda ronda previa en otro día;Evaluar con Romero;Corregir datos;0;Ensayo sintético
+Y45;Ronda 2 válida con primera anterior y misma fecha;Evaluar con Romero;Evaluar con Romero;12;Ensayo sintético
+Y47;Inicio justo al finalizar el método anterior;Nuevo;Evaluar con Romero;12;Ensayo sintético
+Y48;Solape de un segundo entre rondas tras otros once casos;Nuevo;Corregir datos;0;Ensayo sintético
+Y49;Ronda 3 anterior a la 2;Nuevo;Corregir datos;0;Ensayo sintético
+Y50;Tercera ronda posterior a la segunda;Nuevo;Evaluar con Romero;12;Ensayo sintético

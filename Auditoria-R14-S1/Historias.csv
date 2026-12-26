@@ -1,0 +1,45 @@
+﻿Historia;Proceso;Unidad;Tratamiento;Límite S1;Tareas;Sprints;Hallazgos de la unidad, sin inferir relación directa
+HU01;P01;E04;Parcial;R u O preparan texto y enlace verificados para copiar o cancelar. No abrir canales.;B33, B37, B39, B61, B63;R09, R10, R11, R13, R14;S04, S07, S10, S11, S13, S14, S17
+HU02;P01;E04;En piloto;Clasificar once referencias y conservar la ocultación ante cualquier duda.;B18, B25, B34, B35, B39, B56, B61, B63;R04, R05, R09, R11, R13, R14;S04, S07, S10, S11, S13, S14, S17
+HU03;P02;E01;En piloto;La invitación aceptada deja un vínculo pendiente hasta su activación por R.;B13, B15;R03, R04;S08, S13, S16
+HU04;P02;E01;En piloto;Sesión y acción autorizada en la agencia elegida. Revocar A no elimina B.;B16;R04;S08, S13, S16
+HU05;P02;E01;En piloto;Dos agencias de ensayo con marca autorizada y canal institucional de prueba.;B13, B14, B60a, B60b;R03, R04, R11, R13;S08, S13, S16
+HU06;P03;E02;Postergada;No habilitar esta función en el piloto.;—;—;S02, S03, S04, S07, S12, S14, S18
+HU07;P03;E02;En piloto;Borrador editable incompleto sin difusión. Verificar mínimos por tipo al revisar.;B18;R04;S02, S03, S04, S07, S12, S14, S18
+HU08;P03;E02;Parcial;Carga manual y precio confirmado con base o consulta explícita. Sin inferencia de texto.;B20, B28, B77;R05, R06, R08;S02, S03, S04, S07, S12, S14, S18
+HU09;P04;E03;En piloto;Sólo zona autorizada. Nunca divulgar coordenadas privadas.;B22;R05;S03, S04, S12, S17
+HU10;P04;E03;En piloto;Navegación exacta únicamente con entrada confirmada y permitida por R.;B23;R05;S03, S04, S12, S17
+HU11;P04;E03;En piloto;Admitir corrección manual sin deducir entrada o superficie de los dibujos.;B22;R05;S03, S04, S12, S17
+HU12;P05;E02;Parcial;R ejecuta ocultación o retiro. O carece de permiso para hacerlo. Resolver reserva activa antes de retirar.;B06, B29, B32;R02, R08;S02, S03, S04, S07, S12, S14, S18
+HU13;P05;E02;En piloto;Rechazar versión obsoleta y exigir recarga. Sin sobrescribir la publicación vigente.;B21, B29;R05, R08;S02, S03, S04, S07, S12, S14, S18
+HU14;P05;E02;En piloto;R aprueba cada versión. RN08 sólo describe faltantes.;B28, B29, B56, B77;R06, R08, R13;S02, S03, S04, S07, S12, S14, S18
+HU15;P06;E04;En piloto;Sólo fracciones elegibles, sin stock calculado a partir del conjunto.;B34, B35;R09;S04, S07, S10, S11, S13, S14, S17
+HU16;P06;E04;Postergada;No habilitar esta función en el piloto.;—;—;S04, S07, S10, S11, S13, S14, S17
+HU17;P06;E04;En piloto;Aplicar el comparador literal y la clase de superficie correcta en mapa y lista.;B34;R09;S04, S07, S10, S11, S13, S14, S17
+HU18;P07;E04;Parcial;Referencia y contacto institucional de prueba. Sin alta ni envío.;B33;R09;S04, S07, S10, S11, S13, S14, S17
+HU19;P07;E04;Parcial;Impresión pública sólo de una oferta elegible y QR estable sin redirección.;B36;R09;S04, S07, S10, S11, S13, S14, S17
+HU20;P07;E04;En piloto;Consulta explícita. No tratar un importe pendiente como «a consultar».;B05, B20, B33;R01, R05, R09;S04, S07, S10, S11, S13, S14, S17
+HU21;P08;E04;Parcial;Copia local con revisión manual. Sin destinatario ni canal.;B07, B37;R02, R10;S04, S07, S10, S11, S13, S14, S17
+HU22;P08;E04;Parcial;Releer en el primario antes de copiar. Una reserva o cambio invalida el texto previo.;B06, B07, B38;R02, R10;S04, S07, S10, S11, S13, S14, S17
+HU23;P08;E04;Postergada;No se recibe ni revisa destinatario en esta prueba.;—;—;S04, S07, S10, S11, S13, S14, S17
+HU24;P09;E05;En piloto;R u O confirman. Sólo R libera con motivo. Sin vencimiento automático.;B04, B30;R01, R08;S13, S15, S18
+HU25;P09;E05;Parcial;Sólo R cierra y consulta el importe privado de venta, sin tablero ni total mensual. Cierre directo documentado en ensayo.;B03, B31;R01, R08;S13, S15, S18
+HU26;P09;E05;En piloto;R reoferta con referencia nueva y mantiene el cierre anterior. O consulta el historial permitido sin monto privado.;B04, B31;R01, R08;S13, S15, S18
+HU27;P10;E06;Postergada;No habilitar esta función en el piloto.;—;—;S11, S17
+HU28;P10;E06;Postergada;No habilitar esta función en el piloto.;—;—;S11, S17
+HU29;P10;E06;Postergada;No habilitar esta función en el piloto.;—;—;S11, S17
+HU30;P11;E06;Postergada;No habilitar esta función en el piloto.;—;—;S11, S17
+HU31;P11;E06;Parcial;Conversión exacta y filtros comparables sin guardar búsquedas de compradores.;B05, B20, B34;R01, R05, R09;S11, S17
+HU32;P11;E06;Postergada;No habilitar esta función en el piloto.;—;—;S11, S17
+HU33;P12;E07;Opcional;Video fuera del alcance.;—;—;S01, S02, S03, S05, S14
+HU34;P12;E07;Parcial;Fotos autorizadas o ficha textual autorizada. No producir video.;B26;R07;S01, S02, S03, S05, S14
+HU35;P12;E07;Opcional;Video fuera del alcance.;—;—;S01, S02, S03, S05, S14
+HU36;P13;E03;Postergada;No habilitar esta función en el piloto.;—;—;S03, S04, S12, S17
+HU37;P13;E03;Parcial;La entrada autorizada es independiente del contorno.;B08, B23;R01, R05;S03, S04, S12, S17
+HU38;P13;E03;Parcial;Confirmar cada fracción y su superficie. Sin generar piezas.;B08, B24, B25;R01, R05;S03, S04, S12, S17
+HU39;P14;E08;Postergada;No habilitar esta función en el piloto.;—;—;S06, S15
+HU40;P14;E08;Postergada;No habilitar esta función en el piloto.;—;—;S06, S15
+HU41;P14;E08;Postergada;No habilitar esta función en el piloto.;—;—;S06, S15
+HU42;P15;E09;Parcial;Control manual de dos canales de ensayo con titular, suplente y evidencia independiente.;B60a, B60b, B64;R11, R13, R14;S05, S06, S08, S10
+HU43;P15;E09;Postergada;No habilitar esta función en el piloto.;—;—;S05, S06, S08, S10
+HU44;P15;E09;Postergada;Conciliar once referencias. No migrar personas, contactos ni pedidos.;—;—;S05, S06, S08, S10

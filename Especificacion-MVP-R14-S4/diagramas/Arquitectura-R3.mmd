@@ -1,0 +1,15 @@
+flowchart LR
+ C["Panel y catálogo de ensayo"] --> N["NGINX"]
+ N --> W["Web Next.js"]
+ N --> A["API por agencia"]
+ W --> A
+ K["Clerk · identidad"] --> A
+ A --> D[("PostgreSQL y PostGIS")]
+ A --> P["ZEN local · sólo RN08"]
+ T["Trabajador"] --> D
+ T --> J["ZEN local · mismo lote asignado"]
+ T --> O["Almacén privado de objetos"]
+ A --> O
+ A --> M["Métricas, trazas y alertas"]
+ T --> M
+ A -.-> R["Redis opcional B100 y B101"]

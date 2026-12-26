@@ -1,0 +1,8 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Borrador : preparar
+    Borrador --> Lista : previsualizar
+    Lista --> Exportada : confirmar
+    Lista --> Invalidada : desactualizar
+    Borrador --> Invalidada : cambiar datos
+    Exportada --> Invalidada : revocar

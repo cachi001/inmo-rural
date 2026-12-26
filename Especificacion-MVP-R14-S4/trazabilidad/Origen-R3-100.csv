@@ -1,0 +1,101 @@
+﻿Ámbito;Origen;Destino;Acción;Responsable;Condición y efecto;Uso
+E01;Inicio;Invitada;emitir invitación;R;Sin permisos. Comprobar destinatario y vigencia.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E01;Invitada;Pendiente;aceptar;U;Vincular identidad verificada. La invitación queda aceptada.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E01;Invitada;Finalizada;cancelar o vencer;R o reloj;Se invalida el comprobante. No se crea vínculo.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E01;Pendiente;Activa;activar;R;Autorizar el perfil revisado. Sólo el alta inicial permite a P crear un responsable directamente activo.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E01;Pendiente;Revocada;denegar;R;Finalizar sin habilitar acceso.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E01;Activa;Suspendida;suspender;R;Revocar acceso local en la solicitud siguiente.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E01;Suspendida;Activa;reactivar;R;Volver a comprobar perfil e identidad.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E01;Activa;Revocada;revocar;R;Bloquear acceso y conservar las decisiones previas.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E01;Suspendida;Revocada;revocar;R;Un vínculo revocado requiere nueva invitación.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E02;Inicio;Borrador;abrir negocio;R O S;Crear referencia propia con disponibilidad inicial. Sin entrega pública.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E02;Borrador;Publicada;aprobar;R;Elegir una revisión autorizada. La referencia se mantiene.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E02;Publicada;Publicada;sustituir versión;R;Cambiar la versión pública de manera atómica. Invalidar respuestas pendientes.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E02;Publicada;Oculta;ocultar;R;Cortar la entrega pública y reevaluar portales.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E02;Oculta;Oculta;aprobar edición;R;Sustituir la versión sin levantar la ocultación.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E02;Oculta;Publicada;mostrar;R;Exigir vigencia y permiso de la versión aprobada. No cambia la disponibilidad.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E02;Publicada;Retirada;retirar;R;Sin reserva activa. El enlace deja de ofrecer. La referencia queda ocupada.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E02;Oculta;Retirada;retirar;R;La ocultación puede ser temporal. Retirar es terminal.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E02;Borrador;Retirada;descartar;R;Conservar el rastro interno sin habilitar el enlace.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E02R;Inicio;Borrador;crear o copiar;R O S;Al modificar la publicada, iniciar otra revisión. Conservar la anterior.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E02R;Borrador;Borrador;editar;R O S;Cambiar datos, fotos o lugar invalida la autorización previa.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E02R;Borrador;En revision;enviar;R O S;Validar campos, confirmaciones y permisos. Congelar el contenido.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E02R;En revision;Rechazada;rechazar;R;Exigir motivo. Para corregir crear otro número de revisión.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E02R;En revision;Aprobada;aprobar;R;Comprobar versión y vigencia en el mismo cambio que publica.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E02R;Aprobada;Sustituida;aprobar sucesora;R;La revisión anterior queda inmutable en el historial.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E05;Inicio;Disponible;crear oferta;R O S;Empieza en borrador. Por sí sola la disponibilidad no permite ofrecer.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E05;Disponible;Reservada;reservar;R O;Exigir publicación vigente y una sola reserva.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E05;Reservada;Disponible;liberar;R;Cerrar reserva con motivo. Una oferta oculta sigue oculta.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E05;Disponible;Vendida;cierre directo;R;Venta y aprobación de D05. Registrar un hecho histórico.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E05;Disponible;Alquilada;cierre directo;R;Alquiler y aprobación de D05. Excluir importe de venta.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E05;Reservada;Vendida;vender;R;Consumir la reserva y registrar venta en la misma transacción.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E05;Reservada;Alquilada;alquilar;R;Consumir la reserva y registrar alquiler. No borrar antecedentes.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E03;Inicio;Sin punto;crear revisión;R O S;La ubicación queda pendiente.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E03;Sin punto;Aproximada;situar zona;R O S;La agencia elige una zona independiente de las coordenadas privadas.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E03;Aproximada;Propuesta;proponer entrada;R O S;Guardar candidato sin habilitar indicaciones.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E03;Propuesta;Exacta;confirmar y permitir;R;Exigir entrada, fecha, precisión exacta y autorización.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E03;Exacta;Propuesta;modificar acceso;R O S;Revocar la confirmación sobre el punto anterior.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E03;Exacta;Aproximada;reducir precisión;R;Ocultar navegación con efecto inmediato si hay riesgo y revisar publicación.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E04;Inicio;Preparada;revisar oferta;R O;Oferta elegible y versión coincidente. Texto generado desde la ficha.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E04;Preparada;Habilitada;copiar o abrir;R O;Releer en origen. Sólo habilita la salida del canal.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E04;Preparada;Cancelada;cancelar;R O;No crear constancia de aviso.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E04;Preparada;Caducada;cambio o vencimiento;Sistema;Denegar el texto anterior y solicitar otra preparación.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06;Inicio;Pendiente;hallar coincidencia;Sistema;Contacto permitido, búsqueda activa, datos comparables y versión nueva.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06;Pendiente;Marcado;confirmar;R O;Acción humana, autor y fecha. Una sola marca por combinación.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06;Pendiente;Descartado;descartar;R O;Guardar el motivo, sin atribuir entrega.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06;Pendiente;Anulado;perder elegibilidad;Sistema;Al cambiar oferta o pedido o revocarse el permiso se cancela la sugerencia.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06;Anulado;Pendiente;volver a coincidir;Sistema;Sólo si nunca se marcó o descartó esa combinación y se revalidó el permiso.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E07;Inicio;Pendiente;cargar;R O S;Guardar original privado en espera de verificación.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E07;Pendiente;Listo;procesar;Sistema;Validar contenido y preparar copia sin metadatos privados.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E07;Pendiente;Fallido;fallar;Sistema;Indicar archivo afectado. El reintento de transferencia conserva su clave.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E07;Listo;Autorizado;autorizar;R;Registrar derecho sobre la copia. Requiere además ficha elegible para entregar.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E07;Autorizado;Revocado;revocar;R;Cortar descargas y exportaciones. Un nuevo permiso requiere otro archivo.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E07;Listo;Revocado;descartar;R;Pieza privada descartada sin publicación.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E08;Inicio;Solicitado;elegir período;R O;Determinar agencia, período y zona horaria.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E08;Solicitado;Calculado;leer fuentes;Sistema;Calcular hechos por fecha y pendientes al momento de consulta.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E08;Solicitado;Incompleto;fallar lectura;Sistema;No devolver cero sin evidencia. Responder con indisponibilidad.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E08;Incompleto;Solicitado;reintentar;R O;Volver a leer con iguales filtros y permisos vigentes.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E08;Calculado;Detalle;abrir cifra;R O;Reconstruir lista con los mismos criterios. Si hubo cambios, actualizar el resumen.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09;Inicio;Pendiente;asociar;R S;Abrir una comprobación por portal y versión.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09;Pendiente;Vigente;confirmar;R S;Requiere URL y evidencia actual.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09;Vigente;Actualizar;cambiar oferta;Sistema;Cambió la versión objetivo. Reasignar seguimiento.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09;Actualizar;Vigente;comprobar;R S;Verificar que coincide el aviso nuevo.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09;Vigente;Retirar;perder vigencia;Sistema;Solicitar baja sin afirmar que ya ocurrió.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09;Pendiente;Retirar;retirar oferta;Sistema;No dejar avisos desconocidos sin control.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09;Actualizar;Retirar;retirar oferta;Sistema;La baja tiene prioridad sobre la actualización.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09;Retirar;Incierto;no comprobar;R S;Conservar responsable y fecha de revisión.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09;Incierto;Retirar;retomar;R S;Restablecer la acción si la oferta sigue fuera de difusión.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09;Retirar;Baja;verificar baja;R S;Registrar evidencia de la versión correcta. El resto de canales sigue independiente.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09;Pendiente;Incierto;sin evidencia;R S;Programar nueva comprobación.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09;Actualizar;Incierto;fallar revisión;R S;Mantener pendiente el cambio.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09;Incierto;Vigente;verificar;R S;Sólo con oferta vigente y evidencia positiva de la versión buscada.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09;Incierto;Baja;acreditar retiro;R S;Requerir referencia y evidencia de baja cuando corresponda.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09;Retirar;Actualizar;volver a ofrecer;Sistema;Si se liberó una reserva antes de la baja, exigir otra verificación.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09L;Inicio;Recibido;normalizar;R S;Clasificar las filas de la fuente autorizada.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09L;Recibido;Revisado;resolver;R S;Cada fila tiene decisión. Se admite revisión automática si no hay diferencias.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09L;Revisado;Aplicado;confirmar;R;Crear sólo altas nuevas. Mantener origen y permiso pendiente.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09L;Revisado;Fallido;fallar control;Sistema;Revertir la transacción completa. Conciliar antes de reintentar.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E09L;Aplicado;Revertido;revertir;R;Sólo altas propias sin relaciones ni cambios posteriores.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E01A;Inicio;Activa;alta asistida;P;Sólo con un responsable inicial verificado.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E01A;Activa;Suspendida;suspender;P;Cortar visibilidad pública y acceso de miembros sin cambiar las ofertas.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E01A;Suspendida;Activa;reactivar;P;Verificar responsables, vigencia y permisos antes de devolver visibilidad.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E05R;Inicio;Activa;reservar;R O;La misma transacción cambia disponible a reservada.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E05R;Activa;Liberada;cancelar;R;Motivo y fecha. La oferta vuelve a disponible.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E05R;Activa;Consumida;cerrar;R;El cierre histórico referencia esta reserva.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06C;Inicio;Pendiente;registrar;R O;No habilitar avisos automáticamente.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06C;Pendiente;Autorizado;acreditar;R O;Exigir constancia y fecha.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06C;Pendiente;Baja;retirar;R O;Pausar pedidos y bloquear nuevos avisos.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06C;Autorizado;Baja;retirar;R O;Anular pendientes, incluso con una preparación abierta.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06C;Baja;Autorizado;renovar;R O;Volver a acreditar. No reactivar pedidos por defecto.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06P;Inicio;Activo;crear con permiso;R O;Sólo si hay consentimiento.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06P;Inicio;Pausado;crear sin permiso;R O;Permitir registro interno sin avisar.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06P;Activo;Pausado;pausar;R O o sistema;Anular avisos abiertos.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06P;Pausado;Activo;reactivar;R O;Exigir autorización actual y revisión de filtros.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06P;Activo;Cerrado;finalizar;R O;No generar avisos nuevos.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E06P;Pausado;Cerrado;finalizar;R O;Conservar la trazabilidad según la política de retención.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E07P;Inicio;Borrador;preparar;R O S;Activación optativa y revisión vigente.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E07P;Borrador;Lista;previsualizar;Sistema;Sólo fotos vigentes, con sus derechos.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E07P;Lista;Exportada;confirmar;R O S;Revalidar y generar una única copia privada.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E07P;Lista;Invalidada;desactualizar;Sistema;Exigir otra preparación.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E07P;Borrador;Invalidada;cambiar datos;Sistema;La pieza no se exporta.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.
+E07P;Exportada;Invalidada;revocar;Sistema;Impedir nuevas descargas. Una copia en el dispositivo no se puede recuperar.;Sólo antecedente de R3. Consultar Transiciones.csv para S3.

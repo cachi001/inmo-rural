@@ -1,0 +1,6 @@
+flowchart TD
+  A["Consulta de ensayo"] --> B{"Contiene pedido o destinatario"}
+  B -->|Sí| X["Rechazar el formato sin efecto comercial"]
+  B -->|No| C["Filtrar en E04 con RN17, RN30 y RN32"]
+  C --> D["Revalidar antes de copiar"]
+  D --> E["Sin alta de contacto ni aviso"]

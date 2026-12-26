@@ -1,0 +1,302 @@
+﻿Módulo;Tabla;Campo;Tipo PostgreSQL;Alcance;Tratamiento piloto;Descripción de origen
+E01;agencia;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E01;agencia;version;bigint;Conservado;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E01;agencia;slug;text;Conservado;Segmento web estable, único y normalizado.;Segmento web estable, único y normalizado.
+E01;agencia;nombre;text;Conservado;Marca visible.;Marca visible.
+E01;agencia;contacto;text;Acotado;Canal institucional de prueba de la agencia. No representa un comprador.;Canal comercial público autorizado.
+E01;agencia;estado;text;Conservado;activa o suspendida.;activa o suspendida.
+E01;agencia;motivo_estado;text;Conservado;Justificación interna del último cambio.;Justificación interna del último cambio.
+E01;agencia;zona_horaria;text;Conservado;Zona IANA para informes.;Zona IANA para informes.
+E01;agencia;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E01;persona;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E01;persona;emisor;text;Conservado;Emisor verificado de Clerk.;Emisor verificado de Clerk.
+E01;persona;sujeto;text;Conservado;Identificador textual de Clerk.;Identificador textual de Clerk.
+E01;persona;nombre;text;Conservado;Nombre interno.;Nombre interno.
+E01;persona;legado_id;uuid;Conservado;Referencia anterior para conciliar migración.;Referencia anterior para conciliar migración.
+E01;persona;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E01;invitacion;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E01;invitacion;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E01;invitacion;version;bigint;Conservado;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E01;invitacion;destino;text;Conservado;Correo restringido para la invitación.;Correo restringido para la invitación.
+E01;invitacion;referencia_prueba;text;Conservado;Referencia privada del comprobante de un uso.;Referencia privada del comprobante de un uso.
+E01;invitacion;perfil;text;Conservado;responsable, operador o soporte.;responsable, operador o soporte.
+E01;invitacion;vence_en;timestamptz;Conservado;Fin de la vigencia.;Fin de la vigencia.
+E01;invitacion;estado;text;Conservado;pendiente, aceptada, vencida o cancelada.;pendiente, aceptada, vencida o cancelada.
+E01;invitacion;motivo_cancelacion;text;Conservado;Causa de anulación.;Causa de anulación.
+E01;invitacion;aceptada_por;uuid;Conservado;Identidad que aceptó.;Identidad que aceptó.
+E01;invitacion;emitida_por;uuid;Conservado;Actor de alta.;Actor de alta.
+E01;invitacion;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E01;membresia;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E01;membresia;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E01;membresia;version;bigint;Conservado;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E01;membresia;persona_id;uuid;Conservado;Identidad verificada.;Identidad verificada.
+E01;membresia;perfil;text;Conservado;responsable, operador o soporte.;responsable, operador o soporte.
+E01;membresia;estado;text;Conservado;pendiente, activa, suspendida o revocada.;pendiente, activa, suspendida o revocada.
+E01;membresia;invitacion_id;uuid;Conservado;Origen aceptado. Nulo sólo en alta inicial autorizada.;Origen aceptado. Nulo sólo en alta inicial autorizada.
+E01;membresia;cambio_en;timestamptz;Conservado;Última modificación.;Última modificación.
+E01;membresia;cambio_por;uuid;Conservado;Autor de la decisión.;Autor de la decisión.
+E01;membresia;motivo;text;Conservado;Justificación interna del cambio.;Justificación interna del cambio.
+E01;membresia;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E02;inmueble;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E02;inmueble;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E02;inmueble;tipo;text;Conservado;campo, lote, loteo, casa, departamento o local.;campo, lote, loteo, casa, departamento o local.
+E02;inmueble;codigo;text;Conservado;Código privado persistente.;Código privado persistente.
+E02;inmueble;conjunto_id;uuid;Conservado;Conjunto superior para un lote simple.;Conjunto superior para un lote simple.
+E02;inmueble;numero_lote;text;Conservado;Identificador dentro del conjunto.;Identificador dentro del conjunto.
+E02;inmueble;fuente;text;Conservado;Referencia privada de procedencia.;Referencia privada de procedencia.
+E02;inmueble;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E02;oferta;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E02;oferta;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E02;oferta;version;bigint;Conservado;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E02;oferta;inmueble_id;uuid;Conservado;Bien que se negocia.;Bien que se negocia.
+E02;oferta;referencia;text;Conservado;Identificador de ruta de 1 a 40 caracteres.;Identificador de ruta de 1 a 40 caracteres.
+E02;oferta;operacion;text;Conservado;venta o alquiler, inmutable.;venta o alquiler, inmutable.
+E02;oferta;visibilidad;text;Conservado;borrador, publicada, oculta o retirada.;borrador, publicada, oculta o retirada.
+E02;oferta;disponibilidad;text;Conservado;disponible, reservada, vendida o alquilada.;disponible, reservada, vendida o alquilada.
+E02;oferta;revision_publica_id;uuid;Conservado;Última versión aprobada, aun si se ocultó.;Última versión aprobada, aun si se ocultó.
+E02;oferta;version_comercial;bigint;Acotado;Versión de cambios comerciales. Se conserva sin disparar coincidencias ni avisos.;Contador de cambios relevantes para avisos.
+E02;oferta;origen_id;uuid;Conservado;Oferta anterior en una reoferta.;Oferta anterior en una reoferta.
+E02;oferta;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E02;revision;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E02;revision;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E02;revision;oferta_id;uuid;Conservado;Propietaria de la versión.;Propietaria de la versión.
+E02;revision;numero;integer;Conservado;Secuencia editorial ascendente.;Secuencia editorial ascendente.
+E02;revision;estado;text;Conservado;borrador, en_revision, aprobada, rechazada o sustituida.;borrador, en_revision, aprobada, rechazada o sustituida.
+E02;revision;autor_id;uuid;Conservado;Quien preparó la versión.;Quien preparó la versión.
+E02;revision;titulo;text;Conservado;1 a 80 caracteres al publicar.;1 a 80 caracteres al publicar.
+E02;revision;zona;text;Conservado;Zona comercial normalizada de 1 a 80 caracteres.;Zona comercial normalizada de 1 a 80 caracteres.
+E02;revision;descripcion;text;Conservado;Texto público de hasta 2000 caracteres.;Texto público de hasta 2000 caracteres.
+E02;revision;precio_tipo;text;Conservado;pendiente, consultar o informado.;pendiente, consultar o informado.
+E02;revision;importe;numeric(18,2);Conservado;Importe de la base elegida.;Importe de la base elegida.
+E02;revision;moneda;text;Conservado;USD o ARS propuestos.;USD o ARS propuestos.
+E02;revision;base;text;Conservado;total o ha.;total o ha.
+E02;revision;ofrecida_m2;numeric(18,4);Conservado;Superficie comercial confirmada. Se exige para difundir campos y lotes individuales. Admite nulo en borrador.;Superficie comercial confirmada.
+E02;revision;terreno_m2;numeric(18,4);Conservado;Terreno separado de la superficie cubierta. En casa es opcional.;Área del terreno.
+E02;revision;cubierta_m2;numeric(18,4);Conservado;Superficie cubierta. Obligatoria en una casa al solicitar aprobación. Admite nulo en borrador.;Área construida.
+E02;revision;financiacion;text;Conservado;Texto autorizado de hasta 200 caracteres.;Texto autorizado de hasta 200 caracteres.
+E02;revision;destacados;jsonb;Conservado;Lista ordenada de hasta 12 textos.;Lista ordenada de hasta 12 textos.
+E02;revision;pendientes;jsonb;Conservado;Lista de campos aún sin confirmar.;Lista de campos aún sin confirmar.
+E02;revision;texto_origen;text;Campo fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Texto privado opcional.
+E02;revision;motivo;text;Conservado;Observación de revisión.;Observación de revisión.
+E02;revision;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E02;autorizacion;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E02;autorizacion;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E02;autorizacion;revision_id;uuid;Conservado;Alcance exacto.;Alcance exacto.
+E02;autorizacion;decision;text;Conservado;autorizada o bloqueada.;autorizada o bloqueada.
+E02;autorizacion;evidencia;text;Conservado;Referencia privada de la fuente y permiso.;Referencia privada de la fuente y permiso.
+E02;autorizacion;confirmada_en;timestamptz;Conservado;Fecha de verificación.;Fecha de verificación.
+E02;autorizacion;responsable_id;uuid;Conservado;Responsable local.;Responsable local.
+E02;autorizacion;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E02;publicacion;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E02;publicacion;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E02;publicacion;oferta_id;uuid;Conservado;Oferta afectada.;Oferta afectada.
+E02;publicacion;revision_id;uuid;Conservado;Versión evaluada.;Versión evaluada.
+E02;publicacion;accion;text;Conservado;enviar, rechazar, publicar, ocultar, mostrar o retirar.;enviar, rechazar, publicar, ocultar, mostrar o retirar.
+E02;publicacion;actor_id;uuid;Conservado;Autor de la acción.;Autor de la acción.
+E02;publicacion;motivo;text;Conservado;Justificación del rechazo o baja.;Justificación del rechazo o baja.
+E02;publicacion;version_resultado;bigint;Conservado;Versión de oferta tras el cambio.;Versión de oferta tras el cambio.
+E02;publicacion;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E05;reserva;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E05;reserva;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E05;reserva;oferta_id;uuid;Conservado;Oferta bloqueada.;Oferta bloqueada.
+E05;reserva;responsable_id;uuid;Conservado;Actor de la reserva.;Actor de la reserva.
+E05;reserva;estado;text;Conservado;activa, liberada o consumida.;activa, liberada o consumida.
+E05;reserva;final_en;timestamptz;Conservado;Fecha de resolución.;Fecha de resolución.
+E05;reserva;final_por;uuid;Conservado;Actor que resolvió.;Actor que resolvió.
+E05;reserva;motivo;text;Conservado;Referencia interna de liberación.;Referencia interna de liberación.
+E05;reserva;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E05;cierre;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E05;cierre;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E05;cierre;version;bigint;Conservado;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E05;cierre;oferta_id;uuid;Conservado;Negocio terminado.;Negocio terminado.
+E05;cierre;reserva_id;uuid;Conservado;Reserva consumida si existía. Nulo para cierre directo documentado sin reserva artificial.;Reserva consumida cuando se cerró.
+E05;cierre;tipo;text;Conservado;venta o alquiler compatible.;venta o alquiler compatible.
+E05;cierre;fecha;timestamptz;Conservado;Fecha efectiva del negocio.;Fecha efectiva del negocio.
+E05;cierre;actor_id;uuid;Conservado;Responsable que confirma.;Responsable que confirma.
+E05;cierre;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E05;importe_cierre;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E05;importe_cierre;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E05;importe_cierre;cierre_id;uuid;Conservado;Venta asociada.;Venta asociada.
+E05;importe_cierre;numero;integer;Conservado;Orden de la corrección.;Orden de la corrección.
+E05;importe_cierre;importe;numeric(18,2);Conservado;Monto exacto positivo en USD.;Monto exacto positivo en USD.
+E05;importe_cierre;moneda;text;Conservado;USD para el piloto.;USD para el piloto.
+E05;importe_cierre;actor_id;uuid;Conservado;Responsable autorizado.;Responsable autorizado.
+E05;importe_cierre;motivo;text;Conservado;Carga inicial o motivo documentado de corrección.;Carga inicial o motivo documentado de corrección.
+E05;importe_cierre;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E03;ubicacion;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E03;ubicacion;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E03;ubicacion;revision_id;uuid;Conservado;Contenido al que pertenece.;Contenido al que pertenece.
+E03;ubicacion;precision;text;Conservado;exacta, cercania, paraje, zona o partido.;exacta, cercania, paraje, zona o partido.
+E03;ubicacion;punto_privado;geometry(Point,4326);Conservado;Referencia interna del inmueble.;Referencia interna del inmueble.
+E03;ubicacion;punto_publico;geometry(Point,4326);Conservado;Representación apta para difusión.;Representación apta para difusión.
+E03;ubicacion;entrada;geometry(Point,4326);Conservado;Punto de llegada real.;Punto de llegada real.
+E03;ubicacion;entrada_confirmada_por;uuid;Conservado;Persona que verificó el acceso.;Persona que verificó el acceso.
+E03;ubicacion;entrada_confirmada_en;timestamptz;Conservado;Fecha de comprobación.;Fecha de comprobación.
+E03;ubicacion;permitir_llegada;boolean;Conservado;Autorización expresa para navegar.;Autorización expresa para navegar.
+E03;ubicacion;contorno;geometry(MultiPolygon,4326);Conservado;Geometría privada en coordenadas reales.;Geometría privada en coordenadas reales.
+E03;ubicacion;fuente;text;Conservado;manual o arba.;manual o arba.
+E03;ubicacion;validado_por;uuid;Conservado;Revisor de parcela.;Revisor de parcela.
+E03;ubicacion;area_calculada_m2;numeric(18,4);Conservado;Medición técnica, nunca comercial.;Medición técnica, nunca comercial.
+E03;ubicacion;fraccion_confirmada;boolean;Conservado;La fracción del lote individual requiere confirmación expresa. Un plano por sí solo no confirma.;Fracción de terreno identificada.
+E03;ubicacion;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E04;preparacion;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E04;preparacion;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E04;preparacion;version;bigint;Conservado;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E04;preparacion;oferta_id;uuid;Conservado;Enlace seleccionado.;Enlace seleccionado.
+E04;preparacion;revision_id;uuid;Conservado;Versión mostrada al vendedor.;Versión mostrada al vendedor.
+E04;preparacion;version_oferta;bigint;Conservado;Versión esperada al salir.;Versión esperada al salir.
+E04;preparacion;actor_id;uuid;Conservado;Usuario que prepara.;Usuario que prepara.
+E04;preparacion;pedido_id;uuid;Campo fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Contexto del contacto, si se usa.
+E04;preparacion;vence_en;timestamptz;Conservado;Límite para revalidación.;Límite para revalidación.
+E04;preparacion;estado;text;Conservado;preparada, habilitada, caducada o cancelada.;preparada, habilitada, caducada o cancelada.
+E04;preparacion;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E06;contacto;agencia_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E06;contacto;id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Identificador estable interno asignado por el servicio.
+E06;contacto;version;bigint;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E06;contacto;nombre;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Nombre de 1 a 80 caracteres.
+E06;contacto;telefono;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Hasta 30 caracteres, normalización revisable.
+E06;contacto;origen;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Canal de la consulta.
+E06;contacto;permiso;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;pendiente, autorizado o baja.
+E06;contacto;evidencia;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Referencia del consentimiento o de la baja.
+E06;contacto;permiso_en;timestamptz;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Instante de la última decisión.
+E06;contacto;creado_en;timestamptz;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Instante de alta asignado por el servidor.
+E06;pedido;agencia_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E06;pedido;id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Identificador estable interno asignado por el servicio.
+E06;pedido;version;bigint;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E06;pedido;contacto_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Persona solicitante.
+E06;pedido;tipo;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Tipo de inmueble solicitado.
+E06;pedido;operacion;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;venta o alquiler.
+E06;pedido;zona;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Zona normalizada.
+E06;pedido;medida;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;ofrecida, terreno o cubierta.
+E06;pedido;min_m2;numeric(18,4);Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Superficie mínima inclusiva.
+E06;pedido;max_m2;numeric(18,4);Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Máximo inclusivo.
+E06;pedido;moneda;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Moneda común de los topes.
+E06;pedido;max_total;numeric(18,2);Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Presupuesto total.
+E06;pedido;max_ha;numeric(18,2);Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Presupuesto por hectárea.
+E06;pedido;estado;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;activo, pausado o cerrado.
+E06;pedido;responsable_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Vendedor asignado.
+E06;pedido;accion;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Próximo paso.
+E06;pedido;vence_en;timestamptz;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Fecha de la acción.
+E06;pedido;creado_en;timestamptz;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Instante de alta asignado por el servidor.
+E06;aviso;agencia_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E06;aviso;id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Identificador estable interno asignado por el servicio.
+E06;aviso;version;bigint;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E06;aviso;pedido_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Pedido asociado.
+E06;aviso;oferta_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Negocio candidato.
+E06;aviso;version_comercial;bigint;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Versión comercial al evaluar.
+E06;aviso;estado;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;pendiente, marcado, descartado o anulado.
+E06;aviso;decision;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Motivo de la decisión del asesor.
+E06;aviso;motivo;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Criterio y novedad que disparan revisión.
+E06;aviso;actor_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Quien registró la decisión.
+E06;aviso;decidido_en;timestamptz;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Hora de la marca o descarte.
+E06;aviso;creado_en;timestamptz;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Instante de alta asignado por el servidor.
+E06;aviso;politicas_origen;jsonb;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Resultados RN31 y RN33 que originaron el aviso. Obligatorio para nuevos pendientes con ZEN activo.
+E07;archivo;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E07;archivo;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E07;archivo;version;bigint;Conservado;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E07;archivo;clave;text;Conservado;Referencia interna de almacenamiento.;Referencia interna de almacenamiento.
+E07;archivo;tipo;text;Acotado;MIME verificado. Únicamente image/jpeg o image/png.;MIME validado.
+E07;archivo;bytes;bigint;Conservado;Tamaño positivo.;Tamaño positivo.
+E07;archivo;estado;text;Conservado;pendiente, listo, autorizado, revocado o fallido.;pendiente, listo, autorizado, revocado o fallido.
+E07;archivo;copia;text;Conservado;Clave de copia depurada.;Clave de copia depurada.
+E07;archivo;derecho;text;Conservado;Evidencia de autorización.;Evidencia de autorización.
+E07;archivo;actor_id;uuid;Conservado;Último responsable.;Último responsable.
+E07;archivo;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E07;foto_revision;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E07;foto_revision;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E07;foto_revision;revision_id;uuid;Conservado;Revisión de origen.;Revisión de origen.
+E07;foto_revision;archivo_id;uuid;Conservado;Imagen autorizada.;Imagen autorizada.
+E07;foto_revision;posicion;integer;Conservado;De 1 a 30. El primer lugar es la portada.;De 1 a 30. El primer lugar es la portada.
+E07;foto_revision;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E07;pieza;agencia_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E07;pieza;id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Identificador estable interno asignado por el servicio.
+E07;pieza;version;bigint;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E07;pieza;revision_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Fuente editorial exacta.
+E07;pieza;version_oferta;bigint;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Control al preparar y exportar.
+E07;pieza;estado;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;borrador, lista, exportada o invalidada.
+E07;pieza;plantilla;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Una plantilla vertical admitida.
+E07;pieza;salida_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Resultado privado de exportación.
+E07;pieza;autor_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Editor.
+E07;pieza;creado_en;timestamptz;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Instante de alta asignado por el servidor.
+E08;actividad;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E08;actividad;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+E08;actividad;comando_id;uuid;Conservado;Origen del cambio confirmado.;Origen del cambio confirmado.
+E08;actividad;secuencia;integer;Conservado;Posición dentro del resultado.;Posición dentro del resultado.
+E08;actividad;tipo;text;Acotado;Hecho de negocio ligado a comando. Una preparación no demuestra contacto ni envío.;Hecho de negocio, no clic de interfaz.
+E08;actividad;recurso;text;Conservado;Clase del objeto.;Clase del objeto.
+E08;actividad;recurso_id;uuid;Conservado;Identificador dentro de la agencia.;Identificador dentro de la agencia.
+E08;actividad;actor_id;uuid;Conservado;Responsable si pertenece a esa agencia.;Responsable si pertenece a esa agencia.
+E08;actividad;ocurrido_en;timestamptz;Conservado;Momento del hecho.;Momento del hecho.
+E08;actividad;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+E09;anuncio;agencia_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E09;anuncio;id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Identificador estable interno asignado por el servicio.
+E09;anuncio;version;bigint;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E09;anuncio;oferta_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Oferta de la agencia.
+E09;anuncio;portal;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Nombre normalizado del canal.
+E09;anuncio;referencia_externa;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Identificador de origen.
+E09;anuncio;url;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Enlace del aviso.
+E09;anuncio;responsable_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Encargado de verificación.
+E09;anuncio;estado;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;pendiente, vigente, actualizar, retirar, incierto o baja.
+E09;anuncio;version_objetivo;bigint;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Último cambio comercial o editorial pertinente.
+E09;anuncio;proxima_en;timestamptz;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Siguiente control.
+E09;anuncio;creado_en;timestamptz;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Instante de alta asignado por el servidor.
+E09;verificacion;agencia_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E09;verificacion;id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Identificador estable interno asignado por el servicio.
+E09;verificacion;anuncio_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Aviso comprobado.
+E09;verificacion;actor_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Encargado.
+E09;verificacion;resultado;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;vigente, baja o incierto.
+E09;verificacion;evidencia;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Observación o comprobante privado.
+E09;verificacion;version_objetivo;bigint;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Cambio que se controló.
+E09;verificacion;fecha;timestamptz;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Momento observado.
+E09;verificacion;creado_en;timestamptz;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Instante de alta asignado por el servidor.
+E09;lote_carga;agencia_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E09;lote_carga;id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Identificador estable interno asignado por el servicio.
+E09;lote_carga;version;bigint;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.
+E09;lote_carga;origen;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Nombre estable de fuente.
+E09;lote_carga;huella;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Referencia de la entrega recibida.
+E09;lote_carga;estado;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;recibido, revisado, aplicado, fallido o revertido.
+E09;lote_carga;autor_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Operador.
+E09;lote_carga;total;integer;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Cantidad de filas de origen.
+E09;lote_carga;motivo_reversion;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Causa del retroceso operativo.
+E09;lote_carga;creado_en;timestamptz;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Instante de alta asignado por el servidor.
+E09;fila_carga;agencia_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E09;fila_carga;id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Identificador estable interno asignado por el servicio.
+E09;fila_carga;lote_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Entrega recibida.
+E09;fila_carga;numero;integer;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Orden original.
+E09;fila_carga;clave;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Identificador externo del pedido.
+E09;fila_carga;datos;jsonb;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Entrada privada mínima sujeta a retención.
+E09;fila_carga;resultado;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;alta, coincide, revisar o rechazo.
+E09;fila_carga;detalle;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Causa o decisión documentada.
+E09;fila_carga;pedido_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Pedido creado o conciliado.
+E09;fila_carga;version_aplicada;bigint;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Versión de control para revertir.
+E09;fila_carga;contacto_creado;boolean;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Indica si el alta creó además el contacto.
+E09;fila_carga;version_contacto;bigint;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Versión inicial de contacto creado.
+E09;fila_carga;creado_en;timestamptz;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Instante de alta asignado por el servidor.
+E09;origen_pedido;agencia_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+E09;origen_pedido;id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Identificador estable interno asignado por el servicio.
+E09;origen_pedido;origen;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Fuente normalizada.
+E09;origen_pedido;clave;text;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Identificador persistente del pedido de origen.
+E09;origen_pedido;pedido_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Destino consolidado.
+E09;origen_pedido;fila_id;uuid;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Fila que lo vinculó.
+E09;origen_pedido;creado_en;timestamptz;Tabla fuera del piloto;Sin lectura ni escritura en el perfil del ensayo.;Instante de alta asignado por el servidor.
+ET;comando;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+ET;comando;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+ET;comando;persona_id;uuid;Conservado;Autor autenticado.;Autor autenticado.
+ET;comando;clave;uuid;Conservado;Clave de idempotencia del cliente.;Clave de idempotencia del cliente.
+ET;comando;operacion;text;Conservado;Identificador de operación API.;Identificador de operación API.
+ET;comando;firma;text;Conservado;Identidad del contenido y ruta solicitados.;Identidad del contenido y ruta solicitados.
+ET;comando;estado;text;Conservado;pendiente, confirmado o rechazado.;pendiente, confirmado o rechazado.
+ET;comando;recurso_id;uuid;Conservado;Resultado mínimo si existe.;Resultado mínimo si existe.
+ET;comando;codigo;integer;Conservado;Estado HTTP definitivo.;Estado HTTP definitivo.
+ET;comando;version_resultado;bigint;Conservado;Versión confirmada.;Versión confirmada.
+ET;comando;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.
+ET;comando;politicas;jsonb;Acotado;Sólo la decisión activa RN08 cuando corresponde, con versión y motivo. Sin hechos privados ni ejecuciones en sombra.;Decisiones activas aplicadas al comando, con versión y motivo. Nulo si no corresponde o es histórico.
+ET;trabajo;agencia_id;uuid;Conservado;Límite de propiedad. Se resuelve desde la solicitud autorizada.;Límite de propiedad. Se resuelve desde la solicitud autorizada.
+ET;trabajo;id;uuid;Conservado;Identificador estable interno asignado por el servicio.;Identificador estable interno asignado por el servicio.
+ET;trabajo;comando_id;uuid;Conservado;Operación que generó la tarea.;Operación que generó la tarea.
+ET;trabajo;tipo;text;Acotado;Únicamente preparar_copia. No generar tareas de CRM, portales o planilla.;revisar_avisos, conciliar_portal, preparar_copia o preparar_carga.
+ET;trabajo;recurso_id;uuid;Acotado;Archivo de la misma agencia verificado por el trabajador. No aceptar otros tipos de recurso.;Agregado al que se aplica.
+ET;trabajo;estado;text;Conservado;pendiente, procesando, completo o revision.;pendiente, procesando, completo o revision.
+ET;trabajo;intentos;integer;Conservado;Número de concesión creciente. Inicia en cero y aumenta en cada adquisición, incluso tras una expiración.;Número de concesión creciente. Inicia en cero y aumenta en cada adquisición, incluso tras una expiración.
+ET;trabajo;disponible_en;timestamptz;Conservado;Fecha del próximo intento o vencimiento de la concesión si está procesando.;Fecha del próximo intento o vencimiento de la concesión si está procesando.
+ET;trabajo;creado_en;timestamptz;Conservado;Instante de alta asignado por el servidor.;Instante de alta asignado por el servidor.

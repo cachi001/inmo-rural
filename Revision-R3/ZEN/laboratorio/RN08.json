@@ -1,0 +1,112 @@
+{
+  "contentType": "application/vnd.gorules.decision",
+  "nodes": [
+    {
+      "id": "entrada",
+      "name": "entrada",
+      "type": "inputNode",
+      "position": {
+        "x": 0,
+        "y": 60
+      }
+    },
+    {
+      "id": "RN08",
+      "name": "RN08",
+      "type": "decisionTableNode",
+      "position": {
+        "x": 330,
+        "y": 60
+      },
+      "content": {
+        "hitPolicy": "first",
+        "inputs": [
+          {
+            "id": "tipo",
+            "name": "tipo",
+            "field": "tipo"
+          },
+          {
+            "id": "fotoApta",
+            "name": "fotoApta",
+            "field": "fotoApta"
+          },
+          {
+            "id": "medidaApta",
+            "name": "medidaApta",
+            "field": "medidaApta"
+          }
+        ],
+        "outputs": [
+          {
+            "id": "decision",
+            "name": "decision",
+            "field": "decision"
+          },
+          {
+            "id": "motivo",
+            "name": "motivo",
+            "field": "motivo"
+          }
+        ],
+        "rules": [
+          {
+            "_id": "r1",
+            "decision": "'COMPLETAR'",
+            "motivo": "'superficie_ha'",
+            "tipo": "'campo'",
+            "fotoApta": "",
+            "medidaApta": "false"
+          },
+          {
+            "_id": "r2",
+            "decision": "'COMPLETAR'",
+            "motivo": "'superficie_m2'",
+            "tipo": "'lote'",
+            "fotoApta": "",
+            "medidaApta": "false"
+          },
+          {
+            "_id": "r3",
+            "decision": "'COMPLETAR'",
+            "motivo": "'foto'",
+            "tipo": "'casa'",
+            "fotoApta": "false",
+            "medidaApta": ""
+          },
+          {
+            "_id": "r4",
+            "decision": "'CONFORME'",
+            "motivo": "'minimos_tipo'",
+            "tipo": "",
+            "fotoApta": "",
+            "medidaApta": ""
+          }
+        ]
+      }
+    },
+    {
+      "id": "salida",
+      "name": "salida",
+      "type": "outputNode",
+      "position": {
+        "x": 660,
+        "y": 60
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e0",
+      "sourceId": "entrada",
+      "targetId": "RN08",
+      "type": "edge"
+    },
+    {
+      "id": "e1",
+      "sourceId": "RN08",
+      "targetId": "salida",
+      "type": "edge"
+    }
+  ]
+}

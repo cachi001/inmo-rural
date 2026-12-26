@@ -1,0 +1,102 @@
+﻿ID R3;Trabajo;Prioridad;Tratamiento;Líneas de ejecución;Sprint piloto;Retorno tentativo;Horas de origen;Equipo USD de origen
+B01;Decidir las once referencias;P0;Piloto;B01;R01;—;17;475
+B02;Aislar las muestras;P0;Piloto;B02;R01;—;10;295
+B03;Interpretar importes argentinos;P0;Piloto;B03;R01;—;18;550
+B04;Impedir cierres incompatibles;P0;Piloto;B04;R01;—;26;805
+B05;Distinguir total y precio por hectárea;P0;Piloto;B05;R01;—;24;735
+B06;Bloquear fichas ocultas;P0;Piloto;B06;R02;—;16;480
+B07;Frenar ofertas cerradas;P0;Piloto;B07;R02;—;16;480
+B08;Proteger el destino de llegada;P0;Piloto;B08;R01;—;17;530
+B09;Aceptar la contención inicial;P0;Piloto;B09;R02;—;18;530
+B10;Arrancar los servicios en Docker;P0;Piloto;B10;R02;—;27;850
+B11;Separar la API del frontend;P0;Piloto;B11;R03;—;26;800
+B12;Ensayar el esquema de datos;P0;Piloto;B12;R02;—;24;735
+B13;Acordar roles y casos de referencia;P1;Piloto;B13;R03;—;12;310
+B83;Automatizar entregas y reversión;P0;Piloto;B83;R03;—;28;870
+B84;Limitar conexiones y separar capacidad;P0;Piloto;B84;R03;—;27;825
+B85;Instrumentar rutas y estado de las réplicas;P0;Piloto;B85;R03;—;27;825
+B14;Configurar dos agencias de ensayo;P1;Piloto;B14;R04;—;20;600
+B15;Entrar al panel con Clerk;P0;Piloto;B15;R04;—;29;895
+B16;Autorizar en la API por agencia;P0;Piloto;B16;R04;—;27;825
+B17;Probar el aislamiento de forma continua;P0;Piloto;B17;R04;—;11;320
+B18;Crear un inmueble y su primera oferta;P1;Piloto;B18;R04;—;30;920
+B19;Revisar un aviso pegado;P1;Postergar;—;—;C01;21;645
+B20;Normalizar precios y medidas;P1;Piloto;B20;R05;—;25;760
+B21;Detectar ediciones simultáneas;P1;Piloto;B21;R05;—;14;410
+B22;Separar punto privado y zona pública;P1;Piloto;B22;R05;—;27;830
+B23;Verificar la entrada real;P0;Piloto;B23;R05;—;19;570
+B24;Revisar el terreno;P1;Piloto;B24;R05;—;25;760
+B25;Cargar un lote individual;P1;Piloto;B25;R05;—;16;485
+B75;Empaquetar ZEN en la API y el trabajador;P0;Piloto;B75;R06;—;23;710
+B76;Aislar y versionar las decisiones;P0;Piloto;B76;R06;—;23;690
+B77;Modelar mínimos por tipo en RN08;P0;Piloto;B77;R06;—;22;670
+B78;Ensayar fallas y reversión del paquete;P0;Piloto;B78;R06;—;16;480
+B86;Preparar almacenamiento privado de objetos;P0;Piloto;B86;R07;—;29;895
+B87;Reclamar trabajos pendientes en forma atómica;P0;Piloto;B87;R06;—;30;915
+B88;Preparar derivados en segundo plano;P1;Piloto;B88;R07;—;21;640
+B26;Preparar fotos y portada;P1;Piloto;B26;R07;—;26;805
+B27;Restringir la descarga de archivos;P0;Piloto;B27;R07;—;30;915
+B28;Revisar la vista previa;P1;Piloto;B28;R08;—;28;830
+B29;Publicar una versión aprobada;P0;Piloto;B29;R08;—;28;850
+B30;Reservar y liberar;P0;Piloto;B30;R08;—;25;760
+B31;Cerrar y reofertar;P0;Piloto;B31;R08;—;25;760
+B32;Retirar la publicación;P0;Piloto;B32;R08;—;13;390
+B33;Abrir una ficha con marca propia;P1;Piloto;B33;R09;—;28;850
+B34;Filtrar el catálogo;P1;Piloto;B34;R09;—;28;850
+B35;Alternar entre mapa y lista;P1;Piloto;B35;R09;—;20;620
+B36;Conservar QR e impresión existentes;P1;Piloto;B36;R09;—;11;320
+B89;Demostrar acceso puntual y vigencia del QR;P0;Piloto;B89;R09;—;21;640
+B90;Validar índices, paginado y costo espacial;P0;Piloto;B90;R10;—;32;985
+B91;Controlar presión por agencia y ruta;P0;Piloto;B91;R10;—;27;825
+B37;Armar la respuesta;P1;Piloto;B37;R10;—;27;830
+B38;Comprobar vigencia al salir;P0;Piloto;B38;R10;—;25;755
+B39;Demostrar el circuito comercial;P1;Piloto;B39;R11;—;22;645
+B40;Preparar la conciliación;P1;Postergar;—;—;C01;13;395
+B41;Registrar una consulta;P1;Postergar;—;—;C01;21;645
+B42;Crear y corregir una búsqueda;P1;Postergar;—;—;C01;28;850
+B43;Asignar el próximo paso;P1;Postergar;—;—;C02;16;485
+B44;Respetar la baja de contacto;P0;Postergar;—;—;C02;21;620
+B79;Clasificar coincidencias con RN31;P1;Postergar;—;—;C02;28;850
+B80;Clasificar novedades con RN33;P1;Postergar;—;—;C02;23;690
+B81;Revalidar trabajos y cambios de versión;P0;Piloto;B81;R11;—;18;550
+B82;Comparar resultados en modo sombra;P0;Piloto;B82;R11;—;15;460
+B45;Explicar las coincidencias;P1;Postergar;—;—;C03;30;920
+B46;Confirmar un aviso manualmente;P1;Postergar;—;—;C03;24;735
+B47;Revisar una rebaja o reingreso;P1;Postergar;—;—;C03;19;575
+B48;Reintentar sin duplicaciones;P0;Piloto;B48;R11;—;16;480
+B49;Consultar cambios y pendientes;P1;Postergar;—;—;C04;25;760
+B50;Revisar cierres del período;P1;Postergar;—;—;C04;24;735
+B51;Registrar presencia por portal;P1;Postergar;—;—;C04;19;575
+B52;Comprobar cada baja externa;P1;Postergar;—;—;C04;17;505
+B53;Ensayar la carga de la planilla;P1;Postergar;—;—;C05;25;760
+B54;Restaurar base y archivos;P0;Piloto;B54;R11;—;29;895
+B55;Simular fallos parciales;P0;Piloto;B55;R12;—;29;870
+B92;Crear paneles y alertas operativas;P0;Piloto;B92;R12;—;24;730
+B93;Ensayar saturación y recuperación de colas;P0;Piloto;B93;R12;—;30;915
+B94;Verificar una recuperación integral del piloto;P0;Piloto;B94;R12;—;28;850
+B56;Ensayar la transición del inventario;P1;Piloto;B56;R13;—;25;760
+B57;Repetir los controles del MVP;P0;Piloto;B57;R13;—;29;870
+B58;Ensayar un video vertical;P2;Video;—;—;—;27;830
+B59;Aceptar la versión candidata;P0;Piloto;B59;R13;—;31;940
+B60;Preparar la operación diaria;P1;Piloto;B60a, B60b;R11, R13;—;22;670
+B61;Autorizar el ensayo con Romero;P1;Piloto;B61;R13;—;19;555
+B62;Verificar el ensayo opcional;P2;Video;—;—;—;10;300
+B63;Comparar doce respuestas;P1;Piloto;B63;R14;—;25;710
+B64;Decidir la continuidad;P1;Piloto;B64;R14;—;18;510
+B65;Medir la pieza de prueba;P2;Video;—;—;—;8;230
+B66;Dimensionar la demanda;P1;Producción;—;—;—;24;715
+B95;Comparar SQL directo y Redis con tráfico representativo;P1;Producción;—;—;—;39;1190
+B96;Centralizar registros de operación;P1;Producción;—;—;—;24;735
+B67;Distribuir los servicios;P0;Producción;—;—;—;50;1580
+B97;Validar el presupuesto al perder una réplica;P0;Producción;—;—;—;26;780
+B68;Conmutar PostgreSQL y PostGIS;P0;Producción;—;—;—;44;1375
+B69;Recuperar datos y objetos;P0;Producción;—;—;—;30;920
+B70;Probar fallos bajo carga;P0;Producción;—;—;—;39;1215
+B71;Ensayar migración y vuelta;P0;Producción;—;—;—;35;1080
+B72;Aceptar la salida restringida;P0;Producción;—;—;—;39;1190
+B73;Habilitar por grupos;P0;Producción;—;—;—;35;1105
+B74;Observar y decidir la expansión;P0;Producción;—;—;—;26;735
+B98;Evaluar y habilitar PgBouncer si hay presión;P2;Opciones;—;—;—;36;1100
+B99;Distribuir recursos públicos inmutables por CDN;P2;Opciones;—;—;—;30;915
+B100;Coordinar límites de carga con Redis;P2;Opciones;—;—;—;33;1005
+B101;Activar una caché sólo en el caso aprobado;P2;Opciones;—;—;—;44;1350

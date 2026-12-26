@@ -1,0 +1,7 @@
+stateDiagram-v2
+    direction LR
+    [*] --> Recibido : normalizar
+    Recibido --> Revisado : resolver
+    Revisado --> Aplicado : confirmar
+    Revisado --> Fallido : fallar control
+    Aplicado --> Revertido : revertir

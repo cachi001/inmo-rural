@@ -1,0 +1,44 @@
+﻿Caso;Objetivo;Trabajo;Sprint;Operaciones citadas;Integración sin ruta futura;Fila CSV;Estado real
+PR01;Revocación con dos agencias;B17;R07;E01_01, E01_13, E02_06, E07_04;Sí;2;Pendiente
+PR02;Último responsable;B17;R04;E01_13;Sí;3;Pendiente
+PR03;Cambios sin publicar;B29;R09;E02_08, E02_12, E04_02, E01_03, E04_03;Sí;4;Pendiente
+PR04;Retiro al editar;B32;R09;E02_12, E02_13, E04_02;Sí;5;Pendiente
+PR05;Dos reservas;B30;R08;E05_02, E05_01, E05_03;Sí;6;Pendiente
+PR06;Confirmación perdida;B30;R08;E05_02, ET_01;Sí;7;Pendiente
+PR07;Nueva oferta e historial;B31;R08;E05_04, E05_05, E05_06, E05_08, E05_07;Sí;8;Pendiente
+PR08;Acceso privado;B33;R09;E03_03, E04_02, E04_03, E03_01, E03_02, E02_13, E02_12, E04_01;Sí;9;Pendiente
+PR09;Parcela sin validar;B28;R08;E02_02, E03_03, E02_12;Sí;10;Pendiente
+PR10;Reserva durante la respuesta;B38;R10;E04_04, E05_02, E04_06, E04_05, E02_13;Sí;11;Pendiente
+PR11;Precio por hectárea;B34;R09;E02_08, E04_01;Sí;12;Pendiente
+PR14;Imagen revocada;B33;R09;E07_05, E04_03, E04_02;Sí;13;Pendiente
+PR20;Política aislada;B82;R11;E01_13, E02_11;Sí;14;Pendiente
+PR21;Mínimos y permisos;B28;R08;E02_08, E02_11, E02_12, E02_10;Sí;15;Pendiente
+PR22;Denegación y salida segura;B32;R08;E02_13;Sí;16;Pendiente
+PR23;Dato privado;B28;R08;E03_03, E02_11, E03_02;Sí;17;Pendiente
+PR24;Paridad del filtro;B35;R09;E04_01;Sí;18;Pendiente
+PR29;Foto revocada;B29;R08;E07_05, E02_11, E02_12;Sí;19;Pendiente
+PR30;Modo sombra;B82;R11;E02_11, E02_12;Sí;20;Pendiente
+PR32;Promoción y reversión;B78;R08;E02_11, E02_12;Sí;21;Pendiente
+PR33;Entrega defectuosa;B83;R03;ET_01;Sí;22;Pendiente
+PR34;Reutilización de conexión;B17;R04;E01_13, E01_01, E02_06;Sí;23;Pendiente
+PR35;Exportador fuera de servicio;B55;R12;ET_01;Sí;24;Pendiente
+PR36;Original y copia;B26;R07;E07_01, E07_04, E07_03, E07_05, E02_08;Sí;25;Pendiente
+PR37;Atomicidad;B29;R08;E07_01, E02_12, ET_01;Sí;26;Pendiente
+PR38;Concesión vencida;B48;R11;E07_01, E07_03, ET_01;Sí;27;Pendiente
+PR39;Revocación durante procesamiento;B27;R09;E07_05, E04_03, E02_11, E07_01, E07_03;Sí;28;Pendiente
+PR40;QR puntual;B89;R09;E04_02, E02_13;Sí;29;Pendiente
+PR41;Ventana espacial;B90;R10;E04_01, E03_01;Sí;30;Pendiente
+PR42;Cursor y topes;B90;R10;E04_01;Sí;31;Pendiente
+PR43;Agencia saturada;B91;R10;E04_01, E05_02, E02_13;Sí;32;Pendiente
+PR44;Guardia y métricas;B92;R12;ET_01;Sí;33;Pendiente
+PR45;Carga interrumpida;B93;R12;E07_01, E07_03, E07_05, E02_13, E04_01;Sí;34;Pendiente
+PR46;Restauración conjunta;B94;R12;ET_01, E04_03, E07_03, E02_13, E04_02;Sí;35;Pendiente
+AC1;Acceso a funciones aplazadas;B17;R04;—;Sin ruta habilitada;36;Pendiente
+AC2;Salida sin pedido;B38;R10;E04_04, E04_06;Sí;37;Pendiente
+AC3;Planilla y canal manual;B60b;R13;E02_13;Sí;38;Pendiente
+AC4;Crear, configurar y suspender;B17;R04;E01_02, E01_03, E01_04, E01_05, E02_06;Sí;39;Pendiente
+AC5;Ciclo de invitación y vínculo;B17;R04;E01_06, E01_07, E01_08, E01_09, E01_10, E01_11, E01_12, E01_13;Sí;40;Pendiente
+AC6;Inventario y tipos no publicables;B28;R08;E02_01, E02_02, E02_03, E02_04, E02_05, E02_08, E02_09, E02_11, E02_12, E02_13;Sí;41;Pendiente
+AC7;Permiso y barrera persistente;B38;R10;E02_10, E02_12, E02_13, E02_14, E03_02, E04_02, E04_04, E04_05, E04_06;Sí;42;Pendiente
+AC8;Archivos y revisión de origen;B27;R07;E07_01, E07_02, E07_03, E07_04, E07_05, E02_08;Sí;43;Pendiente
+AC9;Visibilidad y cierre;B31;R08;E02_13, E05_01, E05_02, E05_03, E05_04, E05_05, E05_08;Sí;44;Pendiente

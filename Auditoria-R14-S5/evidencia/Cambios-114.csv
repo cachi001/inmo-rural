@@ -1,0 +1,115 @@
+﻿Clase;ID;Campo;Trabajo en Cambios-S5;Sprints;Antes y después en fuentes
+Calendario;R01;Criterio de salida;B01, B02, B03, B04, B05, B08;R01;Coinciden
+Calendario;R02;Criterio de salida;B06, B07, B09, B10, B12;R02;Coinciden
+Calendario;R03;Criterio de salida;B11, B13, B83, B84, B85;R03;Coinciden
+Calendario;R04;Criterio de salida;B14, B15, B16, B17, B18;R04;Coinciden
+Calendario;R05;Criterio de salida;B20, B21, B22, B23, B24, B25;R05;Coinciden
+Calendario;R06;Criterio de salida;B75, B76, B77, B78, B87;R06;Coinciden
+Calendario;R07;Criterio de salida;B86, B88, B26, B27;R07;Coinciden
+Calendario;R08;Criterio de salida;B28, B29, B30, B31, B32;R08;Coinciden
+Calendario;R09;Criterio de salida;B33, B34, B35, B36, B89;R09;Coinciden
+Calendario;R10;Criterio de salida;B90, B91, B37, B38;R10;Coinciden
+Calendario;R11;Criterio de salida;B39, B81, B82, B48, B54, B60a;R11;Coinciden
+Calendario;R12;Criterio de salida;B55, B92, B93, B94;R12;Coinciden
+Calendario;R13;Criterio de salida;B56, B60b, B57, B59, B61;R13;Coinciden
+Calendario;R14;Criterio de salida;B63, B64;R14;Coinciden
+Trabajo;B12;Reglas que comprobar;B12;R02;Coinciden
+Trabajo;B12;Criterio específico;B12;R02;Coinciden
+Trabajo;B11;Reglas que comprobar;B11;R03;Coinciden
+Trabajo;B11;Criterio específico;B11;R03;Coinciden
+Trabajo;B14;Criterio específico;B14;R04;Coinciden
+Trabajo;B16;Criterio específico;B16;R04;Coinciden
+Trabajo;B17;Criterio específico;B17;R04;Coinciden
+Trabajo;B18;Reglas que comprobar;B18;R04;Coinciden
+Trabajo;B18;Criterio específico;B18;R04;Coinciden
+Trabajo;B20;Criterio específico;B20;R05;Coinciden
+Trabajo;B21;Criterio específico;B21;R05;Coinciden
+Trabajo;B22;Criterio específico;B22;R05;Coinciden
+Trabajo;B23;Criterio específico;B23;R05;Coinciden
+Trabajo;B29;Reglas que comprobar;B29;R08;Coinciden
+Trabajo;B29;Criterio específico;B29;R08;Coinciden
+Trabajo;B30;Criterio específico;B30;R08;Coinciden
+Trabajo;B32;Reglas que comprobar;B32;R08;Coinciden
+Trabajo;B32;Criterio específico;B32;R08;Coinciden
+Trabajo;B33;Criterio específico;B33;R09;Coinciden
+Trabajo;B34;Criterio específico;B34;R09;Coinciden
+Trabajo;B89;Reglas que comprobar;B89;R09;Coinciden
+Trabajo;B89;Criterio específico;B89;R09;Coinciden
+Trabajo;B90;Criterio específico;B90;R10;Coinciden
+Trabajo;B37;Reglas que comprobar;B37;R10;Coinciden
+Trabajo;B37;Criterio específico;B37;R10;Coinciden
+Trabajo;B38;Reglas que comprobar;B38;R10;Coinciden
+Trabajo;B38;Criterio específico;B38;R10;Coinciden
+Trabajo;B94;Reglas que comprobar;B94;R12;Coinciden
+Trabajo;B94;Criterio específico;B94;R12;Coinciden
+Trabajo;B57;Criterio específico;B57;R13;Coinciden
+Trabajo;B59;Criterio específico;B59;R13;Coinciden
+Trabajo;B61;Criterio específico;B61;R13;Coinciden
+Trabajo;B63;Criterio específico;B63;R14;Coinciden
+Trabajo;B64;Criterio específico;B64;R14;Coinciden
+Regla;RN02;Aplicación en piloto;B39, B57, B61, B63, B64;R11, R13, R14;Coinciden
+Regla;RN05;Aplicación en piloto;B11, B13, B14, B15, B16, B17, B18, B76, B30, B32, B91;R03, R04, R06, R08, R10;Coinciden
+Regla;RN05;Tareas relacionadas propuestas;B11, B13, B14, B15, B16, B17, B18, B76, B30, B32, B91;R03, R04, R06, R08, R10;Coinciden
+Regla;RN10;Impacto en módulos;B08, B12, B22, B23, B29, B32, B33, B35, B89, B90, B38, B94;R01, R02, R05, R08, R09, R10, R12;Coinciden
+Regla;RN10;Aplicación en piloto;B08, B12, B22, B23, B29, B32, B33, B35, B89, B90, B38, B94;R01, R02, R05, R08, R09, R10, R12;Coinciden
+Regla;RN10;Tareas relacionadas propuestas;B08, B12, B22, B23, B29, B32, B33, B35, B89, B90, B38, B94;R01, R02, R05, R08, R09, R10, R12;Coinciden
+Regla;RN13;Aplicación en piloto;B12, B18, B21, B29, B89;R02, R04, R05, R08, R09;Coinciden
+Regla;RN13;Tareas relacionadas propuestas;B12, B18, B21, B29, B89;R02, R04, R05, R08, R09;Coinciden
+Regla;RN15;Aplicación en piloto;B01, B06, B12, B16, B21, B77, B78, B28, B29, B32, B33, B89, B56;R01, R02, R04, R05, R06, R08, R09, R13;Coinciden
+Regla;RN19;Aplicación en piloto;B05, B20, B77, B26, B28, B33;R01, R05, R06, R07, R08, R09;Coinciden
+Regla;RN22;Aplicación en piloto;B06, B07, B29, B33, B37, B38;R02, R08, R09, R10;Coinciden
+Regla;RN23;Aplicación en piloto;B06, B07, B89, B37, B38, B39, B81;R02, R09, R10, R11;Coinciden
+Regla;RN25;Aplicación en piloto;B04, B07, B16, B30, B31, B32;R01, R02, R04, R08;Coinciden
+Regla;RN32;Aplicación en piloto;B05, B20, B29, B34, B90;R01, R05, R08, R09, R10;Coinciden
+Regla;RN32;Tareas relacionadas propuestas;B05, B20, B29, B34, B90;R01, R05, R08, R09, R10;Coinciden
+Regla;RN38;Impacto en módulos;B08, B12, B22, B23, B27, B29, B32, B33;R01, R02, R05, R07, R08, R09;Coinciden
+Regla;RN38;Aplicación en piloto;B08, B12, B22, B23, B27, B29, B32, B33;R01, R02, R05, R07, R08, R09;Coinciden
+Regla;RN42;Impacto en módulos;B18, B87, B29, B30, B31, B32, B82, B94;R04, R06, R08, R11, R12;Coinciden
+Regla;RN42;Aplicación en piloto;B18, B87, B29, B30, B31, B32, B82, B94;R04, R06, R08, R11, R12;Coinciden
+Regla;RN42;Tareas relacionadas propuestas;B18, B87, B29, B30, B31, B32, B82, B94;R04, R06, R08, R11, R12;Coinciden
+Regla;RN48;Impacto en módulos;B12, B11, B83, B84, B17, B76, B78, B87, B88, B30, B32, B37, B38, B81, B48, B54, B55, B92, B93, B94, B57, B59;R02, R03, R04, R06, R07, R08, R10, R11, R12, R13;Coinciden
+Regla;RN48;Aplicación en piloto;B12, B11, B83, B84, B17, B76, B78, B87, B88, B30, B32, B37, B38, B81, B48, B54, B55, B92, B93, B94, B57, B59;R02, R03, R04, R06, R07, R08, R10, R11, R12, R13;Coinciden
+Regla;RN48;Tareas relacionadas propuestas;B12, B11, B83, B84, B17, B76, B78, B87, B88, B30, B32, B37, B38, B81, B48, B54, B55, B92, B93, B94, B57, B59;R02, R03, R04, R06, R07, R08, R10, R11, R12, R13;Coinciden
+Regla;RN50;Aplicación en piloto;B57, B59, B61;R13;Coinciden
+Aceptación;PR06;Preparación y acción;B30;R08;Coinciden
+Aceptación;PR06;Resultado exigido;B30;R08;Coinciden
+Aceptación;PR08;Preparación y acción;B33;R09;Coinciden
+Aceptación;PR08;Resultado exigido;B33;R09;Coinciden
+Aceptación;PR10;Módulos;B38;R10;Coinciden
+Aceptación;PR10;API aplicable;B38;R10;Coinciden
+Aceptación;PR10;Preparación y acción;B38;R10;Coinciden
+Aceptación;PR10;Resultado exigido;B38;R10;Coinciden
+Aceptación;PR11;API aplicable;B34;R09;Coinciden
+Aceptación;PR11;Preparación y acción;B34;R09;Coinciden
+Aceptación;PR11;Resultado exigido;B34;R09;Coinciden
+Aceptación;PR22;Módulos;B32;R08;Coinciden
+Aceptación;PR22;API aplicable;B32;R08;Coinciden
+Aceptación;PR22;Preparación y acción;B32;R08;Coinciden
+Aceptación;PR22;Resultado exigido;B32;R08;Coinciden
+Aceptación;PR23;Preparación y acción;B28;R08;Coinciden
+Aceptación;PR23;Resultado exigido;B28;R08;Coinciden
+Aceptación;PR46;Preparación y acción;B94;R12;Coinciden
+Aceptación;PR46;Resultado exigido;B94;R12;Coinciden
+Aceptación;AC4;Preparación y acción;B17;R04;Coinciden
+Aceptación;AC4;Resultado exigido;B17;R04;Coinciden
+Aceptación;AC6;API aplicable;B28;R08;Coinciden
+Aceptación;AC6;Preparación y acción;B28;R08;Coinciden
+Aceptación;AC6;Resultado exigido;B28;R08;Coinciden
+Aceptación;AC9;Módulos;B32;R08;Coinciden
+Aceptación;AC9;API aplicable;B32;R08;Coinciden
+Aceptación;AC9;Preparación y acción;B32;R08;Coinciden
+Aceptación;AC9;Resultado exigido;B32;R08;Coinciden
+Operación;E01_01;Regla o bloqueo;B17, B32;R04, R08;Coinciden
+Operación;E01_04;Regla o bloqueo;B17;R04;Coinciden
+Operación;E02_08;Regla o bloqueo;B29, B38, B34, B26, B28, B27, B32;R07, R08, R09, R10;Coinciden
+Operación;E02_11;Regla o bloqueo;B34, B82, B29, B28, B78, B27;R06, R07, R08, R09, R11;Coinciden
+Operación;E02_12;Regla o bloqueo;B29, B32, B33, B28, B38, B34, B82, B78;R06, R08, R09, R10, R11;Coinciden
+Operación;E02_12;Control técnico;B29, B32, B33, B28, B38, B34, B82, B78;R06, R08, R09, R10, R11;Coinciden
+Operación;E02_13;Regla o bloqueo;B32, B33, B38, B89, B91, B93, B94, B60b, B28;R08, R09, R10, R12, R13;Coinciden
+Operación;E03_02;Regla o bloqueo;B33, B28, B38;R08, R09, R10;Coinciden
+Operación;E04_01;Regla o bloqueo;B33, B34, B35, B90, B91, B93;R09, R10, R12;Coinciden
+Operación;E04_02;Regla o bloqueo;B29, B32, B33, B34, B89, B94, B38;R08, R09, R10, R12;Coinciden
+Operación;E04_04;Resultado;B38;R10;Coinciden
+Operación;E04_04;Regla o bloqueo;B38;R10;Coinciden
+Operación;E05_02;Regla o bloqueo;B32, B30, B38, B89, B91;R08, R09, R10;Coinciden
+Operación;ET_01;Regla o bloqueo;B30, B38, B83, B55, B29, B48, B92, B94, B17, B32;R03, R04, R08, R10, R11, R12;Coinciden

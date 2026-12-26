@@ -1,0 +1,10 @@
+flowchart TB
+    C["S01–02 · Resolver los ocho críticos y verificar B09"] --> T["S03–09 · Servicios separados, ZEN, objetos y trabajos"]
+    T --> P["S10–18 · Publicación, PostGIS, cupos y seguimiento"]
+    P --> R["S19–21 · Carga, recuperación y regresión"]
+    R --> V["S22 · Aceptar B59 y autorizar el piloto con D17"]
+    V --> A["S23 · Romero compara 12 respuestas y decide en B64"]
+    A -->|Continuar con D11| L["S24–27 · Medición, distribución y conmutación"]
+    L --> G["S28–29 · B72, permiso D18, grupos y observación B74"]
+    G -.-> H["S30 · D13 PgBouncer o D14 CDN"]
+    G -.-> I["S31 · D15 contadores o D16 caché Redis"]
