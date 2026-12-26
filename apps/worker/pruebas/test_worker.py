@@ -29,6 +29,7 @@ def test_estado_segun_la_ultima_senal(estado: Path) -> None:
 def lanzar(tmp_path: Path) -> subprocess.Popen[str]:
     entorno = os.environ | {
         "COEVO_SECRETOS": str(tmp_path),
+        "COEVO_BASE_USUARIO": "coevo_trabajador",
         "COEVO_BASE_SERVIDOR": "127.0.0.1",
         "COEVO_BASE_PUERTO": "1",
     }

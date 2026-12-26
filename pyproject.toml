@@ -36,7 +36,7 @@ target-version = "py314"
 select = ["E", "F", "W", "I", "B", "UP", "ANN", "S", "ASYNC", "RUF"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["coevo_api", "coevo_comun", "coevo_worker", "comparacion"]
+known-first-party = ["coevo_api", "coevo_comun", "coevo_worker", "comparacion", "datos_sinteticos", "ensayo"]
 
 [tool.ruff.lint.per-file-ignores]
 "**/pruebas/**" = ["S101"]
@@ -45,11 +45,11 @@ known-first-party = ["coevo_api", "coevo_comun", "coevo_worker", "comparacion"]
 strict = true
 python_version = "3.14"
 plugins = ["pydantic.mypy"]
-mypy_path = ["apps/api/pruebas"]
+mypy_path = ["apps/api/pruebas", "apps/api"]
 
 [tool.pytest.ini_options]
 testpaths = ["apps/api/pruebas", "apps/worker/pruebas", "packages/comun/pruebas"]
-pythonpath = ["apps/api/pruebas"]
+pythonpath = ["apps/api/pruebas", "apps/api"]
 addopts = "--import-mode=importlib --strict-markers -m 'not integracion'"
 filterwarnings = ["error"]
 markers = ["integracion: necesita un PostGIS real"]

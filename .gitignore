@@ -25,3 +25,6 @@ next-env.d.ts
 *.tsbuildinfo
 apps/web/generado/
 .playwright-mcp/
+
+# Historial local de entregas
+infra/entregas.log

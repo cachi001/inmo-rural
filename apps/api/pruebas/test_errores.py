@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel, ConfigDict
 
 from coevo_api.errores import FALLOS, instalar_errores
+from coevo_comun.base import CupoAgotado
 from comparacion import validador
 
 
@@ -59,3 +60,17 @@ def test_cada_fallo_cumple_el_contrato(
     assert respuesta.status_code == codigo
     assert "detalle interno" not in respuesta.text
     validador(contrato, "Fallo").validate(respuesta.json())
+
+
+def test_cupo_agotado_pide_esperar() -> None:
+    app = FastAPI()
+    instalar_errores(app)
+
+    @app.get("/saturada")
+    def saturada() -> None:
+        raise CupoAgotado
+
+    respuesta = TestClient(app).get("/saturada")
+    assert respuesta.status_code == 429
+    assert respuesta.headers["retry-after"] == "1"
+    assert respuesta.json()["code"] == "demasiados_pedidos"

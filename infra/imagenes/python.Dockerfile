@@ -52,6 +52,13 @@ HEALTHCHECK --interval=5s --timeout=4s --start-period=20s --retries=3 \
   CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/salud/listo', timeout=3)"]
 CMD ["uvicorn", "coevo_api.principal:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--no-server-header"]
 
+# Solo para entornos de ensayo. No se despliega.
+FROM api AS datos
+COPY apps/api/datos_sinteticos /ensayo/datos_sinteticos
+ENV PYTHONPATH=/ensayo
+HEALTHCHECK NONE
+CMD ["python", "-m", "datos_sinteticos.cargar"]
+
 FROM ejecucion AS worker
 COPY --from=paquetes-worker /venv /venv
 HEALTHCHECK --interval=5s --timeout=4s --start-period=20s --retries=3 CMD ["python", "-m", "coevo_worker.estado"]

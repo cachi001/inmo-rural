@@ -42,7 +42,67 @@ Se definen como variables de entorno antes de arrancar.
 
 ## Datos sintéticos
 
-Todavía no hay tablas. C-02 agrega las migraciones y los datos de dos agencias en `apps/api/coevo_api/db/`, y completa acá cómo cargarlos. **Nunca uses datos reales** antes de la autorización del piloto.
+Dos agencias inventadas, `ensayo-norte` y `ensayo-sur`, con la referencia `campo-1` repetida a propósito. Con el entorno en marcha:
+
+```powershell
+docker compose -f infra/compose.yml run --rm --build datos
+```
+
+Se puede repetir: agrega lo que falte y no modifica lo existente. Si la base tiene una agencia ajena al juego, no carga nada. Los datos están en `apps/api/datos_sinteticos/` y no entran en las imágenes que se despliegan.
+
+**Nunca uses datos reales** antes de la autorización del piloto.
+
+## Base de datos
+
+El arranque crea los usuarios de la base y aplica las migraciones antes de iniciar la API.
+
+| Usuario | Quién lo usa | Conexiones |
+|---|---|---|
+| `coevo` | Superusuario. Solo la preparación y la consulta manual | Lo que queda libre |
+| `coevo_migraciones` | Migraciones y datos sintéticos | 3 |
+| `coevo_api` | API | 18 |
+| `coevo_trabajador` | Trabajador | 2 |
+
+### Consultar datos de una agencia
+
+La base solo muestra filas de la agencia fijada en la transacción. En la API se hace siempre así:
+
+```python
+from coevo_api.db.grupos import Lectura
+
+
+@router.get("/agencias/{agenciaId}/ofertas", operation_id="E02_05")
+def listar(agenciaId: UUID, lectura: Lectura) -> ...:
+    # Antes: comprobar que la persona puede actuar en esta agencia.
+    with lectura.transaccion(agencia=agenciaId, persona=persona_id) as conexion:
+        ...
+```
+
+`Lectura` no permite escribir; para eso está `Escritura`. Sin agencia, la consulta vuelve vacía y la escritura falla. **La base separa agencias, pero no decide permisos**: eso lo hace la API antes de abrir la transacción.
+
+El superusuario ve todo. Para comprobar el aislamiento, no uses `psql -U coevo`.
+
+### Agregar una migración
+
+1. Creá `apps/api/coevo_api/db/migraciones/versions/v0002_<tema>.py`, con `revision = "0002"` y `down_revision = "0001"`. Los números son correlativos.
+2. Toda tabla nueva lleva `agencia_id`, seguridad por fila activada y forzada, su política y sus permisos. Si falta la protección, las pruebas la nombran y fallan.
+3. Primero agregá y en una entrega posterior quitá: la versión anterior tiene que seguir funcionando.
+4. Para modificar datos existentes, recorré las agencias y fijá cada una. Sin agencia fijada, el cambio no alcanza ninguna fila y **no da error**.
+
+### Presupuesto de conexiones
+
+| Parte | Por réplica | Máximo, con dos réplicas |
+|---|---|---|
+| API: lectura | 5 | 10 |
+| API: escritura | 3 | 6 |
+| API: control de estado | 1 | 2 |
+| Trabajador | 1 | 2 |
+| Migraciones | — | 3 |
+| **Total** | | **23** |
+
+La base admite 40, así que quedan 17 para administrar. Medido con los tres usuarios al máximo: 25 en uso y 15 libres, contando la medición. Durante un cambio de versión sin carga, el pico fue de 5.
+
+Hasta 10 pedidos esperan una conexión de cada grupo, durante 2 segundos como máximo. El resto recibe un 429. Los números están en `apps/api/coevo_api/db/grupos.py`, `usuarios.py` y `infra/compose.yml`; se cambian juntos.
 
 ## Agregar un módulo
 
@@ -71,15 +131,18 @@ Si cambia el contrato, regenerá el cliente con `sh infra/generar-cliente.sh`.
 
 ## Claves
 
-El primer arranque crea una clave al azar y un certificado en volúmenes de Docker, que solo se montan en los servicios que los usan. No pasan por la carpeta del proyecto. Las claves externas, como la de Clerk, se definen en su ficha.
+El primer arranque crea un certificado y una clave al azar por usuario de la base. Cada una vive en su propio volumen de Docker, que solo se monta donde se usa. No pasan por la carpeta del proyecto. Las claves externas, como la de Clerk, se definen en su ficha.
 
-## Volver a la versión anterior
+## Cambiar de versión y volver atrás
 
-Las imágenes se etiquetan con `COEVO_VERSION`; conviene usar el SHA del commit. En PowerShell:
+Las imágenes se etiquetan con `COEVO_VERSION`; conviene usar el SHA del commit. Desde Git Bash:
 
-```powershell
-$env:COEVO_VERSION = "<sha anterior>"
-docker compose -f infra/compose.yml up --wait --no-build
+```bash
+bash infra/entregar.sh <version>
 ```
 
-Los datos se conservan. Desde C-02, volver atrás también exige que las migraciones sean compatibles con la versión anterior.
+Aplica las migraciones, prueba la versión nueva sin enviarle pedidos y, si queda lista, reemplaza la actual. Si algo falla, la actual sigue atendiendo. El resultado se anota en `infra/entregas.log`, que no se versiona.
+
+**Para volver atrás, usá el mismo comando con la versión anterior.** Los datos se conservan y el esquema no retrocede. El reemplazo deja el servicio sin responder por unos segundos: 9 y 17 en dos mediciones locales.
+
+La vuelta a una versión de C-01 es distinta, porque su entorno no tiene estos usuarios: usá también el `infra/compose.yml` de esa versión.

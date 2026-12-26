@@ -11,6 +11,8 @@ from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
+from coevo_comun.base import CupoAgotado
+
 registro = logging.getLogger("coevo.api")
 
 # Dominio reservado: identifica el tipo de error y no se consulta.
@@ -86,6 +88,10 @@ async def _validacion(_: Request, error: Exception) -> Response:
     return respuesta_de_fallo(400, campos=campos or None)
 
 
+async def _saturado(_: Request, __: Exception) -> Response:
+    return respuesta_de_fallo(429, cabeceras={"Retry-After": "1"})
+
+
 async def _inesperado(request: Request, siguiente: RequestResponseEndpoint) -> Response:
     try:
         return await siguiente(request)
@@ -99,4 +105,5 @@ async def _inesperado(request: Request, siguiente: RequestResponseEndpoint) -> R
 def instalar_errores(app: FastAPI) -> None:
     app.add_exception_handler(HTTPException, _http)
     app.add_exception_handler(RequestValidationError, _validacion)
+    app.add_exception_handler(CupoAgotado, _saturado)
     app.middleware("http")(_inesperado)

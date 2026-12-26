@@ -9,9 +9,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 import coevo_api
 from coevo_api import salud
+from coevo_api.db.grupos import Grupos
 from coevo_api.errores import instalar_errores
 from coevo_api.registro import registrar_modulos
-from coevo_comun.base import crear_motor
 
 
 def origenes_permitidos() -> list[str]:
@@ -24,9 +24,9 @@ def origenes_permitidos() -> list[str]:
 
 @asynccontextmanager
 async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
-    app.state.motor = crear_motor()
+    app.state.grupos = Grupos.abrir()
     yield
-    app.state.motor.dispose()
+    app.state.grupos.cerrar()
 
 
 app = FastAPI(
