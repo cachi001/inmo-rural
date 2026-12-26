@@ -1,0 +1,133 @@
+{
+  "skills": {
+    "clerk-nextjs-patterns": {
+      "commit": "2daa3320d35ce7093159b0abbd7bef37fd2da871",
+      "computedHash": "838c8b8f8b127bfe967d2429381f7d4bf77f37506e17b9bd2499bce4805a4a63",
+      "installMode": "copy",
+      "skillPath": "skills/clerk-nextjs-patterns/SKILL.md",
+      "source": "clerk/skills",
+      "sourceType": "github"
+    },
+    "dashboarding": {
+      "commit": "dabe5c7b560e7db1067efd0e9a62be3204cd18e8",
+      "computedHash": "4fbaa0ef1b4d80df923a0960de0b17fc0ba394b3c262389499b8a744a65291bf",
+      "installMode": "copy",
+      "skillPath": "skills/grafana-core/dashboarding/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "design-postgis-tables": {
+      "commit": "973ba41773a676669857252c3d84e650e66fcf4b",
+      "computedHash": "6be506240a60a30f733c64128e150b1125f1b6f348d8f298a6ea4f0308b4010e",
+      "installMode": "copy",
+      "skillPath": "skills/design-postgis-tables/SKILL.md",
+      "source": "timescale/pg-aiguide",
+      "sourceType": "github"
+    },
+    "design-postgres-tables": {
+      "commit": "973ba41773a676669857252c3d84e650e66fcf4b",
+      "computedHash": "426c3a46bb52d6460e426e193fd97411c217587eb6b5830d996955eef754855b",
+      "installMode": "copy",
+      "skillPath": "skills/design-postgres-tables/SKILL.md",
+      "source": "timescale/pg-aiguide",
+      "sourceType": "github"
+    },
+    "fastapi": {
+      "commit": "a2041abbd9a840b67d3e0567852ac548303bbdde",
+      "computedHash": "c7352a891661cb363b34efb64ff6d5156dec150f3959f52d6582f054e1502cec",
+      "installMode": "copy",
+      "skillPath": "fastapi/.agents/skills/fastapi/SKILL.md",
+      "source": "fastapi/fastapi",
+      "sourceType": "github"
+    },
+    "github-actions-hardening": {
+      "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+      "computedHash": "ce7df8e90622480a41ffae4a81c78dbf4de3a6965cc21a91693efdf15fb3284c",
+      "installMode": "copy",
+      "skillPath": "skills/github-actions-hardening/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "loki": {
+      "commit": "dabe5c7b560e7db1067efd0e9a62be3204cd18e8",
+      "computedHash": "3b6c0fc9d89e59922413feb8795524eeaf197e20048a54c60af987bbcbe3980d",
+      "installMode": "copy",
+      "skillPath": "skills/grafana-lgtm/loki/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "maplibre-tile-sources": {
+      "commit": "65080241c2284961dd15bc119174ae466896072e",
+      "computedHash": "6c2cb61483c745c5e9f25d6db5ce12ca581b3a57e394911700ea007200ba3cdd",
+      "installMode": "copy",
+      "skillPath": "skills/maplibre-tile-sources/SKILL.md",
+      "source": "maplibre/maplibre-agent-skills",
+      "sourceType": "github"
+    },
+    "multi-stage-dockerfile": {
+      "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+      "computedHash": "c74ad7dbfdc563e9a95308b7ff812882fa79872a097a2950c4f8346c815bdab6",
+      "installMode": "copy",
+      "skillPath": "skills/multi-stage-dockerfile/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "opentelemetry": {
+      "commit": "dabe5c7b560e7db1067efd0e9a62be3204cd18e8",
+      "computedHash": "e4302d3369cb60e2cfc300624b8f686537251f13a6dc3f0c86d1b16e3c7d0b22",
+      "installMode": "copy",
+      "skillPath": "skills/grafana-core/opentelemetry/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "postgres-database-migration": {
+      "commit": "973ba41773a676669857252c3d84e650e66fcf4b",
+      "computedHash": "4f5a408b5129a19191888c1badc5b830dce755eb5dc3866cd66c59800baac111",
+      "installMode": "copy",
+      "skillPath": "skills/postgres-database-migration/SKILL.md",
+      "source": "timescale/pg-aiguide",
+      "sourceType": "github"
+    },
+    "postgresql-code-review": {
+      "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+      "computedHash": "a847ed08b9b1f786e9e7048e93a701f0fe20a92717d96b02b21b87301c8a4edf",
+      "installMode": "copy",
+      "skillPath": "skills/postgresql-code-review/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "prometheus": {
+      "commit": "dabe5c7b560e7db1067efd0e9a62be3204cd18e8",
+      "computedHash": "11459f6990a2d0a7b31df2954e99c7d9b3dee0b3e01653d00c6c6e12df6a31bd",
+      "installMode": "copy",
+      "skillPath": "skills/grafana-lgtm/prometheus/SKILL.md",
+      "source": "grafana/skills",
+      "sourceType": "github"
+    },
+    "pydantic": {
+      "commit": "4de843281f5c2799548c39162b248141db03d39d",
+      "computedHash": "434540e43897b5ad8db567d7a77bd71ec0522e10134aaa23941050ca7ff7e1e7",
+      "installMode": "copy",
+      "skillPath": "skills/pydantic/SKILL.md",
+      "source": "pydantic/skills",
+      "sourceType": "github"
+    },
+    "security-review": {
+      "commit": "6bc9c0e69772c3511c424a063e78f396566927dd",
+      "computedHash": "4af8c6b37142b46cbbca40d5f5e6c505699b8785486a7306faf1b79dcce7ff47",
+      "installMode": "copy",
+      "skillPath": "skills/security-review/SKILL.md",
+      "source": "getsentry/skills",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5b2570ca07db182833ba721f0f2c4482370a91a2d4b494050c3388fb8efe6a05",
+      "installMode": "copy",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
