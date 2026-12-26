@@ -1,0 +1,32 @@
+# Pantallas y navegación
+
+Derivada de los recorridos de [03 Módulos](../Definitiva/03-Modulos.md). El mapa de navegación vigente y las maquetas base están en el [sistema de diseño](../design-system/README.md), aprobado el 26 de diciembre de 2026.
+
+| Pantalla | Quién | Operaciones | Sprint S6 |
+|---|---|---|---|
+| Ingreso y elección de agencia | R, O, S | E01_01 | R04 |
+| Aceptar invitación | U | E01_10 | R04 |
+| Equipo e invitaciones | R | E01_06–E01_13 | R04 |
+| Agencia: alta y estado | P | E01_02–E01_04 | R04 |
+| Cartera: inmuebles y ofertas | R, O, S | E02_01–E02_06 | R04 |
+| Editor de borrador | R, O, S | E02_08, E02_09 | R05 |
+| Ubicación y contorno | R, O, S | E03_01–E03_03 | R05 |
+| Fotos | R, O, S | E07_01–E07_05 | R07 |
+| Revisión y publicación | R aprueba | E02_10–E02_14 | R08 |
+| Reserva, cierre y reoferta | R, O | E05_01–E05_08 | R08 |
+| Catálogo, ficha y QR | V | E04_01–E04_03 | R09 |
+| Respuesta: copiar o compartir | R, O | E04_04–E04_06 | R10 |
+
+**Entrada propuesta para R y O en el teléfono:** la cartera, con buscador por referencia, porque la tarea central es responder.
+
+Los sprints son los de R14-S6; el recorrido mínimo temprano (M1) los va a reordenar en el roadmap.
+
+## Dispositivos y accesibilidad
+
+- Se diseña y prueba primero en teléfono: Chrome en Android y Safari en iOS, en sus dos últimas versiones mayores.
+- En escritorio: Chrome, Edge, Firefox y Safari actuales.
+- Objetivo de accesibilidad: WCAG 2.2, nivel AA.
+
+## Buscadores
+
+El catálogo del piloto **no se indexa** (`noindex`). Se vuelve a decidir antes de producción.

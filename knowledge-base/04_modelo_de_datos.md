@@ -1,0 +1,42 @@
+# Modelo de datos
+
+20 tablas. Diccionario en [05 Datos](../Definitiva/05-Datos.md) y esquema en [modelo.dbml](../Definitiva/anexos/modelo.dbml).
+
+| Dominio | Tablas |
+|---|---|
+| Agencias y acceso | agencia, persona, invitacion, membresia |
+| Inventario | inmueble, oferta, revision, autorizacion, publicacion |
+| Ubicación | ubicacion, permiso_precision |
+| Respuesta | preparacion |
+| Disponibilidad | reserva, cierre, importe_cierre |
+| Archivos | archivo, foto_revision |
+| Transversal | actividad, comando, trabajo |
+
+## Invariantes
+
+- Toda clave de dominio incluye la agencia.
+- La referencia es única por agencia, incluso después de una baja.
+- Inmueble, oferta, revisión de trabajo y versión pública están separados.
+- Importes decimales; un precio pendiente impide publicar.
+- El punto privado, la zona pública, la entrada y el contorno son independientes (SRID 4326).
+- Una sola reserva activa por oferta; claves de idempotencia contra repeticiones.
+- El cambio, el comando, la actividad y el trabajo se confirman en una misma transacción.
+- Nunca se sirve la foto original.
+
+## Datos iniciales
+
+Dos agencias de ensayo y datos sintéticos.
+
+## Glosario
+
+| Término | Significado |
+|---|---|
+| Inmueble | El bien físico |
+| Oferta | Un negocio sobre un inmueble, con referencia propia |
+| Revisión | Versión del contenido de una oferta |
+| Publicada, oculta, retirada | Visibilidad de la oferta |
+| Disponible, reservada, vendida, alquilada | Estado comercial, separado de la visibilidad |
+| Superficie ofrecida, cubierta, de terreno | Medidas distintas que no se reemplazan entre sí |
+| RN08 | Regla que informa qué dato falta antes de publicar |
+| ZEN | Motor de reglas; fuera solo del piloto |
+| Candidata | Versión exacta que se prueba y se acepta |

@@ -1,0 +1,32 @@
+# Decisiones y supuestos
+
+Todas las decisiones de esta tabla las aprobó el usuario el 26 de diciembre de 2026. No equivalen a la conformidad de Romero.
+
+| ID | Decisión | Motivo | Qué se resigna |
+|---|---|---|---|
+| DD-01 | API y trabajador en Python con structlog | Elección del equipo | El ensayo de ZEN se hizo en Node |
+| DD-02 | Web en Next.js con pino | Elección del equipo | — |
+| DD-03 | ZEN fuera solo del piloto; vuelve después | En el piloto resuelve una regla con tres entradas | Editar la regla sin publicar la aplicación |
+| DD-04 | Recorrido mínimo temprano | La primera respuesta copiable aparecía en R10 | Reordenar el backlog |
+| DD-05 | Compartir desde el teléfono sin destinatario | Es el primer criterio que marcó la auditoría | Cambia RN24; falta Romero |
+| DD-06 | Seguridad P0 y observabilidad al alcance | Proteger la plataforma y poder operarla | Horas sin estimar |
+| DD-07 | Alojar en un hosting | Elección del equipo | (TBD) según plan |
+| DD-08 | Una sola instalación multiagencia | Operar una sola vez | Un error de aislamiento afecta a todas |
+| DD-09 | El sistema es la base del producto, no un descartable | Dirección del proyecto | Más exigencia desde el inicio |
+| DD-10 | Se reestima el plan | Los cambios no tienen horas | El tope de 1.514 h queda abierto |
+| DD-11 | Construir de nuevo, aprovechando pantallas y casos | La aplicación actual tiene otra arquitectura | No reutilizar código |
+| DD-12 | Clerk se mantiene | Identidad resuelta | Depender de un tercero |
+| DD-13 | Sin datos reales hasta cerrar seguridad y datos personales | Proteger a las personas | — |
+| DD-14 | Versiones, mapas, Sentry, seguridad por fila y recuperación según [02](02_descripcion_general.md), [13](13_infraestructura_y_operacion.md) y [14](14_seguridad_y_datos_personales.md) | Cerrar lo técnico | Ver cada ficha |
+
+## Supuestos
+
+| ID | Supuesto | Riesgo si es falso | Cómo validar |
+|---|---|---|---|
+| SU-01 | El proveedor elegido permite Docker y almacenamiento externo | No se puede desplegar o recuperar | Confirmar proveedor y plan |
+| SU-02 | La función RN08 respeta el contrato de ZEN | Rehacer al reincorporarlo | Correr los 18 casos |
+| SU-04 | Las 54 opciones provisionales de las decisiones de Romero | Cambia reglas o alcance | [09 Decisiones](../Definitiva/09-Decisiones-pendientes.md) |
+
+## Valores iniciales aceptados
+
+El 26 de diciembre de 2026 se pidió documentar: invitaciones por Clerk ([07](07_flujos_principales.md)), dispositivos, accesibilidad y no indexación ([12](12_pantallas_y_navegacion.md)), dominio, costos y objetivos de carga ([13](13_infraestructura_y_operacion.md)) y conservación de registros ([14](14_seguridad_y_datos_personales.md)). Se revisan al medir.
