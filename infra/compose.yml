@@ -1,0 +1,113 @@
+# Entorno completo. Desde la raíz: docker compose -f infra/compose.yml up --build --wait
+name: coevo
+
+x-endurecido: &endurecido
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:mode=1777"]
+  restart: unless-stopped
+
+services:
+  # Crea las claves y el certificado de este entorno, y termina.
+  preparacion:
+    image: coevo-entrada:${COEVO_VERSION:-local}
+    build: &entrada
+      context: ..
+      dockerfile: infra/imagenes/entrada.Dockerfile
+    user: root
+    entrypoint: ["preparar-claves"]
+    network_mode: none
+    environment:
+      COEVO_NOMBRE: ${COEVO_NOMBRE:-coevo.localhost}
+    volumes:
+      - claves_base:/claves/base
+      - claves_entrada:/claves/entrada
+
+  base:
+    image: postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4
+    environment:
+      POSTGRES_USER: coevo
+      POSTGRES_DB: coevo
+      POSTGRES_PASSWORD_FILE: /run/secrets/base_clave
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      # PostgreSQL 18 guarda los datos en una subcarpeta de esta ruta.
+      - datos:/var/lib/postgresql
+      - claves_base:/run/secrets:ro
+    networks: [datos]
+    depends_on:
+      preparacion: { condition: service_completed_successfully }
+    healthcheck:
+      # Por red: durante la primera creación la base solo atiende por socket.
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "coevo", "-d", "coevo"]
+      interval: 5s
+      timeout: 4s
+      start_period: 60s
+      retries: 5
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  api:
+    <<: *endurecido
+    image: coevo-api:${COEVO_VERSION:-local}
+    build:
+      context: ..
+      dockerfile: infra/imagenes/python.Dockerfile
+      target: api
+    environment:
+      COEVO_ORIGENES: ${COEVO_ORIGENES:-}
+    volumes: ["claves_base:/run/secrets:ro"]
+    networks: [entrada, datos]
+    depends_on:
+      base: { condition: service_healthy }
+
+  worker:
+    <<: *endurecido
+    image: coevo-worker:${COEVO_VERSION:-local}
+    build:
+      context: ..
+      dockerfile: infra/imagenes/python.Dockerfile
+      target: worker
+    volumes: ["claves_base:/run/secrets:ro"]
+    networks: [datos]
+    depends_on:
+      base: { condition: service_healthy }
+
+  web:
+    <<: *endurecido
+    image: coevo-web:${COEVO_VERSION:-local}
+    build:
+      context: ..
+      dockerfile: infra/imagenes/web.Dockerfile
+      target: web
+    environment:
+      COEVO_API_URL: http://api:8000
+    networks: [entrada]
+
+  entrada:
+    <<: *endurecido
+    image: coevo-entrada:${COEVO_VERSION:-local}
+    build: *entrada
+    environment:
+      COEVO_NOMBRE: ${COEVO_NOMBRE:-coevo.localhost}
+      COEVO_PUERTO_HTTPS: ${COEVO_PUERTO_HTTPS:-8443}
+    # Solo este servicio publica puertos, y solo en este equipo.
+    ports:
+      - "127.0.0.1:${COEVO_PUERTO_HTTP:-8080}:8080"
+      - "127.0.0.1:${COEVO_PUERTO_HTTPS:-8443}:8443"
+    volumes: ["claves_entrada:/run/claves:ro"]
+    networks: [entrada]
+    depends_on:
+      preparacion: { condition: service_completed_successfully }
+      web: { condition: service_healthy }
+
+networks:
+  entrada:
+  datos:
+    internal: true
+
+volumes:
+  datos:
+  claves_base:
+  claves_entrada:

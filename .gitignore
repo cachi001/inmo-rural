@@ -17,3 +17,11 @@ node_modules/
 
 # índice local de skills (rutas de cada equipo)
 .atl/
+
+# Generado en cada equipo
+.venv/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+apps/web/generado/
+.playwright-mcp/

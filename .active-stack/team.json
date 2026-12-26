@@ -3,5 +3,7 @@
   "size": 2,
   "tracking": "clickup",
   "names_versioned": false,
-  "members": []
+  "members": [
+    { "id": "m1" }
+  ]
 }

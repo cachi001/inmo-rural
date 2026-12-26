@@ -1,0 +1,102 @@
+"""Errores con el esquema `Fallo` del contrato."""
+
+import logging
+from uuid import uuid4
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict
+from starlette.exceptions import HTTPException
+from starlette.middleware.base import RequestResponseEndpoint
+from starlette.responses import Response
+
+registro = logging.getLogger("coevo.api")
+
+# Dominio reservado: identifica el tipo de error y no se consulta.
+BASE_DE_TIPOS = "https://coevo.invalid/errores/"
+
+FALLOS: dict[int, tuple[str, str, str]] = {
+    400: ("pedido_invalido", "Pedido inválido", "Revisá los datos enviados."),
+    401: ("sin_identidad", "Falta iniciar sesión", "Iniciá sesión y volvé a intentar."),
+    403: ("sin_permiso", "Sin permiso", "No tenés permiso para esta acción."),
+    404: ("no_encontrado", "No encontrado", "No encontramos lo que buscás."),
+    405: ("metodo_no_admitido", "Método no admitido", "Esta dirección no admite esa acción."),
+    409: ("conflicto", "Los datos cambiaron", "Volvé a cargar los datos antes de seguir."),
+    410: ("retirado", "Ya no está disponible", "Este contenido se retiró."),
+    413: ("demasiado_grande", "Contenido demasiado grande", "Reducí el tamaño del envío."),
+    415: ("formato_no_admitido", "Formato no admitido", "Enviá los datos en otro formato."),
+    422: ("regla_incumplida", "No se puede completar", "Los datos no cumplen una regla."),
+    429: ("demasiados_pedidos", "Demasiados pedidos", "Esperá un momento y volvé a intentar."),
+    500: ("error_interno", "Error interno", "Algo falló de nuestro lado."),
+    503: ("no_disponible", "Servicio no disponible", "Esperá unos segundos y volvé a intentar."),
+}
+
+
+class Fallo(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: str
+    title: str
+    status: int
+    code: str
+    detail: str
+    trace_id: str
+    campos: list[str] | None = None
+    version_actual: int | None = None
+
+
+def respuesta_de_fallo(
+    estado: int, campos: list[str] | None = None, cabeceras: dict[str, str] | None = None
+) -> JSONResponse:
+    if estado not in FALLOS:
+        estado = 500 if estado >= 500 else 400
+    codigo, titulo, detalle = FALLOS[estado]
+    fallo = Fallo(
+        type=BASE_DE_TIPOS + codigo,
+        title=titulo,
+        status=estado,
+        code=codigo,
+        detail=detalle,
+        trace_id=str(uuid4()),
+        campos=campos,
+    )
+    return JSONResponse(
+        fallo.model_dump(exclude_none=True),
+        status_code=estado,
+        headers=cabeceras,
+        media_type="application/problem+json",
+    )
+
+
+async def _http(_: Request, error: Exception) -> Response:
+    # El detalle original no se devuelve: puede contener información interna.
+    if not isinstance(error, HTTPException):
+        raise error
+    cabeceras = dict(error.headers) if error.headers else None
+    return respuesta_de_fallo(error.status_code, cabeceras=cabeceras)
+
+
+async def _validacion(_: Request, error: Exception) -> Response:
+    if not isinstance(error, RequestValidationError):
+        raise error
+    # `loc` empieza con el origen (body, query, path); interesa el campo.
+    rutas = (".".join(str(parte) for parte in e["loc"][1:])[:150] for e in error.errors())
+    campos = sorted({ruta for ruta in rutas if ruta})
+    return respuesta_de_fallo(400, campos=campos or None)
+
+
+async def _inesperado(request: Request, siguiente: RequestResponseEndpoint) -> Response:
+    try:
+        return await siguiente(request)
+    except Exception as error:
+        respuesta = respuesta_de_fallo(500)
+        # Solo el tipo: el mensaje y los parámetros pueden traer datos personales.
+        registro.error("Falla no prevista: %s", type(error).__name__)
+        return respuesta
+
+
+def instalar_errores(app: FastAPI) -> None:
+    app.add_exception_handler(HTTPException, _http)
+    app.add_exception_handler(RequestValidationError, _validacion)
+    app.middleware("http")(_inesperado)

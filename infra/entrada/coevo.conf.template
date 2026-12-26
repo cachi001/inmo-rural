@@ -1,0 +1,61 @@
+# Un nombre desconocido no llega a los servicios.
+server {
+  listen 8080 default_server;
+  listen 8443 ssl default_server;
+  ssl_certificate /run/claves/certificado.pem;
+  ssl_certificate_key /run/claves/certificado.clave;
+  location = /estado-entrada { access_log off; return 204; }
+  location / { return 421; }
+}
+
+server {
+  listen 8080;
+  server_name ${COEVO_NOMBRE};
+  return 308 https://${COEVO_NOMBRE}:${COEVO_PUERTO_HTTPS}$request_uri;
+}
+
+server {
+  listen 8443 ssl;
+  http2 on;
+  server_name ${COEVO_NOMBRE};
+
+  ssl_certificate /run/claves/certificado.pem;
+  ssl_certificate_key /run/claves/certificado.clave;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  ssl_session_cache shared:tls:2m;
+
+  # Sin includeSubDomains. Estas cabeceras se heredan solo si `location` no agrega otras.
+  add_header Strict-Transport-Security "max-age=31536000" always;
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header X-Frame-Options "DENY" always;
+  add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+  add_header Permissions-Policy "camera=(), microphone=(), payment=()" always;
+
+  proxy_http_version 1.1;
+  proxy_set_header Connection "";
+  proxy_set_header Host $http_host;
+  proxy_set_header X-Forwarded-Proto https;
+  proxy_set_header X-Forwarded-Host $http_host;
+  proxy_set_header X-Forwarded-For $remote_addr;
+  proxy_connect_timeout 3s;
+  proxy_read_timeout 30s;
+  set $destino_api http://api:8000;
+  set $destino_web http://web:3000;
+
+  location /api/ {
+    error_page 502 503 504 = @api_no_disponible;
+    proxy_pass $destino_api;
+  }
+  location /salud/ {
+    error_page 502 503 504 = @api_no_disponible;
+    proxy_pass $destino_api;
+  }
+  location / { proxy_pass $destino_web; }
+
+  # Solo si la API no responde. Sus propios errores pasan sin cambios.
+  location @api_no_disponible {
+    default_type application/problem+json;
+    if ($request_id ~ "^(.{8})(.{4})(.{4})(.{4})(.{12})$") { set $traza "$1-$2-$3-$4-$5"; }
+    return 503 '{"type":"https://coevo.invalid/errores/no_disponible","title":"Servicio no disponible","status":503,"code":"no_disponible","detail":"Esperá unos segundos y volvé a intentar.","trace_id":"$traza"}';
+  }
+}

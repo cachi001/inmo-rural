@@ -1,0 +1,28 @@
+{
+  "name": "@coevo/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "menu": "node scripts/generar-menu.ts",
+    "build": "pnpm menu && next build",
+    "tipos": "pnpm menu && next typegen && tsc --noEmit",
+    "estilo": "eslint . --max-warnings 0",
+    "pruebas": "vitest run"
+  },
+  "dependencies": {
+    "@coevo/cliente": "workspace:*",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}
