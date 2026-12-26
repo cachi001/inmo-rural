@@ -1,0 +1,9 @@
+flowchart TD
+ A["Aviso de baja con agencia suspendida"] --> B["Operación registra el aviso y bloquea la reactivación"]
+ B --> C{"R con vínculo vigente y aviso verificado"}
+ C -->|No| D["Mantener suspensión y escalar"]
+ C -->|Sí| E["OP_P_BAJA interna en el primario"]
+ E --> F{"Baja y efectos conciliados"}
+ F -->|No| D
+ F -->|Sí| G["P verifica los demás requisitos de reactivación"]
+ G --> H["La barrera persiste al reactivar"]

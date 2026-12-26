@@ -1,0 +1,271 @@
+﻿ID;Caso;C15 S5;C15 S6;Pares S5;Pares S6;C24 S5;C24 S6;Lectura
+X01;Libro entregado;Pendiente;Pendiente;0;0;Faltan pares;Faltan pares;Sin cambios
+X02;Sin intentos;Revisar acta;Revisar acta;0;0;Faltan pares;Faltan pares;Sin cambios
+X03;Base completa sintética;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+X04;B94 bloqueado;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X05;Lote observado cruzado;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X06;Firma ausente;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X07;Referencias D17 iguales;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X08;RN08 discrepante;Detener;Detener;12;12;Detener;Detener;Sin cambios
+X09;B59 con otra acta;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X10;V8 con registros V7;Pendiente;Pendiente;0;0;Corregir datos;Corregir datos;Sin cambios
+X11;Registro de caso duplicado;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+X12;Duración cero;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+X13;Sin segundo método;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+X14;Nueve jornadas informadas;Revisar acta;Revisar acta;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X15;Diez días y medio;Revisar acta;Revisar acta;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X16;Sin fecha de intento;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+X17;Sin inicio;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+X18;Duración incorrecta;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+X19;Fin anterior a inicio;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+X20;Incidente crítico;Detener;Detener;0;0;Detener;Detener;Sin cambios
+X21;Fecha diaria duplicada;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+X22;Caso sin evidencia;Revisar acta;Revisar acta;11;11;Faltan pares;Faltan pares;Sin cambios
+X23;Sin horas;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X24;Sprint R99;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X25;Sin tarifa;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X26;Prueba fallida;Detener;Detener;12;12;Detener;Detener;Sin cambios
+X27;Sin cierre diario;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+X28;Acta D12 sin lote A;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X29;Candidata diferente en el acta;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X30;Misma referencia entre casos;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+X31;D17 con espacio final;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X32;D17 titular sin acta;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X33;Resultado incompatible con Z01;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X34;B63 pendiente;Revisar acta;Revisar acta;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X35;Falta un dato de esfuerzo;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+X36;Minutos negativos;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+X37;Orden de ronda inválido;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+X38;Evidencia vacía;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+X39;Rechazo comercial;Revisar acta;Revisar acta;12;12;Revisar;Revisar;Sin cambios
+X40;Reintento tras error;Revisar acta;Revisar acta;12;12;Revisar;Revisar;Sin cambios
+X41;V8 con pruebas y críticos V8 pero actas previas;Pendiente;Pendiente;0;0;Corregir datos;Corregir datos;Sin cambios
+X42;Sólo cambia lote asignado;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X43;A2 en asignación y 9 resultados con actas A1;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X44;Dos referencias de par con espacio final;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+X45;Actas y candidata con firmas duplicadas;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X46;Identificador de prueba repetido;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X47;Control D17 sustituido;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X48;Decisión repetida;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X49;Sin inicio ante bloqueo explícito;Detener;Detener;12;12;Detener;Detener;Sin cambios
+X50;Falta D12 con lote A2;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X51;A2 renovado sólo en D12;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X52;A2 renovado en D12 y B59 sin firmas;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X53;Faltan lotes aceptados en D17;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X54;D17 con espacios en ambas hojas;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X55;Sólo nueve fechas respaldadas con C16 en diez;Revisar acta;Revisar acta;12;12;Falta evidencia;Falta evidencia;Sin cambios
+X56;Repetición sin motivo;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+X57;Sustitución documentada de ambos métodos;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+X58;Base restituida;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+Y01;Control favorable de referencia;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+Y02;Misma referencia D17 con mayúsculas distintas en las dos hojas;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y03;D17 separada por espacio no separable en ambas hojas;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y04;Mantener lotes y retirar acta B59;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y05;Cambiar B1 a B2 en declaración y sus nueve filas con actas B1;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y06;Resultado Z01 incompatible, L7 sigue Conforme;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y07;Misma referencia de ambas firmas con tabulación final;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y08;Misma referencia de ambas firmas con salto de línea final;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y09;Cambiar asignación y resultados sólo en mayúsculas a1 con A1 en actas;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+Y10;Lote A2 transcrito en las cinco actas conservando folios A1;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+Y11;V8 en todas las planillas salvo versión de las actas, igual lote y referencias;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y12;Sin acuerdo D10;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y13;B60b sin aceptar;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y14;Intento en día distinto de su par;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+Y15;Métodos del primer par solapados;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+Y16;El caso C02 se cronometra a la vez que C01;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+Y17;Ronda 2 anterior a la primera en el mismo caso;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+Y18;Sustitución con motivo genérico sin equivalencia;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+Y19;Diez fechas con una jornada sin constancia;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+Y20;Jornada marcada como no hábil por el responsable;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+Y21;Datos correctos salvo fecha de sábado ya acreditada;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+Y22;Firma sin referencia, sólo tabulación;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y23;Falla declarada sobre una prueba de aceptación;Detener;Detener;12;12;Detener;Detener;Sin cambios
+Y24;Muestra con minutos 0 para ambos equipos y 70 segundos en el intento;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+Y25;Falta segunda firma de D17 en la copia de actas;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y26;Incidente crítico en un reintento;Detener;Detener;0;0;Detener;Detener;Sin cambios
+Y27;Reintento con error y esfuerzo acumulados;Revisar acta;Revisar acta;12;12;Revisar;Revisar;Sin cambios
+Y28;Referencia del par C02 con tabulación final respecto de C01;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+Y29;B61 sin evidencia de verificación;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y30;D17 sin aprobación global;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y31;Control restituido sin cambios;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+Y32;Sustitución a las 05:33 antes de la ronda 1 de las 08:20;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+Y33;Repetición anterior a la ronda 1 con un error en cada método;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+Y34;Evidencia de intento con tabulación;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+Y35;Segunda ronda previa en otro día;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+Y36;Segundo motivo distinto del primero;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+Y37;Método informado como correcto con dos errores de Coevo;Revisar acta;Revisar acta;12;12;Revisar;Revisar;Sin cambios
+Y38;Mismo resultado correcto con dos errores por método;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+Y39;Falla de planilla sin errores ni repetición;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+Y40;Segunda ronda sólo de Coevo;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+Y41;D17 titular con referencia igual al acta D12 A;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y42;Falta aceptación B94;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+Y43;D12 A y B con igual lote declarado y aceptado;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+Y44;Diferencia en código con rótulo Diferencia;Detener;Detener;12;12;Detener;Detener;Sin cambios
+Y45;Ronda 2 válida con primera anterior y misma fecha;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+Y46;Restitución de control;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+Y47;Inicio justo al finalizar el método anterior;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+Y48;Solape de un segundo entre rondas tras otros once casos;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+Y49;Ronda 3 anterior a la 2;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+Y50;Tercera ronda posterior a la segunda;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+Y51;Control limpio tras pruebas de frontera;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+W01;Base íntegra antes del bloque adicional;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+W02;Igualdad exacta en última pareja disponible, filas 101 y 102;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+W03;Un segundo de solape en última pareja disponible;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W04;Ronda 2 del caso par C02 con primer método Coevo y un segundo de solape;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W05;Ronda 2 del caso par C02 al último fin válido;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+W06;Ronda 2 de C01 a primera hora del día siguiente;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+W07;Dos rondas intercaladas de C01 y C02, tercera de C01 solapada;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W08;Dos códigos intercalados, tres rondas de C01 en orden;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+W09;Ronda 2 empieza cuatro décimas antes del fin;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W10;Tiempo real de 70,4 segundos declarado en 70;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+W11;Cuatro décimas de segundo agregadas al inicio y fin de los dos métodos;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+W12;C01 en una fecha distinta de las jornadas documentadas;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W13;Fecha en Jornadas e Intentos incluye mediodía;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W14;Primera jornada sin referencia de cierre;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W15;Constancia con espacio no separable como único carácter;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W16;Motivos de repetición con sólo espacios no separables;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W17;Caso repetido con espacio no separable al final;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+W18;Caso repetido con espacio invisible de ancho cero;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+W19;Folio de jornada duplicado con carácter de ancho cero;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W20;D17 titular igual a Romero salvo U+200B al final;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+W21;Ronda 2 sin primera de ambas filas;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W22;Se omite un método de la repetición;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W23;Versión divergente en fila 32;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W24;Duración decimal declarada en segundos;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W25;Tiempo de esfuerzo con texto en lugar de minutos;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W26;Error de Planilla en la primera ronda y repetición completa;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+W27;Solape de ronda e incidente crítico simultáneos;Detener;Detener;0;0;Detener;Detener;Sin cambios
+W28;Referencia de D17 en blanco no separable en ambas hojas;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+W29;Primera observación del lote de A distinta a la aprobada;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+W30;Resultado RN08 distinto con rótulo Conforme;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+W31;Resultado RN08 distinto con declaración Diferencia;Detener;Detener;12;12;Detener;Detener;Sin cambios
+W32;Control restituido tras el bloque adicional;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+W33;D17 sólo con U+200B;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+W34;Par con separador interno U+00A0 frente a espacio normal;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+W35;Par con sólo U+200B;Revisar acta;Revisar acta;11;11;Faltan pares;Faltan pares;Sin cambios
+W36;Jornada con sólo U+200B;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W37;Constancia de intento con sólo U+200B;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W38;Motivo en las dos filas con sólo U+200B;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W39;Firma titular vacía como control;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+W40;Aumentar a 14 los minutos de Romero en la última observación;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+W41;Dos referencias D17 iguales salvo espacio ordinario interior y no separable;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+W42;Caso de comparación duplicado real;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+W43;Jornada duplicada real;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+W44;Reponer referencia original y controles sanos;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+V01;Control positivo restituido;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+V02;Par con separador interior U+0009 frente a U+0020;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+V03;Par con separador interior U+000A frente a U+0020;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+V04;Par con separador interior U+000D frente a U+0020;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+V05;Par con separador interior U+0085 frente a U+0020;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+V06;Par con separador interior U+00A0 frente a U+0020;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+V07;Par con separador interior U+202F frente a U+0020;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+V08;D17 contiene únicamente U+200B;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V09;D17 contiene únicamente U+200C;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V10;D17 contiene únicamente U+200D;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V11;D17 contiene únicamente U+2060;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V12;D17 contiene únicamente U+FEFF;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V13;C02 igual a C01 salvo minúsculas;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+V14;Dos espacios interiores en la referencia de C02;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+V15;Jornadas con mismo folio textual tras sustituir el espacio estrecho;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+V16;Dos referencias D17 iguales al normalizar un espacio interior;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V17;Constancia vacía tras combinar todos los separadores documentados;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+V18;Firma válida de uso realista con acentos y guiones;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+V19;Referencias con signos de interrogación distintos y sin coincidencia literal;Revisar acta;Revisar acta;12;11;Evaluar con Romero;Faltan pares;Bloqueo S6
+V20;Primera firma igual a B59, segunda independiente;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V21;Folio de jornada igual en dos días no consecutivos;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+V22;Acta coincide con la declaración salvo en el número;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V23;D17 con un único espacio fino U+2009;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V24;Una firma compuesta sólo por un espacio ideográfico U+3000;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V25;Una firma compuesta sólo por un espacio de cifra U+2007;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V26;Par con espacio fino interior U+2009;Revisar acta;Revisar acta;10;10;Faltan pares;Faltan pares;Sin cambios
+V27;Constancia de intento con espacio ideográfico U+3000;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+V28;Folio de jornada constituido por un solo U+2009;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+V29;Par compuesto por un U+2009;Revisar acta;Revisar acta;11;11;Faltan pares;Faltan pares;Sin cambios
+V30;D17 con sólo un tabulador, control de la serie exploratoria;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V31;Acta y candidata comparten referencia con distinto separador;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+V32;Incidente crítico y folio de firma vacío a la vez;Detener;Detener;0;0;Detener;Detener;Sin cambios
+V33;Inicio 0,1 s antes del fin previo y duración inconsistente;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+V34;Fin un segundo antes del que corresponde a la duración declarada;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+V35;Trabajo B63 sin aceptación;Revisar acta;Revisar acta;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V36;B63 aceptado con evidencia de ancho cero;Revisar acta;Revisar acta;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V37;Referencia de la prueba PR01 de ancho cero;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V38;B94 aceptado pero sin evidencia;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V39;D17 aprobada sin evidencia significativa;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V40;Firma con folio de sección diferente;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+V41;Tarifas indica once jornadas con diez documentadas;Revisar acta;Revisar acta;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V42;Misma referencia para D12 A y B tras unificar ambas copias de B;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V43;Bloqueo del día de cierre B64;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V44;Sólo Candidata cambia el folio del titular frente a Actas;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V45;Las dos firmas carecen de referencias visibles;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+V46;Folio de caso con espacios en los extremos;Revisar acta;Revisar acta;11;11;Faltan pares;Faltan pares;Sin cambios
+V47;Registro del titular con estado Bloqueado;Detener;Detener;12;12;Detener;Detener;Sin cambios
+V48;Control final íntegro;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+U01;Control íntegro;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+U02;D17. Segundo folio con sólo U+00AD;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U03;D17. Segundo folio con sólo U+034F;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U04;D17. Segundo folio con sólo U+180E;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U05;D17. Segundo folio con sólo U+200E;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U06;D17. Segundo folio con sólo U+200F;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U07;D17. Segundo folio con sólo U+202A;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U08;D17. Segundo folio con sólo U+2063;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U09;D17. Segundo folio con sólo U+FE0F;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U10;D17. Segundo folio con sólo U+061C;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U11;D17. Segundo folio con sólo U+200B;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+U12;C02 distinto de C01 sólo por U+200E;Revisar acta;Revisar acta;12;10;Evaluar con Romero;Faltan pares;Bloqueo S6
+U13;Jornada sin contenido visible U+2063;Revisar acta;Revisar acta;12;0;Evaluar con Romero;Corregir datos;Bloqueo S6
+U14;Intento sin contenido visible U+00AD;Revisar acta;Revisar acta;12;0;Evaluar con Romero;Corregir datos;Bloqueo S6
+U15;Folio compuesto por U+200E y U+200F;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U16;C01. Inicio en 30000,4 s y fin en 30100 s. Declara 100 s;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+U17;C01. Inicio en 30000,6 s y fin en 30100 s. Declara 100 s;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+U18;C01. Inicio y fin con 0,4 s adicionales;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+U19;C01. Caso control íntegro de 99 s;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+U20;Cambiar sólo sigla de lote de A en una D17 de A1 a a1;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U21;Cambiar sólo versión en una D17 de V7 a v7;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U22;Sólo minúsculas en la decisión CONFORME de Z01;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U23;Versión visible distinta en una D17 de V7 a V8;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+U24;Sustituir versión por U+200E en una D17;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+U25;Responsable de prueba con sólo U+200E;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U26;Prueba con caracteres de ancho cero documentados;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+U27;Folio de firma de un carácter visible;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+U28;Reemplazar evidencia de compromiso por U+2063;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U29;Versión de intento en minúscula;Revisar acta;Revisar acta;12;0;Evaluar con Romero;Corregir datos;Bloqueo S6
+U30;Décima jornada sin cierre con diez días declarados;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+U31;12 pares completos sin novedad;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+U32;Faltante OFRECIDA_M2 en vez de ofrecida_m2;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U33;Faltante no previsto;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+U34;Decisión conforme con diferencia señalada;Detener;Detener;12;12;Detener;Detener;Sin cambios
+U35;Cargar la decisión con espacios exteriores;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+U36;Decisión errónea que no es la esperada;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+U37;Lote B distinto sólo por mayúsculas en B, caso Z01;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U38;Lote B2 en la agencia B, caso Z01;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+U39;Control intacto;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+U40;Repetición de W38. Motivos sólo U+200E;Revisar acta;Revisar acta;12;0;Evaluar con Romero;Corregir datos;Bloqueo S6
+U41;Dos motivos con contenido;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+U42;Repetición sin motivos visibles U+2063;Revisar acta;Revisar acta;12;0;Evaluar con Romero;Corregir datos;Bloqueo S6
+U43;Repetición de control W38;Revisar acta;Revisar acta;0;0;Corregir datos;Corregir datos;Sin cambios
+U44;D17 igual a la primera firma salvo un U+200E final;Revisar acta;Pendiente;12;12;Evaluar con Romero;Falta evidencia;Bloqueo S6
+U45;D17 igual a la primera firma sin marca;Pendiente;Pendiente;12;12;Falta evidencia;Falta evidencia;Sin cambios
+U46;Control final;Revisar acta;Revisar acta;12;12;Evaluar con Romero;Evaluar con Romero;Sin cambios
+L01;Folio con carácter ajeno entre dos letras U+200E;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L02;Folio con carácter ajeno entre dos letras U+200F;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L03;Folio con carácter ajeno entre dos letras U+034F;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L04;Folio con carácter ajeno entre dos letras U+2062;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L05;Folio con carácter ajeno entre dos letras U+180E;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L06;Folio con carácter ajeno entre dos letras U+115F;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L07;Folio con carácter ajeno entre dos letras U+2800;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L08;Folio con carácter ajeno entre dos letras U+FE0F;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L09;Folio con carácter ajeno entre dos letras U+2066;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L10;Folio con carácter ajeno entre dos letras U+202E;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L11;Folio con carácter ajeno entre dos letras U+061C;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L12;Firma con sólo signos de separación;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L13;Firma de control en castellano;—;Revisar acta;—;12;—;Evaluar con Romero;Nuevo
+L14;Firmas iguales al pasar a mayúsculas;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L15;Un lote observado sólo cambia mayúsculas;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L16;Versión de prueba sólo cambia mayúsculas;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L17;Falta nombre de responsable visible;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L18;Folio de jornada alterado por U+2062 entre cifras;—;Revisar acta;—;0;—;Corregir datos;Nuevo
+L19;C02 incluye U+115F entre letras;—;Revisar acta;—;11;—;Faltan pares;Nuevo
+L20;B63 sin constancia alfanumérica;—;Revisar acta;—;12;—;Falta evidencia;Nuevo
+L21;Resultado discordante en la segunda agencia;—;Pendiente;—;12;—;Falta evidencia;Nuevo
+L22;Folio con acento y guion bajo;—;Revisar acta;—;12;—;Evaluar con Romero;Nuevo
+L23;Cierre positivo de control;—;Revisar acta;—;12;—;Evaluar con Romero;Nuevo

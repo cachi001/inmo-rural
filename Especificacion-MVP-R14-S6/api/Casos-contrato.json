@@ -1,0 +1,2485 @@
+[
+  {
+    "operacion": "E02_08",
+    "esquema": "Edicion",
+    "ejemplo": {
+      "precio": {
+        "modo": "consultar"
+      },
+      "pendientes": []
+    },
+    "valido": true,
+    "motivo": "Edición manual posible, todavía sin aprobar."
+  },
+  {
+    "operacion": "E02_08",
+    "esquema": "Edicion",
+    "ejemplo": {
+      "precio": {
+        "modo": "consultar"
+      },
+      "pendientes": [],
+      "texto_origen": "Ejemplo"
+    },
+    "valido": false,
+    "motivo": "Extracción y texto de origen excluidos."
+  },
+  {
+    "operacion": "E04_04",
+    "esquema": "Preparar",
+    "ejemplo": {
+      "oferta_id": "00000000-0000-4000-8000-000000000001",
+      "version_oferta": 7
+    },
+    "valido": true,
+    "motivo": "Sin pedido."
+  },
+  {
+    "operacion": "E04_04",
+    "esquema": "Preparar",
+    "ejemplo": {
+      "oferta_id": "00000000-0000-4000-8000-000000000001",
+      "version_oferta": 7,
+      "pedido_id": "00000000-0000-4000-8000-000000000002"
+    },
+    "valido": false,
+    "motivo": "No se vinculan búsquedas."
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Salida",
+    "ejemplo": {
+      "accion": "copiar"
+    },
+    "valido": true,
+    "motivo": "Sólo copiar o cancelar, sin destinatario."
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Salida",
+    "ejemplo": {
+      "accion": "cancelar"
+    },
+    "valido": true,
+    "motivo": "Sólo copiar o cancelar, sin destinatario."
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Salida",
+    "ejemplo": {
+      "accion": "whatsapp"
+    },
+    "valido": false,
+    "motivo": "Sólo copiar o cancelar, sin destinatario."
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Salida",
+    "ejemplo": {
+      "accion": "copiar",
+      "destinatario": "ensayo"
+    },
+    "valido": false,
+    "motivo": "Sólo copiar o cancelar, sin destinatario."
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Habilitacion",
+    "ejemplo": {
+      "preparacion_id": "00000000-0000-4000-8000-000000000003",
+      "estado": "habilitada",
+      "version": 2,
+      "texto": "Campo de ensayo · Ref. C-01",
+      "enlace": "https://example.invalid/ensayo/c-01"
+    },
+    "valido": true,
+    "motivo": "El operador puede copiar. No hay envío."
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Habilitacion",
+    "ejemplo": {
+      "preparacion_id": "00000000-0000-4000-8000-000000000003",
+      "estado": "habilitada",
+      "version": 2,
+      "texto": "Campo de ensayo · Ref. C-01",
+      "enlace": "https://example.invalid/ensayo/c-01",
+      "destino": "ensayo"
+    },
+    "valido": false,
+    "motivo": "Destino fuera del perfil."
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Habilitacion",
+    "ejemplo": {
+      "preparacion_id": "00000000-0000-4000-8000-000000000003",
+      "estado": "cancelada",
+      "version": 2,
+      "texto": "Campo de ensayo · Ref. C-01",
+      "enlace": "https://example.invalid/ensayo/c-01"
+    },
+    "valido": false,
+    "motivo": "Una cancelación no entrega material."
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Habilitacion",
+    "ejemplo": {
+      "preparacion_id": "00000000-0000-4000-8000-000000000003",
+      "estado": "cancelada",
+      "version": 2
+    },
+    "valido": true,
+    "motivo": "Sin texto ni enlace."
+  },
+  {
+    "operacion": "E07_03",
+    "esquema": "Archivo",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "tipo": "image/jpeg",
+      "bytes": 12000,
+      "estado": "pendiente",
+      "version": 1
+    },
+    "valido": true,
+    "motivo": "Sólo imágenes en el ensayo."
+  },
+  {
+    "operacion": "E07_03",
+    "esquema": "Archivo",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "tipo": "image/png",
+      "bytes": 12000,
+      "estado": "pendiente",
+      "version": 1
+    },
+    "valido": true,
+    "motivo": "Sólo imágenes en el ensayo."
+  },
+  {
+    "operacion": "E07_03",
+    "esquema": "Archivo",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "tipo": "video/mp4",
+      "bytes": 12000,
+      "estado": "pendiente",
+      "version": 1
+    },
+    "valido": false,
+    "motivo": "Sólo imágenes en el ensayo."
+  },
+  {
+    "operacion": "E02_08",
+    "esquema": "Edicion",
+    "ejemplo": {
+      "precio": {
+        "modo": "pendiente"
+      },
+      "pendientes": [],
+      "fotos": []
+    },
+    "valido": true,
+    "motivo": "Borrador editable. La validez de estructura no implica publicación."
+  },
+  {
+    "operacion": "E02_08",
+    "esquema": "Edicion",
+    "ejemplo": {
+      "precio": {
+        "modo": "consultar"
+      },
+      "cubierta_m2": "120.0000",
+      "terreno_m2": "450.0000",
+      "pendientes": [],
+      "fotos": []
+    },
+    "valido": true,
+    "motivo": "Casa textual, con cubierta y terreno diferenciados."
+  },
+  {
+    "operacion": "E02_08",
+    "esquema": "Edicion",
+    "ejemplo": {
+      "precio": {
+        "modo": "consultar"
+      },
+      "cubierta_m2": "0.0000",
+      "pendientes": []
+    },
+    "valido": false,
+    "motivo": "Una superficie nula no se sustituye por cero."
+  },
+  {
+    "operacion": "E05_02",
+    "esquema": "Reservar",
+    "ejemplo": {
+      "confirmado": false
+    },
+    "valido": false,
+    "motivo": "No reservar sin confirmación expresa."
+  },
+  {
+    "operacion": "E05_04",
+    "esquema": "Cerrar",
+    "ejemplo": {
+      "tipo": "venta",
+      "fecha": "2025-02-10T12:00:00Z",
+      "importe_usd": "12500.00"
+    },
+    "valido": true,
+    "motivo": "Cuerpo de venta compatible. El contexto de cierre directo y la evidencia se verifican por separado."
+  },
+  {
+    "operacion": "E05_04",
+    "esquema": "Cerrar",
+    "ejemplo": {
+      "tipo": "alquiler",
+      "fecha": "2025-02-10T12:00:00Z",
+      "importe_usd": "12500.00"
+    },
+    "valido": false,
+    "motivo": "No aceptar importe de venta en alquiler."
+  },
+  {
+    "operacion": "E02_11",
+    "esquema": "VistaPrevia",
+    "ejemplo": {
+      "revision_id": "39c8b514-316d-40ed-a7b5-49bd6da557c1",
+      "version_oferta": 1,
+      "faltantes": [
+        "vigencia"
+      ],
+      "ficha": {
+        "referencia": "campo-50",
+        "agencia": "Agencia de ensayo",
+        "contacto": "Canal de ensayo",
+        "url": "https://example.invalid/ensayo/campo-50",
+        "operacion": "venta",
+        "tipo": "campo",
+        "titulo": "Campo de 50 ha",
+        "zona": "Zona de prueba",
+        "precio": {
+          "modo": "informado",
+          "importe": "2000.00",
+          "moneda": "USD",
+          "base": "ha"
+        },
+        "total": "100000.00",
+        "ofrecida_m2": "500000.0000",
+        "imagenes": [],
+        "estado": "disponible",
+        "ubicacion": {
+          "precision": "zona",
+          "punto": {
+            "type": "Point",
+            "coordinates": [
+              -60.2,
+              -35.5
+            ]
+          }
+        }
+      }
+    },
+    "valido": false,
+    "motivo": "T01 · Regresión estructural heredada y verificada contra S3."
+  },
+  {
+    "operacion": "E04_02",
+    "esquema": "Ficha",
+    "ejemplo": {
+      "referencia": "casa",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "casa",
+      "titulo": "Casa",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "2000.00",
+        "moneda": "USD",
+        "base": "total"
+      },
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      },
+      "terreno_m2": "450.0000"
+    },
+    "valido": false,
+    "motivo": "T02 · Regresión estructural heredada y verificada contra S3."
+  },
+  {
+    "operacion": "E04_04",
+    "esquema": "Preparacion",
+    "ejemplo": {
+      "id": "39c8b514-316d-40ed-a7b5-49bd6da557c1",
+      "version": 1,
+      "estado": "preparada",
+      "vence_en": "2027-03-17T11:00:00Z",
+      "version_oferta": 2
+    },
+    "valido": false,
+    "motivo": "T03 · Regresión estructural heredada y verificada contra S3."
+  },
+  {
+    "operacion": "E04_04",
+    "esquema": "Preparacion",
+    "ejemplo": {
+      "id": "39c8b514-316d-40ed-a7b5-49bd6da557c1",
+      "version": 1,
+      "estado": "habilitada",
+      "vence_en": "2027-03-17T11:00:00Z",
+      "version_oferta": 2
+    },
+    "valido": false,
+    "motivo": "T04 · Regresión estructural heredada y verificada contra S3."
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Salida",
+    "ejemplo": {
+      "accion": "copiar",
+      "saludo": "Para PERSONA_DE_PRUEBA, teléfono 000000000"
+    },
+    "valido": false,
+    "motivo": "T05 · Regresión estructural heredada y verificada contra S3."
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Salida",
+    "ejemplo": {
+      "accion": "cancelar",
+      "saludo": "Hola"
+    },
+    "valido": false,
+    "motivo": "T06 · Regresión estructural heredada y verificada contra S3."
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Salida",
+    "ejemplo": {
+      "accion": "copiar",
+      "destinatario": "PRUEBA"
+    },
+    "valido": false,
+    "motivo": "T07 · Regresión estructural heredada y verificada contra S3."
+  },
+  {
+    "operacion": "E03_02",
+    "esquema": "Lugar",
+    "ejemplo": {
+      "precision": "zona",
+      "punto_privado": {
+        "type": "Point",
+        "coordinates": [
+          -60.2,
+          -35.5
+        ]
+      },
+      "punto_publico": {
+        "type": "Point",
+        "coordinates": [
+          -60.2,
+          -35.5
+        ]
+      },
+      "permitir_llegada": false,
+      "confirmar_entrada": false
+    },
+    "valido": true,
+    "motivo": "T08 · Sólo forma. La igualdad de puntos privados y públicos se bloquea en dominio."
+  },
+  {
+    "operacion": "E03_02",
+    "esquema": "Lugar",
+    "ejemplo": {
+      "precision": "exacta",
+      "permitir_llegada": false,
+      "confirmar_entrada": false
+    },
+    "valido": false,
+    "motivo": "T09 · Regresión estructural heredada y verificada contra S3."
+  },
+  {
+    "operacion": "E04_01",
+    "esquema": "Importe",
+    "ejemplo": "150.015",
+    "valido": false,
+    "motivo": "T10 · Regresión estructural heredada y verificada contra S3."
+  },
+  {
+    "operacion": "E04_01",
+    "esquema": "Importe",
+    "ejemplo": "0.00",
+    "valido": false,
+    "motivo": "T11 · Regresión estructural heredada y verificada contra S3."
+  },
+  {
+    "operacion": "E04_01",
+    "esquema": "Importe",
+    "ejemplo": "150.02",
+    "valido": true,
+    "motivo": "T12 · Regresión estructural heredada y verificada contra S3."
+  },
+  {
+    "operacion": "E04_04",
+    "esquema": "Preparacion",
+    "ejemplo": {
+      "id": "39c8b514-316d-40ed-a7b5-49bd6da557c1",
+      "version": 1,
+      "estado": "cancelada",
+      "vence_en": "2027-03-17T11:00:00Z",
+      "version_oferta": 2,
+      "texto": "Texto"
+    },
+    "valido": false,
+    "motivo": "T13 · Regresión estructural heredada y verificada contra S3."
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Habilitacion",
+    "ejemplo": {
+      "preparacion_id": "39c8b514-316d-40ed-a7b5-49bd6da557c1",
+      "version": 1,
+      "estado": "habilitada"
+    },
+    "valido": false,
+    "motivo": "T14 · Regresión estructural heredada y verificada contra S3."
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "CambioVisibilidad",
+    "ejemplo": {
+      "accion": "proteger_ubicacion",
+      "motivo": "Baja de precisión"
+    },
+    "valido": true,
+    "motivo": "Control de acciones S2. El estado se valida en dominio."
+  },
+  {
+    "operacion": "E07_05",
+    "esquema": "PermisoArchivo",
+    "ejemplo": {
+      "accion": "revocar",
+      "evidencia": "Prueba local"
+    },
+    "valido": true,
+    "motivo": "Control de acciones S2. El estado se valida en dominio."
+  },
+  {
+    "operacion": "E01_13",
+    "esquema": "CambiarMiembro",
+    "ejemplo": {
+      "accion": "reactivar",
+      "motivo": "Prueba local"
+    },
+    "valido": false,
+    "motivo": "Control de acciones S2. El estado se valida en dominio."
+  },
+  {
+    "operacion": "E04_02",
+    "esquema": "Ficha",
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "casa",
+      "titulo": "Casa de ensayo",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "2000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      },
+      "cubierta_m2": "50.0000"
+    },
+    "valido": false,
+    "motivo": "T-S3-01 · No emitir casa por ha."
+  },
+  {
+    "operacion": "E04_02",
+    "esquema": "Ficha",
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "casa",
+      "titulo": "Casa de ensayo",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "2000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      },
+      "cubierta_m2": "50.0000",
+      "ofrecida_m2": "10000.0000"
+    },
+    "valido": false,
+    "motivo": "T-S3-02 · Tampoco con ofrecida."
+  },
+  {
+    "operacion": "E04_02",
+    "esquema": "Ficha",
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "casa",
+      "titulo": "Casa de ensayo",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "35000.00",
+        "moneda": "USD",
+        "base": "total"
+      },
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      },
+      "cubierta_m2": "50.0000",
+      "total": "35000.00"
+    },
+    "valido": true,
+    "motivo": "T-S3-03 · Casa por total."
+  },
+  {
+    "operacion": "E04_05",
+    "esquema": "Preparacion",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "version": 2,
+      "version_oferta": 3,
+      "estado": "caducada",
+      "vence_en": "2026-01-01T00:00:00Z"
+    },
+    "valido": true,
+    "motivo": "T-S3-04 · Caducada proyectada sin contenido."
+  },
+  {
+    "operacion": "E04_05",
+    "esquema": "Preparacion",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "version": 2,
+      "version_oferta": 3,
+      "estado": "caducada",
+      "vence_en": "2026-01-01T00:00:00Z",
+      "texto": "Texto anterior",
+      "url": "https://example.invalid/ensayo/campo-50"
+    },
+    "valido": false,
+    "motivo": "T-S3-05 · No reproducir contenido."
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "CambioVisibilidad",
+    "ejemplo": {
+      "accion": "retirar",
+      "motivo": "Desistimiento"
+    },
+    "valido": true,
+    "motivo": "T-S3-06 · La acción retirar cubre descartar."
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "CambioVisibilidad",
+    "ejemplo": {
+      "accion": "descartar",
+      "motivo": "Desistimiento"
+    },
+    "valido": false,
+    "motivo": "T-S3-07 · La acción retirar cubre descartar."
+  },
+  {
+    "operacion": "E03_02",
+    "esquema": "Lugar",
+    "ejemplo": {
+      "precision": "exacta",
+      "permitir_llegada": false,
+      "confirmar_entrada": false,
+      "entrada": {
+        "type": "Point",
+        "coordinates": [
+          -60.2,
+          -35.5
+        ]
+      }
+    },
+    "valido": false,
+    "motivo": "T-S3-08 · Exacta no confirmada, 400."
+  },
+  {
+    "operacion": "E03_02",
+    "esquema": "Lugar",
+    "ejemplo": {
+      "precision": "exacta",
+      "permitir_llegada": false,
+      "confirmar_entrada": true,
+      "entrada": {
+        "type": "Point",
+        "coordinates": [
+          -60.2,
+          -35.5
+        ]
+      }
+    },
+    "valido": true,
+    "motivo": "T-S3-09 · Permiso de dominio requerido. Sin navegación."
+  },
+  {
+    "operacion": "E01_13",
+    "esquema": "CambiarMiembro",
+    "ejemplo": {
+      "accion": "perfil",
+      "motivo": "Reasignación"
+    },
+    "valido": false,
+    "motivo": "T-S3-10 · Falta perfil."
+  },
+  {
+    "operacion": "E01_13",
+    "esquema": "CambiarMiembro",
+    "ejemplo": {
+      "accion": "perfil",
+      "motivo": "Reasignación",
+      "perfil": "responsable"
+    },
+    "valido": true,
+    "motivo": "T-S3-11 · La protección del último R pertenece al dominio."
+  },
+  {
+    "operacion": "E02_11",
+    "esquema": "VistaPrevia",
+    "ejemplo": {
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "version_oferta": 1,
+      "faltantes": []
+    },
+    "valido": false,
+    "motivo": "T-S3-12 · Previa sin faltantes debe traer ficha."
+  },
+  {
+    "operacion": "E02_11",
+    "esquema": "VistaPrevia",
+    "ejemplo": {
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "version_oferta": 1,
+      "faltantes": [
+        "base_no_admitida"
+      ]
+    },
+    "valido": true,
+    "motivo": "T-S3-13 · Casa por ha sin proyección."
+  },
+  {
+    "operacion": "E04_02",
+    "esquema": "Ficha",
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "campo",
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "2000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "total": "100000.00",
+      "ofrecida_m2": "500000.0000",
+      "imagenes": [
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50",
+        "https://example.invalid/ensayo/campo-50"
+      ],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      }
+    },
+    "valido": false,
+    "motivo": "T-S3-14 · No emitir 31 imágenes."
+  },
+  {
+    "operacion": "E04_02",
+    "esquema": "Ficha",
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "campo",
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "2000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "total": "100000.00",
+      "ofrecida_m2": "500000.0000",
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      },
+      "destacados": [
+        "dato",
+        "dato",
+        "dato",
+        "dato",
+        "dato",
+        "dato",
+        "dato",
+        "dato",
+        "dato",
+        "dato",
+        "dato",
+        "dato",
+        "dato"
+      ]
+    },
+    "valido": false,
+    "motivo": "T-S3-15 · No emitir 13 destacados."
+  },
+  {
+    "operacion": "E04_02",
+    "esquema": "Ficha",
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "casa",
+      "titulo": "Casa de ensayo",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "consultar"
+      },
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      },
+      "cubierta_m2": "50.0000"
+    },
+    "valido": true,
+    "motivo": "T-S3-16 · Casa a consultar sin importe."
+  },
+  {
+    "operacion": "E04_02",
+    "esquema": "Ficha",
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "campo",
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "2000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "total": "1.00",
+      "ofrecida_m2": "500000.0000",
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      }
+    },
+    "valido": true,
+    "motivo": "T-S3-17 · Forma admisible, cálculo incompatible. Backend debe bloquear el contenido inconsistente."
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "CambioVisibilidad",
+    "ejemplo": {
+      "accion": "retirar",
+      "motivo": "   "
+    },
+    "valido": false,
+    "motivo": "T-S4-01 · Q27 con blancos sin contenido"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "CambioVisibilidad",
+    "ejemplo": {
+      "accion": "retirar",
+      "motivo": "\t \n"
+    },
+    "valido": false,
+    "motivo": "T-S4-02 · Q27 con blancos sin contenido"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "CambioVisibilidad",
+    "ejemplo": {
+      "accion": "retirar",
+      "motivo": "Acta de ensayo 12"
+    },
+    "valido": true,
+    "motivo": "T-S4-03 · Q27 con referencia válida de forma"
+  },
+  {
+    "operacion": "E02_10",
+    "esquema": "PermisoDifusion",
+    "ejemplo": {
+      "decision": "autorizada",
+      "confirmada_en": "2026-01-01T00:00:00Z",
+      "evidencia": "   "
+    },
+    "valido": false,
+    "motivo": "T-S4-04 · Q28 con blancos sin contenido"
+  },
+  {
+    "operacion": "E02_10",
+    "esquema": "PermisoDifusion",
+    "ejemplo": {
+      "decision": "autorizada",
+      "confirmada_en": "2026-01-01T00:00:00Z",
+      "evidencia": "\t \n"
+    },
+    "valido": false,
+    "motivo": "T-S4-05 · Q28 con blancos sin contenido"
+  },
+  {
+    "operacion": "E02_10",
+    "esquema": "PermisoDifusion",
+    "ejemplo": {
+      "decision": "autorizada",
+      "confirmada_en": "2026-01-01T00:00:00Z",
+      "evidencia": "Acta de ensayo 12"
+    },
+    "valido": true,
+    "motivo": "T-S4-06 · Q28 con referencia válida de forma"
+  },
+  {
+    "operacion": "E07_05",
+    "esquema": "PermisoArchivo",
+    "ejemplo": {
+      "accion": "autorizar",
+      "evidencia": "   "
+    },
+    "valido": false,
+    "motivo": "T-S4-07 · Q29 con blancos sin contenido"
+  },
+  {
+    "operacion": "E07_05",
+    "esquema": "PermisoArchivo",
+    "ejemplo": {
+      "accion": "autorizar",
+      "evidencia": "\t \n"
+    },
+    "valido": false,
+    "motivo": "T-S4-08 · Q29 con blancos sin contenido"
+  },
+  {
+    "operacion": "E07_05",
+    "esquema": "PermisoArchivo",
+    "ejemplo": {
+      "accion": "autorizar",
+      "evidencia": "Acta de ensayo 12"
+    },
+    "valido": true,
+    "motivo": "T-S4-09 · Q29 con referencia válida de forma"
+  },
+  {
+    "operacion": "E01_03",
+    "esquema": "EstadoAgencia",
+    "ejemplo": {
+      "estado": "suspendida",
+      "motivo": "   "
+    },
+    "valido": false,
+    "motivo": "T-S4-10 · Q30 con blancos sin contenido"
+  },
+  {
+    "operacion": "E01_03",
+    "esquema": "EstadoAgencia",
+    "ejemplo": {
+      "estado": "suspendida",
+      "motivo": "\t \n"
+    },
+    "valido": false,
+    "motivo": "T-S4-11 · Q30 con blancos sin contenido"
+  },
+  {
+    "operacion": "E01_03",
+    "esquema": "EstadoAgencia",
+    "ejemplo": {
+      "estado": "suspendida",
+      "motivo": "Acta de ensayo 12"
+    },
+    "valido": true,
+    "motivo": "T-S4-12 · Q30 con referencia válida de forma"
+  },
+  {
+    "operacion": "E05_02",
+    "esquema": "Reservar",
+    "ejemplo": {
+      "confirmado": true
+    },
+    "valido": true,
+    "motivo": "T-S4-13 · Confirmación explícita."
+  },
+  {
+    "operacion": "E05_02",
+    "esquema": "Reservar",
+    "ejemplo": {
+      "confirmado": false
+    },
+    "valido": false,
+    "motivo": "T-S4-14 · Confirmación explícita."
+  },
+  {
+    "operacion": "E05_02",
+    "esquema": "Reservar",
+    "ejemplo": {
+      "confirmado": true,
+      "otro": "dato"
+    },
+    "valido": false,
+    "motivo": "T-S4-15 · Campo adicional."
+  },
+  {
+    "operacion": "E01_04",
+    "esquema": "VistaAgencia",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "suspendida",
+      "version": 8
+    },
+    "valido": true,
+    "motivo": "T-S4-16 · Vista mínima."
+  },
+  {
+    "operacion": "E01_03",
+    "esquema": "EstadoPlataforma",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "suspendida",
+      "version": 8,
+      "contacto": "Canal"
+    },
+    "valido": false,
+    "motivo": "T-S4-17 · Sin datos de marca al reactivar."
+  },
+  {
+    "operacion": "E04_04",
+    "esquema": "Preparar",
+    "ejemplo": {
+      "oferta_id": "00000000-0000-4000-8000-000000000001",
+      "version_oferta": 7
+    },
+    "valido": true,
+    "motivo": "T-S4-18 · El backend comprueba la versión comercial."
+  },
+  {
+    "operacion": "E03_02",
+    "esquema": "Lugar",
+    "ejemplo": {
+      "precision": "exacta",
+      "entrada": {
+        "type": "Point",
+        "coordinates": [
+          -60.2,
+          -35.5
+        ]
+      },
+      "permitir_llegada": false,
+      "confirmar_entrada": true
+    },
+    "valido": true,
+    "motivo": "T-S4-19 · Validez de forma. OP-P se verifica en dominio."
+  },
+  {
+    "operacion": "E03_02",
+    "esquema": "Lugar",
+    "ejemplo": {
+      "precision": "exacta",
+      "entrada": {
+        "type": "Point",
+        "coordinates": [
+          -60.2,
+          -35.5
+        ]
+      },
+      "permitir_llegada": false,
+      "confirmar_entrada": true,
+      "permiso_precision": "Acta 1"
+    },
+    "valido": false,
+    "motivo": "T-S4-20 · El permiso no se autodeclara en Lugar."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E02_13"
+    },
+    "valido": false,
+    "motivo": "T-S5-01 · Z01 · Confirmado de descarte sin recurso ni versión"
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E02_13",
+      "codigo": 200,
+      "recurso_id": "00000000-0000-4000-8000-000000000001",
+      "version_resultado": 4
+    },
+    "valido": true,
+    "motivo": "T-S5-02 · Z02 · Confirmación con los datos necesarios para OP-D"
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E05_02"
+    },
+    "valido": false,
+    "motivo": "T-S5-03 · Z03 · Reserva confirmada sin ID"
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "pendiente",
+      "operacion": "E02_13"
+    },
+    "valido": true,
+    "motivo": "T-S5-04 · Z04 · Consulta aún pendiente"
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado"
+    },
+    "valido": false,
+    "motivo": "T-S5-05 · Z05 · Resultado sin operación"
+  },
+  {
+    "operacion": "E01_04",
+    "esquema": "VistaAgencia",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "suspendida",
+      "version": 8
+    },
+    "valido": true,
+    "motivo": "T-S5-06 · Z06 · Respuesta mínima en suspensión"
+  },
+  {
+    "operacion": "E01_04",
+    "esquema": "EstadoPlataforma",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "suspendida",
+      "version": 8,
+      "contacto": "Canal"
+    },
+    "valido": false,
+    "motivo": "T-S5-07 · Z07 · Vista mínima con contacto"
+  },
+  {
+    "operacion": "E01_04",
+    "esquema": "VistaAgencia",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "suspendida",
+      "version": 8,
+      "nombre": "Ensayo",
+      "slug": "ensayo",
+      "contacto": "Canal de ensayo",
+      "zona_horaria": "America/Argentina/Buenos_Aires"
+    },
+    "valido": false,
+    "motivo": "T-S5-08 · Z08 · Agencia suspendida con datos ampliados"
+  },
+  {
+    "operacion": "E01_04",
+    "esquema": "VistaAgencia",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "activa",
+      "version": 8,
+      "nombre": "Ensayo",
+      "slug": "ensayo",
+      "contacto": "Canal de ensayo",
+      "zona_horaria": "America/Argentina/Buenos_Aires"
+    },
+    "valido": true,
+    "motivo": "T-S5-09 · Z09 · Agencia activa con datos ampliados"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "Texto",
+    "ejemplo": " \t ​﻿",
+    "valido": false,
+    "motivo": "T-S5-10 · Z10 · Sólo blancos ampliados"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "Texto",
+    "ejemplo": " \tF ​",
+    "valido": true,
+    "motivo": "T-S5-11 · Z11 · Un carácter significativo entre blancos"
+  },
+  {
+    "operacion": "E04_05",
+    "esquema": "Preparacion",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "caducada",
+      "version": 2,
+      "version_oferta": 7,
+      "vence_en": "2026-02-02T11:00:00Z"
+    },
+    "valido": true,
+    "motivo": "T-S5-12 · Z12 · Proyección caducada sin texto"
+  },
+  {
+    "operacion": "E04_05",
+    "esquema": "Preparacion",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "caducada",
+      "version": 2,
+      "version_oferta": 7,
+      "vence_en": "2026-02-02T11:00:00Z",
+      "texto": "Ejemplo"
+    },
+    "valido": false,
+    "motivo": "T-S5-13 · Z13 · Caducada con texto residual"
+  },
+  {
+    "operacion": "E04_05",
+    "esquema": "Preparacion",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "preparada",
+      "version": 2,
+      "version_oferta": 7,
+      "vence_en": "2026-02-02T11:00:00Z"
+    },
+    "valido": false,
+    "motivo": "T-S5-14 · Z14 · Preparada sin material"
+  },
+  {
+    "operacion": "E02_08",
+    "esquema": "Edicion",
+    "ejemplo": {
+      "precio": {
+        "modo": "informado",
+        "importe": "5000000000000000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "ofrecida_m2": "20000.0000",
+      "pendientes": [],
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba"
+    },
+    "valido": true,
+    "motivo": "T-S5-15 · Z15 · Precio admitido y campo de dos ha"
+  },
+  {
+    "operacion": "E04_02",
+    "esquema": "Ficha",
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "campo",
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "5000000000000000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "total": "10000000000000000.00",
+      "ofrecida_m2": "20000.0000",
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      }
+    },
+    "valido": false,
+    "motivo": "T-S5-16 · Z16 · Misma base y total exacto de 17 enteros"
+  },
+  {
+    "operacion": "E04_02",
+    "esquema": "Ficha",
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "campo",
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "5000000000000000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "ofrecida_m2": "20000.0000",
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      }
+    },
+    "valido": true,
+    "motivo": "T-S5-17 · Z17 · Total omitido con el mismo precio La omisión no habilita la salida en el dominio."
+  },
+  {
+    "operacion": "E04_02",
+    "esquema": "Ficha",
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "campo",
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "2000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "total": "100000.00",
+      "ofrecida_m2": "500000.0000",
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      }
+    },
+    "valido": true,
+    "motivo": "T-S5-18 · Z18 · Caso de 50 ha de la especificación"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "DecidirRevision",
+    "ejemplo": {
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "accion": "reemplazar_borrador"
+    },
+    "valido": false,
+    "motivo": "T-S5-19 · Relevo de borrador con motivo."
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "DecidirRevision",
+    "ejemplo": {
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "accion": "reemplazar_borrador",
+      "motivo": "  "
+    },
+    "valido": false,
+    "motivo": "T-S5-20 · Relevo de borrador con motivo."
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "DecidirRevision",
+    "ejemplo": {
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "accion": "reemplazar_borrador",
+      "motivo": "Acceso corregido"
+    },
+    "valido": true,
+    "motivo": "T-S5-21 · Relevo de borrador con motivo."
+  },
+  {
+    "operacion": "E04_04",
+    "esquema": "PreparacionCreada",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "preparada",
+      "version": 2,
+      "version_oferta": 7,
+      "vence_en": "2026-02-02T11:00:00Z",
+      "texto": "Ejemplo de ensayo",
+      "url": "https://example.invalid/ficha"
+    },
+    "valido": true,
+    "motivo": "T-S5-22 · Estado admitido en el 201."
+  },
+  {
+    "operacion": "E04_04",
+    "esquema": "PreparacionCreada",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "habilitada",
+      "version": 2,
+      "version_oferta": 7,
+      "vence_en": "2026-02-02T11:00:00Z",
+      "texto": "Ejemplo de ensayo",
+      "url": "https://example.invalid/ficha"
+    },
+    "valido": false,
+    "motivo": "T-S5-23 · Estado admitido en el 201."
+  },
+  {
+    "operacion": "E04_04",
+    "esquema": "PreparacionCreada",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "caducada",
+      "version": 2,
+      "version_oferta": 7,
+      "vence_en": "2026-02-02T11:00:00Z"
+    },
+    "valido": false,
+    "motivo": "T-S5-24 · Estado admitido en el 201."
+  },
+  {
+    "operacion": "E04_04",
+    "esquema": "PreparacionCreada",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "cancelada",
+      "version": 2,
+      "version_oferta": 7,
+      "vence_en": "2026-02-02T11:00:00Z"
+    },
+    "valido": false,
+    "motivo": "T-S5-25 · Estado admitido en el 201."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E02_13",
+      "codigo": 200,
+      "recurso_id": "00000000-0000-4000-8000-000000000001",
+      "version_resultado": 1
+    },
+    "valido": true,
+    "motivo": "T-S5-26 · Integridad de confirmado para E02_13."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E02_13",
+      "recurso_id": "00000000-0000-4000-8000-000000000001",
+      "version_resultado": 1
+    },
+    "valido": false,
+    "motivo": "T-S5-27 · Integridad de confirmado para E02_13."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E02_13",
+      "codigo": 200,
+      "recurso_id": "00000000-0000-4000-8000-000000000001"
+    },
+    "valido": false,
+    "motivo": "T-S5-28 · Integridad de confirmado para E02_13."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E02_13",
+      "codigo": 200,
+      "version_resultado": 1
+    },
+    "valido": false,
+    "motivo": "T-S5-29 · Integridad de confirmado para E02_13."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E02_13",
+      "codigo": 201,
+      "recurso_id": "00000000-0000-4000-8000-000000000001",
+      "version_resultado": 1
+    },
+    "valido": false,
+    "motivo": "T-S5-30 · Código del efecto original de E02_13."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E05_02",
+      "codigo": 200,
+      "recurso_id": "00000000-0000-4000-8000-000000000001",
+      "version_resultado": 1
+    },
+    "valido": true,
+    "motivo": "T-S5-31 · Integridad de confirmado para E05_02."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E05_02",
+      "recurso_id": "00000000-0000-4000-8000-000000000001",
+      "version_resultado": 1
+    },
+    "valido": false,
+    "motivo": "T-S5-32 · Integridad de confirmado para E05_02."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E05_02",
+      "codigo": 200,
+      "recurso_id": "00000000-0000-4000-8000-000000000001"
+    },
+    "valido": false,
+    "motivo": "T-S5-33 · Integridad de confirmado para E05_02."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E05_02",
+      "codigo": 200,
+      "version_resultado": 1
+    },
+    "valido": false,
+    "motivo": "T-S5-34 · Integridad de confirmado para E05_02."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E05_02",
+      "codigo": 201,
+      "recurso_id": "00000000-0000-4000-8000-000000000001",
+      "version_resultado": 1
+    },
+    "valido": false,
+    "motivo": "T-S5-35 · Código del efecto original de E05_02."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E04_04",
+      "codigo": 201,
+      "recurso_id": "00000000-0000-4000-8000-000000000001",
+      "version_resultado": 1
+    },
+    "valido": true,
+    "motivo": "T-S5-36 · Integridad de confirmado para E04_04."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E04_04",
+      "recurso_id": "00000000-0000-4000-8000-000000000001",
+      "version_resultado": 1
+    },
+    "valido": false,
+    "motivo": "T-S5-37 · Integridad de confirmado para E04_04."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E04_04",
+      "codigo": 201,
+      "recurso_id": "00000000-0000-4000-8000-000000000001"
+    },
+    "valido": false,
+    "motivo": "T-S5-38 · Integridad de confirmado para E04_04."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E04_04",
+      "codigo": 201,
+      "version_resultado": 1
+    },
+    "valido": false,
+    "motivo": "T-S5-39 · Integridad de confirmado para E04_04."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E04_04",
+      "codigo": 202,
+      "recurso_id": "00000000-0000-4000-8000-000000000001",
+      "version_resultado": 1
+    },
+    "valido": false,
+    "motivo": "T-S5-40 · Código del efecto original de E04_04."
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "Oferta",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "version": 7,
+      "inmueble_id": "00000000-0000-4000-8000-000000000003",
+      "referencia": "campo-50",
+      "operacion": "venta",
+      "visibilidad": "publicada",
+      "disponibilidad": "disponible",
+      "revision_publica_id": "00000000-0000-4000-8000-000000000004",
+      "version_comercial": 1
+    },
+    "valido": true,
+    "motivo": "T-S6-01 · K01 · Forma general de 200 sin ID del nuevo borrador · Forma general, no sirve de recibo."
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "Oferta",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "version": 7,
+      "inmueble_id": "00000000-0000-4000-8000-000000000003",
+      "referencia": "campo-50",
+      "operacion": "venta",
+      "visibilidad": "publicada",
+      "disponibilidad": "disponible",
+      "revision_publica_id": "00000000-0000-4000-8000-000000000004",
+      "version_comercial": 1,
+      "revision_trabajo_id": "00000000-0000-4000-8000-000000000005"
+    },
+    "valido": true,
+    "motivo": "T-S6-02 · K02 · ID del nuevo borrador incluido · Forma general, no sirve de recibo."
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "Oferta",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "version": 7,
+      "inmueble_id": "00000000-0000-4000-8000-000000000003",
+      "referencia": "campo-50",
+      "operacion": "venta",
+      "visibilidad": "publicada",
+      "disponibilidad": "disponible",
+      "revision_publica_id": "00000000-0000-4000-8000-000000000004",
+      "version_comercial": 1,
+      "revision_trabajo_id": "00000000-0000-4000-8000-000000000004"
+    },
+    "valido": true,
+    "motivo": "T-S6-03 · K03 · Mismo ID en publicación y nuevo borrador · Forma general, no sirve de recibo."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "operacion": "E02_13",
+      "estado": "confirmado"
+    },
+    "valido": false,
+    "motivo": "T-S6-04 · K04 · Confirmación mínima, operación \"E02_13\""
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "operacion": "E02_13 ",
+      "estado": "confirmado"
+    },
+    "valido": false,
+    "motivo": "T-S6-05 · K05 · Confirmación mínima, operación \"E02_13 \""
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "operacion": "E02_12",
+      "estado": "confirmado"
+    },
+    "valido": false,
+    "motivo": "T-S6-06 · K06 · Confirmación mínima, operación \"E02_12\""
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "operacion": "OP-P",
+      "estado": "confirmado"
+    },
+    "valido": false,
+    "motivo": "T-S6-07 · K07 · Confirmación mínima, operación \"OP-P\""
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "operacion": "",
+      "estado": "confirmado"
+    },
+    "valido": false,
+    "motivo": "T-S6-08 · K08 · Confirmación mínima, operación \"\""
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "operacion": " ",
+      "estado": "confirmado"
+    },
+    "valido": false,
+    "motivo": "T-S6-09 · K09 · Confirmación mínima, operación \" \""
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "operacion": "E05_02",
+      "estado": "confirmado"
+    },
+    "valido": false,
+    "motivo": "T-S6-10 · K10 · Confirmación mínima, operación \"E05_02\""
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "operacion": "E04_04",
+      "estado": "confirmado"
+    },
+    "valido": false,
+    "motivo": "T-S6-11 · K11 · Confirmación mínima, operación \"E04_04\""
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "CambioVisibilidad",
+    "ejemplo": {
+      "accion": "retirar",
+      "motivo": "​"
+    },
+    "valido": false,
+    "motivo": "T-S6-12 · K12 · Retirar con U+200B"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "DecidirRevision",
+    "ejemplo": {
+      "accion": "reemplazar_borrador",
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "motivo": "​"
+    },
+    "valido": false,
+    "motivo": "T-S6-13 · K13 · Relevo con U+200B"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "CambioVisibilidad",
+    "ejemplo": {
+      "accion": "retirar",
+      "motivo": "‌"
+    },
+    "valido": false,
+    "motivo": "T-S6-14 · K14 · Retirar con U+200C"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "DecidirRevision",
+    "ejemplo": {
+      "accion": "reemplazar_borrador",
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "motivo": "‌"
+    },
+    "valido": false,
+    "motivo": "T-S6-15 · K15 · Relevo con U+200C"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "CambioVisibilidad",
+    "ejemplo": {
+      "accion": "retirar",
+      "motivo": "‍"
+    },
+    "valido": false,
+    "motivo": "T-S6-16 · K16 · Retirar con U+200D"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "DecidirRevision",
+    "ejemplo": {
+      "accion": "reemplazar_borrador",
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "motivo": "‍"
+    },
+    "valido": false,
+    "motivo": "T-S6-17 · K17 · Relevo con U+200D"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "CambioVisibilidad",
+    "ejemplo": {
+      "accion": "retirar",
+      "motivo": "⁠"
+    },
+    "valido": false,
+    "motivo": "T-S6-18 · K18 · Retirar con U+2060"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "DecidirRevision",
+    "ejemplo": {
+      "accion": "reemplazar_borrador",
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "motivo": "⁠"
+    },
+    "valido": false,
+    "motivo": "T-S6-19 · K19 · Relevo con U+2060"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "CambioVisibilidad",
+    "ejemplo": {
+      "accion": "retirar",
+      "motivo": "‎"
+    },
+    "valido": false,
+    "motivo": "T-S6-20 · K20 · Retirar con U+200E"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "DecidirRevision",
+    "ejemplo": {
+      "accion": "reemplazar_borrador",
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "motivo": "‎"
+    },
+    "valido": false,
+    "motivo": "T-S6-21 · K21 · Relevo con U+200E"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "CambioVisibilidad",
+    "ejemplo": {
+      "accion": "retirar",
+      "motivo": " "
+    },
+    "valido": false,
+    "motivo": "T-S6-22 · K22 · Retirar con U+A0"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "DecidirRevision",
+    "ejemplo": {
+      "accion": "reemplazar_borrador",
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "motivo": " "
+    },
+    "valido": false,
+    "motivo": "T-S6-23 · K23 · Relevo con U+A0"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "CambioVisibilidad",
+    "ejemplo": {
+      "accion": "retirar",
+      "motivo": "Cambio de acceso"
+    },
+    "valido": true,
+    "motivo": "T-S6-24 · K24 · Retirar con motivo visible"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "DecidirRevision",
+    "ejemplo": {
+      "accion": "reemplazar_borrador",
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "motivo": "Cambio de acceso"
+    },
+    "valido": true,
+    "motivo": "T-S6-25 · K25 · Relevo con motivo visible"
+  },
+  {
+    "operacion": "E04_04",
+    "esquema": "PreparacionCreada",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "preparada",
+      "version": 1,
+      "version_oferta": 7,
+      "vence_en": "2026-02-02T11:00:00Z",
+      "url": "https://example.org/ficha",
+      "texto": ""
+    },
+    "valido": false,
+    "motivo": "T-S6-26 · K26 · Texto vacío"
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Habilitacion",
+    "ejemplo": {
+      "preparacion_id": "00000000-0000-4000-8000-000000000001",
+      "estado": "habilitada",
+      "version": 2,
+      "texto": "",
+      "enlace": "https://example.org/ficha"
+    },
+    "valido": false,
+    "motivo": "T-S6-27 · K27 · Texto vacío"
+  },
+  {
+    "operacion": "E04_04",
+    "esquema": "PreparacionCreada",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "preparada",
+      "version": 1,
+      "version_oferta": 7,
+      "vence_en": "2026-02-02T11:00:00Z",
+      "url": "https://example.org/ficha",
+      "texto": "   "
+    },
+    "valido": false,
+    "motivo": "T-S6-28 · K28 · Texto blancos"
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Habilitacion",
+    "ejemplo": {
+      "preparacion_id": "00000000-0000-4000-8000-000000000001",
+      "estado": "habilitada",
+      "version": 2,
+      "texto": "   ",
+      "enlace": "https://example.org/ficha"
+    },
+    "valido": false,
+    "motivo": "T-S6-29 · K29 · Texto blancos"
+  },
+  {
+    "operacion": "E04_04",
+    "esquema": "PreparacionCreada",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "preparada",
+      "version": 1,
+      "version_oferta": 7,
+      "vence_en": "2026-02-02T11:00:00Z",
+      "url": "https://example.org/ficha",
+      "texto": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "valido": true,
+    "motivo": "T-S6-30 · K30 · Texto 2000"
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Habilitacion",
+    "ejemplo": {
+      "preparacion_id": "00000000-0000-4000-8000-000000000001",
+      "estado": "habilitada",
+      "version": 2,
+      "texto": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "enlace": "https://example.org/ficha"
+    },
+    "valido": true,
+    "motivo": "T-S6-31 · K31 · Texto 2000"
+  },
+  {
+    "operacion": "E04_04",
+    "esquema": "PreparacionCreada",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "preparada",
+      "version": 1,
+      "version_oferta": 7,
+      "vence_en": "2026-02-02T11:00:00Z",
+      "url": "https://example.org/ficha",
+      "texto": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "valido": false,
+    "motivo": "T-S6-32 · K32 · Texto 2001"
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Habilitacion",
+    "ejemplo": {
+      "preparacion_id": "00000000-0000-4000-8000-000000000001",
+      "estado": "habilitada",
+      "version": 2,
+      "texto": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "enlace": "https://example.org/ficha"
+    },
+    "valido": false,
+    "motivo": "T-S6-33 · K33 · Texto 2001"
+  },
+  {
+    "operacion": "E04_04",
+    "esquema": "PreparacionCreada",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "estado": "preparada",
+      "version": 1,
+      "version_oferta": 7,
+      "vence_en": "2026-02-02T11:00:00Z",
+      "url": "https://example.org/ficha",
+      "texto": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "valido": false,
+    "motivo": "T-S6-34 · K34 · Texto 3001"
+  },
+  {
+    "operacion": "E04_06",
+    "esquema": "Habilitacion",
+    "ejemplo": {
+      "preparacion_id": "00000000-0000-4000-8000-000000000001",
+      "estado": "habilitada",
+      "version": 2,
+      "texto": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "enlace": "https://example.org/ficha"
+    },
+    "valido": false,
+    "motivo": "T-S6-35 · K35 · Texto 3001"
+  },
+  {
+    "operacion": "E04_02",
+    "esquema": "Ficha",
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "campo",
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "5000000000000000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "ofrecida_m2": "20000.0000",
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      }
+    },
+    "valido": true,
+    "motivo": "T-S6-36 · K36 · Total omitido en caso de exceso"
+  },
+  {
+    "operacion": "E04_02",
+    "esquema": "Ficha",
+    "ejemplo": {
+      "referencia": "campo-50",
+      "agencia": "Agencia de ensayo",
+      "contacto": "Canal de ensayo",
+      "url": "https://example.invalid/ensayo/campo-50",
+      "operacion": "venta",
+      "tipo": "campo",
+      "titulo": "Campo de 50 ha",
+      "zona": "Zona de prueba",
+      "precio": {
+        "modo": "informado",
+        "importe": "5000000000000000.00",
+        "moneda": "USD",
+        "base": "ha"
+      },
+      "ofrecida_m2": "20000.0000",
+      "imagenes": [],
+      "estado": "disponible",
+      "ubicacion": {
+        "precision": "zona",
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -60.2,
+            -35.5
+          ]
+        }
+      },
+      "total": "10000000000000000.00"
+    },
+    "valido": false,
+    "motivo": "T-S6-37 · K37 · Exceso completo"
+  },
+  {
+    "operacion": "E02_11",
+    "esquema": "VistaPrevia",
+    "ejemplo": {
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "version_oferta": 7,
+      "faltantes": [
+        "total_fuera_rango"
+      ],
+      "ficha": {
+        "referencia": "campo-50",
+        "agencia": "Agencia de ensayo",
+        "contacto": "Canal de ensayo",
+        "url": "https://example.invalid/ensayo/campo-50",
+        "operacion": "venta",
+        "tipo": "campo",
+        "titulo": "Campo de 50 ha",
+        "zona": "Zona de prueba",
+        "precio": {
+          "modo": "informado",
+          "importe": "5000000000000000.00",
+          "moneda": "USD",
+          "base": "ha"
+        },
+        "ofrecida_m2": "20000.0000",
+        "imagenes": [],
+        "estado": "disponible",
+        "ubicacion": {
+          "precision": "zona",
+          "punto": {
+            "type": "Point",
+            "coordinates": [
+              -60.2,
+              -35.5
+            ]
+          }
+        }
+      }
+    },
+    "valido": false,
+    "motivo": "T-S6-38 · K38 · Exceso advertido con ficha"
+  },
+  {
+    "operacion": "E02_11",
+    "esquema": "VistaPrevia",
+    "ejemplo": {
+      "revision_id": "00000000-0000-4000-8000-000000000001",
+      "version_oferta": 7,
+      "faltantes": [
+        "total_fuera_rango"
+      ]
+    },
+    "valido": true,
+    "motivo": "T-S6-39 · K39 · Exceso advertido sin ficha"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "ReciboRelevo",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "version": 7,
+      "inmueble_id": "00000000-0000-4000-8000-000000000003",
+      "referencia": "campo-50",
+      "operacion": "venta",
+      "visibilidad": "publicada",
+      "disponibilidad": "disponible",
+      "revision_publica_id": "00000000-0000-4000-8000-000000000004",
+      "version_comercial": 1
+    },
+    "valido": false,
+    "motivo": "T-S6-40 · K01 no sirve como respuesta a reemplazar_borrador"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "ReciboRelevo",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "version": 7,
+      "inmueble_id": "00000000-0000-4000-8000-000000000003",
+      "referencia": "campo-50",
+      "operacion": "venta",
+      "visibilidad": "publicada",
+      "disponibilidad": "disponible",
+      "revision_publica_id": "00000000-0000-4000-8000-000000000004",
+      "version_comercial": 1,
+      "revision_trabajo_id": "00000000-0000-4000-8000-000000000005"
+    },
+    "valido": false,
+    "motivo": "T-S6-41 · K02 no sirve como respuesta a reemplazar_borrador"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "ReciboRelevo",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "version": 7,
+      "inmueble_id": "00000000-0000-4000-8000-000000000003",
+      "referencia": "campo-50",
+      "operacion": "venta",
+      "visibilidad": "publicada",
+      "disponibilidad": "disponible",
+      "revision_publica_id": "00000000-0000-4000-8000-000000000004",
+      "version_comercial": 1,
+      "revision_trabajo_id": "00000000-0000-4000-8000-000000000004"
+    },
+    "valido": false,
+    "motivo": "T-S6-42 · K03 no sirve como respuesta a reemplazar_borrador"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "ReciboRelevo",
+    "ejemplo": {
+      "accion": "reemplazar_borrador",
+      "oferta_id": "00000000-0000-4000-8000-000000000002",
+      "revision_reemplazada_id": "00000000-0000-4000-8000-000000000005",
+      "revision_trabajo_id": "00000000-0000-4000-8000-000000000006",
+      "version_resultado": 8
+    },
+    "valido": true,
+    "motivo": "T-S6-43 · Primer resultado y reintento"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "ResultadoRevision",
+    "ejemplo": {
+      "accion": "reemplazar_borrador",
+      "oferta_id": "00000000-0000-4000-8000-000000000002",
+      "revision_reemplazada_id": "00000000-0000-4000-8000-000000000005",
+      "revision_trabajo_id": "00000000-0000-4000-8000-000000000006",
+      "version_resultado": 8
+    },
+    "valido": true,
+    "motivo": "T-S6-44 · Rama de relevo"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "ReciboRelevo",
+    "ejemplo": {
+      "oferta_id": "00000000-0000-4000-8000-000000000002",
+      "revision_reemplazada_id": "00000000-0000-4000-8000-000000000005",
+      "revision_trabajo_id": "00000000-0000-4000-8000-000000000006",
+      "version_resultado": 8
+    },
+    "valido": false,
+    "motivo": "T-S6-45 · Falta accion"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "ReciboRelevo",
+    "ejemplo": {
+      "accion": "reemplazar_borrador",
+      "revision_reemplazada_id": "00000000-0000-4000-8000-000000000005",
+      "revision_trabajo_id": "00000000-0000-4000-8000-000000000006",
+      "version_resultado": 8
+    },
+    "valido": false,
+    "motivo": "T-S6-46 · Falta oferta_id"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "ReciboRelevo",
+    "ejemplo": {
+      "accion": "reemplazar_borrador",
+      "oferta_id": "00000000-0000-4000-8000-000000000002",
+      "revision_trabajo_id": "00000000-0000-4000-8000-000000000006",
+      "version_resultado": 8
+    },
+    "valido": false,
+    "motivo": "T-S6-47 · Falta revision_reemplazada_id"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "ReciboRelevo",
+    "ejemplo": {
+      "accion": "reemplazar_borrador",
+      "oferta_id": "00000000-0000-4000-8000-000000000002",
+      "revision_reemplazada_id": "00000000-0000-4000-8000-000000000005",
+      "version_resultado": 8
+    },
+    "valido": false,
+    "motivo": "T-S6-48 · Falta revision_trabajo_id"
+  },
+  {
+    "operacion": "E02_12",
+    "esquema": "ReciboRelevo",
+    "ejemplo": {
+      "accion": "reemplazar_borrador",
+      "oferta_id": "00000000-0000-4000-8000-000000000002",
+      "revision_reemplazada_id": "00000000-0000-4000-8000-000000000005",
+      "revision_trabajo_id": "00000000-0000-4000-8000-000000000006"
+    },
+    "valido": false,
+    "motivo": "T-S6-49 · Falta version_resultado"
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E02_12",
+      "recurso_id": "00000000-0000-4000-8000-000000000002",
+      "codigo": 200,
+      "version_resultado": 8
+    },
+    "valido": true,
+    "motivo": "T-S6-50 · Conciliar relevo antes de repetir"
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "pendiente",
+      "operacion": "OP_P_ALTA"
+    },
+    "valido": false,
+    "motivo": "T-S6-51 · Identificador ajeno al catálogo"
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "pendiente",
+      "operacion": "OP_P_BAJA"
+    },
+    "valido": false,
+    "motivo": "T-S6-52 · Identificador ajeno al catálogo"
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "pendiente",
+      "operacion": "E02_06"
+    },
+    "valido": false,
+    "motivo": "T-S6-53 · Identificador ajeno al catálogo"
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "pendiente",
+      "operacion": "e02_13"
+    },
+    "valido": false,
+    "motivo": "T-S6-54 · Identificador ajeno al catálogo"
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "pendiente",
+      "operacion": "E02_13\n"
+    },
+    "valido": false,
+    "motivo": "T-S6-55 · Identificador ajeno al catálogo"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "Texto",
+    "ejemplo": "Árbol",
+    "valido": true,
+    "motivo": "T-S6-56 · Límite del motivo"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "Texto",
+    "ejemplo": "0",
+    "valido": true,
+    "motivo": "T-S6-57 · Límite del motivo"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "Texto",
+    "ejemplo": "!",
+    "valido": false,
+    "motivo": "T-S6-58 · Límite del motivo"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "Texto",
+    "ejemplo": "  ",
+    "valido": false,
+    "motivo": "T-S6-59 · Límite del motivo"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "Texto",
+    "ejemplo": "áááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááááá",
+    "valido": true,
+    "motivo": "T-S6-60 · Límite del motivo"
+  },
+  {
+    "operacion": "E02_13",
+    "esquema": "Texto",
+    "ejemplo": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "valido": false,
+    "motivo": "T-S6-61 · Límite del motivo"
+  }
+]

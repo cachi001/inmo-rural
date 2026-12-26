@@ -1,0 +1,6 @@
+flowchart TD
+ A["R reemplaza v2 por v3 con clave K1"] --> B["Se confirma el relevo y se pierde el 200"]
+ B --> C["Otro relevo autorizado crea v4 con clave K2"]
+ C --> D["Consultar ET_01 y repetir K1"]
+ D --> E["Recibo original con v2 y v3"]
+ D --> F["E02_06 identifica v4 como vigente"]

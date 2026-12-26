@@ -1,0 +1,27 @@
+﻿ID literal;Canal;Método o acción;Ámbito o destino
+E01_02;ET_01;POST;/api/v1/agencias
+E01_03;ET_01;PUT;/api/v1/agencias/{agenciaId}/estado
+E01_05;ET_01;PUT;/api/v1/agencias/{agenciaId}
+E01_07;ET_01;POST;/api/v1/agencias/{agenciaId}/invitaciones
+E01_09;ET_01;POST;/api/v1/agencias/{agenciaId}/invitaciones/{invitacionId}/cancelacion
+E01_10;ET_01;POST;/api/v1/aceptaciones/{invitacionId}
+E01_13;ET_01;POST;/api/v1/agencias/{agenciaId}/miembros/{miembroId}/cambios
+E02_02;ET_01;POST;/api/v1/agencias/{agenciaId}/inmuebles
+E02_04;ET_01;POST;/api/v1/agencias/{agenciaId}/ofertas
+E02_08;ET_01;PUT;/api/v1/agencias/{agenciaId}/ofertas/{ofertaId}/borrador
+E02_10;ET_01;PUT;/api/v1/agencias/{agenciaId}/ofertas/{ofertaId}/revisiones/{revisionId}/difusion
+E02_12;ET_01;POST;/api/v1/agencias/{agenciaId}/ofertas/{ofertaId}/revision
+E02_13;ET_01;POST;/api/v1/agencias/{agenciaId}/ofertas/{ofertaId}/visibilidad
+E03_02;ET_01;PUT;/api/v1/agencias/{agenciaId}/ofertas/{ofertaId}/revisiones/{revisionId}/lugar
+E03_03;ET_01;PUT;/api/v1/agencias/{agenciaId}/ofertas/{ofertaId}/revisiones/{revisionId}/parcela
+E04_04;ET_01;POST;/api/v1/agencias/{agenciaId}/preparaciones
+E04_06;ET_01;POST;/api/v1/agencias/{agenciaId}/preparaciones/{preparacionId}/salida
+E05_02;ET_01;POST;/api/v1/agencias/{agenciaId}/ofertas/{ofertaId}/reservas
+E05_03;ET_01;POST;/api/v1/agencias/{agenciaId}/ofertas/{ofertaId}/reservas/{reservaId}/liberacion
+E05_04;ET_01;POST;/api/v1/agencias/{agenciaId}/ofertas/{ofertaId}/cierres
+E05_07;ET_01;POST;/api/v1/agencias/{agenciaId}/cierres/{cierreId}/importes
+E05_08;ET_01;POST;/api/v1/agencias/{agenciaId}/ofertas/{ofertaId}/reofertas
+E07_01;ET_01;POST;/api/v1/agencias/{agenciaId}/archivos
+E07_05;ET_01;POST;/api/v1/agencias/{agenciaId}/archivos/{archivoId}/permiso
+OP_P_ALTA;Interno;Alta;permiso_precision
+OP_P_BAJA;Interno;Baja restrictiva;permiso_precision

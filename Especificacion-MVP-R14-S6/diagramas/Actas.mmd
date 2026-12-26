@@ -1,0 +1,14 @@
+flowchart TD
+  A["Candidata y lotes A y B"] --> B["B94 y retorno B60b"]
+  B --> C["B57 · regresión completa"]
+  C --> D["D08 y actas D12 por agencia"]
+  D --> E["B59 · aceptación del mismo conjunto"]
+  E --> F["D10 · jornadas y protocolo acordados"]
+  F --> G["D17 · Romero y titular"]
+  G --> H{"Versión, lotes y actas coinciden"}
+  H -->|No| I["Pendiente · renovar evidencia"]
+  I --> A
+  H -->|Sí| J["B61 · verificar vigencia, alcance y soporte"]
+  J --> K{"Permiso real y ventana vigente"}
+  K -->|No| I
+  K -->|Sí| L["B63 · piloto acotado"]
