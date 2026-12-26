@@ -1,9 +1,0 @@
-stateDiagram-v2
-    direction LR
-    [*] --> Disponible : crear oferta
-    Disponible --> Reservada : reservar
-    Reservada --> Disponible : liberar
-    Disponible --> Vendida : cierre directo
-    Disponible --> Alquilada : cierre directo
-    Reservada --> Vendida : vender
-    Reservada --> Alquilada : alquilar

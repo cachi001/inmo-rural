@@ -1,8 +1,0 @@
-stateDiagram-v2
-    direction LR
-    [*] --> Activo : crear con permiso
-    [*] --> Pausado : crear sin permiso
-    Activo --> Pausado : pausar
-    Pausado --> Activo : reactivar
-    Activo --> Cerrado : finalizar
-    Pausado --> Cerrado : finalizar

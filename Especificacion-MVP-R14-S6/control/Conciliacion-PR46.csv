@@ -1,7 +1,0 @@
-﻿Hecho;Control requerido;Versión de candidata;Folio de prueba restringido;Resultado;Responsable;Evidencia;Estado
-OP-P;Baja y barrera posteriores a la copia sin permiso heredado;;;;;;Pendiente
-OP-D;Folio único por agencia, persona y clave, una actividad, comando y ninguna publicación ficticia;;;;;;Pendiente
-Negativa;Ausencia o doble folio bloquea B94 y B57;;;;;;Pendiente
-AC7 · Preparada;E04_05 da 200 caducada sin material. E04_06 con clave nueva da 409 sin texto ni enlace.;;;;;;Pendiente
-AC7 · Habilitada;E04_05 da 200 caducada sin material. E04_06 con clave inicial y otra nueva da 409 sin material.;;;;;;Pendiente
-Reapertura;Cruzar límites de D08, versión, lotes y permisos antes de abrir;;;;;;Pendiente

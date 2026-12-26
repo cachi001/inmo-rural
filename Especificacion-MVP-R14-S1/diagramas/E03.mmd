@@ -1,8 +1,0 @@
-stateDiagram-v2
-    direction LR
-    [*] --> Sin_punto : crear revisión
-    Sin_punto --> Aproximada : situar zona
-    Aproximada --> Propuesta : proponer entrada
-    Propuesta --> Exacta : confirmar y permitir
-    Exacta --> Propuesta : modificar acceso
-    Exacta --> Aproximada : reducir precisión

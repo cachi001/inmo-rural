@@ -1,7 +1,0 @@
-﻿Caso sintético;Importe por ha;m² ofrecidos;Total exacto;Salida o faltante;Cálculo decimal;Prueba en servicio
-Mayor admitido;9999999999999999.99;10000.0000;9999999999999999.990000;9999999999999999.99;Coincide en cálculo local;Pendiente
-Primer exceso;5000000000000000.00;20000.0000;10000000000000000.000000;total_fuera_rango;Coincide en cálculo local;Pendiente
-Superficie apenas mayor;9999999999999999.99;10000.0001;10000000099999999.9899999999;total_fuera_rango;Coincide en cálculo local;Pendiente
-Mitad de centavo;100.01;15000.0000;150.015000;150.02;Coincide en cálculo local;Pendiente
-Subcentavo;1.00;1.0000;0.000100;omitir;Coincide en cálculo local;Pendiente
-Caso de 50 ha;2000.00;500000.0000;100000.000000;100000.00;Coincide en cálculo local;Pendiente

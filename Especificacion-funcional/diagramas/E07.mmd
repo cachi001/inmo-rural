@@ -1,8 +1,0 @@
-stateDiagram-v2
-    direction LR
-    [*] --> Pendiente : cargar
-    Pendiente --> Listo : procesar
-    Pendiente --> Fallido : fallar
-    Listo --> Autorizado : autorizar
-    Autorizado --> Revocado : revocar
-    Listo --> Revocado : descartar

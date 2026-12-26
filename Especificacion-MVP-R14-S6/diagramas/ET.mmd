@@ -1,9 +1,0 @@
-flowchart TD
-  A["Carga validada"] --> B["Archivo y tarea en una transacción"]
-  B --> C["Reclamar con intento creciente"]
-  C --> D{"Intento vigente y copia válida"}
-  D -->|Sí| E["Confirmar una copia privada"]
-  D -->|No| F["Rechazar confirmación antigua y conciliar"]
-  F --> G{"Admite reintento"}
-  G -->|Sí| C
-  G -->|No| H["Revisión humana"]

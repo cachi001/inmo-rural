@@ -1,5 +1,0 @@
-﻿ID;Qué acreditar;Fuente específica;Prueba complementaria;Límite;Aceptación
-S05;Candidata y lotes;Actas, Candidata, RN08, Control y Simulaciones.csv;PR46 y B94;PR46 acredita sólo recuperación;Pendiente
-S06;Intentos comparables;Jornadas, Intentos, Casos y Simulaciones.csv;D10, B63 y B64;AC3 no cronometra;Pendiente
-S08;Capacidad efectiva;Agenda.csv y Disponibilidad.csv;B61 y B64;AC3 no reserva turnos;Pendiente
-AC3;Retorno manual;B60b, once referencias y dos canales;B56;No sustituye acuerdos ni turnos;Pendiente

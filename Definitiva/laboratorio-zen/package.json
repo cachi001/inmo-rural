@@ -1,0 +1,9 @@
+{
+  "private": true,
+  "scripts": {
+    "test": "node vigente-S6/prueba.cjs && node antecedente-R3/prueba.cjs"
+  },
+  "dependencies": {
+    "@gorules/zen-engine": "2.1.12"
+  }
+}

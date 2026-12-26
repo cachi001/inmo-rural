@@ -1,9 +1,0 @@
-﻿Actor;Condición en orden;HTTP;Efecto
-Identidad o acceso general inválido;Cualquier cuerpo;401 o 403;No procesar datos de dominio
-Actor con acceso;Exacta sin entrada o confirmar_entrada falso, o navegación sin exactitud;400;Corregir cuerpo
-O o S;Cuerpo válido que confirma o habilita llegada;403;Sólo R confirma
-R;Versión obsoleta o conflicto de intención;409;Recargar y conciliar
-R;Cuerpo y versión válidos. No se puede verificar el respaldo;503;Sin escritura ni entrega por incertidumbre
-R;Exacta sin permiso_precision vigente y coincidente, o zona derivada del punto privado;422;No guardar. Exigir respaldo verificable
-R;Entrada confirmada y permiso de precisión, permitir_llegada falso;200;Guardar. Sin llegada ni navegación pública
-R;Entrada confirmada, permiso preciso y navegación expresa;200;La llegada sólo se proyecta en ficha elegible

@@ -1,6 +1,0 @@
-﻿Caso;Tipo;fotoApta;medidaApta;Salida real del laboratorio R3;Expectativa S1
-Z05;casa;Sí;No;CONFORME / minimos_tipo;Variante con foto. Pedir cubierta.
-Z06;casa;No;Sí;COMPLETAR / foto;Admitir texto con cubierta, sin foto.
-Z08;lote;No;No;COMPLETAR / superficie_m2;Indicar fracción y superficie.
-Z09;lote;No;No;COMPLETAR / superficie_m2;Indicar sólo superficie.
-Z01;campo;No;Sí;CONFORME / minimos_tipo;No pedir superficie adicional.

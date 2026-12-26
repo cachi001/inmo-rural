@@ -1,7 +1,0 @@
-stateDiagram-v2
-    direction LR
-    [*] --> Solicitado : elegir período
-    Solicitado --> Calculado : leer fuentes
-    Solicitado --> Incompleto : fallar lectura
-    Incompleto --> Solicitado : reintentar
-    Calculado --> Detalle : abrir cifra
