@@ -1,0 +1,280 @@
+{
+  "tasks": {
+    "C-01": {
+      "remote_id": "1dffqek6cum",
+      "url": "https://app.clickup.com/t/1dffqek6cum",
+      "fingerprint": "240af87ba05f5ca69d784602dc94e989404a5d82e92fe923c6cd32fb95d9d8a2",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:19:59+00:00"
+      }
+    },
+    "C-02": {
+      "remote_id": "1dffqek6cun",
+      "url": "https://app.clickup.com/t/1dffqek6cun",
+      "fingerprint": "cb6705eb61433a13ae57ef8c29ee3b22e9fc8c05820f7a175f9c6c6137565890",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:19:59+00:00"
+      }
+    },
+    "C-03": {
+      "remote_id": "1dffqek6cup",
+      "url": "https://app.clickup.com/t/1dffqek6cup",
+      "fingerprint": "342b8d7d81c68b6f7fb458c690a895acbb4cb736840b31d8857038d3caaf7a86",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:19:59+00:00"
+      }
+    },
+    "C-04": {
+      "remote_id": "1dffqek6cuq",
+      "url": "https://app.clickup.com/t/1dffqek6cuq",
+      "fingerprint": "b8ed4ec605c821ef1c5a162c106973121c398924bfdcaaf1fe7ce6f3667fc703",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:19:59+00:00"
+      }
+    },
+    "C-05": {
+      "remote_id": "1dffqek6cur",
+      "url": "https://app.clickup.com/t/1dffqek6cur",
+      "fingerprint": "0733687f880429d636093d38ed45c420b9e94c86793234a0c417e69a058169ff",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:19:59+00:00"
+      }
+    },
+    "C-06": {
+      "remote_id": "1dffqek6cut",
+      "url": "https://app.clickup.com/t/1dffqek6cut",
+      "fingerprint": "17d3437294fb4a46a2ba2c96bda532e85fad71ccde3e20b0333aef43d7c4784c",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:19:59+00:00"
+      }
+    },
+    "C-07": {
+      "remote_id": "1dffqek6cuu",
+      "url": "https://app.clickup.com/t/1dffqek6cuu",
+      "fingerprint": "c211b3ccd15601932c3d7fde1a7e92f844190f3070f9dc1b473761bdd493e3fd",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:00+00:00"
+      }
+    },
+    "C-08": {
+      "remote_id": "1dffqek6cuv",
+      "url": "https://app.clickup.com/t/1dffqek6cuv",
+      "fingerprint": "373fefce15778be3174aac4df9f2b8d14d85e11b5ca825e0b3fd401103fd91de",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:00+00:00"
+      }
+    },
+    "C-09": {
+      "remote_id": "1dffqek6cuw",
+      "url": "https://app.clickup.com/t/1dffqek6cuw",
+      "fingerprint": "6c05f6766b695b7cc2addbafd71370ff91b78063d1346349907d4734decd46bb",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:00+00:00"
+      }
+    },
+    "C-10": {
+      "remote_id": "1dffqek6cux",
+      "url": "https://app.clickup.com/t/1dffqek6cux",
+      "fingerprint": "cfb0dffec65194cb37f0cd52f2e2b29104893768aef8a5547e62ccaaf43600f9",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:00+00:00"
+      }
+    },
+    "C-11": {
+      "remote_id": "1dffqek6cuy",
+      "url": "https://app.clickup.com/t/1dffqek6cuy",
+      "fingerprint": "fe49eede77c5f76c2c48a87f8faed7cb9debac43d631629163b378fac0eea9c1",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:00+00:00"
+      }
+    },
+    "C-12": {
+      "remote_id": "1dffqek6cuz",
+      "url": "https://app.clickup.com/t/1dffqek6cuz",
+      "fingerprint": "1e4dfd5cac2eef4fac720efd82764a8072a7c3831d2ac3e9f511c370228b01c6",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:00+00:00"
+      }
+    },
+    "C-13": {
+      "remote_id": "1dffqek6cv0",
+      "url": "https://app.clickup.com/t/1dffqek6cv0",
+      "fingerprint": "1aeca14e71531fee557a0aeecb8755aeba5939d57ffe15f514ef2770e23f411e",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:00+00:00"
+      }
+    },
+    "C-14": {
+      "remote_id": "1dffqek6cv1",
+      "url": "https://app.clickup.com/t/1dffqek6cv1",
+      "fingerprint": "6b7ef33ceb544518b0d2be58723643f019fb39be54e4de66cc05f317b6958151",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:00+00:00"
+      }
+    },
+    "C-15": {
+      "remote_id": "1dffqek6cv2",
+      "url": "https://app.clickup.com/t/1dffqek6cv2",
+      "fingerprint": "5a34e9de5d534426da5319d74ad46cd157b35acb7cf5b6ed50751d8317dd896a",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:00+00:00"
+      }
+    },
+    "C-16": {
+      "remote_id": "1dffqek6cv3",
+      "url": "https://app.clickup.com/t/1dffqek6cv3",
+      "fingerprint": "daa8d9007d850e086250fc67f61e3e2217ef08e19328e012e70616687b78ddbe",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:01+00:00"
+      }
+    },
+    "C-17": {
+      "remote_id": "1dffqek6cv4",
+      "url": "https://app.clickup.com/t/1dffqek6cv4",
+      "fingerprint": "3042af0cf2ffaded5545add1e2ad04126dfa8efc4f60c69d2255d10b101e456f",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:01+00:00"
+      }
+    },
+    "C-18": {
+      "remote_id": "1dffqek6cv6",
+      "url": "https://app.clickup.com/t/1dffqek6cv6",
+      "fingerprint": "720c7eb5106947d048a7a858184591feaa80aad967f0870997298d4df0f2757f",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:01+00:00"
+      }
+    },
+    "C-19": {
+      "remote_id": "1dffqek6cv7",
+      "url": "https://app.clickup.com/t/1dffqek6cv7",
+      "fingerprint": "7d46e76120612a1e49414d714529743dfaf71465d80069a39e1faef86269a9ce",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:01+00:00"
+      }
+    },
+    "C-20": {
+      "remote_id": "1dffqek6cv8",
+      "url": "https://app.clickup.com/t/1dffqek6cv8",
+      "fingerprint": "fa2c3f954dbb8be7e3997e790489cb9e6126819eee4cd4903bae4b2584e3835a",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:01+00:00"
+      }
+    },
+    "C-21": {
+      "remote_id": "1dffqek6cv9",
+      "url": "https://app.clickup.com/t/1dffqek6cv9",
+      "fingerprint": "ed67d0840feb59bc8d4af440b6b5f64ad18583d183b1a76bb7659196a033a1a2",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:01+00:00"
+      }
+    },
+    "C-22": {
+      "remote_id": "1dffqek6cva",
+      "url": "https://app.clickup.com/t/1dffqek6cva",
+      "fingerprint": "335c414ff32524bef094e6ed3d333f24fd08f931ffa125ed497cd9b83fb735c5",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:01+00:00"
+      }
+    },
+    "C-23": {
+      "remote_id": "1dffqek6cvb",
+      "url": "https://app.clickup.com/t/1dffqek6cvb",
+      "fingerprint": "fae74acd403caa8ba40d8367ad594f7d32ead0cf90ca53d29aeec4c31da77760",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:01+00:00"
+      }
+    },
+    "C-24": {
+      "remote_id": "1dffqek6cvc",
+      "url": "https://app.clickup.com/t/1dffqek6cvc",
+      "fingerprint": "dea2f733c6c45bf2bd868e31eacbdb94faea6e5f0a490b99db807105ee1c7adb",
+      "assignment_pending": false,
+      "result": {
+        "outcome": "created",
+        "reason": null,
+        "at": "2026-12-26T16:20:01+00:00"
+      }
+    },
+    "C-25": {
+      "result": {
+        "outcome": "failed",
+        "reason": "Límite diario del MCP de ClickUp (RATE_LIMIT_EXCEEDED, 100/100)",
+        "at": "2026-12-26T16:20:02+00:00"
+      }
+    }
+  },
+  "destination": {
+    "project_id": "833f1458-7099-47c1-a863-4774dfa287f5",
+    "workspace_id": "1600330000011814",
+    "list_id": "1600330000087532"
+  }
+}
