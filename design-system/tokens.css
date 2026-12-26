@@ -1,0 +1,18 @@
+:root{
+  /* Color (provisorio) */
+  --bg:#f5f8f5; --surface:#ffffff; --ink:#17211c; --muted:#56635b; --line:#dbe0d8;
+  --accent:#2b8250; --accent-soft:#e3f5e9; --accent-ink:#1e6b40; --accent-tint:#f0faf3; --on-accent:#ffffff;
+  --ok:#1e6b40; --ok-soft:#e3f2e7; --warn:#8a5300; --warn-soft:#fbefd8;
+  --danger:#a32d20; --danger-soft:#fbe6e3; --info:#285a85; --info-soft:#e4eef7;
+  --control-line:#7d8a81;
+  /* Tipografia */
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --fs-xs:13px; --fs-sm:14px; --fs-md:16px; --fs-lg:20px; --fs-xl:28px; --lh:1.45;
+  /* Espacio, radios, sombra */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --r-sm:8px; --r-md:12px; --r-lg:20px; --r-pill:999px;
+  --shadow:0 1px 2px rgb(23 33 28/.08),0 8px 24px rgb(23 33 28/.08);
+  --focus:3px solid #c77d0a; --touch:48px;
+  --fast:120ms; --base:220ms; --ease:cubic-bezier(.32,.72,0,1);
+}
+@media (prefers-reduced-motion:reduce){:root{--fast:0ms;--base:0ms}}
