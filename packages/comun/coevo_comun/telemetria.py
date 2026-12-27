@@ -61,6 +61,8 @@ PERMITIDOS = {
         "biblioteca": _NOMBRE,
         "migracion": _NUMERO,
         "migracion.ultima": _NUMERO,
+        # El nombre del archivo, nunca su contenido.
+        "secreto": _NOMBRE,
     }.items()
 }
 

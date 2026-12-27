@@ -13,7 +13,8 @@ from coevo_api.db.grupos import Grupos
 from coevo_api.errores import instalar_errores
 from coevo_api.registro import registrar_modulos
 from coevo_api.telemetria import TrazarPedidos
-from coevo_comun.telemetria import iniciar
+from coevo_comun.secretos import SecretoFaltante
+from coevo_comun.telemetria import iniciar, registro
 
 
 def origenes_permitidos() -> list[str]:
@@ -28,7 +29,12 @@ def origenes_permitidos() -> list[str]:
 async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
     telemetria = iniciar("coevo-api")
     try:
-        app.state.grupos = Grupos.abrir()
+        try:
+            app.state.grupos = Grupos.abrir()
+        except SecretoFaltante as error:
+            # El registro descarta el texto del error: sin esto no se sabe cuál falta.
+            registro.error("Falta un secreto obligatorio", secreto=error.nombre)
+            raise
         yield
         app.state.grupos.cerrar()
     finally:
