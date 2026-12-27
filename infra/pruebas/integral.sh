@@ -122,7 +122,7 @@ docker run --rm --network "${COMPOSE_PROJECT_NAME}_datos" -e COEVO_BASE_USUARIO=
 echo "   Datos sintéticos (${SECONDS} s)"
 contiene "se cargan" "$(c run --rm -T datos 2>&1)" "filas nuevas"
 contiene "repetir la carga no agrega nada" "$(c run --rm -T datos 2>&1)" "listos: 0 filas nuevas"
-buscar_datos() { docker run --rm --network none --user root --entrypoint grep "coevo-$1:$version_a" -rlsF --exclude-dir=proc --exclude-dir=sys 'Agencia de ensayo' / || true; }
+buscar_datos() { docker run --rm --network none --user root --entrypoint grep "coevo-$1:$version_a" -rlsF --exclude-dir=proc --exclude-dir=sys 'Inmobiliaria Los Algarrobos' / || true; }
 contiene "la búsqueda los encuentra en su imagen" "$(buscar_datos datos)" "juego.py"
 igual "ninguna imagen desplegada los incluye" "$(for i in "${imagenes[@]}"; do buscar_datos "$i" & done; wait)" ""
 rutas_de_muestra() { echo "$(codigo "$sitio/romero/lote") $(codigo "$sitio/romero/muestra")"; }
