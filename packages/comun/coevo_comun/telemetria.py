@@ -337,6 +337,13 @@ def tramo(nombre: str, **datos: object) -> Iterator[None]:
         yield
 
 
+@contextmanager
+def tramo_de_tarea(**datos: object) -> Iterator[None]:
+    """Empieza una traza para una tarea en segundo plano. Se une al pedido por su comando."""
+    with _tramo("tarea", SpanKind.CONSUMER, Context(), datos):
+        yield
+
+
 def identificador_de_traza() -> str:
     """El de la traza en curso, con el formato del contrato."""
     contexto = trace.get_current_span().get_span_context()

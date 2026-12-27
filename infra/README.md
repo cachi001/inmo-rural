@@ -85,7 +85,7 @@ El superusuario ve todo. Para comprobar el aislamiento, no uses `psql -U coevo`.
 
 ### Agregar una migración
 
-1. Creá `apps/api/coevo_api/db/migraciones/versions/v0002_<tema>.py`, con `revision = "0002"` y `down_revision = "0001"`. Los números son correlativos.
+1. Creá `apps/api/coevo_api/db/migraciones/versions/v0003_<tema>.py`, con `revision = "0003"` y `down_revision = "0002"`. Los números son correlativos.
 2. Toda tabla nueva lleva `agencia_id`, seguridad por fila activada y forzada, su política y sus permisos. Si falta la protección, las pruebas la nombran y fallan.
 3. Primero agregá y en una entrega posterior quitá: la versión anterior tiene que seguir funcionando.
 4. Para modificar datos existentes, recorré las agencias y fijá cada una. Sin agencia fijada, el cambio no alcanza ninguna fila y **no da error**.
@@ -115,6 +115,36 @@ Hasta 10 pedidos esperan una conexión de cada grupo, durante 2 segundos como m�
 
 Cada operación declara su `operation_id`, igual al del [contrato](../Definitiva/anexos/openapi.json). Si no figura ahí, la integración falla. La zona que una ficha nombra como `apps/api/ofertas/` es `apps/api/coevo_api/ofertas/`.
 
+## Tareas en segundo plano
+
+> **Todavía no se procesan solas.** Falta que el responsable técnico apruebe cómo busca el trabajador en todas las agencias. Está lo demás: guardar, tomar, confirmar y reintentar.
+
+La API agrega una tarea dentro de la transacción del cambio, así se guardan los dos o ninguno:
+
+```python
+from coevo_api.trabajos import encolar
+
+with escritura.transaccion(agencia=agencia_id, persona=persona_id) as conexion:
+    ...  # el cambio
+    encolar(conexion, agencia=agencia_id, comando=comando_id, tipo="preparar_copia", recurso=archivo_id)
+```
+
+Cada tipo de tarea define dos pasos, según `Tarea` en `apps/worker/coevo_worker/cola/`:
+
+- `preparar` hace lo lento, sin transacción. Puede correr más de una vez, así que cada intento escribe en un lugar propio.
+- `confirmar` guarda el resultado, en una transacción corta. Solo corre si el intento sigue vigente.
+
+Si no se puede saber si hubo efecto, la tarea lanza `ResultadoIncierto`. Un tipo nuevo también requiere cambiar el modelo aprobado y su regla en la base.
+
+| Estado | Qué significa |
+|---|---|
+| `pendiente` | Espera su turno o su próximo intento |
+| `procesando` | Alguien la tomó. Si pasan 2 minutos sin terminar, otro la retoma |
+| `completo` | Terminó, con un solo efecto |
+| `revision` | Falló 5 veces o su resultado es incierto. No se reintenta sola |
+
+Una tarea en `revision` aparece como error en los registros, con su comando. **No la vuelvas a `pendiente` a mano sin comprobar antes si tuvo efecto.** La pantalla para resolverla llega en C-20.
+
 ## Registros y trazas
 
 Cada pedido tiene un identificador que crea la entrada. Es el `trace_id` que ve el usuario cuando algo falla, y con él se encuentra todo lo que pasó:
@@ -122,6 +152,8 @@ Cada pedido tiene un identificador que crea la entrada. Es el `trace_id` que ve 
 ```powershell
 docker compose -f infra/compose.yml run --rm buscar <trace_id>
 ```
+
+También acepta un `comando`: muestra el pedido y las tareas en segundo plano que dejó.
 
 Para ver las trazas en pantalla, abrí Jaeger en <http://127.0.0.1:16686>. Se cierra con Ctrl+C:
 

@@ -1,3 +1,4 @@
+import logging
 import os
 import signal
 import subprocess
@@ -7,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from coevo_worker import __main__ as principal
 from coevo_worker.estado import VIGENCIA_EN_SEGUNDOS, anotar, archivo_de_estado, esta_listo
 
 
@@ -62,3 +64,26 @@ def test_sin_secreto_se_detiene_y_lo_nombra(estado: Path, tmp_path: Path) -> Non
     salida, _ = proceso.communicate(timeout=15)
     assert proceso.returncode != 0
     assert "base_clave" in salida
+
+
+def test_una_falla_que_lo_detiene_no_muestra_su_texto(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "base_clave").write_text("clave-de-prueba", encoding="utf-8")
+    monkeypatch.setenv("COEVO_SECRETOS", str(tmp_path))
+    monkeypatch.setenv("COEVO_BASE_USUARIO", "coevo_trabajador")
+
+    def fallar(*_: object) -> None:
+        raise RuntimeError("Falló con 3515550199")
+
+    monkeypatch.setattr(principal, "ejecutar", fallar)
+    anteriores = {s: signal.getsignal(s) for s in (signal.SIGTERM, signal.SIGINT)}
+    try:
+        assert principal.main() == 1
+    finally:
+        for senal, anterior in anteriores.items():
+            signal.signal(senal, anterior)
+        logging.root.handlers = []
+    salida = "".join(capsys.readouterr())
+    assert "3515550199" not in salida
+    assert '"error.type": "RuntimeError"' in salida

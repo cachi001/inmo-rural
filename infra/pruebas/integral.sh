@@ -106,12 +106,21 @@ sin_secreto=$(docker run --rm -e COEVO_BASE_USUARIO=coevo_api "coevo-api:$versio
 contiene "sin secreto, la API lo nombra" "$sin_secreto" "base_clave"
 no_contiene "sin secreto, la API no arranca" "$sin_secreto" "ARRANCO"
 
+huellas() { find "$@" -name '*.py' -exec sha256sum {} + | sed 's/ .*//' | sort; }
+for par in api:apps/api/coevo_api worker:apps/worker/coevo_worker; do
+  imagen=${par%%:*} carpeta=${par#*:}
+  igual "la imagen $imagen lleva el código actual" "$(docker run --rm --network none --entrypoint sh "coevo-$imagen:$version_a" -c "cd /venv/lib/python3.*/site-packages && $(declare -f huellas); huellas coevo_$imagen coevo_comun")" "$(huellas "$carpeta" packages/comun/coevo_comun)"
+done
+
 echo "5. Pruebas con PostGIS real (${SECONDS} s)"
 docker build --quiet -f infra/imagenes/python.Dockerfile --target dependencias-controles -t coevo-pruebas . > /dev/null
+# Las pruebas de la cola usan las dos conexiones que admite el usuario del trabajador.
+c stop worker > /dev/null 2>&1
 docker run --rm --network "${COMPOSE_PROJECT_NAME}_datos" -e COEVO_BASE_USUARIO=coevo \
   -v "${COMPOSE_PROJECT_NAME}_claves_base:/run/secrets:ro" -v "${COMPOSE_PROJECT_NAME}_claves_migraciones:/run/claves/migraciones:ro" \
   -v "${COMPOSE_PROJECT_NAME}_claves_api:/run/claves/api:ro" -v "${COMPOSE_PROJECT_NAME}_claves_trabajador:/run/claves/trabajador:ro" \
   coevo-pruebas pytest -q -m integracion -p no:cacheprovider
+c up --wait --no-deps worker > /dev/null 2>&1
 
 echo "   Datos sintéticos (${SECONDS} s)"
 contiene "se cargan" "$(c run --rm -T datos 2>&1)" "filas nuevas"
@@ -217,6 +226,49 @@ no_contiene "tampoco en la salida de los servicios" "$(c logs)" "$senuelo"
 contiene "los registros se guardan 14 días" "$(consultar <<< "console.log(await(await fetch('http://loki:3100/config')).text())" | tr -d '\n')" "retention_period: 2w"
 contiene "con el borrado activo" "$(consultar <<< "console.log(await(await fetch('http://loki:3100/config')).text())")" "retention_enabled: true"
 
+echo "   Tarea en segundo plano (${SECONDS} s)"
+comando=$(sql "INSERT INTO comando (agencia_id, id, persona_id, clave, operacion, firma, estado)
+  SELECT agencia_id, gen_random_uuid(), persona_id, gen_random_uuid(), 'E02_01', 'ensayo', 'pendiente' FROM membresia
+  WHERE agencia_id = (SELECT id FROM agencia WHERE slug = 'ensayo-norte') LIMIT 1 RETURNING id")
+agencia=$(sql "SELECT agencia_id FROM comando WHERE id = '$comando'")
+tarea=$(c exec -T api python - "$agencia" "$comando" << 'PY' | tail -n 1
+import sys
+from uuid import UUID, uuid4
+from sqlalchemy import text
+from coevo_api.db.grupos import Grupos
+from coevo_api.trabajos import encolar
+from coevo_comun.telemetria import iniciar, tramo_de_pedido
+telemetria, grupos = iniciar("coevo-api"), Grupos.abrir()
+agencia, comando, recurso = UUID(sys.argv[1]), UUID(sys.argv[2]), uuid4()
+with tramo_de_pedido("POST", None), grupos.escritura.transaccion(agencia=agencia) as conexion:
+    encolar(conexion, agencia=agencia, comando=comando, tipo="preparar_copia", recurso=recurso)
+    tarea = conexion.scalar(text("SELECT id FROM trabajo WHERE recurso_id = :r"), {"r": recurso})
+telemetria.cerrar()
+grupos.cerrar()
+print(tarea)
+PY
+)
+c exec -T worker python - "$agencia" "$tarea" > /dev/null << 'PY'
+import sys
+from uuid import UUID
+from coevo_comun.base import Grupo, crear_motor
+from coevo_comun.telemetria import iniciar
+from coevo_worker.cola import atender, tomar
+class Ensayo:
+    def preparar(self, trabajo): ...
+    def confirmar(self, conexion, trabajo, resultado): ...
+telemetria, motor = iniciar("coevo-trabajador"), crear_motor()
+grupo = Grupo(motor, conexiones=1, cola=0, solo_lectura=False)
+trabajo = tomar(grupo, UUID(sys.argv[1]), UUID(sys.argv[2]))
+atender(grupo, trabajo, {"preparar_copia": Ensayo()})
+telemetria.cerrar()
+motor.dispose()
+PY
+igual "el trabajador completa una tarea de la API" "$(sql "SELECT estado || ' ' || intentos FROM trabajo WHERE id = '$tarea'")" "completo 1"
+esperar_registro "su comando encuentra la tarea" "$comando" "coevo-trabajador info Tarea completa"
+contiene "y el pedido que la creó" "$(buscar "$comando")" "coevo-api info Tarea pedida"
+contiene "con las trazas de los dos" "$(buscar "$comando")" "coevo-trabajador tarea"
+
 echo "   Recolección caída y recuperada (${SECONDS} s)"
 c stop -t 5 collector > /dev/null 2>&1
 antes=$SECONDS
@@ -241,10 +293,10 @@ done
 # B agrega una migración. C y D parten de B y fallan, cada una en un punto distinto.
 version "coevo-api:$version_b" << FIN
 FROM coevo-api:$version_a
-COPY <<PY $paquete/db/migraciones/versions/v0002_ensayo.py
+COPY <<PY $paquete/db/migraciones/versions/v0003_ensayo.py
 from alembic import op
-revision = "0002"
-down_revision = "0001"
+revision = "0003"
+down_revision = "0002"
 def upgrade():
     op.execute("ALTER TABLE oferta ADD COLUMN ensayo text NOT NULL DEFAULT 'b'")
 PY
@@ -259,10 +311,10 @@ PY
 FIN
 version "coevo-api:$version_d" << FIN
 FROM coevo-api:$version_b
-COPY <<PY $paquete/db/migraciones/versions/v0003_rota.py
+COPY <<PY $paquete/db/migraciones/versions/v0004_rota.py
 from alembic import op
-revision = "0003"
-down_revision = "0002"
+revision = "0004"
+down_revision = "0003"
 def upgrade():
     op.execute("ALTER TABLE oferta DROP COLUMN no_existe")
 PY
@@ -299,7 +351,7 @@ pico=$(sort -n <&3 | tail -n 1)
 echo "  pico de conexiones durante la entrega, con la medición incluida: $pico"
 echo "  corte medido: $(awk 'NR == 1 { a = $1 } { b = $1 } END { print NR ? b - a + 1 : 0 }' <&4) s"
 contiene "versión B en marcha" "$(en_marcha api)" "coevo-api:$version_b"
-igual "la base está en la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" 0002
+igual "la base está en la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" 0003
 igual "la versión B escribe y lee" "$(escribir_y_leer ENSAYO-B)" 4
 traza=$(pedir "$sitio/api/v1/entregada" | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 esperar_registro "la versión B envía sus registros" "$traza" "Pedido atendido"
@@ -307,13 +359,13 @@ sana=$(en_marcha api)
 rechazo=$(bash infra/entregar.sh "$version_c" 2>&1 && echo ENTREGADA || true)
 contiene "una API defectuosa se rechaza" "$rechazo" "una candidata no quedó lista"
 rechazo=$(bash infra/entregar.sh "$version_d" 2>&1 && echo ENTREGADA || true)
-contiene "una migración defectuosa se nombra" "$rechazo" "0003"
+contiene "una migración defectuosa se nombra" "$rechazo" "0004"
 contiene "y se rechaza" "$rechazo" "falló el paso migraciones"
 igual "la versión sana nunca dejó de atender" "$(en_marcha api) $(codigo "$sitio/salud/listo")" "$sana 200"
 igual "no quedan candidatas" "$(docker ps -q --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME" --filter label=com.docker.compose.oneoff=True)" ""
 bash infra/entregar.sh "$version_a" > /dev/null 2>&1 || falla "la versión A no volvió"
 for i in "${imagenes[@]}"; do contiene "versión A de vuelta en $i" "$(en_marcha "$i")" "coevo-$i:$version_a"; done
-igual "la base conserva la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" 0002
+igual "la base conserva la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" 0003
 igual "la versión A escribe y lee con ese esquema" "$(escribir_y_leer ENSAYO-A2)" 5
 igual "los datos se conservan" "$(sql 'SELECT dato FROM ensayo_persistencia')" "se conserva"
 esperar "la web funciona tras volver atrás" "El servicio está funcionando" titulo_visible

@@ -52,6 +52,7 @@ mypy_path = ["apps/api/pruebas", "apps/api"]
 [tool.pytest.ini_options]
 testpaths = ["apps/api/pruebas", "apps/worker/pruebas", "packages/comun/pruebas"]
 pythonpath = ["apps/api/pruebas", "apps/api"]
-addopts = "--import-mode=importlib --strict-markers -m 'not integracion'"
+# El formato largo muestra los argumentos, y entre ellos la clave de la base.
+addopts = "--tb=short --import-mode=importlib --strict-markers -m 'not integracion'"
 filterwarnings = ["error"]
 markers = ["integracion: necesita un PostGIS real"]
