@@ -1,0 +1,59 @@
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+from coevo_worker.estado import VIGENCIA_EN_SEGUNDOS, anotar, archivo_de_estado, esta_listo
+
+
+@pytest.fixture
+def estado(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    destino = tmp_path / "estado"
+    monkeypatch.setenv("COEVO_WORKER_ESTADO", str(destino))
+    return destino
+
+
+def test_estado_segun_la_ultima_senal(estado: Path) -> None:
+    assert not esta_listo()
+    anotar(True)
+    assert esta_listo()
+    assert not esta_listo(archivo_de_estado().stat().st_mtime + VIGENCIA_EN_SEGUNDOS)
+    anotar(False)
+    assert not esta_listo()
+
+
+def lanzar(tmp_path: Path) -> subprocess.Popen[str]:
+    entorno = os.environ | {
+        "COEVO_SECRETOS": str(tmp_path),
+        "COEVO_BASE_SERVIDOR": "127.0.0.1",
+        "COEVO_BASE_PUERTO": "1",
+    }
+    return subprocess.Popen(
+        [sys.executable, "-m", "coevo_worker"], env=entorno, stderr=subprocess.PIPE, text=True
+    )
+
+
+def test_informa_la_base_caida_y_termina_al_pedirlo(estado: Path, tmp_path: Path) -> None:
+    (tmp_path / "base_clave").write_text("clave-de-prueba", encoding="utf-8")
+    proceso = lanzar(tmp_path)
+    limite = time.monotonic() + 15
+    while not estado.exists() and time.monotonic() < limite:
+        time.sleep(0.05)
+    assert estado.read_text(encoding="utf-8") == "sin_base"
+    proceso.send_signal(signal.SIGTERM)
+    _, salida = proceso.communicate(timeout=10)
+    assert proceso.returncode == 0
+    assert "Base no disponible" in salida
+    assert "Trabajador detenido" in salida
+    assert "clave-de-prueba" not in salida
+
+
+def test_sin_secreto_se_detiene_y_lo_nombra(estado: Path, tmp_path: Path) -> None:
+    proceso = lanzar(tmp_path)
+    _, salida = proceso.communicate(timeout=15)
+    assert proceso.returncode != 0
+    assert "base_clave" in salida

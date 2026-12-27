@@ -1,0 +1,4 @@
+.top{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);background:var(--accent-tint);border-bottom:1px solid var(--line);font-weight:700}
+.top img{display:block}
+.page{max-width:560px;margin:0 auto;padding:var(--s5) var(--s4)}
+@media(min-width:700px){.page{padding-top:96px}}
