@@ -64,6 +64,13 @@ El arranque crea los usuarios de la base y aplica las migraciones antes de inici
 | `coevo_api` | API | 18 |
 | `coevo_trabajador` | Trabajador | 2 |
 
+### Antes de elegir agencia
+
+- Con `persona` y sin agencia, la transacción lee los vínculos activos propios, sus agencias activas y el registro de esa persona.
+- `agencia_por_slug(slug)` devuelve el identificador de una agencia activa, o nada.
+- `persona_por_identidad(emisor, sujeto)` devuelve el identificador de quien inició sesión. La usan la API y plataforma.
+- Plataforma tiene su rol, `coevo_plataforma`, que todavía no inicia sesión.
+
 ### Consultar datos de una agencia
 
 La base solo muestra filas de la agencia fijada en la transacción. En la API se hace siempre así:
@@ -85,7 +92,7 @@ El superusuario ve todo. Para comprobar el aislamiento, no uses `psql -U coevo`.
 
 ### Agregar una migración
 
-1. Creá `apps/api/coevo_api/db/migraciones/versions/v0003_<tema>.py`, con `revision = "0003"` y `down_revision = "0002"`. Los números son correlativos.
+1. Creá `apps/api/coevo_api/db/migraciones/versions/v0004_<tema>.py`, con `revision = "0004"` y `down_revision = "0003"`. Los números son correlativos.
 2. Toda tabla nueva lleva `agencia_id`, seguridad por fila activada y forzada, su política y sus permisos. Si falta la protección, las pruebas la nombran y fallan.
 3. Primero agregá y en una entrega posterior quitá: la versión anterior tiene que seguir funcionando.
 4. Para modificar datos existentes, recorré las agencias y fijá cada una. Sin agencia fijada, el cambio no alcanza ninguna fila y **no da error**.
@@ -117,7 +124,7 @@ Cada operación declara su `operation_id`, igual al del [contrato](../Definitiva
 
 ## Tareas en segundo plano
 
-> **Todavía no se procesan solas.** Falta que el responsable técnico apruebe cómo busca el trabajador en todas las agencias. Está lo demás: guardar, tomar, confirmar y reintentar.
+> El trabajador busca tareas solo cuando hay algún tipo registrado en `TAREAS` (`apps/worker/coevo_worker/__main__.py`). El primero llega en C-11.
 
 La API agrega una tarea dentro de la transacción del cambio, así se guardan los dos o ninguno:
 
@@ -142,6 +149,8 @@ Si no se puede saber si hubo efecto, la tarea lanza `ResultadoIncierto`. Un tipo
 | `procesando` | Alguien la tomó. Si pasan 2 minutos sin terminar, otro la retoma |
 | `completo` | Terminó, con un solo efecto |
 | `revision` | Falló 5 veces o su resultado es incierto. No se reintenta sola |
+
+Busca con `proximo_trabajo()`, la única lectura entre agencias: devuelve el identificador de la agencia y el de la tarea, y solo la puede usar el trabajador. Registrar un tipo en `TAREAS` alcanza para que empiece a atenderlo.
 
 Una tarea en `revision` aparece como error en los registros, con su comando. **No la vuelvas a `pendiente` a mano sin comprobar antes si tuvo efecto.** La pantalla para resolverla llega en C-20.
 

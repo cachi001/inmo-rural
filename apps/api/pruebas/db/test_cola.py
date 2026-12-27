@@ -1,10 +1,11 @@
 """Una tarea se toma y se confirma una sola vez, con los usuarios reales de la base."""
 
 import json
+import time
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from threading import Barrier
+from threading import Barrier, Event
 from uuid import UUID, uuid4
 
 import pytest
@@ -20,6 +21,7 @@ from coevo_api.db.usuarios import MIGRACIONES, TRABAJADOR
 from coevo_api.trabajos import encolar
 from coevo_comun import telemetria
 from coevo_comun.base import Grupo, crear_motor
+from coevo_worker import __main__ as principal
 from coevo_worker.cola import (
     MAXIMO_DE_INTENTOS,
     SEGUNDOS_ANTES_DE_REINTENTAR,
@@ -27,6 +29,7 @@ from coevo_worker.cola import (
     ResultadoIncierto,
     Trabajo,
     atender,
+    atender_la_siguiente,
     tomar,
 )
 from ensayo import Agencia, CrearBase, DosAgencias, abrir, sembrar
@@ -437,29 +440,166 @@ def test_la_traza_de_la_tarea_lleva_su_comando(
     assert "base.transaccion" in {t.name for t in trazas.get_finished_spans()}
 
 
+PROXIMO = text("SELECT * FROM proximo_trabajo()")
+
+
+@pytest.fixture
+def cola_vacia(administrador: Engine, agencias: DosAgencias) -> None:
+    with administrador.begin() as conexion:
+        conexion.execute(text("DELETE FROM trabajo"))
+
+
+@pytest.mark.usefixtures("cola_vacia")
+def test_la_busqueda_entrega_solo_dos_identificadores(
+    grupos: Grupos, agencias: DosAgencias, trabajador: Grupo, administrador: Engine
+) -> None:
+    a, b = agencias
+
+    def proxima() -> dict[str, object] | None:
+        with trabajador.transaccion() as conexion:
+            fila = conexion.execute(PROXIMO).mappings().one_or_none()
+        return dict(fila) if fila else None
+
+    assert proxima() is None
+    de_a, de_b = pedir(grupos, a), pedir(grupos, b)
+    assert proxima() == {"agencia": a.id, "trabajo": de_a}
+    with administrador.begin() as conexion:
+        conexion.execute(
+            text("UPDATE agencia SET estado = 'suspendida' WHERE id = :a"), {"a": a.id}
+        )
+    assert proxima() == {"agencia": b.id, "trabajo": de_b}
+    tomada(trabajador, b.id, de_b)
+    assert proxima() is None
+    vencer(administrador, de_b)
+    assert proxima() == {"agencia": b.id, "trabajo": de_b}
+
+
+@pytest.mark.parametrize("rol", ["coevo_api", "coevo_plataforma"])
+def test_solo_el_trabajador_busca_en_todas(rol: str, administrador: Engine) -> None:
+    with pytest.raises(DBAPIError) as error, administrador.begin() as conexion:
+        conexion.execute(text(f"SET LOCAL ROLE {rol}"))
+        conexion.execute(PROXIMO)
+    assert getattr(error.value.orig, "sqlstate", None) == SIN_PERMISO
+
+
+@pytest.mark.usefixtures("cola_vacia")
+def test_atiende_la_mas_antigua_de_cualquier_agencia(
+    grupos: Grupos, agencias: DosAgencias, trabajador: Grupo, administrador: Engine
+) -> None:
+    ids = [pedir(grupos, a) for a in agencias]
+    tareas = {"preparar_copia": Anotar()}
+    assert [atender_la_siguiente(trabajador, tareas) for _ in range(3)] == [True, True, False]
+    assert [estado(administrador, i) for i in ids] == [("completo", 1)] * 2
+
+
+@pytest.mark.usefixtures("cola_vacia")
+def test_una_pendiente_sin_intentos_no_tapa_la_cola(
+    grupos: Grupos, agencias: DosAgencias, trabajador: Grupo, administrador: Engine
+) -> None:
+    a = agencias[0]
+    agotada, siguiente = pedir(grupos, a), pedir(grupos, a)
+    with administrador.begin() as conexion:
+        conexion.execute(
+            text("UPDATE trabajo SET intentos = :n WHERE id = :i"),
+            {"n": MAXIMO_DE_INTENTOS, "i": agotada},
+        )
+    tareas = {"preparar_copia": Anotar()}
+    assert atender_la_siguiente(trabajador, tareas) is False
+    assert atender_la_siguiente(trabajador, tareas) is True
+    assert estado(administrador, agotada) == ("revision", MAXIMO_DE_INTENTOS)
+    assert estado(administrador, siguiente) == ("completo", 1)
+
+
+class Lenta(Anotar):
+    def __init__(self) -> None:
+        super().__init__()
+        self.empezada, self.seguir = Event(), Event()
+
+    def preparar(self, trabajo: Trabajo) -> int:
+        self.empezada.set()
+        self.seguir.wait(timeout=30)
+        return trabajo.intento
+
+
+@pytest.mark.usefixtures("cola_vacia")
+def test_detenerse_con_una_tarea_en_curso_no_toma_otra(
+    grupos: Grupos,
+    agencias: DosAgencias,
+    trabajadores: tuple[Grupo, Grupo],
+    administrador: Engine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("COEVO_WORKER_ESTADO", str(tmp_path / "estado"))
+    a, tarea, detener = agencias[0], Lenta(), Event()
+    primera, segunda = pedir(grupos, a), pedir(grupos, a)
+    motor = trabajadores[0].motor
+    with ThreadPoolExecutor(1) as hilos:
+        corriendo = hilos.submit(
+            principal.ejecutar, motor, detener, 0.05, {"preparar_copia": tarea}, 0.2
+        )
+        assert tarea.empezada.wait(timeout=10)
+        # El control de estado sigue mientras la tarea trabaja.
+        (tmp_path / "estado").unlink(missing_ok=True)
+        limite = time.monotonic() + 10
+        while not (tmp_path / "estado").exists() and time.monotonic() < limite:
+            time.sleep(0.02)
+        assert (tmp_path / "estado").read_text(encoding="utf-8") == "listo"
+        detener.set()
+        corriendo.result(timeout=10)
+    # Volvió sin esperar a la tarea, que sigue tomada.
+    assert estado(administrador, primera) == ("procesando", 1)
+    tarea.seguir.set()
+    limite = time.monotonic() + 10
+    while estado(administrador, primera)[0] != "completo" and time.monotonic() < limite:
+        time.sleep(0.05)
+    assert estado(administrador, primera) == ("completo", 1)
+    assert estado(administrador, segunda) == ("pendiente", 0)
+
+
+@pytest.mark.usefixtures("cola_vacia")
+def test_sin_tipos_registrados_no_toma_tareas(
+    grupos: Grupos,
+    agencias: DosAgencias,
+    trabajador: Grupo,
+    administrador: Engine,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("COEVO_WORKER_ESTADO", str(tmp_path / "estado"))
+    id_, detener = pedir(grupos, agencias[0]), Event()
+    with ThreadPoolExecutor(1) as hilos:
+        corriendo = hilos.submit(principal.ejecutar, trabajador.motor, detener, 0.05)
+        time.sleep(0.5)
+        detener.set()
+        corriendo.result(timeout=10)
+    assert estado(administrador, id_) == ("pendiente", 0)
+
+
 def test_se_agrega_a_una_base_con_datos(
     crear_base: CrearBase, claves: dict[str, str], tmp_path: Path
 ) -> None:
     base = crear_base()
     propias = Path(coevo_api.db.__file__).parent / "migraciones/versions"
-    (tmp_path / "v0001_base.py").write_bytes((propias / "v0001_base.py").read_bytes())
+    for archivo in ("v0001_base.py", "v0002_accesos.py"):
+        (tmp_path / archivo).write_bytes((propias / archivo).read_bytes())
     anterior = configuracion()
     anterior.set_main_option("version_locations", str(tmp_path))
     administrador = crear_motor(usuario="coevo", base=base)
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor:
-        assert migrar(motor, anterior) == "0001"
+        assert migrar(motor, anterior) == "0002"
         with administrador.begin() as conexion:
             sembrar(conexion)
-        assert migrar(motor) == "0002"
+        assert migrar(motor) == "0003"
         # La versión anterior sigue aceptando la base, y repetir no cambia nada.
-        assert migrar(motor, anterior) == "0002"
+        assert migrar(motor, anterior) == "0003"
     with administrador.connect() as conexion:
         assert conexion.scalar(text("SELECT count(*) FROM oferta")) == 1
         assert conexion.scalar(text("SELECT count(*) FROM trabajo")) == 0
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor, motor.connect() as conexion:
         config = configuracion()
         config.attributes["conexion"] = conexion
-        command.downgrade(config, "0001")
+        command.downgrade(config, "0002")
         conexion.commit()
     with administrador.connect() as conexion:
         assert conexion.scalar(text("SELECT to_regclass('trabajo')")) is None

@@ -37,7 +37,7 @@ stateDiagram-v2
 
 Se descartó una cola aparte, como Redis: podría guardarse el cambio y perderse la tarea. Además, sumaría un servicio.
 
-### 2. Buscar en todas las agencias · pendiente del responsable técnico
+### 2. Buscar en todas las agencias · aprobada por Emiliano el 2026-12-27
 
 Es el único punto que cruza agencias. Es la misma pregunta que quedó abierta en la decisión 4 de C-02.
 
@@ -49,7 +49,11 @@ Es el único punto que cruza agencias. Es la misma pregunta que quedó abierta e
 
 La función es de `coevo_funciones`, un usuario que no puede iniciar sesión y solo lee lo necesario de `trabajo` y `agencia`. Solo el trabajador puede llamarla. Devuelve la tarea vencida más antigua de una agencia activa.
 
-Este cambio ajusta lo previsto en C-02, donde la función también tomaba la tarea.
+Este cambio ajusta lo previsto en C-02, donde la función también tomaba la tarea. La función es `proximo_trabajo()`, creada en la migración `0003`. Devuelve también las tareas sin intentos restantes, para que `tomar` las pase a `revision` y no tapen la cola.
+
+### 8. Cómo corre el trabajador
+
+Las tareas van en un hilo aparte, así el control de estado sigue mientras una tarea trabaja. Las dos partes comparten una sola conexión: el usuario del trabajador admite dos y durante una entrega corren dos versiones. Al detenerse espera 5 segundos; lo que no termine se retoma al vencer su plazo. La candidata de `infra/entregar.sh` corre con `COEVO_TRABAJADOR_SIN_TAREAS=1`, para no tomar tareas reales antes de aprobarse.
 
 ### 3. Tomar por un tiempo, con número de intento
 
@@ -93,11 +97,11 @@ Un error no previsto en una tarea se registra con su tipo, sin su texto, y cuent
 
 ## Migration Plan
 
-1. Unir C-01, C-02 y C-03, en ese orden, y traer `develop` a esta rama.
+1. C-01, C-02 y C-03 ya están unidas a `develop`.
 2. Aplicar la migración, que solo agrega. La versión anterior sigue funcionando con ese esquema.
 3. Para volver atrás, usar la versión anterior. Las tareas quedan guardadas y esperan.
 
 ## Open Questions
 
-1. ¿Se aprueba la función que solo lee de todas las agencias (decisión 2)? La responde el responsable técnico.
+1. La función que solo lee (decisión 2): aprobada el 2026-12-27.
 2. ¿Se confirman los tiempos de la decisión 5? Dependen de D02 y D08.

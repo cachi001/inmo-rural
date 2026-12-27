@@ -5,8 +5,8 @@ Correspondencia: `Definitiva/anexos/modelo.dbml`, tabla `trabajo`.
 
 from alembic import op
 
-revision = "0002"
-down_revision = "0001"
+revision = "0003"
+down_revision = "0002"
 branch_labels = None
 depends_on = None
 
@@ -41,13 +41,34 @@ GRANT SELECT, UPDATE (estado, intentos, disponible_en) ON trabajo TO coevo_traba
 GRANT SELECT (id, estado) ON agencia TO coevo_trabajador;
 """
 
+# El único acceso entre agencias: solo lee y devuelve dos identificadores (decisión 2 de C-05).
+BUSQUEDA = """
+CREATE FUNCTION proximo_trabajo() RETURNS TABLE (agencia uuid, trabajo uuid)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
+  SELECT t.agencia_id, t.id FROM public.trabajo t
+  JOIN public.agencia a ON a.id = t.agencia_id AND a.estado = 'activa'
+  WHERE t.estado IN ('pendiente', 'procesando') AND t.disponible_en <= statement_timestamp()
+  ORDER BY t.disponible_en, t.agencia_id, t.id
+  LIMIT 1
+$$;
+REVOKE ALL ON FUNCTION proximo_trabajo() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION proximo_trabajo() TO coevo_trabajador;
+ALTER FUNCTION proximo_trabajo() OWNER TO coevo_funciones;
+GRANT SELECT (agencia_id, id, estado, disponible_en) ON trabajo TO coevo_funciones;
+CREATE POLICY trabajo_de_funciones ON trabajo FOR SELECT TO coevo_funciones USING (true);
+"""
+
 
 def upgrade() -> None:
     op.execute(TABLA)
     op.execute(PERMISOS)
+    op.execute(BUSQUEDA)
 
 
 def downgrade() -> None:
     """Solo para bases de ensayo: borra las tareas."""
+    op.execute("SET ROLE coevo_funciones")
+    op.execute("DROP FUNCTION proximo_trabajo()")
+    op.execute("RESET ROLE")
     op.execute("REVOKE SELECT (id, estado) ON agencia FROM coevo_trabajador")
     op.execute("DROP TABLE trabajo")

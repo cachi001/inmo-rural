@@ -48,6 +48,7 @@ class ResultadoIncierto(Exception):
     """La tarea no puede saber si tuvo efecto: no se reintenta, la revisa una persona."""
 
 
+BUSCAR = text("SELECT agencia, trabajo FROM proximo_trabajo()")
 # Las condiciones se vuelven a comprobar si otro cambió la fila mientras se esperaba.
 TOMAR = text("""
 UPDATE trabajo SET estado = 'procesando', intentos = intentos + 1,
@@ -60,7 +61,7 @@ RETURNING agencia_id, id, comando_id, tipo, recurso_id, intentos
 # Cada intento terminó con el trabajador caído: nadie llegó a anotar la falla.
 AGOTAR = text("""
 UPDATE trabajo SET estado = 'revision'
-WHERE id = :id AND estado = 'procesando'
+WHERE id = :id AND estado IN ('pendiente', 'procesando')
   AND disponible_en <= clock_timestamp() AND intentos >= :maximo
 RETURNING comando_id, intentos
 """)
@@ -91,6 +92,19 @@ def tomar(grupo: Grupo, agencia: UUID, id: UUID) -> Trabajo | None:
             intento=agotada.intentos,
         )
     return Trabajo(*fila) if fila else None
+
+
+def atender_la_siguiente(grupo: Grupo, tareas: Tareas) -> bool:
+    """Atiende la tarea más antigua que esté disponible. Devuelve `False` si no tomó ninguna."""
+    with grupo.transaccion() as conexion:
+        hallada = conexion.execute(BUSCAR).one_or_none()
+    if hallada is None:
+        return False
+    trabajo = tomar(grupo, hallada.agencia, hallada.trabajo)
+    if trabajo is None:
+        return False
+    atender(grupo, trabajo, tareas)
+    return True
 
 
 def atender(grupo: Grupo, trabajo: Trabajo, tareas: Tareas) -> None:

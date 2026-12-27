@@ -27,7 +27,7 @@ for paso in usuarios migraciones; do
 done
 
 # Las candidatas corren sin nombre en la red: NGINX no puede enviarles pedidos.
-for servicio in api worker web; do candidatas+=("$(c run -d --no-deps "$servicio")"); done
+for servicio in api worker web; do candidatas+=("$(c run -d --no-deps -e COEVO_TRABAJADOR_SIN_TAREAS=1 "$servicio")"); done
 for id in "${candidatas[@]}"; do
   for _ in $(seq 60); do
     estado=$(docker inspect -f '{{.State.Status}} {{.State.Health.Status}}' "$id" 2> /dev/null || echo ausente)
