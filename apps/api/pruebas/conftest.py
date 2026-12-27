@@ -87,7 +87,7 @@ def grupos(base: str, claves: dict[str, str]) -> Iterator[Grupos]:
 
 @pytest.fixture(scope="session")
 def administrador(base: str) -> Iterator[Engine]:
-    motor = crear_motor(usuario="coevo", base=base)
+    motor = crear_motor(usuario="coevo", base=base, conexiones=2)
     yield motor
     motor.dispose()
 

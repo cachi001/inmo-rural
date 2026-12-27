@@ -1,18 +1,57 @@
 """Punto de entrada: `python -m coevo_worker`."""
 
+import os
 import signal
-from threading import Event
+import sys
+from threading import Event, Thread
 
 from sqlalchemy import Engine
+from sqlalchemy.exc import SQLAlchemyError
 
-from coevo_comun.base import base_responde, crear_motor
-from coevo_comun.telemetria import iniciar, registro
+from coevo_comun.base import CupoAgotado, Grupo, base_responde, crear_motor
+from coevo_comun.telemetria import datos_del_error, iniciar, registro
+from coevo_worker.cola import Tareas, atender_la_siguiente
 from coevo_worker.estado import anotar
 
 SEGUNDOS_ENTRE_CONTROLES = 5.0
+# Docker corta a los 10 s. Una tarea que no termine antes se retoma al vencer su plazo.
+SEGUNDOS_PARA_TERMINAR = 5.0
+# Cada tipo se suma cuando existe. El primero llega en C-11.
+TAREAS: Tareas = {}
 
 
-def ejecutar(motor: Engine, detener: Event, espera: float = SEGUNDOS_ENTRE_CONTROLES) -> None:
+def procesar(
+    motor: Engine, tareas: Tareas, detener: Event, espera: float, fallas: list[Exception]
+) -> None:
+    """Atiende tareas hasta que se pida detener. Corre aparte del control de estado."""
+    grupo = Grupo(motor, conexiones=1, cola=0, solo_lectura=False)
+    try:
+        while not detener.is_set():
+            try:
+                atendida = atender_la_siguiente(grupo, tareas)
+            except SQLAlchemyError, CupoAgotado:
+                atendida = False  # El control de estado informa la caída.
+            if not atendida:
+                detener.wait(espera)
+    except Exception as error:
+        # La informa el hilo principal: un hilo que falla solo mostraría el texto del error.
+        fallas.append(error)
+        detener.set()
+
+
+def ejecutar(
+    motor: Engine,
+    detener: Event,
+    espera: float = SEGUNDOS_ENTRE_CONTROLES,
+    tareas: Tareas = TAREAS,
+    plazo: float = SEGUNDOS_PARA_TERMINAR,
+) -> None:
+    fallas: list[Exception] = []
+    hilo = None
+    if tareas:
+        argumentos = (motor, tareas, detener, espera, fallas)
+        hilo = Thread(target=procesar, args=argumentos, daemon=True)
+        hilo.start()
     anterior: bool | None = None
     while not detener.is_set():
         listo = base_responde(motor)
@@ -21,19 +60,32 @@ def ejecutar(motor: Engine, detener: Event, espera: float = SEGUNDOS_ENTRE_CONTR
             anterior = listo
         anotar(listo)
         detener.wait(espera)
+    if hilo:
+        hilo.join(plazo)
+    if fallas:
+        raise fallas[0]
 
 
-def main() -> None:
+def main() -> int:
     telemetria = iniciar("coevo-trabajador")
     detener = Event()
     for senal in (signal.SIGTERM, signal.SIGINT):
         signal.signal(senal, lambda *_: detener.set())
     motor = crear_motor()
-    ejecutar(motor, detener)
-    motor.dispose()
-    registro.info("Trabajador detenido")
-    telemetria.cerrar()
+    try:
+        # La candidata de una entrega comprueba que arranca, sin tomar tareas reales.
+        sin_tareas = os.environ.get("COEVO_TRABAJADOR_SIN_TAREAS") == "1"
+        ejecutar(motor, detener, tareas={} if sin_tareas else TAREAS)
+    except Exception as error:
+        # Sin el detalle: puede llevar datos de la tarea. Docker lo vuelve a levantar.
+        registro.error("El trabajador se detuvo por una falla", **datos_del_error(error))
+        return 1
+    finally:
+        motor.dispose()
+        registro.info("Trabajador detenido")
+        telemetria.cerrar()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

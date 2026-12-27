@@ -1,1 +1,1 @@
-"""Trabajador en segundo plano. La cola de trabajos llega en C-05."""
+"""Trabajador en segundo plano. Sus tareas están en `coevo_worker.cola`."""
