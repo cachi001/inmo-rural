@@ -1,4 +1,5 @@
 """El juego de datos. Todo es inventado: nombres, contactos, precios y medidas.
+Las localidades existen; las personas, las agencias y las propiedades, no.
 
 Los identificadores salen del nombre de cada fila, así son iguales en todos los equipos.
 """
@@ -25,12 +26,12 @@ class Agencia:
 PERSONAS: list[Fila] = [
     {"id": identificador("persona", clave), "emisor": EMISOR, "sujeto": clave, "nombre": nombre}
     for clave, nombre in (
-        ("responsable-norte", "Responsable Norte (ensayo)"),
-        ("operador-norte", "Operador Norte (ensayo)"),
-        ("soporte-norte", "Soporte Norte (ensayo)"),
-        ("responsable-sur", "Responsable Sur (ensayo)"),
+        ("responsable-norte", "Lucía Ferreyra"),
+        ("operador-norte", "Martín Sosa"),
+        ("soporte-norte", "Carolina Ledesma"),
+        ("responsable-sur", "Diego Peralta"),
         # Trabaja en las dos agencias, con un perfil distinto en cada una.
-        ("persona-compartida", "Persona Compartida (ensayo)"),
+        ("persona-compartida", "Sofía Quiroga"),
     )
 ]
 
@@ -56,8 +57,8 @@ INMUEBLES = {
 
 CONTENIDO: dict[str, Fila] = {
     "campo": {
-        "titulo": "Campo de ensayo",
-        "zona": "Zona inventada",
+        "titulo": "Campo agrícola de 50 hectáreas",
+        "zona": "Río Cuarto, Córdoba",
         "precio_tipo": "informado",
         "importe": "12500.00",
         "moneda": "USD",
@@ -65,13 +66,16 @@ CONTENIDO: dict[str, Fila] = {
         "ofrecida_m2": "500000.0000",
     },
     "casa": {
-        "titulo": "Casa de ensayo",
-        "zona": "Barrio inventado",
+        "titulo": "Casa de 3 dormitorios con patio",
+        "zona": "Villa Allende, Córdoba",
         "precio_tipo": "consultar",
         "cubierta_m2": "120.0000",
         "terreno_m2": "400.0000",
     },
 }
+
+
+NOMBRES = {"norte": "Inmobiliaria Los Algarrobos", "sur": "Propiedades Sierra Chica"}
 
 
 def _agencia(clave: str) -> Agencia:
@@ -87,7 +91,7 @@ def _agencia(clave: str) -> Agencia:
             {
                 "id": agencia,
                 "slug": f"ensayo-{clave}",
-                "nombre": f"Agencia de ensayo {clave.capitalize()}",
+                "nombre": NOMBRES[clave],
                 "contacto": f"canal-{clave}@ensayo.invalid",
                 "estado": "activa",
                 "zona_horaria": "America/Argentina/Cordoba",
