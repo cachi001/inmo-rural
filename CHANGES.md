@@ -227,7 +227,6 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - M8: secretos fuera del repositorio y de las imágenes (S06); HTTPS, HSTS, CORS y CSP (S03)
   - Tests: arranque limpio, contrato y reversión
   - Backlog S6: B10, B11 (53 h sin reestimar)
-  - Pendiente: D02
   - Respecto de S6: B09 aceptaba la contención de la aplicación anterior; al construir de nuevo (M5) no condiciona el arranque
 - **Depende de**: ninguna
 - **Entrega a otros**: Estructura de carpetas, Docker, pruebas y cliente generado desde OpenAPI. Frena a: C-02
@@ -249,7 +248,6 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: aislamiento entre agencias y misma referencia en A y B
   - Entrega reversible de la base y límites de conexiones
   - Backlog S6: B12, B02, B83, B84 (89 h sin reestimar)
-  - Pendiente: D02; políticas de plataforma y trabajador
 - **Depende de**: C-01
 - **Entrega a otros**: Tablas base, contexto de agencia y datos sintéticos. Frena a: C-03, C-04, C-05, C-21
 - **Governance**: CRITICO
@@ -267,7 +265,6 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Envío real de logs a Loki y trazas sin datos personales
   - Tests: exportador caído sin frenar operaciones
   - Backlog S6: B85 (27 h sin reestimar)
-  - Pendiente: D02
 - **Depende de**: C-02
 - **Entrega a otros**: Módulo común de telemetría. Frena a: C-04, C-05, C-22
 - **Governance**: ALTO
@@ -288,7 +285,6 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Acordar roles y casos de referencia
   - Operaciones de la API: E01_01
   - Backlog S6: B15, B16, B17, B13 (79 h sin reestimar)
-  - Pendiente: D03
   - Respecto de S6: B15 pide agencias creadas (B14): se cumple con la semilla de dos agencias
 - **Depende de**: C-02, C-03
 - **Entrega a otros**: Usuario, agencia y permiso disponibles para cualquier endpoint. Frena a: C-06, C-14
@@ -442,7 +438,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Sumar las fotos a la vista previa de revisión
   - Operaciones de la API: E07_01, E07_02, E07_03, E07_04, E07_05, E04_03
   - Backlog S6: B86, B88, B26, B27 (106 h sin reestimar)
-  - Pendiente: D02, D04; proveedor de almacenamiento
+  - Pendiente: D04; proveedor de almacenamiento
 - **Depende de**: C-05, C-09, C-10
 - **Entrega a otros**: Fotos derivadas y su permiso. Frena a: C-13, C-15, C-16, C-20, C-21, C-25
 - **Governance**: CRITICO
@@ -505,7 +501,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: último responsable, suspensión y comprobante de un uso
   - Operaciones de la API: E01_02, E01_03, E01_04, E01_05, E01_06, E01_07, E01_08, E01_09, E01_10, E01_11, E01_12, E01_13
   - Backlog S6: B14 (20 h sin reestimar)
-  - Pendiente: D03; cómo viaja el comprobante
+  - Pendiente: cómo viaja el comprobante
 - **Depende de**: C-04
 - **Entrega a otros**: Alta real de agencias y miembros (reemplaza la semilla). Frena a: C-16, C-25
 - **Governance**: CRITICO
@@ -585,7 +581,6 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Cupos por agencia y ruta; capacidad separada para bajas
   - Tests: objetivos provisorios de carga
   - Backlog S6: B89, B90, B91 (80 h sin reestimar)
-  - Pendiente: D02
 - **Depende de**: C-17
 - **Entrega a otros**: Cupos e índices. Frena a: C-19, C-22
 - **Governance**: ALTO
@@ -658,7 +653,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Saturación y recuperación de colas con la ficha de carga D02
   - Tests: paso a manual cronometrado
   - Backlog S6: B55, B92, B93 (83 h sin reestimar)
-  - Pendiente: D02, D08
+  - Pendiente: D08
 - **Depende de**: C-03, C-18, C-19, C-20
 - **Entrega a otros**: Paneles, alertas y resultados de carga. Frena a: C-23
 - **Governance**: ALTO
