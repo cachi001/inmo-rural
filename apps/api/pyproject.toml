@@ -3,7 +3,7 @@ name = "coevo-api"
 version = "0.1.0"
 description = "API de Coevo Inmobiliarias"
 requires-python = "==3.14.*"
-dependencies = ["coevo-comun", "fastapi==0.168.5", "pydantic==2.14.4", "uvicorn"]
+dependencies = ["alembic==1.20.1", "coevo-comun", "fastapi==0.168.5", "pydantic==2.14.4", "sqlalchemy==2.1.10", "uvicorn"]
 
 [build-system]
 requires = ["hatchling==1.33.0"]

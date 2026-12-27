@@ -40,6 +40,7 @@ def test_no_admite_cualquier_origen(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_sin_secreto_no_arranca(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("COEVO_BASE_USUARIO", "coevo_api")
     monkeypatch.setenv("COEVO_SECRETOS", str(tmp_path))
     with pytest.raises(SecretoFaltante, match="base_clave"), TestClient(app):
         pass

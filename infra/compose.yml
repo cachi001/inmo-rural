@@ -8,6 +8,11 @@ x-endurecido: &endurecido
   tmpfs: ["/tmp:mode=1777"]
   restart: unless-stopped
 
+x-imagen-api: &api
+  context: ..
+  dockerfile: infra/imagenes/python.Dockerfile
+  target: api
+
 services:
   # Crea las claves y el certificado de este entorno, y termina.
   preparacion:
@@ -22,10 +27,15 @@ services:
       COEVO_NOMBRE: ${COEVO_NOMBRE:-coevo.localhost}
     volumes:
       - claves_base:/claves/base
+      - claves_migraciones:/claves/migraciones
+      - claves_api:/claves/api
+      - claves_trabajador:/claves/trabajador
       - claves_entrada:/claves/entrada
 
   base:
     image: postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4
+    # Presupuesto de conexiones: infra/README.md.
+    command: ["postgres", "-c", "max_connections=40"]
     environment:
       POSTGRES_USER: coevo
       POSTGRES_DB: coevo
@@ -48,19 +58,67 @@ services:
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
 
+  # Crea los usuarios limitados y termina. Es el único paso que entra con el superusuario.
+  usuarios:
+    <<: *endurecido
+    image: coevo-api:${COEVO_VERSION:-local}
+    build: *api
+    command: ["python", "-m", "coevo_api.db.usuarios"]
+    healthcheck: { disable: true }
+    environment:
+      COEVO_BASE_USUARIO: coevo
+    volumes:
+      - claves_base:/run/secrets:ro
+      - claves_migraciones:/run/claves/migraciones:ro
+      - claves_api:/run/claves/api:ro
+      - claves_trabajador:/run/claves/trabajador:ro
+    networks: [datos]
+    depends_on:
+      base: { condition: service_healthy }
+    restart: "no"
+
+  # Aplica las migraciones pendientes y termina.
+  migraciones:
+    <<: *endurecido
+    image: coevo-api:${COEVO_VERSION:-local}
+    build: *api
+    command: ["python", "-m", "coevo_api.db.migrar"]
+    healthcheck: { disable: true }
+    environment:
+      COEVO_BASE_USUARIO: coevo_migraciones
+    volumes: ["claves_migraciones:/run/secrets:ro"]
+    networks: [datos]
+    depends_on:
+      usuarios: { condition: service_completed_successfully }
+    restart: "no"
+
+  # Datos inventados, a pedido: docker compose -f infra/compose.yml run --rm --build datos
+  datos:
+    <<: *endurecido
+    profiles: [ensayo]
+    image: coevo-datos:${COEVO_VERSION:-local}
+    build:
+      <<: *api
+      target: datos
+    environment:
+      COEVO_BASE_USUARIO: coevo_migraciones
+    volumes: ["claves_migraciones:/run/secrets:ro"]
+    networks: [datos]
+    depends_on:
+      migraciones: { condition: service_completed_successfully }
+    restart: "no"
+
   api:
     <<: *endurecido
     image: coevo-api:${COEVO_VERSION:-local}
-    build:
-      context: ..
-      dockerfile: infra/imagenes/python.Dockerfile
-      target: api
+    build: *api
     environment:
+      COEVO_BASE_USUARIO: coevo_api
       COEVO_ORIGENES: ${COEVO_ORIGENES:-}
-    volumes: ["claves_base:/run/secrets:ro"]
+    volumes: ["claves_api:/run/secrets:ro"]
     networks: [entrada, datos]
     depends_on:
-      base: { condition: service_healthy }
+      migraciones: { condition: service_completed_successfully }
 
   worker:
     <<: *endurecido
@@ -69,10 +127,12 @@ services:
       context: ..
       dockerfile: infra/imagenes/python.Dockerfile
       target: worker
-    volumes: ["claves_base:/run/secrets:ro"]
+    environment:
+      COEVO_BASE_USUARIO: coevo_trabajador
+    volumes: ["claves_trabajador:/run/secrets:ro"]
     networks: [datos]
     depends_on:
-      base: { condition: service_healthy }
+      migraciones: { condition: service_completed_successfully }
 
   web:
     <<: *endurecido
@@ -110,4 +170,7 @@ networks:
 volumes:
   datos:
   claves_base:
+  claves_migraciones:
+  claves_api:
+  claves_trabajador:
   claves_entrada:

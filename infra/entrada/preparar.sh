@@ -2,20 +2,24 @@
 # Crea las claves de este entorno la primera vez. Si ya existen, las conserva.
 set -eu
 umask 077
-base=/claves/base
 entrada=/claves/entrada
 
-chmod 755 "$base" "$entrada"
+umask 022; mkdir -p /claves/base /claves/migraciones /claves/api /claves/trabajador "$entrada"; umask 077
+chmod 755 /claves/*
 
-if [ ! -s "$base/base_clave" ]; then
-  openssl rand -hex 32 > "$base/nueva"
-  # La leen usuarios distintos (base, API y trabajador); el volumen se monta solo en ellos.
-  chmod 444 "$base/nueva"
-  mv "$base/nueva" "$base/base_clave"
-  echo "Clave de la base: creada"
-else
-  echo "Clave de la base: se conserva"
-fi
+# Una clave por usuario de la base. Cada volumen se monta solo en el servicio que la usa.
+for usuario in base migraciones api trabajador; do
+  carpeta=/claves/$usuario
+  if [ -s "$carpeta/base_clave" ]; then
+    echo "Clave de $usuario: se conserva"
+    continue
+  fi
+  openssl rand -hex 32 > "$carpeta/nueva"
+  # El servicio que la lee no usa root, y su número de usuario cambia según la imagen.
+  chmod 444 "$carpeta/nueva"
+  mv "$carpeta/nueva" "$carpeta/base_clave"
+  echo "Clave de $usuario: creada"
+done
 
 if [ -s "$entrada/certificado.pem" ] && [ -s "$entrada/certificado.clave" ] &&
   openssl x509 -checkend 2592000 -noout -in "$entrada/certificado.pem" > /dev/null &&
