@@ -64,6 +64,13 @@ El arranque crea los usuarios de la base y aplica las migraciones antes de inici
 | `coevo_api` | API | 18 |
 | `coevo_trabajador` | Trabajador | 2 |
 
+### Antes de elegir agencia
+
+- Con `persona` y sin agencia, la transacción lee los vínculos activos propios, sus agencias activas y el registro de esa persona.
+- `agencia_por_slug(slug)` devuelve el identificador de una agencia activa, o nada.
+- `persona_por_identidad(emisor, sujeto)` devuelve el identificador de quien inició sesión. La usan la API y plataforma.
+- Plataforma tiene su rol, `coevo_plataforma`, que todavía no inicia sesión.
+
 ### Consultar datos de una agencia
 
 La base solo muestra filas de la agencia fijada en la transacción. En la API se hace siempre así:
