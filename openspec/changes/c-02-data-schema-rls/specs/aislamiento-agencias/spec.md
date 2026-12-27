@@ -55,6 +55,28 @@ El usuario de plataforma SHALL poder dar de alta una agencia con su primer respo
 - **WHEN** el usuario de plataforma consulta ofertas
 - **THEN** la base rechaza la consulta por falta de permiso
 
+### Requirement: Personas visibles solo por vínculo
+La base SHALL mostrar a cada persona su registro y, con una agencia fijada, además el de quienes tienen o tuvieron vínculo con ella.
+
+#### Scenario: Persona de otra agencia
+- **WHEN** la API consulta personas con la agencia A fijada
+- **THEN** no recibe a quien nunca tuvo vínculo con A
+
+#### Scenario: Vínculo revocado
+- **WHEN** una persona tuvo un vínculo con A que se revocó
+- **THEN** A sigue viendo su registro
+
+### Requirement: Persona por su identidad
+La API y plataforma SHALL obtener el identificador de una persona a partir de su emisor y sujeto exactos, sin poder listar personas.
+
+#### Scenario: Inicio de sesión
+- **WHEN** la API consulta una identidad registrada, sin agencia fijada
+- **THEN** recibe solo su identificador
+
+#### Scenario: Responsable ya registrado
+- **WHEN** plataforma da de alta una agencia con una persona que ya existe
+- **THEN** la vincula sin duplicarla ni leer sus datos
+
 ### Requirement: Usuarios sin privilegios de más
 La API, el trabajador y plataforma MUST usar usuarios que no sean dueños de las tablas ni puedan saltear la seguridad por fila o cambiar el esquema.
 

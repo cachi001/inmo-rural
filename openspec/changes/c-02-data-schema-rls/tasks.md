@@ -1,6 +1,6 @@
 # Tasks
 
-Propuesta aprobada por Alberto (`m1`) el 2026-12-26. Las tareas 3.3 a 3.5 esperan además las respuestas de `design.md`, Open Questions.
+Propuesta aprobada por Alberto (`m1`) el 2026-12-26. Las tareas 3.3 a 3.5 se aprobaron el 2026-12-27, con la búsqueda de una persona por su identidad.
 
 ## 1. Usuarios y claves
 
@@ -19,9 +19,9 @@ Propuesta aprobada por Alberto (`m1`) el 2026-12-26. Las tareas 3.3 a 3.5 espera
 
 - [x] 3.1 Activar y forzar la seguridad por fila en la misma migración, y verificar lectura sin filtro, escritura cruzada y ausencia de agencia
 - [x] 3.2 Crear la transacción con agencia y persona en `packages/comun`, y verificar que una conexión reutilizada no conserva nada tras confirmar ni tras un error
-- [ ] 3.3 Crear las lecturas previas a elegir agencia y verificar vínculo revocado, agencia ya fijada y `slug` suspendido o inexistente
-- [ ] 3.4 Crear los permisos de plataforma y verificar el alta completa, el cambio de estado y el rechazo al leer la cartera
-- [ ] 3.5 Crear la política de `persona` y verificar qué ve cada agencia
+- [x] 3.3 Crear las lecturas previas a elegir agencia y verificar vínculo revocado, agencia ya fijada y `slug` suspendido o inexistente
+- [x] 3.4 Crear los permisos de plataforma y verificar el alta completa, el cambio de estado y el rechazo al leer la cartera
+- [x] 3.5 Crear la política de `persona` y verificar qué ve cada agencia
 - [x] 3.6 Dejar `actividad` solo para agregar y verificar que cambiar o borrar falla
 - [x] 3.7 Agregar el control que recorre todas las tablas y verificar que falla ante una sin protección
 

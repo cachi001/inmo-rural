@@ -53,17 +53,17 @@ Ninguno, salvo `coevo`, es superusuario ni tiene `BYPASSRLS`. Se descartó un so
 
 Se descartó fijarla en la conexión: al reutilizarla, el pedido siguiente heredaría la agencia (PR34).
 
-### 3. Lecturas antes de elegir agencia · pendiente de validación
+### 3. Lecturas antes de elegir agencia · aprobada el 2026-12-27
 
 - **Mis vínculos (E01_01):** una segunda política permite leer los propios, **solo si no hay agencia fijada**. Sin esa condición, las políticas se suman y una consulta en A mostraría también vínculos de B.
 - **Agencia por `slug` (E04):** una función devuelve solo el identificador de una agencia activa.
 
-### 4. Plataforma y trabajador · pendiente de validación
+### 4. Plataforma y trabajador · aprobada el 2026-12-27
 
 - **Plataforma:** usuario propio, con permisos por columna. Lee `id`, `estado` y `version`; en el alta también escribe la agencia, la persona, el primer vínculo y el comando. La alternativa, una marca sobre el usuario de la API, es más simple pero deja esas operaciones a un error de distancia.
 - **Trabajador:** en C-05, una función reclamará una tarea y devolverá su identificador y su agencia. Luego fija esa agencia como cualquier servicio.
 
-### 5. Persona · pendiente de validación
+### 5. Persona · aprobada el 2026-12-27
 
 No tiene agencia. Cada persona ve su registro; con una agencia fijada, se ven quienes tienen o tuvieron vínculo con ella, para mostrar autores.
 
@@ -99,6 +99,10 @@ La API usa dos grupos de conexiones, lectura y escritura, con espera y cola limi
 
 PgBouncer se evalúa después, solo si la medición lo pide (B98).
 
+### 12. Persona por su identidad · aprobada el 2026-12-27
+
+`persona_por_identidad(emisor, sujeto)` devuelve solo el identificador. La usa la API para saber quién inició sesión y plataforma para reutilizar a una persona ya registrada en un alta. Se descartó dar lectura de la tabla: permitiría recorrer a todas las personas. Quien ejecute SQL libre con esos usuarios puede comprobar si una identidad conocida está registrada.
+
 ## UI Mockups
 
 Decision: no (no UI), 2026-12-26. Las rutas de muestra usan el 404 que ya existe.
@@ -120,9 +124,6 @@ Decision: no (no UI), 2026-12-26. Las rutas de muestra usan el 404 que ya existe
 
 ## Open Questions
 
-Las responde el responsable técnico antes de las tareas que dependen de ellas:
+Las decisiones 3 a 5 y 12 se aprobaron el 2026-12-27 y están en la migración `0002`. Plataforma quedó sin inicio de sesión hasta la ficha que implemente sus operaciones.
 
 1. ¿Se validan las opciones de D02?
-2. ¿Se aprueban las lecturas previas a elegir agencia (decisión 3)?
-3. ¿Usuario propio para plataforma o marca sobre la API (decisión 4)?
-4. ¿Se aprueba la regla de lectura de `persona` (decisión 5)?

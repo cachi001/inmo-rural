@@ -17,6 +17,10 @@ from coevo_comun.secretos import leer_secreto
 MIGRACIONES = "coevo_migraciones"
 API = "coevo_api"
 TRABAJADOR = "coevo_trabajador"
+# No inician sesión. Plataforma la habilita la ficha que implemente sus operaciones.
+PLATAFORMA = "coevo_plataforma"
+# Dueño de las funciones que cruzan agencias.
+FUNCIONES = "coevo_funciones"
 
 # Durante un cambio de versión conviven dos réplicas.
 MAXIMO_DE_CONEXIONES = {MIGRACIONES: 3, API: 2 * CONEXIONES_POR_REPLICA, TRABAJADOR: 2}
@@ -56,7 +60,13 @@ def aplicar(conexion: Connection, claves: dict[str, str]) -> None:
             f" PASSWORD '{huella}'"
         )
         conexion.exec_driver_sql(f"GRANT CONNECT ON DATABASE {base} TO {usuario}")
-    conexion.exec_driver_sql(f"GRANT CREATE ON SCHEMA public TO {MIGRACIONES}")
+    for rol in (PLATAFORMA, FUNCIONES):
+        if rol not in existentes:
+            conexion.exec_driver_sql(f"CREATE ROLE {rol}")
+        conexion.exec_driver_sql(f"ALTER ROLE {rol} NOLOGIN {SIN_PRIVILEGIOS}")
+    # Para entregarle una función hay que poder tomar su rol, sin heredar sus políticas.
+    conexion.exec_driver_sql(f"GRANT {FUNCIONES} TO {MIGRACIONES} WITH INHERIT FALSE, SET TRUE")
+    conexion.exec_driver_sql(f"GRANT CREATE ON SCHEMA public TO {MIGRACIONES}, {FUNCIONES}")
 
 
 def main() -> None:
