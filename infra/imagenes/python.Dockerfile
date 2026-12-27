@@ -28,17 +28,20 @@ RUN ruff check . && ruff format --check .
 RUN mypy apps packages
 RUN pytest -q -p no:cacheprovider
 
+# Sin `--reinstall-package`, la caché de uv puede dejar en la imagen una versión vieja de nuestro código.
 FROM construccion AS paquetes-api
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package coevo-api --no-install-workspace
 COPY apps/api/coevo_api apps/api/coevo_api
 COPY packages/comun/coevo_comun packages/comun/coevo_comun
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package coevo-api --no-editable
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package coevo-api --no-editable \
+  --reinstall-package coevo-api --reinstall-package coevo-comun
 
 FROM construccion AS paquetes-worker
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package coevo-worker --no-install-workspace
 COPY apps/worker/coevo_worker apps/worker/coevo_worker
 COPY packages/comun/coevo_comun packages/comun/coevo_comun
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package coevo-worker --no-editable
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package coevo-worker --no-editable \
+  --reinstall-package coevo-worker --reinstall-package coevo-comun
 
 FROM base AS ejecucion
 RUN useradd --system --uid 10001 --no-create-home coevo

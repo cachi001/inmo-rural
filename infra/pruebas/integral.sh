@@ -106,6 +106,12 @@ sin_secreto=$(docker run --rm -e COEVO_BASE_USUARIO=coevo_api "coevo-api:$versio
 contiene "sin secreto, la API lo nombra" "$sin_secreto" "base_clave"
 no_contiene "sin secreto, la API no arranca" "$sin_secreto" "ARRANCO"
 
+huellas() { find "$@" -name '*.py' -exec sha256sum {} + | sed 's/ .*//' | sort; }
+for par in api:apps/api/coevo_api worker:apps/worker/coevo_worker; do
+  imagen=${par%%:*} carpeta=${par#*:}
+  igual "la imagen $imagen lleva el código actual" "$(docker run --rm --network none --entrypoint sh "coevo-$imagen:$version_a" -c "cd /venv/lib/python3.*/site-packages && $(declare -f huellas); huellas coevo_$imagen coevo_comun")" "$(huellas "$carpeta" packages/comun/coevo_comun)"
+done
+
 echo "5. Pruebas con PostGIS real (${SECONDS} s)"
 docker build --quiet -f infra/imagenes/python.Dockerfile --target dependencias-controles -t coevo-pruebas . > /dev/null
 docker run --rm --network "${COMPOSE_PROJECT_NAME}_datos" -e COEVO_BASE_USUARIO=coevo \
