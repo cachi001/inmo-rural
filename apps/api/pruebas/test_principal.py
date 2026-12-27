@@ -39,11 +39,15 @@ def test_no_admite_cualquier_origen(monkeypatch: pytest.MonkeyPatch) -> None:
         origenes_permitidos()
 
 
-def test_sin_secreto_no_arranca(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_sin_secreto_no_arranca(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     monkeypatch.setenv("COEVO_BASE_USUARIO", "coevo_api")
     monkeypatch.setenv("COEVO_SECRETOS", str(tmp_path))
     with pytest.raises(SecretoFaltante, match="base_clave"), TestClient(app):
         pass
+    # El texto del error no llega al registro: el nombre va como dato.
+    assert '"secreto": "base_clave"' in capsys.readouterr().out
 
 
 def test_no_publica_la_documentacion(cliente_sin_base: TestClient) -> None:
