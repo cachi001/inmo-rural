@@ -31,7 +31,7 @@ Propuesta aprobada por Alberto (`m1`) el 2026-12-26, con las recomendaciones de 
 
 ## 5. Integración
 
-- [ ] 5.1 Sumar señuelos, búsqueda y caída a la prueba integral, y verificar que corre en el equipo y en GitHub. Correcta en el equipo; falta GitHub
+- [x] 5.1 Sumar señuelos, búsqueda y caída a la prueba integral, y verificar que corre en el equipo y en GitHub
 - [x] 5.2 Ampliar `infra/entregar.sh` y verificar la entrega y la vuelta atrás con telemetría
 - [x] 5.3 Documentar en `infra/README.md` cómo registrar, buscar y agregar un dato permitido
 - [x] 5.4 Completar el traspaso en `knowledge-base/entrega/C-03.md` y verificar cada enlace
