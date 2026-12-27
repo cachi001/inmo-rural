@@ -34,7 +34,11 @@ def lanzar(tmp_path: Path) -> subprocess.Popen[str]:
         "COEVO_BASE_PUERTO": "1",
     }
     return subprocess.Popen(
-        [sys.executable, "-m", "coevo_worker"], env=entorno, stderr=subprocess.PIPE, text=True
+        [sys.executable, "-m", "coevo_worker"],
+        env=entorno,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
     )
 
 
@@ -46,7 +50,7 @@ def test_informa_la_base_caida_y_termina_al_pedirlo(estado: Path, tmp_path: Path
         time.sleep(0.05)
     assert estado.read_text(encoding="utf-8") == "sin_base"
     proceso.send_signal(signal.SIGTERM)
-    _, salida = proceso.communicate(timeout=10)
+    salida, _ = proceso.communicate(timeout=10)
     assert proceso.returncode == 0
     assert "Base no disponible" in salida
     assert "Trabajador detenido" in salida
@@ -55,6 +59,6 @@ def test_informa_la_base_caida_y_termina_al_pedirlo(estado: Path, tmp_path: Path
 
 def test_sin_secreto_se_detiene_y_lo_nombra(estado: Path, tmp_path: Path) -> None:
     proceso = lanzar(tmp_path)
-    _, salida = proceso.communicate(timeout=15)
+    salida, _ = proceso.communicate(timeout=15)
     assert proceso.returncode != 0
     assert "base_clave" in salida

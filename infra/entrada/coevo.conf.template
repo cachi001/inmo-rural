@@ -37,6 +37,10 @@ server {
   proxy_set_header X-Forwarded-Proto https;
   proxy_set_header X-Forwarded-Host $http_host;
   proxy_set_header X-Forwarded-For $remote_addr;
+  # Reemplaza lo que mande el visitante: nadie elige su identificador.
+  proxy_set_header traceparent "00-$request_id-$tramo_inicial-01";
+  proxy_set_header tracestate "";
+  proxy_set_header baggage "";
   proxy_connect_timeout 3s;
   proxy_read_timeout 30s;
   set $destino_api http://api:8000;

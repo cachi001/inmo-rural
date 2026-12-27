@@ -1,0 +1,29 @@
+# Guarda las trazas 7 días y las muestra.
+extensions:
+  jaeger_storage:
+    backends:
+      disco:
+        badger:
+          directories: { keys: /datos/claves, values: /datos/valores }
+          ephemeral: false
+          ttl: { spans: 168h }
+  jaeger_query:
+    storage: { traces: disco }
+
+receivers:
+  otlp:
+    protocols:
+      grpc: { endpoint: "0.0.0.0:4317" }
+
+exporters:
+  jaeger_storage_exporter: { trace_storage: disco }
+
+service:
+  extensions: [jaeger_storage, jaeger_query]
+  telemetry:
+    logs: { level: warn }
+    metrics: { level: none }
+  pipelines:
+    traces:
+      receivers: [otlp]
+      exporters: [jaeger_storage_exporter]

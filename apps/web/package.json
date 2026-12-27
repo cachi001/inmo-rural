@@ -12,7 +12,16 @@
   },
   "dependencies": {
     "@coevo/cliente": "workspace:*",
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/context-async-hooks": "3.2.0",
+    "@opentelemetry/core": "3.2.0",
+    "@opentelemetry/exporter-logs-otlp-http": "0.303.0",
+    "@opentelemetry/exporter-trace-otlp-http": "0.303.0",
+    "@opentelemetry/resources": "3.2.0",
+    "@opentelemetry/sdk-logs": "3.2.0",
+    "@opentelemetry/sdk-trace": "3.2.0",
     "next": "16.5.3",
+    "pino": "10.4.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

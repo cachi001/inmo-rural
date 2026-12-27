@@ -33,7 +33,9 @@ line-length = 100
 target-version = "py314"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "ANN", "S", "ASYNC", "RUF"]
+select = ["E", "F", "W", "I", "B", "UP", "ANN", "S", "ASYNC", "RUF", "G"]
+# Prohíbe armar mensajes con variables: los datos van como campos.
+logger-objects = ["coevo_comun.telemetria.registro"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["coevo_api", "coevo_comun", "coevo_worker", "comparacion", "datos_sinteticos", "ensayo"]

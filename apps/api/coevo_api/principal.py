@@ -12,6 +12,9 @@ from coevo_api import salud
 from coevo_api.db.grupos import Grupos
 from coevo_api.errores import instalar_errores
 from coevo_api.registro import registrar_modulos
+from coevo_api.telemetria import TrazarPedidos
+from coevo_comun.secretos import SecretoFaltante
+from coevo_comun.telemetria import iniciar, registro
 
 
 def origenes_permitidos() -> list[str]:
@@ -24,9 +27,18 @@ def origenes_permitidos() -> list[str]:
 
 @asynccontextmanager
 async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
-    app.state.grupos = Grupos.abrir()
-    yield
-    app.state.grupos.cerrar()
+    telemetria = iniciar("coevo-api")
+    try:
+        try:
+            app.state.grupos = Grupos.abrir()
+        except SecretoFaltante as error:
+            # El registro descarta el texto del error: sin esto no se sabe cuál falta.
+            registro.error("Falta un secreto obligatorio", secreto=error.nombre)
+            raise
+        yield
+        app.state.grupos.cerrar()
+    finally:
+        telemetria.cerrar()
 
 
 app = FastAPI(
@@ -43,5 +55,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT"],
     allow_headers=["Authorization", "Content-Type"],
 )
+# Se agrega último para quedar por fuera de los demás y abarcar todo el pedido.
+app.add_middleware(TrazarPedidos)
 app.include_router(salud.router)
 registrar_modulos(app, coevo_api)
