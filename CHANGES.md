@@ -216,7 +216,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 ## FASE 0 — Base
 
 ### [C-01] `monorepo-docker-ci`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Resultado**: El proyecto arranca limpio y la integración corre en verde
 - **Zona**: infra/, .github/, packages/
 - **Scope**:
@@ -239,7 +239,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/02_descripcion_general.md`
 
 ### [C-02] `data-schema-rls`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Resultado**: Dos agencias aisladas en la base
 - **Zona**: apps/api/db/
 - **Scope**:
@@ -259,7 +259,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/05_reglas_de_negocio.md`
 
 ### [C-03] `observability-base`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Resultado**: Trazas y logs llegan sin datos personales
 - **Zona**: apps/api/telemetria/, infra/telemetria/
 - **Scope**:
@@ -299,7 +299,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/05_reglas_de_negocio.md`
 
 ### [C-05] `job-queue`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Resultado**: Un trabajo se toma una sola vez
 - **Zona**: apps/api/trabajos/, apps/worker/cola/
 - **Scope**:

@@ -58,7 +58,6 @@ INMUEBLES = {
 CONTENIDO: dict[str, Fila] = {
     "campo": {
         "titulo": "Campo agrícola de 50 hectáreas",
-        "zona": "Río Cuarto, Córdoba",
         "precio_tipo": "informado",
         "importe": "12500.00",
         "moneda": "USD",
@@ -67,7 +66,6 @@ CONTENIDO: dict[str, Fila] = {
     },
     "casa": {
         "titulo": "Casa de 3 dormitorios con patio",
-        "zona": "Villa Allende, Córdoba",
         "precio_tipo": "consultar",
         "cubierta_m2": "120.0000",
         "terreno_m2": "400.0000",
@@ -76,6 +74,13 @@ CONTENIDO: dict[str, Fila] = {
 
 
 NOMBRES = {"norte": "Inmobiliaria Los Algarrobos", "sur": "Propiedades Sierra Chica"}
+
+
+ZONAS = {
+    ("norte", "campo-1"): "Pergamino, Buenos Aires",
+    ("norte", "casa-1"): "Godoy Cruz, Mendoza",
+    ("sur", "campo-1"): "Villa Mercedes, San Luis",
+}
 
 
 def _agencia(clave: str) -> Agencia:
@@ -151,6 +156,7 @@ def _agencia(clave: str) -> Agencia:
                     "estado": estado,
                     "autor_id": propio("membresia", primera),
                     **CONTENIDO[tipo],
+                    "zona": ZONAS[clave, referencia],
                 },
             )
             for numero, estado in enumerate(estados, start=1)

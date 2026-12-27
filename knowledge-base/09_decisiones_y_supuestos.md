@@ -30,3 +30,14 @@ Todas las decisiones de esta tabla las aprobó el usuario el 26 de diciembre de 
 ## Valores iniciales aceptados
 
 El 26 de diciembre de 2026 se pidió documentar: invitaciones por Clerk ([07](07_flujos_principales.md)), dispositivos, accesibilidad y no indexación ([12](12_pantallas_y_navegacion.md)), dominio, costos y objetivos de carga ([13](13_infraestructura_y_operacion.md)) y conservación de registros ([14](14_seguridad_y_datos_personales.md)). Se revisan al medir.
+
+## D02 y D03 aprobadas
+
+Emiliano las aprobó el 2026-12-27.
+
+| Decisión | Qué queda definido |
+|---|---|
+| D02 | En el entorno técnico solo hay datos inventados; la privacidad de la ubicación se prueba con puntos ficticios separados de cualquier propiedad real; antes de cambiar servicios o datos se verifica y ensaya; cada versión se entrega con vuelta atrás y mediciones |
+| D03 | La agencia de ensayo usa una marca autorizada y un canal de prueba; un invitado entra al activarse su vínculo; el asesor prepara y el responsable decide; el soporte se asigna con límites |
+
+Los tiempos y la cantidad de intentos de la cola (C-05) quedan en los valores propuestos hasta medirlos. D08 sigue abierta.
