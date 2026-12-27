@@ -39,7 +39,7 @@ Propuesta aprobada por Alberto (`m1`) el 2026-12-26. Las tareas 3.3 a 3.5 espera
 
 ## 6. Integración
 
-- [ ] 6.1 Sumar migración, aislamiento y capacidad a la prueba integral, y verificar que corre en el equipo y en GitHub
+- [x] 6.1 Sumar migración, aislamiento y capacidad a la prueba integral, y verificar que corre en el equipo y en GitHub
 - [x] 6.2 Ensayar la vuelta a la versión anterior con una migración posterior aplicada, y verificar una lectura, una escritura y los recuentos
 - [x] 6.3 Verificar que una versión defectuosa no recibe tráfico y registrar la vuelta a la última sana
 - [x] 6.4 Completar el traspaso en `knowledge-base/entrega/C-02.md` con evidencia, desvíos y pendientes, y verificar cada enlace
