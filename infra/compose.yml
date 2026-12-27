@@ -7,6 +7,13 @@ x-endurecido: &endurecido
   security_opt: ["no-new-privileges:true"]
   tmpfs: ["/tmp:mode=1777"]
   restart: unless-stopped
+  logging: &registros
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+x-telemetria: &telemetria
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
+  COEVO_VERSION: ${COEVO_VERSION:-local}
 
 x-imagen-api: &api
   context: ..
@@ -31,11 +38,14 @@ services:
       - claves_api:/claves/api
       - claves_trabajador:/claves/trabajador
       - claves_entrada:/claves/entrada
+      - trazas:/almacenes/trazas
 
   base:
     image: postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4
     # Presupuesto de conexiones: infra/README.md.
-    command: ["postgres", "-c", "max_connections=40"]
+    # Sus errores copian valores de las filas: no se anotan acá. La API registra el código de cada uno.
+    command: ["postgres", "-c", "max_connections=40", "-c", "log_min_messages=log"]
+    logging: *registros
     environment:
       POSTGRES_USER: coevo
       POSTGRES_DB: coevo
@@ -113,10 +123,11 @@ services:
     image: coevo-api:${COEVO_VERSION:-local}
     build: *api
     environment:
+      <<: *telemetria
       COEVO_BASE_USUARIO: coevo_api
       COEVO_ORIGENES: ${COEVO_ORIGENES:-}
     volumes: ["claves_api:/run/secrets:ro"]
-    networks: [entrada, datos]
+    networks: [entrada, datos, telemetria]
     depends_on:
       migraciones: { condition: service_completed_successfully }
 
@@ -128,9 +139,10 @@ services:
       dockerfile: infra/imagenes/python.Dockerfile
       target: worker
     environment:
+      <<: *telemetria
       COEVO_BASE_USUARIO: coevo_trabajador
     volumes: ["claves_trabajador:/run/secrets:ro"]
-    networks: [datos]
+    networks: [datos, telemetria]
     depends_on:
       migraciones: { condition: service_completed_successfully }
 
@@ -142,8 +154,9 @@ services:
       dockerfile: infra/imagenes/web.Dockerfile
       target: web
     environment:
+      <<: *telemetria
       COEVO_API_URL: http://api:8000
-    networks: [entrada]
+    networks: [entrada, telemetria]
 
   entrada:
     <<: *endurecido
@@ -162,13 +175,72 @@ services:
       preparacion: { condition: service_completed_successfully }
       web: { condition: service_healthy }
 
+  # Nadie espera a la telemetría: si falta, los servicios siguen. Detalle en infra/README.md.
+  collector:
+    <<: *endurecido
+    image: otel/opentelemetry-collector-contrib:0.167.0@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0
+    command: ["--config=/etc/collector.yaml"]
+    volumes: ["./telemetria/collector.yaml:/etc/collector.yaml:ro"]
+    networks: [telemetria, almacenes]
+    mem_limit: 128m
+
+  jaeger:
+    <<: *endurecido
+    image: jaegertracing/jaeger:2.23.0@sha256:3823829974ccfc2485d2e48b165579091f32295022ae80ca49704e2f4834116e
+    command: ["--config=/etc/jaeger.yaml"]
+    # Para que no guarde trazas de sus propias consultas.
+    environment: { OTEL_TRACES_SAMPLER: always_off }
+    volumes: ["./telemetria/jaeger.yaml:/etc/jaeger.yaml:ro", "trazas:/datos"]
+    networks: [almacenes]
+    mem_limit: 384m
+    depends_on:
+      preparacion: { condition: service_completed_successfully }
+
+  loki:
+    <<: *endurecido
+    image: grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e
+    command: ["-config.file=/etc/loki.yaml"]
+    volumes: ["./telemetria/loki.yaml:/etc/loki.yaml:ro", "registros:/loki"]
+    networks: [almacenes]
+    mem_limit: 384m
+
+  # A pedido: docker compose -f infra/compose.yml run --rm buscar <trace_id>
+  buscar:
+    <<: *endurecido
+    profiles: [buscar]
+    image: coevo-web:${COEVO_VERSION:-local}
+    entrypoint: ["node", "/etc/buscar.mjs"]
+    healthcheck: { disable: true }
+    volumes: ["./telemetria/buscar.mjs:/etc/buscar.mjs:ro"]
+    networks: [almacenes]
+    restart: "no"
+
+  # A pedido: docker compose -f infra/compose.yml up visor
+  visor:
+    <<: *endurecido
+    profiles: [visor]
+    image: coevo-entrada:${COEVO_VERSION:-local}
+    entrypoint: ["nginx", "-c", "/etc/visor.conf", "-g", "daemon off;"]
+    healthcheck: { disable: true }
+    volumes: ["./telemetria/visor.conf:/etc/visor.conf:ro"]
+    ports: ["127.0.0.1:${COEVO_PUERTO_JAEGER:-16686}:16686"]
+    networks: [almacenes, visor]
+    restart: "no"
+
 networks:
   entrada:
   datos:
     internal: true
+  telemetria:
+    internal: true
+  almacenes:
+    internal: true
+  visor:
 
 volumes:
   datos:
+  trazas:
+  registros:
   claves_base:
   claves_migraciones:
   claves_api:

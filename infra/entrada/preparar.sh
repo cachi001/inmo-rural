@@ -4,8 +4,10 @@ set -eu
 umask 077
 entrada=/claves/entrada
 
-umask 022; mkdir -p /claves/base /claves/migraciones /claves/api /claves/trabajador "$entrada"; umask 077
+umask 022; mkdir -p /almacenes/trazas /claves/base /claves/migraciones /claves/api /claves/trabajador "$entrada"; umask 077
 chmod 755 /claves/*
+# Jaeger no usa root y su imagen no trae esta carpeta.
+chown 10001:10001 /almacenes/trazas
 
 # Una clave por usuario de la base. Cada volumen se monta solo en el servicio que la usa.
 for usuario in base migraciones api trabajador; do

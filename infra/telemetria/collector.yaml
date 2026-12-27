@@ -1,0 +1,56 @@
+# Recibe registros y trazas, repite el filtro de datos y los reparte.
+# La lista de permitidos es la misma que `packages/comun/coevo_comun/telemetria.py`.
+receivers:
+  otlp:
+    protocols:
+      http: { endpoint: "0.0.0.0:4318" }
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 96
+  # Un servicio nuevo no se guarda hasta sumarlo acá.
+  filter/conocidos:
+    error_mode: propagate
+    traces:
+      span:
+        - 'not IsMatch(resource.attributes["service.name"], "^coevo-(api|trabajador|web)$")'
+      spanevent:
+        - "true"
+    logs:
+      log_record:
+        - 'not IsMatch(resource.attributes["service.name"], "^coevo-(api|trabajador|web)$")'
+  transform/permitidos:
+    error_mode: propagate
+    trace_statements:
+      - keep_keys(resource.attributes, ["service.name", "service.version"])
+      - keep_keys(scope.attributes, [])
+      - keep_keys(span.attributes, ["http.route", "http.request.method", "http.response.status_code", "agencia", "comando", "intento", "rn08.version", "rn08.lote", "acceso", "error.type", "sqlstate", "biblioteca", "migracion", "migracion.ultima"])
+      - set(span.status.message, "")
+    log_statements:
+      - keep_keys(resource.attributes, ["service.name", "service.version"])
+      - keep_keys(scope.attributes, [])
+      - keep_keys(log.attributes, ["http.route", "http.request.method", "http.response.status_code", "agencia", "comando", "intento", "rn08.version", "rn08.lote", "acceso", "error.type", "sqlstate", "biblioteca", "migracion", "migracion.ultima"])
+
+exporters:
+  otlp_grpc/jaeger:
+    endpoint: jaeger:4317
+    tls: { insecure: true }
+    sending_queue: { queue_size: 200 }
+  otlp_http/loki:
+    endpoint: http://loki:3100/otlp
+    sending_queue: { queue_size: 200 }
+
+service:
+  telemetry:
+    logs: { level: warn }
+    metrics: { level: none }
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/conocidos, transform/permitidos]
+      exporters: [otlp_grpc/jaeger]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/conocidos, transform/permitidos]
+      exporters: [otlp_http/loki]

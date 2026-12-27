@@ -11,6 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.exc import TimeoutError as EsperaVencida
 
 from coevo_comun.secretos import leer_secreto
+from coevo_comun.telemetria import tramo
 
 SEGUNDOS_DE_CONEXION = 2
 MILISEGUNDOS_DE_CONSULTA = 2000
@@ -79,11 +80,17 @@ class Grupo:
         if not self._lugares.acquire(blocking=False):
             raise CupoAgotado
         try:
-            try:
-                conexion = self.motor.connect()
-            except EsperaVencida:
-                raise CupoAgotado from None
-            with conexion, conexion.begin():
+            with tramo("base.espera"):
+                try:
+                    conexion = self.motor.connect()
+                except EsperaVencida:
+                    raise CupoAgotado from None
+            acceso = "lectura" if self._solo_lectura else "escritura"
+            with (
+                conexion,
+                tramo("base.transaccion", acceso=acceso, agencia=agencia),
+                conexion.begin(),
+            ):
                 if self._solo_lectura:
                     conexion.execute(text("SET TRANSACTION READ ONLY"))
                 conexion.execute(
@@ -104,7 +111,7 @@ class Grupo:
 def base_responde(motor: Engine) -> bool:
     """Indica si la base atiende consultas, sin propagar detalles de la falla."""
     try:
-        with motor.connect() as conexion:
+        with tramo("base.control"), motor.connect() as conexion:
             conexion.execute(text("SELECT 1"))
     except SQLAlchemyError:
         return False

@@ -1,16 +1,15 @@
 """Punto de entrada: `python -m coevo_worker`."""
 
-import logging
 import signal
 from threading import Event
 
 from sqlalchemy import Engine
 
 from coevo_comun.base import base_responde, crear_motor
+from coevo_comun.telemetria import iniciar, registro
 from coevo_worker.estado import anotar
 
 SEGUNDOS_ENTRE_CONTROLES = 5.0
-registro = logging.getLogger("coevo.worker")
 
 
 def ejecutar(motor: Engine, detener: Event, espera: float = SEGUNDOS_ENTRE_CONTROLES) -> None:
@@ -25,7 +24,7 @@ def ejecutar(motor: Engine, detener: Event, espera: float = SEGUNDOS_ENTRE_CONTR
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
+    telemetria = iniciar("coevo-trabajador")
     detener = Event()
     for senal in (signal.SIGTERM, signal.SIGINT):
         signal.signal(senal, lambda *_: detener.set())
@@ -33,6 +32,7 @@ def main() -> None:
     ejecutar(motor, detener)
     motor.dispose()
     registro.info("Trabajador detenido")
+    telemetria.cerrar()
 
 
 if __name__ == "__main__":

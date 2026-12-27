@@ -149,7 +149,90 @@ contiene "la entrada responde con el formato del contrato" "$(pedir "$sitio/api/
 c up --wait --no-deps api > /dev/null 2>&1
 esperar "la web se recupera" "El servicio está funcionando" titulo_visible
 
-echo "9. Entrega, versiones defectuosas y reversión (${SECONDS} s)"
+echo "9. Registros y trazas (${SECONDS} s)"
+# Consulta los almacenes desde su red. El código llega por la entrada estándar.
+consultar() { c run --rm -T --entrypoint node buscar --input-type=module - "$@" 2> /dev/null; }
+buscar() { c run --rm -T buscar "$1" 2> /dev/null || true; }
+esperar_registro() { # descripción, trace_id, texto
+  local hallado=''
+  for _ in $(seq 1 15); do
+    hallado=$(buscar "$2")
+    case "$hallado" in *"$3"*) ok "$1"; return ;; esac
+    sleep 1
+  done
+  falla "$1 (falta «$3» en: $hallado)"
+}
+senuelo=3515550199
+en_python=$(c exec -T api python -c 'from coevo_comun.telemetria import PERMITIDOS; print(*sorted(PERMITIDOS))')
+en_collector=$(grep -oE '(span|log)\.attributes, \[.*\]' infra/telemetria/collector.yaml |
+  while read -r lista; do echo "$lista" | grep -oE '"[^"]+"' | tr -d '"' | LC_ALL=C sort | paste -sd' '; done)
+igual "la lista de datos permitidos es la misma en el Collector" "$en_collector" "$en_python"$'\n'"$en_python"
+sql "CREATE TABLE ensayo_senuelo (dato text UNIQUE); INSERT INTO ensayo_senuelo VALUES ('$senuelo')"
+sql "INSERT INTO ensayo_senuelo VALUES ('$senuelo')" > /dev/null 2>&1 && falla "se aceptó un dato repetido" || ok "la base rechaza un dato repetido"
+igual "la web no llega a los almacenes" "$(c exec -T web node -e "fetch('http://loki:3100/ready').then(()=>console.log('llega'),()=>console.log('no llega'))")" "no llega"
+igual "los almacenes no llegan a la base" "$(consultar <<< "import{connect}from'node:net';const s=connect(5432,'base');s.on('connect',()=>{console.log('llega');process.exit()}).on('error',()=>{console.log('no llega');process.exit()})")" "no llega"
+cuerpo=$(pedir -A "$senuelo" -H "Cookie: s=$senuelo" -H "Authorization: Bearer $senuelo" -H "traceparent: 00-0123456789abcdef0123456789abcdef-0123456789abcdef-01" "$sitio/api/v1/$senuelo?tel=$senuelo")
+traza=$(echo "$cuerpo" | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}')
+no_contiene "el visitante no elige el identificador" "$traza" "01234567-89ab"
+contiene "la entrada anota el mismo identificador" "$(c logs --no-log-prefix entrada)" "$(echo "$traza" | tr -d -)"
+esperar_registro "el identificador de un error encuentra su registro" "$traza" "Pedido atendido"
+contiene "y su traza" "$(buscar "$traza")" "coevo-api GET"
+pedir -A "$senuelo" "$sitio/?tel=$senuelo" > /dev/null
+pagina=$(c logs --no-log-prefix entrada | grep 'GET 200' | tail -n 1 | sed 's/.* //')
+esperar_registro "la página y la API comparten la traza" "$pagina" "coevo-api GET /salud/listo"
+contiene "con la etapa de la base" "$(buscar "$pagina")" "base.control"
+# Un envío directo, sin el filtro de los servicios.
+# shellcheck disable=SC2016 # las variables son de JavaScript
+c exec -T web node -e '
+const N = process.argv[1], dato = (key, v) => ({ key, value: { stringValue: v } });
+const t = `${Date.now()}000000`, atributos = [dato("http.route", "/directo"), dato("telefono", N)];
+const recurso = (n) => ({ attributes: [dato("service.name", n), dato("host.name", N)] });
+const base = (id) => ({ traceId: id.repeat(32), spanId: id.repeat(16), attributes: atributos });
+const enviar = (que, cuerpo) => fetch(`http://collector:4318/v1/${que}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(cuerpo) });
+for (const [nombre, id] of [["coevo-api", "e"], ["ajeno", "f"]]) {
+  enviar("traces", { resourceSpans: [{ resource: recurso(nombre), scopeSpans: [{ spans: [{ ...base(id), name: "directo", kind: 1, startTimeUnixNano: t, endTimeUnixNano: t, events: [{ name: "e", timeUnixNano: t, attributes: atributos }], status: { code: 2, message: N } }] }] }] });
+  enviar("logs", { resourceLogs: [{ resource: recurso(nombre), scopeLogs: [{ logRecords: [{ ...base(id), timeUnixNano: t, severityText: "info", body: { stringValue: "directo" } }] }] }] });
+}' "$senuelo"
+esperar_registro "el Collector guarda lo permitido de un envío directo" "$(printf 'e%.0s' {1..32})" "info directo http_route=/directo"
+contiene "y descarta un servicio desconocido" "$(buscar "$(printf 'f%.0s' {1..32})")" "Registros: 0"
+guardado=$(consultar "$senuelo" <<'JS'
+const leer = async (url) => (await fetch(url)).text();
+const desde = new URLSearchParams({ query: '{service_name=~".+"}', since: "24h", limit: "5000" });
+let todo = await leer(`http://loki:3100/loki/api/v1/query_range?${desde}`);
+const ahora = Date.now();
+const jaeger = "http://jaeger:16686/api/v3";
+const { services } = JSON.parse(await leer(`${jaeger}/services`));
+for (const servicio of services)
+  todo += await leer(`${jaeger}/traces?${new URLSearchParams({
+    "query.service_name": servicio,
+    "query.start_time_min": new Date(ahora - 864e5).toISOString(),
+    "query.start_time_max": new Date(ahora).toISOString(),
+    "query.num_traces": "1000",
+  })}`);
+console.log(services.sort().join(), todo.includes("Pedido atendido"), todo.includes('"resourceSpans"'), todo.includes(process.argv[2]));
+JS
+)
+igual "hay registros y trazas guardados, y ningún dato señuelo" "$guardado" "coevo-api,coevo-web true true false"
+no_contiene "tampoco en la salida de los servicios" "$(c logs)" "$senuelo"
+contiene "los registros se guardan 14 días" "$(consultar <<< "console.log(await(await fetch('http://loki:3100/config')).text())" | tr -d '\n')" "retention_period: 2w"
+contiene "con el borrado activo" "$(consultar <<< "console.log(await(await fetch('http://loki:3100/config')).text())")" "retention_enabled: true"
+
+echo "   Recolección caída y recuperada (${SECONDS} s)"
+c stop -t 5 collector > /dev/null 2>&1
+antes=$SECONDS
+for _ in $(seq 20); do [ "$(codigo "$sitio/salud/listo")" = 200 ] || falla "un pedido falló sin el Collector"; done
+[ $((SECONDS - antes)) -lt 20 ] && ok "sin el Collector se atiende igual" || falla "sin el Collector se demora ($((SECONDS - antes)) s)"
+antes=$SECONDS
+c restart -t 20 api worker web > /dev/null 2>&1
+[ $((SECONDS - antes)) -lt 18 ] && ok "sin el Collector, el apagado no se traba ($((SECONDS - antes)) s)" || falla "el apagado se demoró $((SECONDS - antes)) s"
+esperar "y los servicios arrancan" "El servicio está funcionando" titulo_visible
+esperar "la API avisa el corte una sola vez" 1 bash -c 'sleep 3; docker compose -f infra/compose.yml logs --since 60s --no-log-prefix api | grep -c "Envío de registros interrumpido"'
+c start collector > /dev/null 2>&1
+sleep 2
+traza=$(pedir "$sitio/api/v1/vuelve" | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}')
+esperar_registro "al volver, el envío se reanuda solo" "$traza" "Pedido atendido"
+
+echo "10. Entrega, versiones defectuosas y reversión (${SECONDS} s)"
 paquete=/venv/lib/python3.14/site-packages/coevo_api
 version() { docker build --quiet -t "$1" - > /dev/null; } # recibe el Dockerfile por la entrada
 for v in "$version_b" "$version_c" "$version_d"; do
@@ -218,6 +301,8 @@ echo "  corte medido: $(awk 'NR == 1 { a = $1 } { b = $1 } END { print NR ? b - 
 contiene "versión B en marcha" "$(en_marcha api)" "coevo-api:$version_b"
 igual "la base está en la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" 0002
 igual "la versión B escribe y lee" "$(escribir_y_leer ENSAYO-B)" 4
+traza=$(pedir "$sitio/api/v1/entregada" | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}')
+esperar_registro "la versión B envía sus registros" "$traza" "Pedido atendido"
 sana=$(en_marcha api)
 rechazo=$(bash infra/entregar.sh "$version_c" 2>&1 && echo ENTREGADA || true)
 contiene "una API defectuosa se rechaza" "$rechazo" "una candidata no quedó lista"

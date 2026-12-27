@@ -4,7 +4,6 @@ Es el único paso que entra con el superusuario. Se puede repetir: también sirv
 para una base que ya existía y para aplicar claves nuevas.
 """
 
-import logging
 import os
 from pathlib import Path
 
@@ -13,6 +12,7 @@ from sqlalchemy import Connection, text
 from coevo_api.db.grupos import CONEXIONES_POR_REPLICA
 from coevo_comun.base import crear_motor
 from coevo_comun.secretos import leer_secreto
+from coevo_comun.telemetria import iniciar, registro
 
 MIGRACIONES = "coevo_migraciones"
 API = "coevo_api"
@@ -23,7 +23,6 @@ MAXIMO_DE_CONEXIONES = {MIGRACIONES: 3, API: 2 * CONEXIONES_POR_REPLICA, TRABAJA
 CARPETAS = {MIGRACIONES: "migraciones", API: "api", TRABAJADOR: "trabajador"}
 
 SIN_PRIVILEGIOS = "NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS"
-registro = logging.getLogger("coevo.db")
 
 
 def leer_claves() -> dict[str, str]:
@@ -60,13 +59,13 @@ def aplicar(conexion: Connection, claves: dict[str, str]) -> None:
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
+    iniciar("coevo-usuarios")
     claves = leer_claves()
     motor = crear_motor()
     with motor.begin() as conexion:
         aplicar(conexion, claves)
     motor.dispose()
-    registro.info("Usuarios de la base al día: %s", ", ".join(MAXIMO_DE_CONEXIONES))
+    registro.info("Usuarios de la base al día")
 
 
 if __name__ == "__main__":

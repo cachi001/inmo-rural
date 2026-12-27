@@ -12,6 +12,8 @@ from coevo_api import salud
 from coevo_api.db.grupos import Grupos
 from coevo_api.errores import instalar_errores
 from coevo_api.registro import registrar_modulos
+from coevo_api.telemetria import TrazarPedidos
+from coevo_comun.telemetria import iniciar
 
 
 def origenes_permitidos() -> list[str]:
@@ -24,9 +26,13 @@ def origenes_permitidos() -> list[str]:
 
 @asynccontextmanager
 async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
-    app.state.grupos = Grupos.abrir()
-    yield
-    app.state.grupos.cerrar()
+    telemetria = iniciar("coevo-api")
+    try:
+        app.state.grupos = Grupos.abrir()
+        yield
+        app.state.grupos.cerrar()
+    finally:
+        telemetria.cerrar()
 
 
 app = FastAPI(
@@ -43,5 +49,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT"],
     allow_headers=["Authorization", "Content-Type"],
 )
+# Se agrega último para quedar por fuera de los demás y abarcar todo el pedido.
+app.add_middleware(TrazarPedidos)
 app.include_router(salud.router)
 registrar_modulos(app, coevo_api)

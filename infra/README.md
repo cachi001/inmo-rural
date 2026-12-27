@@ -38,6 +38,7 @@ Se definen como variables de entorno antes de arrancar.
 | `COEVO_NOMBRE` | `coevo.localhost` | Nombre del sitio |
 | `COEVO_ORIGENES` | vacío | Otros orígenes que pueden llamar a la API, separados por comas |
 | `COEVO_VERSION` | `local` | Etiqueta de las imágenes |
+| `COEVO_PUERTO_JAEGER` | 16686 | Puerto de Jaeger, cuando se abre |
 | `COMPOSE_PROJECT_NAME` | `coevo` | Separa los datos de dos copias de trabajo |
 
 ## Datos sintéticos
@@ -114,6 +115,59 @@ Hasta 10 pedidos esperan una conexión de cada grupo, durante 2 segundos como m�
 
 Cada operación declara su `operation_id`, igual al del [contrato](../Definitiva/anexos/openapi.json). Si no figura ahí, la integración falla. La zona que una ficha nombra como `apps/api/ofertas/` es `apps/api/coevo_api/ofertas/`.
 
+## Registros y trazas
+
+Cada pedido tiene un identificador que crea la entrada. Es el `trace_id` que ve el usuario cuando algo falla, y con él se encuentra todo lo que pasó:
+
+```powershell
+docker compose -f infra/compose.yml run --rm buscar <trace_id>
+```
+
+Para ver las trazas en pantalla, abrí Jaeger en <http://127.0.0.1:16686>. Se cierra con Ctrl+C:
+
+```powershell
+docker compose -f infra/compose.yml up visor
+```
+
+Las trazas se guardan 7 días y los registros 14. Si Collector, Jaeger o Loki fallan, el sistema sigue atendiendo, y los registros quedan también en `docker compose logs`. Lo que no se pudo enviar durante el corte puede perderse.
+
+### Registrar algo
+
+```python
+from coevo_comun.telemetria import registro, tramo
+
+registro.info("Oferta aprobada", agencia=agencia_id, comando=comando_id)
+
+with tramo("rn08.calcular", **{"rn08.version": version}):
+    ...
+```
+
+En la web es `registro.info("Oferta aprobada", { "http.route": ruta })`, desde `apps/web/comun/registro.ts`, y solo en el servidor.
+
+- **El mensaje es un texto fijo.** Los datos van como campos. El control de estilo rechaza los mensajes armados con variables.
+- **Solo salen los datos permitidos, y con la forma esperada.** El resto se descarta sin aviso. Nunca van nombres, teléfonos, correos, coordenadas, direcciones pedidas ni textos de error.
+- Las consultas hechas con `Grupo.transaccion` ya se miden solas.
+
+### Permitir un dato nuevo
+
+Tiene que servir para operar y no identificar a una persona. Se agrega, en el mismo cambio, en:
+
+1. `PERMITIDOS` de `packages/comun/coevo_comun/telemetria.py`, con el patrón que tiene que cumplir;
+2. las dos listas de `infra/telemetria/collector.yaml`;
+3. `apps/web/comun/permitidos.ts`, si lo usa la web.
+
+Un servicio nuevo también se suma en `filter/conocidos` del Collector; si no, no se guarda nada suyo.
+
+### Memoria
+
+| Componente | Límite | Medido, con carga |
+|---|---|---|
+| Collector | 128 MB | 72 MB |
+| Jaeger | 384 MB | 153 MB |
+| Loki | 384 MB | 109 MB |
+
+Suma unos 335 MB de uso y 896 MB de tope. Se midió en un equipo local, con 7.012 pedidos en 40 segundos y los almacenes casi vacíos: hay que repetirlo en el servidor, con datos de varios días.
+
 ## Controles
 
 Son los mismos que corren en cada pull request. En Windows, desde Git Bash:
@@ -125,7 +179,7 @@ bash infra/controles.sh secretos
 bash infra/pruebas/integral.sh
 ```
 
-El último levanta un entorno temporal en los puertos 18080 y 18443, prueba caídas, persistencia y reversión, y lo borra. No toca tus datos.
+El último levanta un entorno temporal en los puertos 18080 y 18443, prueba caídas, persistencia, filtraciones y reversión, y lo borra. No toca tus datos.
 
 Si cambia el contrato, regenerá el cliente con `sh infra/generar-cliente.sh`.
 
@@ -141,7 +195,7 @@ Las imágenes se etiquetan con `COEVO_VERSION`; conviene usar el SHA del commit.
 bash infra/entregar.sh <version>
 ```
 
-Aplica las migraciones, prueba la versión nueva sin enviarle pedidos y, si queda lista, reemplaza la actual. Si algo falla, la actual sigue atendiendo. El resultado se anota en `infra/entregas.log`, que no se versiona.
+Aplica las migraciones, prueba la versión nueva sin enviarle pedidos y, si queda lista, reemplaza la actual. Si algo falla, la actual sigue atendiendo. El resultado se anota en `infra/entregas.log`, que no se versiona. Al final reinicia Collector, Jaeger y Loki; si eso falla, avisa y la versión queda en marcha.
 
 **Para volver atrás, usá el mismo comando con la versión anterior.** Los datos se conservan y el esquema no retrocede. El reemplazo deja el servicio sin responder por unos segundos: 9 y 17 en dos mediciones locales.
 

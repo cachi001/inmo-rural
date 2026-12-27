@@ -1,8 +1,5 @@
 """Errores con el esquema `Fallo` del contrato."""
 
-import logging
-from uuid import uuid4
-
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -12,8 +9,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
 from coevo_comun.base import CupoAgotado
-
-registro = logging.getLogger("coevo.api")
+from coevo_comun.telemetria import datos_del_error, identificador_de_traza, registro
 
 # Dominio reservado: identifica el tipo de error y no se consulta.
 BASE_DE_TIPOS = "https://coevo.invalid/errores/"
@@ -60,7 +56,7 @@ def respuesta_de_fallo(
         status=estado,
         code=codigo,
         detail=detalle,
-        trace_id=str(uuid4()),
+        trace_id=identificador_de_traza(),
         campos=campos,
     )
     return JSONResponse(
@@ -98,7 +94,7 @@ async def _inesperado(request: Request, siguiente: RequestResponseEndpoint) -> R
     except Exception as error:
         respuesta = respuesta_de_fallo(500)
         # Solo el tipo: el mensaje y los parámetros pueden traer datos personales.
-        registro.error("Falla no prevista: %s", type(error).__name__)
+        registro.error("Falla no prevista", **datos_del_error(error))
         return respuesta
 
 

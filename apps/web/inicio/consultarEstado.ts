@@ -1,3 +1,7 @@
+import { tipoDeError } from "../comun/permitidos";
+import { registro } from "../comun/registro";
+import { cabecerasDeTraza } from "../comun/telemetria";
+
 export type EstadoDelServicio = "disponible" | "no-disponible";
 
 const ESPERA_MAXIMA_MS = 4000;
@@ -19,12 +23,14 @@ export async function consultarEstado(
   try {
     const respuesta = await fetch(`${api}/salud/listo`, {
       cache: "no-store",
+      headers: cabecerasDeTraza(),
       signal: AbortSignal.timeout(esperaMs),
     });
     if (!respuesta.ok) return "no-disponible";
     const cuerpo: unknown = await respuesta.json();
     return esListo(cuerpo) ? "disponible" : "no-disponible";
-  } catch {
+  } catch (error) {
+    registro.warn("La API no responde", { "error.type": tipoDeError(error) });
     return "no-disponible";
   }
 }

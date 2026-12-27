@@ -1,6 +1,5 @@
 """Aplica las migraciones pendientes: `python -m coevo_api.db.migrar`."""
 
-import logging
 import sys
 
 from alembic import command
@@ -8,18 +7,21 @@ from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from sqlalchemy import Connection, Engine, text
-from sqlalchemy.exc import DBAPIError
 
 from coevo_comun.base import crear_motor
+from coevo_comun.telemetria import datos_del_error, iniciar, registro
 
 # Número fijo y arbitrario: impide dos migraciones a la vez en la misma base.
 CANDADO = 20_261_226
 ESPERA_DEL_CANDADO = 30_000
-registro = logging.getLogger("coevo.db")
 
 
 class MigracionFallida(RuntimeError):
     """Nombra la migración y el tipo de error, sin los datos que lo causaron."""
+
+    def __init__(self, mensaje: str, datos: dict[str, str] | None = None) -> None:
+        super().__init__(mensaje)
+        self.datos = datos or {}
 
 
 def configuracion() -> Config:
@@ -32,11 +34,6 @@ def configuracion() -> Config:
 def _version(conexion: Connection) -> str | None:
     with conexion.begin():
         return MigrationContext.configure(conexion).get_current_revision()
-
-
-def _causa(error: Exception) -> str:
-    codigo = getattr(error.orig, "sqlstate", None) if isinstance(error, DBAPIError) else None
-    return f"{type(error).__name__} {codigo}" if codigo else type(error).__name__
 
 
 def migrar(motor: Engine, config: Config | None = None) -> str:
@@ -53,7 +50,9 @@ def migrar(motor: Engine, config: Config | None = None) -> str:
             actual = _version(conexion)
             # Al volver a una versión anterior, la base queda adelantada a propósito.
             if actual is not None and int(actual) > int(ultima):
-                registro.info("La base está en %s, posterior a %s", actual, ultima)
+                registro.info(
+                    "La base está adelantada", migracion=actual, **{"migracion.ultima": ultima}
+                )
                 return actual
             config.attributes["conexion"] = conexion
             try:
@@ -62,9 +61,11 @@ def migrar(motor: Engine, config: Config | None = None) -> str:
                 conexion.rollback()
                 hecha = _version(conexion)
                 pendientes = [g.revision for g in guiones.iterate_revisions(ultima, hecha)]
+                causa = datos_del_error(error)
                 raise MigracionFallida(
-                    f"Falló la migración {pendientes[-1]} ({_causa(error)});"
-                    f" la base quedó en {hecha or 'cero'}"
+                    f"Falló la migración {pendientes[-1]} ({' '.join(causa.values())});"
+                    f" la base quedó en {hecha or 'cero'}",
+                    {"migracion": pendientes[-1], **causa},
                 ) from error
         finally:
             if not conexion.invalidated:
@@ -77,12 +78,12 @@ def migrar(motor: Engine, config: Config | None = None) -> str:
 
 
 def main() -> int:
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
+    iniciar("coevo-migraciones")
     motor = crear_motor(limite_de_consulta=0, limite_de_bloqueo=ESPERA_DEL_CANDADO)
     try:
-        registro.info("Base en la migración %s", migrar(motor))
+        registro.info("Base al día", migracion=migrar(motor))
     except MigracionFallida as error:
-        registro.error("%s", error)
+        registro.error("Falló una migración", **error.datos)
         return 1
     finally:
         motor.dispose()
