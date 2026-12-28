@@ -83,6 +83,16 @@ EVENTO = text(
     " :version)"
 )
 
+RELEVO = text(
+    "SELECT r.id AS reemplazada, s.id AS sucesora FROM comando c"
+    " JOIN actividad a ON a.agencia_id = c.agencia_id AND a.comando_id = c.id"
+    " JOIN revision r ON r.agencia_id = a.agencia_id AND r.id = a.recurso_id"
+    " AND r.oferta_id = c.recurso_id"
+    " JOIN revision s ON s.agencia_id = r.agencia_id AND s.oferta_id = r.oferta_id"
+    " AND s.numero = r.numero + 1"
+    " WHERE c.agencia_id = :agencia AND c.persona_id = :persona AND c.clave = :clave"
+)
+
 
 def sitio() -> str:
     """Dirección pública de las fichas. La ruta de cada ficha la publica C-16."""
@@ -389,7 +399,7 @@ def _decidir(
             text("UPDATE oferta SET version = :version WHERE agencia_id = :agencia AND id = :id"),
             de_oferta,
         )
-        return Hecho(fila.id, nueva)
+        return Hecho(oferta, nueva, actividad_sobre=fila.id)
 
     conexion.execute(
         text("UPDATE oferta SET version = :version WHERE agencia_id = :agencia AND id = :id"),
@@ -423,22 +433,18 @@ def decidir_revision(
 
     def responder(conexion: Connection, hecho: Hecho) -> Oferta | ReciboRelevo:
         if pedido.accion == "reemplazar_borrador":
-            # La sucesora es la revisión siguiente a la reemplazada, aunque después haya otras.
-            sucesora = conexion.scalar(
-                text(
-                    "SELECT s.id FROM revision r JOIN revision s ON s.agencia_id = r.agencia_id"
-                    " AND s.oferta_id = r.oferta_id AND s.numero = r.numero + 1"
-                    " WHERE r.agencia_id = :agencia AND r.oferta_id = :oferta AND r.id = :id"
-                ),
-                {"agencia": acceso.agencia, "oferta": ofertaId, "id": hecho.recurso_id},
-            )
-            if sucesora is None or hecho.version is None:
-                raise HTTPException(404)
+            # El comando guarda la oferta y su actividad la revisión reemplazada. La sucesora es
+            # la siguiente a esa, aunque después haya otras.
+            relevos = conexion.execute(
+                RELEVO, {"agencia": acceso.agencia, "persona": acceso.persona, "clave": clave}
+            ).all()
+            if len(relevos) != 1 or hecho.version is None:
+                raise HTTPException(503)
             return ReciboRelevo(
                 accion="reemplazar_borrador",
                 oferta_id=ofertaId,
-                revision_reemplazada_id=hecho.recurso_id,
-                revision_trabajo_id=sucesora,
+                revision_reemplazada_id=relevos[0].reemplazada,
+                revision_trabajo_id=relevos[0].sucesora,
                 version_resultado=hecho.version,
             )
         leida = consultas.leer_oferta(conexion, acceso.agencia, ofertaId)

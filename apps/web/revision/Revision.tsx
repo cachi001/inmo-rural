@@ -391,7 +391,7 @@ export function Revision(props: Props) {
       />
     );
   } else if (revision.estado === "en_revision" && participa) {
-    acciones = <span className={`${p.muted} ${p.small}`}>La aprueba la encargada</span>;
+    acciones = <span className={`${p.muted} ${p.small}`}>La aprueba el encargado</span>;
   } else if (revision.estado === "borrador" && encargado) {
     acciones = (
       <Desplegable
@@ -480,7 +480,7 @@ export function Revision(props: Props) {
     avisos.push(
       <Aviso key="permiso" titulo="Falta el permiso del propietario">
         <p>
-          Lo da la encargada sobre este borrador. Si la enviás sin permiso, no se va a poder aprobar: pedíselo
+          Lo da el encargado sobre este borrador. Si la enviás sin permiso, no se va a poder aprobar: pedíselo
           antes.
         </p>
       </Aviso>,
@@ -492,7 +492,7 @@ export function Revision(props: Props) {
         <p>
           {encargado
             ? "Esta revisión no se puede enviar ni publicar. Para volver a pedir el permiso, tomá el borrador."
-            : "Esta revisión no se puede enviar ni publicar. Si el propietario cambia de idea, avisale a la encargada."}
+            : "Esta revisión no se puede enviar ni publicar. Si el propietario cambia de idea, avisale al encargado."}
         </p>
       </Aviso>,
     );
@@ -522,7 +522,7 @@ export function Revision(props: Props) {
   }
   if (revision.estado === "rechazada") {
     avisos.push(
-      <Aviso key="devuelta" titulo={`La devolvió ${props.devolucion?.quien ?? "la encargada"}`}>
+      <Aviso key="devuelta" titulo={`La devolvió ${props.devolucion?.quien ?? "el encargado"}`}>
         {props.devolucion?.motivo && <p>«{props.devolucion.motivo}»</p>}
         <p>Para darle el permiso o enviarla otra vez, corregí los datos y guardá el borrador.</p>
       </Aviso>,

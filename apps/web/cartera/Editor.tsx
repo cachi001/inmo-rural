@@ -63,6 +63,8 @@ export function Editor({
   const [conflicto, setConflicto] = useState<Conflicto>();
   const [creado, setCreado] = useState<Creado>();
   const [sinGuardar, setSinGuardar] = useState(false);
+  /** Lo que está guardado: cambia si se descarta lo propio ante un conflicto. */
+  const [guardado, setGuardado] = useState(inicial);
   const [guardando, empezar] = useTransition();
   const claves = useRef(new Map<string, string>());
   /** Lo enviado sin respuesta: si ya está guardado, el conflicto es con uno mismo. */
@@ -71,7 +73,7 @@ export function Editor({
   const nueva = !oferta;
   const revision = `/panel/${slug}/propiedad/${inicial.referencia.toLowerCase()}/revision`;
   // La revisión muestra lo guardado: con cambios a medio guardar, se avisa antes de salir.
-  const cambiado = JSON.stringify(campos) !== JSON.stringify(inicial);
+  const cambiado = JSON.stringify(campos) !== JSON.stringify(guardado);
   const casa = campos.tipo === "casa";
 
   /** La misma intención lleva la misma clave; si cambia el contenido, cambia la clave. */
@@ -340,6 +342,7 @@ export function Editor({
                 disabled={guardando}
                 onClick={() => {
                   setCampos(conflicto.campos);
+                  setGuardado(conflicto.campos);
                   setBase(conflicto.extras);
                   setErrores({});
                   setConflicto(undefined);

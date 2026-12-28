@@ -177,7 +177,7 @@ test("sobre el borrador, la encargada da el permiso; el vendedor envía y ve el 
   const vendedor = ver({ perfil: "vendedor", revision: { id: REVISION, estado: "borrador" } });
   expect(vendedor).not.toContain("Guardar permiso");
   expect(boton(vendedor, "Enviar a revisión")).not.toContain("disabled");
-  expect(vendedor).toContain("Lo da la encargada");
+  expect(vendedor).toContain("Lo da el encargado");
   const faltan = ver({ perfil: "vendedor", revision: { id: REVISION, estado: "borrador" }, faltantes: ["ofrecida_m2"] });
   expect(boton(faltan, "Enviar a revisión")).toContain("disabled");
   expect(faltan).toContain("Completá la superficie.");

@@ -12,11 +12,11 @@
 
 | Prioridad | Pregunta | Bloquea | Quién decide |
 |---|---|---|---|
-| Alta | D01 a D03: [decisiones pendientes](../Definitiva/09-Decisiones-pendientes.md). D04 ya está aprobada ([M17 y M18](11_cambios_sobre_r14s6.md)) | R01–R04 | Equipo |
+| Alta | D01 a D03: [decisiones pendientes](../Definitiva/09-Decisiones-pendientes.md). D04 y D05 ya están aprobadas ([M17, M18 y M20](11_cambios_sobre_r14s6.md)) | R01–R04 | Equipo |
 | Alta | ¿Qué proveedor de VPS? | Despliegue, respaldos y costo | Equipo |
 | Alta | ¿Cuántas personas desarrollan? | Roadmap y equipo | Equipo |
 | Media | ¿Qué hacer con señal débil, según la medición? | Diseño de la respuesta | Equipo |
-| Media | D05 a D08, D10, D12 y D17 | Sprints posteriores | Según [decisiones](../Definitiva/09-Decisiones-pendientes.md) |
+| Media | D06 a D08, D10, D12 y D17 | Sprints posteriores | Según [decisiones](../Definitiva/09-Decisiones-pendientes.md) |
 | Media | Políticas de seguridad por fila para plataforma y trabajador | B12 | Responsable técnico |
 | Media | Condiciones comerciales del mapa del IGN | Producción | Equipo |
 | Media | Ley 25.326 y retención de datos | Datos reales | Profesional |

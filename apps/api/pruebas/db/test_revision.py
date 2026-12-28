@@ -367,6 +367,12 @@ def test_relevo_del_borrador(vendedor: Sesion, encargada: Sesion, contrato: dict
     )
     assert otra_vez.json() == recibo
 
+    # La conciliación devuelve la oferta, no la revisión reemplazada.
+    conciliado = encargada.pedir("GET", f"/comandos/{clave}").json()
+    assert conciliado["recurso_id"] == oferta
+    assert conciliado["codigo"] == 200
+    assert conciliado["version_resultado"] == version + 1
+
     sucesora = encargada.pedir(
         "GET", f"/ofertas/{oferta}/revisiones/{recibo['revision_trabajo_id']}"
     ).json()

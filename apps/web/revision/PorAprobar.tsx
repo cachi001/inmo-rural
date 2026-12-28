@@ -21,7 +21,14 @@ type Pendiente = {
 export async function pendientes(api: Api): Promise<Pendiente[]> {
   const [ofertas, conocidos] = await Promise.all([todasLasOfertas(api), nombres(api)]);
   // Por la revisión y no por el estado comercial: una reservada también se aprueba.
-  const enviadas = ofertas.filter((o) => o.resumen?.estado === "en_revision");
+  // Lo cerrado o retirado no admite ninguna decisión.
+  const enviadas = ofertas.filter(
+    (o) =>
+      o.resumen?.estado === "en_revision" &&
+      o.visibilidad !== "retirada" &&
+      o.disponibilidad !== "vendida" &&
+      o.disponibilidad !== "alquilada",
+  );
   const filas = await Promise.all(
     enviadas.map(async (o): Promise<Pendiente> => {
       const [revision, eventos] = await Promise.all([revisionDe(api, o), historial(api, o.id, 25)]);
