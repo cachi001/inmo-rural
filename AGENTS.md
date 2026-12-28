@@ -106,7 +106,7 @@ Proyecto de equipo: la configuración vive en `.active-stack/team.json`.
 
 - Al iniciar la sesión, si existe `.active-stack/team.json`, usá la skill `active-delivery` para identificar a la persona y mostrar «qué me toca». Detalle en las `references/` de esa skill.
 - Una rama y un worktree por ficha: `<id>-slug`, creada desde `develop` actualizada. Nunca dos agentes en la misma rama o carpeta.
-- Nada directo a `main` ni a `develop`. Los PR de cada ficha van contra `develop`; a `main` solo pasa, por PR, lo ya probado. PR chicos. Commit, push y PR solo con autorización de la persona.
+- Nada directo a `main` ni a `develop`. Los PR de cada ficha van contra `develop`; a `main` solo pasa, por PR, lo ya probado, al cerrar una etapa de [CHANGES.md](CHANGES.md) y con autorización del responsable del repositorio. PR chicos. Commit, push y PR solo con autorización de la persona.
 - No inventes nombres ni cuentas de integrantes: lo que falte queda pendiente hasta que el equipo lo complete.
 
 **Si la skill `active-delivery` no está disponible en este cliente**, aplicá la misma convención a mano:
