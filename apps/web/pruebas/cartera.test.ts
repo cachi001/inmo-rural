@@ -164,3 +164,32 @@ test("un 409 con otra versión es un conflicto; con la misma, la revisión está
     tipo: "error",
   });
 });
+
+test("no marca como distintas dos formas de escribir el mismo número", () => {
+  const guardado = { ...campo, modo: "informado" as const, importe: "8.000" };
+  expect(diferencias(guardado, { ...guardado, ofrecida: "36,10", importe: "8000,00" })).toEqual([]);
+});
+
+test("un alta cortada se termina sobre el inmueble que quedó sin oferta", async () => {
+  const bien = { id: "bien", codigo: "la-014", tipo: "campo" };
+  const { api, pedidos } = falsa(
+    Response.json({}, { status: 409 }),
+    Response.json({ items: [bien] }),
+    Response.json({ items: [] }),
+    Response.json(oferta, { status: 201 }),
+    Response.json({}),
+  );
+  const claves = { bien: "k1", oferta: "k2", borrador: "k3" };
+  expect(await cargar(api, campo, claves)).toEqual({ tipo: "guardado", referencia: "la-014" });
+  expect(await pedidos[3]?.json()).toMatchObject({ inmueble_id: "bien" });
+
+  const usada = falsa(
+    Response.json({}, { status: 409 }),
+    Response.json({ items: [bien] }),
+    Response.json({ items: [oferta] }),
+  );
+  expect(await cargar(usada.api, campo, claves)).toMatchObject({
+    tipo: "error",
+    mensaje: "Ya hay una propiedad con la referencia LA-014.",
+  });
+});

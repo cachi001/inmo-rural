@@ -64,6 +64,8 @@ export function Editor({
   const [creado, setCreado] = useState<Creado>();
   const [guardando, empezar] = useTransition();
   const claves = useRef(new Map<string, string>());
+  /** Lo enviado sin respuesta: si ya está guardado, el conflicto es con uno mismo. */
+  const sinConfirmar = useRef<Campos[]>([]);
 
   const nueva = !oferta;
   const casa = campos.tipo === "casa";
@@ -111,6 +113,15 @@ export function Editor({
             borrador: clave("borrador", bien, campos.operacion, armada.edicion),
           });
         }
+        // Un guardado propio cuya respuesta se perdió no es «otra persona»: se sigue sobre él.
+        if (resultado.tipo === "conflicto") {
+          const { campos: guardado, ofertaId, version, extras: extrasNuevos } = resultado;
+          if (sinConfirmar.current.some((enviado) => diferencias(guardado, enviado).length === 0)) {
+            const sobre = { id: ofertaId, version };
+            setDestino(sobre);
+            resultado = await guardarBorrador(slug, sobre, campos, extrasNuevos, clave(sobre, armada.edicion));
+          }
+        }
         if (resultado.tipo === "guardado") {
           router.push(`/panel/${slug}/propiedad/${resultado.referencia}`);
         } else if (resultado.tipo === "conflicto") {
@@ -119,10 +130,12 @@ export function Editor({
         } else if (resultado.tipo === "invalido") {
           setErrores(resultado.errores);
         } else {
+          sinConfirmar.current.push(campos);
           setFallo(resultado.mensaje);
           setCreado((antes) => resultado.creado ?? antes);
         }
       } catch {
+        sinConfirmar.current.push(campos);
         setFallo(SIN_CONFIRMAR);
       }
     });

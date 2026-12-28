@@ -292,17 +292,26 @@ function importeDe(campos: Campos): string {
   return `${campos.moneda} ${importe}${campos.base === "ha" && campos.tipo !== "casa" ? " por ha" : ""}`;
 }
 
+/** «36,10» y «36,1» son la misma superficie: se compara el valor, no lo tipeado. */
+const UNIDADES: Partial<Record<keyof Campos, "ha" | "m2">> = { ofrecida: "ha", cubierta: "m2", terreno: "m2" };
+
+function valorDe(campos: Campos, clave: (typeof COMPARABLES)[number][0]): string {
+  const texto = campos[clave].trim();
+  const unidad = UNIDADES[clave];
+  return (unidad && leerSuperficie(texto, unidad)) || texto;
+}
+
 /** Filas de la comparación cuando otra persona guardó primero. */
 export function diferencias(guardado: Campos, mio: Campos): { campo: string; guardado: string; mio: string }[] {
-  const filas = [
-    { campo: "Importe", guardado: importeDe(guardado), mio: importeDe(mio) },
-    ...COMPARABLES.map(([clave, campo]) => ({
+  const importe = { campo: "Importe", guardado: importeDe(guardado), mio: importeDe(mio) };
+  const resto = COMPARABLES.filter(([clave]) => valorDe(guardado, clave) !== valorDe(mio, clave)).map(
+    ([clave, campo]) => ({
       campo,
       guardado: guardado[clave].trim() || "Sin dato",
       mio: mio[clave].trim() || "Sin dato",
-    })),
-  ];
-  return filas.filter((f) => f.guardado !== f.mio);
+    }),
+  );
+  return importe.guardado === importe.mio ? resto : [importe, ...resto];
 }
 
 export const SIN_CONFIRMAR = "No pudimos confirmar el guardado. Reintentá: no se va a duplicar.";
