@@ -19,7 +19,7 @@ Reglas de este plan:
 - Si el documento [Cambios sobre R14-S6](knowledge-base/11_cambios_sobre_r14s6.md) difiere de `Definitiva`, vale el de cambios.
 - Las horas son las de R14-S6, **sin reestimar**: no incluyen M1, M4, M6, M8 ni M9. B75 y B76 (ZEN) quedan postergados.
 - **Supuesto a confirmar:** se puede programar con datos sintéticos y opciones provisionales antes de que se firmen las decisiones D. Una ficha no se cierra con su decisión pendiente.
-- Cada ficha con pantalla usa el [diseño aprobado](design-system/README.md) y suma su maqueta.
+- Cada ficha con pantalla parte de las [maquetas de C-04](openspec/changes/archive/2026-12-27-c-04-auth-clerk-authz/mockups/index.html), que son las definitivas y mandan sobre los [estilos comunes](design-system/README.md). La maqueta de la ficha las detalla, no las rediseña.
 - **El orden lo marca el valor**: cada entrega deja algo que se puede mostrar. El orden de las fichas es la prioridad sugerida y se puede cambiar.
 - **Depende de** lista lo que tiene que estar terminado para empezar. Donde difiere de R14-S6, la tarea lo dice en «Respecto de S6».
 - El objetivo es un software que funcione: al terminar las fichas se puede dar de alta una inmobiliaria real y trabajar con sus datos. Los datos inventados son para probar y mostrar.

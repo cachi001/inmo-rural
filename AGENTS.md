@@ -34,7 +34,7 @@ Falta probarlas juntas en el primer armado.
 
 ## Base de conocimiento
 
-Leé los archivos relevantes **antes** de implementar. Donde [11 Cambios](knowledge-base/11_cambios_sobre_r14s6.md) difiera de [Definitiva](Definitiva/LEEME.md), manda 11; en lo demás manda Definitiva. El diseño aprobado está en [design-system](design-system/README.md).
+Leé los archivos relevantes **antes** de implementar. Donde [11 Cambios](knowledge-base/11_cambios_sobre_r14s6.md) difiera de [Definitiva](Definitiva/LEEME.md), manda 11; en lo demás manda Definitiva. Las pantallas definitivas son las [maquetas de C-04](openspec/changes/archive/2026-12-27-c-04-auth-clerk-authz/mockups/index.html), de toda la aplicación; [design-system](design-system/README.md) solo aporta los estilos comunes y, si difieren, mandan las maquetas.
 
 | Archivo | Contenido |
 |---|---|

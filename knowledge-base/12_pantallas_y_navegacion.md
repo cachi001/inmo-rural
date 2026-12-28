@@ -1,6 +1,6 @@
 # Pantallas y navegación
 
-Derivada de los recorridos de [03 Módulos](../Definitiva/03-Modulos.md). El mapa de navegación vigente y las maquetas base están en el [sistema de diseño](../design-system/README.md), aprobado el 26 de diciembre de 2026.
+Derivada de los recorridos de [03 Módulos](../Definitiva/03-Modulos.md). Las pantallas definitivas son las [maquetas de C-04](../openspec/changes/archive/2026-12-27-c-04-auth-clerk-authz/mockups/index.html); el mapa de navegación está en el [sistema de diseño](../design-system/README.md).
 
 | Pantalla | Quién | Operaciones | Sprint S6 |
 |---|---|---|---|
