@@ -90,7 +90,7 @@ export function Cartera({ slug, filas }: { slug: string; filas: readonly Fila[] 
               ))}
             </select>
           </form>
-          <table className={estilos.tabla}>
+          <table className={`${estilos.tabla} ${estilos.lista}`}>
             <thead>
               <tr>
                 <th />
@@ -121,7 +121,9 @@ export function Cartera({ slug, filas }: { slug: string; filas: readonly Fila[] 
                       <div className={estilos.sinfoto} role="img" aria-label="Sin fotos" />
                     </td>
                     <td>
-                      <b>{f.nombre}</b>
+                      <Link href={destino}>
+                        <b>{f.nombre}</b>
+                      </Link>
                       <div className={`${estilos.muted} ${estilos.small}`}>
                         {[f.referencia.toUpperCase(), f.paraje].filter(Boolean).join(" · ")}
                       </div>

@@ -20,6 +20,12 @@ export function Marco({
   persona: string;
   children: ReactNode;
 }) {
+  const seccion = (
+    <a className={estilos.it} href={`/panel/${acceso.slug}`} aria-current="page">
+      <Icono nombre="propiedades" />
+      <span>Propiedades</span>
+    </a>
+  );
   return (
     <div className={estilos.app}>
       <nav className={estilos.side} aria-label="Panel">
@@ -53,10 +59,11 @@ export function Marco({
             ))}
           </div>
         </details>
-        <a className={estilos.it} href={`/panel/${acceso.slug}`} aria-current="page">
-          <Icono nombre="propiedades" />
-          <span>Propiedades</span>
-        </a>
+        {seccion}
+        <details className={estilos.navm} name="lado">
+          <summary aria-label="Abrir el menú">☰</summary>
+          <div>{seccion}</div>
+        </details>
         <details className={estilos.user} name="lado">
           <summary aria-label="Tu cuenta">
             <span className={estilos.av}>

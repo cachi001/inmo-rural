@@ -33,7 +33,6 @@ const BASES = [
   ["total", "Precio total"],
   ["ha", "Por hectárea"],
 ] as const;
-const PASOS = ["Datos", "Ubicación", "Fotos", "Revisión"];
 
 export function Editor({
   slug,
@@ -214,22 +213,13 @@ export function Editor({
           <p className={estilos.muted}>{nueva ? "Se guarda como borrador" : nombre}</p>
         </div>
         <div className={estilos.row}>
-          <button type="submit" className={estilos.btn} disabled={guardando || !!conflicto}>
-            Guardar borrador
-          </button>
+          {!conflicto && (
+            <button type="submit" className={estilos.btn} disabled={guardando}>
+              Guardar borrador
+            </button>
+          )}
         </div>
       </div>
-      <nav className={estilos.steps} aria-label="Pasos de carga">
-        {PASOS.map((paso, i) => (
-          <span
-            key={paso}
-            {...(i === 0 ? { "aria-current": "step" as const } : { "aria-disabled": true, title: "Todavía no está disponible" })}
-          >
-            <i>{i + 1}</i>
-            {paso}
-          </span>
-        ))}
-      </nav>
       {fallo && (
         <div className={estilos.alerta} role="alert">
           <h2>No se guardó</h2>
@@ -237,7 +227,7 @@ export function Editor({
         </div>
       )}
       {conflicto && (
-        <div className={estilos.alerta} role="alert">
+        <div className={`${estilos.alerta} ${estilos.aviso}`} role="alert">
           <h2>Otra persona guardó cambios mientras editabas</h2>
           <p>Lo que escribiste sigue acá. Compará antes de guardar.</p>
           <table className={estilos.tabla}>
@@ -252,39 +242,42 @@ export function Editor({
               {diferencias(conflicto.campos, campos).map((d) => (
                 <tr key={d.campo}>
                   <td>{d.campo}</td>
-                  <td>{d.guardado}</td>
-                  <td>{d.mio}</td>
+                  <td data-rotulo="Guardado ahora">{d.guardado}</td>
+                  <td data-rotulo="Lo tuyo">{d.mio}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <div className={estilos.row}>
-            <button
-              type="button"
-              className={estilos.btn}
-              disabled={guardando}
-              onClick={() => {
-                setBase(conflicto.extras);
-                setConflicto(undefined);
-                enviar({ id: conflicto.ofertaId, version: conflicto.version }, conflicto.extras);
-              }}
-            >
-              Guardar lo mío
-            </button>
-            <button
-              type="button"
-              className={`${estilos.btn} ${estilos.sec}`}
-              disabled={guardando}
-              onClick={() => {
-                setCampos(conflicto.campos);
-                setBase(conflicto.extras);
-                setErrores({});
-                setConflicto(undefined);
-              }}
-            >
-              Quedarme con lo guardado
-            </button>
-          </div>
+          <details className={estilos.acciones}>
+            <summary className={estilos.btn}>Elegir qué guardar ▾</summary>
+            <div className={estilos.desp}>
+              <button
+                type="button"
+                disabled={guardando}
+                onClick={() => {
+                  setBase(conflicto.extras);
+                  setConflicto(undefined);
+                  enviar({ id: conflicto.ofertaId, version: conflicto.version }, conflicto.extras);
+                }}
+              >
+                <b>Guardar lo mío</b>
+                <small>Reemplaza lo que guardó la otra persona</small>
+              </button>
+              <button
+                type="button"
+                disabled={guardando}
+                onClick={() => {
+                  setCampos(conflicto.campos);
+                  setBase(conflicto.extras);
+                  setErrores({});
+                  setConflicto(undefined);
+                }}
+              >
+                <b>Quedarme con lo guardado</b>
+                <small>Descarta mis cambios</small>
+              </button>
+            </div>
+          </details>
         </div>
       )}
       <div className={estilos.cols}>

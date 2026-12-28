@@ -59,7 +59,8 @@ Ratificadas por Emiliano el 2026-12-28 con las opciones recomendadas. En C-06 pe
 - Decision: yes (2026-12-28)
 - Mockups: `mockups/` (parten de `openspec/changes/archive/2026-12-27-c-04-auth-clerk-authz/mockups/`)
 - Preview: rendered (2026-12-28, `mockups/previews/`)
-- Approval: approved (2026-12-28, by user)
+- Visual verify: differences (2026-12-28), intencionales; revisión 3 aplicada; ver `knowledge-base/entrega/C-06.md`
+- Approval: approved (2026-12-28, by user), revisión 3: celular, sin pasos ni tarjetas y desplegables
 
 ## Open Questions
 - Ninguna.

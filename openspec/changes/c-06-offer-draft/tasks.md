@@ -17,6 +17,6 @@
 
 ## 4. Verificación y cierre
 - [ ] 4.1 `controles.sh` (python, web, secretos) e `integral.sh`
-- [ ] 4.2 Recorrido en el navegador y comparación con la maqueta a 390 y 1440
+- [x] 4.2 Recorrido en el navegador y comparación con la maqueta a 390 y 1440
 - [ ] 4.3 Revisión de seguridad del cambio
 - [ ] 4.4 Handoff `knowledge-base/entrega/C-06.md`, consumo de tokens y `CHANGES.md`

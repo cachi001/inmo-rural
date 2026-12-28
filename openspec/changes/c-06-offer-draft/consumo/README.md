@@ -11,5 +11,8 @@ Sesión `fb3cf493-cdb1-4742-be67-49f3f0a7afa1` (claude-sonnet-5-6, suscripción)
 | 3 | 12:57:29 | 12:58:08 | Casas en alcance, propuesta y maqueta |
 | 4 | 12:59:27 | 15:19:32 | Implementación, con dos subagentes (web y revisión de la API); incluye la espera de Docker |
 | 5 | 15:20:00 | 15:29:42 | Commits, merge con develop, verificación y PR |
+| 6 | 15:30:00 | 16:31:00 | Comparación con la maqueta, rediseño del celular, aplicación en la web y subida al PR |
+
+Lectura acumulada a las 16:30 UTC: 220 pedidos; entrada 534, salida 241.700, lectura de caché 53.353.753, escritura de caché 1.226.104.
 
 El script suma la sesión principal y sus subagentes.

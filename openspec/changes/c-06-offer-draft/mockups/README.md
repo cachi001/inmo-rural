@@ -1,6 +1,6 @@
 # Maqueta C-06: cartera y editor de borrador
 
-Approval: approved (2026-12-28, by user)
+Approval: approved (2026-12-28, by user), revisión 3
 
 Parte de las [maquetas de C-04](../../archive/2026-12-27-c-04-auth-clerk-authz/mockups/index.html): `index.html` es una copia con una línea agregada y todo lo nuevo está en `c06.js`. Abrir [index.html](index.html); el botón «Pantallas» lista las de C-06. Necesita internet. Datos inventados.
 
