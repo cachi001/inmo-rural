@@ -1,4 +1,4 @@
-# Coevo Inmobiliarias · Revisión de seguridad de la arquitectura y la infraestructura
+# InmoRural · Revisión de seguridad de la arquitectura y la infraestructura
 
 **Análisis para decidir.** No cambia R14-S6 ni autoriza el piloto. Redactada el 26 de diciembre de 2026.
 

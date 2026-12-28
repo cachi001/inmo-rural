@@ -1,0 +1,306 @@
+# Levantar el proyecto
+
+Hace falta Docker con Compose y el repositorio. Nada más: Python, Node y las dependencias viven en las imágenes.
+
+## Arranque
+
+Desde la raíz:
+
+```powershell
+docker compose -f infra/compose.yml up --build --wait
+```
+
+Abrí <https://inmorural.localhost:8443>. La primera vez el navegador avisa que no conoce el certificado: es el de tu equipo, creado en el arranque. Aceptalo para seguir.
+
+Si un antivirus como Kaspersky muestra su propia pantalla de «sitio no confiable», es por el mismo motivo. Podés continuar solo para `inmorural.localhost`; no hace falta desactivarlo.
+
+| Para | Comando |
+|---|---|
+| Ver el estado | `docker compose -f infra/compose.yml ps` |
+| Ver los registros | `docker compose -f infra/compose.yml logs -f api` |
+| Detener sin perder datos | `docker compose -f infra/compose.yml down` |
+| **Borrar todos los datos y las claves** | `docker compose -f infra/compose.yml down -v` |
+
+La base no publica puertos. Para consultarla:
+
+```powershell
+docker compose -f infra/compose.yml exec base psql -U inmorural
+```
+
+### Opciones
+
+Se definen como variables de entorno antes de arrancar.
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `INMORURAL_PUERTO_HTTPS` | 8443 | Puerto del sitio |
+| `INMORURAL_PUERTO_HTTP` | 8080 | Puerto que redirige a HTTPS |
+| `INMORURAL_NOMBRE` | `inmorural.localhost` | Nombre del sitio |
+| `INMORURAL_ORIGENES` | vacío | Otros orígenes que pueden llamar a la API, separados por comas |
+| `INMORURAL_VERSION` | `local` | Etiqueta de las imágenes |
+| `INMORURAL_PUERTO_JAEGER` | 16686 | Puerto de Jaeger, cuando se abre |
+| `COMPOSE_PROJECT_NAME` | `inmorural` | Separa los datos de dos copias de trabajo |
+
+## Datos sintéticos
+
+Dos agencias inventadas, `ensayo-norte` y `ensayo-sur`, con la referencia `campo-1` repetida a propósito. Con el entorno en marcha:
+
+```powershell
+docker compose -f infra/compose.yml run --rm --build datos
+```
+
+Se puede repetir: agrega lo que falte y no modifica lo existente. Si la base tiene una agencia ajena al juego, no carga nada. Los datos están en `apps/api/datos_sinteticos/` y no entran en las imágenes que se despliegan.
+
+**Nunca uses datos reales** antes de la autorización del piloto.
+
+## Base de datos
+
+El arranque crea los usuarios de la base y aplica las migraciones antes de iniciar la API.
+
+| Usuario | Quién lo usa | Conexiones |
+|---|---|---|
+| `inmorural` | Superusuario. Solo la preparación y la consulta manual | Lo que queda libre |
+| `inmorural_migraciones` | Migraciones y datos sintéticos | 3 |
+| `inmorural_api` | API | 18 |
+| `inmorural_trabajador` | Trabajador | 2 |
+
+### Antes de elegir agencia
+
+- Con `persona` y sin agencia, la transacción lee los vínculos activos propios, sus agencias activas y el registro de esa persona.
+- `agencia_por_slug(slug)` devuelve el identificador de una agencia activa, o nada.
+- `persona_por_identidad(emisor, sujeto)` devuelve el identificador de quien inició sesión. La usan la API y plataforma.
+- Plataforma tiene su rol, `inmorural_plataforma`, que todavía no inicia sesión.
+
+### Consultar datos de una agencia
+
+La base solo muestra filas de la agencia fijada en la transacción. En la API se hace siempre así:
+
+```python
+from inmorural_api.db.grupos import Lectura
+
+
+@router.get("/agencias/{agenciaId}/ofertas", operation_id="E02_05")
+def listar(agenciaId: UUID, lectura: Lectura) -> ...:
+    # Antes: comprobar que la persona puede actuar en esta agencia.
+    with lectura.transaccion(agencia=agenciaId, persona=persona_id) as conexion:
+        ...
+```
+
+`Lectura` no permite escribir; para eso está `Escritura`. Sin agencia, la consulta vuelve vacía y la escritura falla. **La base separa agencias, pero no decide permisos**: eso lo hace la API antes de abrir la transacción.
+
+El superusuario ve todo. Para comprobar el aislamiento, no uses `psql -U inmorural`.
+
+### Agregar una migración
+
+1. Creá `apps/api/inmorural_api/db/migraciones/versions/v0004_<tema>.py`, con `revision = "0004"` y `down_revision = "0003"`. Los números son correlativos.
+2. Toda tabla nueva lleva `agencia_id`, seguridad por fila activada y forzada, su política y sus permisos. Si falta la protección, las pruebas la nombran y fallan.
+3. Primero agregá y en una entrega posterior quitá: la versión anterior tiene que seguir funcionando.
+4. Para modificar datos existentes, recorré las agencias y fijá cada una. Sin agencia fijada, el cambio no alcanza ninguna fila y **no da error**.
+
+### Presupuesto de conexiones
+
+| Parte | Por réplica | Máximo, con dos réplicas |
+|---|---|---|
+| API: lectura | 5 | 10 |
+| API: escritura | 3 | 6 |
+| API: control de estado | 1 | 2 |
+| Trabajador | 1 | 2 |
+| Migraciones | — | 3 |
+| **Total** | | **23** |
+
+La base admite 40, así que quedan 17 para administrar. Medido con los tres usuarios al máximo: 25 en uso y 15 libres, contando la medición. Durante un cambio de versión sin carga, el pico fue de 5.
+
+Hasta 10 pedidos esperan una conexión de cada grupo, durante 2 segundos como máximo. El resto recibe un 429. Los números están en `apps/api/inmorural_api/db/grupos.py`, `usuarios.py` y `infra/compose.yml`; se cambian juntos.
+
+## Agregar un módulo
+
+| Parte | Qué crear | Qué pasa |
+|---|---|---|
+| API | `apps/api/inmorural_api/<modulo>/__init__.py` y `rutas.py` con `router` | Se publica bajo `/api/v1` |
+| Menú | `apps/web/<modulo>/menu.ts` con `menu` | Aparece en el menú |
+| Pantallas | `apps/web/app/<ruta>/page.tsx` | Next.js la publica |
+
+Cada operación declara su `operation_id`, igual al del [contrato](../Definitiva/anexos/openapi.json). Si no figura ahí, la integración falla. La zona que una ficha nombra como `apps/api/ofertas/` es `apps/api/inmorural_api/ofertas/`.
+
+## Tareas en segundo plano
+
+> El trabajador busca tareas solo cuando hay algún tipo registrado en `TAREAS` (`apps/worker/inmorural_worker/__main__.py`). El primero llega en C-11.
+
+La API agrega una tarea dentro de la transacción del cambio, así se guardan los dos o ninguno:
+
+```python
+from inmorural_api.trabajos import encolar
+
+with escritura.transaccion(agencia=agencia_id, persona=persona_id) as conexion:
+    ...  # el cambio
+    encolar(
+        conexion, agencia=agencia_id, comando=comando_id, tipo="preparar_copia", recurso=archivo_id
+    )
+```
+
+Cada tipo de tarea define dos pasos, según `Tarea` en `apps/worker/inmorural_worker/cola/`:
+
+- `preparar` hace lo lento, sin transacción. Puede correr más de una vez, así que cada intento escribe en un lugar propio.
+- `confirmar` guarda el resultado, en una transacción corta. Solo corre si el intento sigue vigente.
+
+Si no se puede saber si hubo efecto, la tarea lanza `ResultadoIncierto`. Un tipo nuevo también requiere cambiar el modelo aprobado y su regla en la base.
+
+| Estado | Qué significa |
+|---|---|
+| `pendiente` | Espera su turno o su próximo intento |
+| `procesando` | Alguien la tomó. Si pasan 2 minutos sin terminar, otro la retoma |
+| `completo` | Terminó, con un solo efecto |
+| `revision` | Falló 5 veces o su resultado es incierto. No se reintenta sola |
+
+Busca con `proximo_trabajo()`, la única lectura entre agencias: devuelve el identificador de la agencia y el de la tarea, y solo la puede usar el trabajador. Registrar un tipo en `TAREAS` alcanza para que empiece a atenderlo.
+
+Una tarea en `revision` aparece como error en los registros, con su comando. **No la vuelvas a `pendiente` a mano sin comprobar antes si tuvo efecto.** La pantalla para resolverla llega en C-20.
+
+## Registros y trazas
+
+Cada pedido tiene un identificador que crea la entrada. Es el `trace_id` que ve el usuario cuando algo falla, y con él se encuentra todo lo que pasó:
+
+```powershell
+docker compose -f infra/compose.yml run --rm buscar <trace_id>
+```
+
+También acepta un `comando`: muestra el pedido y las tareas en segundo plano que dejó.
+
+Para ver las trazas en pantalla, abrí Jaeger en <http://127.0.0.1:16686>. Se cierra con Ctrl+C:
+
+```powershell
+docker compose -f infra/compose.yml up visor
+```
+
+Las trazas se guardan 7 días y los registros 14. Si Collector, Jaeger o Loki fallan, el sistema sigue atendiendo, y los registros quedan también en `docker compose logs`. Lo que no se pudo enviar durante el corte puede perderse.
+
+### Registrar algo
+
+```python
+from inmorural_comun.telemetria import registro, tramo
+
+registro.info("Oferta aprobada", agencia=agencia_id, comando=comando_id)
+
+with tramo("rn08.calcular", **{"rn08.version": version}):
+    ...
+```
+
+En la web es `registro.info("Oferta aprobada", { "http.route": ruta })`, desde `apps/web/comun/registro.ts`, y solo en el servidor.
+
+- **El mensaje es un texto fijo.** Los datos van como campos. El control de estilo rechaza los mensajes armados con variables.
+- **Solo salen los datos permitidos, y con la forma esperada.** El resto se descarta sin aviso. Nunca van nombres, teléfonos, correos, coordenadas, direcciones pedidas ni textos de error.
+- Las consultas hechas con `Grupo.transaccion` ya se miden solas.
+
+### Permitir un dato nuevo
+
+Tiene que servir para operar y no identificar a una persona. Se agrega, en el mismo cambio, en:
+
+1. `PERMITIDOS` de `packages/comun/inmorural_comun/telemetria.py`, con el patrón que tiene que cumplir;
+2. las dos listas de `infra/telemetria/collector.yaml`;
+3. `apps/web/comun/permitidos.ts`, si lo usa la web.
+
+Un servicio nuevo también se suma en `filter/conocidos` del Collector; si no, no se guarda nada suyo.
+
+### Memoria
+
+| Componente | Límite | Medido, con carga |
+|---|---|---|
+| Collector | 128 MB | 72 MB |
+| Jaeger | 384 MB | 153 MB |
+| Loki | 384 MB | 109 MB |
+
+Suma unos 335 MB de uso y 896 MB de tope. Se midió en un equipo local, con 7.012 pedidos en 40 segundos y los almacenes casi vacíos: hay que repetirlo en el servidor, con datos de varios días.
+
+## Controles
+
+Son los mismos que corren en cada pull request. En Windows, desde Git Bash:
+
+```bash
+bash infra/controles.sh python
+bash infra/controles.sh web
+bash infra/controles.sh secretos
+bash infra/pruebas/integral.sh
+```
+
+El último levanta un entorno temporal en los puertos 18080 y 18443, prueba caídas, persistencia, filtraciones y reversión, y lo borra. No toca tus datos.
+
+Si cambia el contrato, regenerá el cliente con `sh infra/generar-cliente.sh`.
+
+## Claves
+
+El primer arranque crea un certificado y una clave al azar por usuario de la base. Cada una vive en su propio volumen de Docker, que solo se monta donde se usa. No pasan por la carpeta del proyecto.
+
+## Ingreso con Clerk
+
+Sin claves de Clerk, el arranque genera unas **de ensayo**: todo levanta y las pruebas corren, pero nadie puede ingresar desde el navegador.
+
+### Cargar las claves
+
+1. Guardá en `~/.inmorural/clerk/.env`, **fuera del proyecto**, las dos claves de la instancia de desarrollo: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY`.
+2. Desde Git Bash, en la raíz:
+
+```bash
+bash infra/cargar-claves-clerk.sh
+docker compose -f infra/compose.yml up --build --wait --force-recreate api web
+```
+
+El script deriva la dirección de la instancia de la clave publicable, baja una vez su clave pública y deja cada dato en su volumen, sin mostrarlo. Admite otro archivo como argumento. Hay que repetirlo si cambian las claves en Clerk.
+
+| Volumen | Contiene | Quién lo monta |
+|---|---|---|
+| `claves_clerk_web` | Clave publicable y secreta | Web |
+| `claves_clerk_api` | Emisor y clave pública | API y `datos` |
+| `claves_clerk_ensayo` | Clave privada de ensayo; se borra al cargar las reales | Solo la preparación |
+
+La API no llama a Clerk: valida cada sesión con la clave pública. Un servidor con datos reales tiene que tener cargadas las claves reales.
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `INMORURAL_CLERK_ORIGENES` | la dirección del sitio | Desde qué sitios puede venir una sesión, separados por comas |
+| `INMORURAL_EXIGIR_SEGUNDO_FACTOR` | `no` | `si` exige segundo factor para actuar como responsable. [Sin decidir](../knowledge-base/10_preguntas_abiertas.md) |
+
+### Vincular un usuario
+
+Un usuario de Clerk no ve nada hasta que se lo vincula. Con los [datos sintéticos](#datos-sintéticos) cargados, copiá su identificador (`user_...`) del panel de Clerk:
+
+```bash
+docker compose -f infra/compose.yml run --rm --build datos python -m datos_sinteticos.vincular user_XXXX responsable-norte
+```
+
+Personas inventadas: `responsable-norte`, `operador-norte`, `soporte-norte`, `responsable-sur` y `persona-compartida`, que está en las dos agencias. Volver a vincular el mismo usuario lo mueve. Para las cuentas de prueba usá correos con `+clerk_test`, que no envían nada.
+
+## Permisos en la API
+
+Toda operación de una agencia usa el mismo control, con su `operation_id` y `{agenciaId}` en la ruta:
+
+```python
+from inmorural_api.auth.dependencias import Acceso, exigir
+
+
+@router.get("/agencias/{agenciaId}/ofertas", operation_id="E02_05")
+def listar(acceso: Annotated[Acceso, Depends(exigir("E02_05"))], lectura: Lectura) -> ...:
+    with lectura.transaccion(agencia=acceso.agencia, persona=acceso.persona) as conexion:
+        ...
+```
+
+| Caso | Respuesta |
+|---|---|
+| Sin sesión, vencida, de otra firma, emisor u origen | 401 |
+| Sin vínculo activo en esa agencia, o no existe | 404 |
+| Perfil insuficiente o agencia suspendida | 403 |
+
+La matriz está en `auth/matriz.py` y una prueba la compara con `permisos.csv`. **Dos límites no los aplica este control y le tocan a cada operación:** si `acceso.condicional` es verdadero, el perfil solo puede hacer parte (O y S proponen, R confirma); y el soporte trabaja solo donde fue asignado, asignación que el modelo todavía no tiene.
+
+## Cambiar de versión y volver atrás
+
+Las imágenes se etiquetan con `INMORURAL_VERSION`; conviene usar el SHA del commit. Desde Git Bash:
+
+```bash
+bash infra/entregar.sh <version>
+```
+
+Aplica las migraciones, prueba la versión nueva sin enviarle pedidos y, si queda lista, reemplaza la actual. Si algo falla, la actual sigue atendiendo. El resultado se anota en `infra/entregas.log`, que no se versiona. Al final reinicia Collector, Jaeger y Loki; si eso falla, avisa y la versión queda en marcha.
+
+**Para volver atrás, usá el mismo comando con la versión anterior.** Los datos se conservan y el esquema no retrocede. El reemplazo deja el servicio sin responder por unos segundos: 9 y 17 en dos mediciones locales.
+
+La vuelta a una versión de C-01 es distinta, porque su entorno no tiene estos usuarios: usá también el `infra/compose.yml` de esa versión.

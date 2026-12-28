@@ -1,0 +1,16 @@
+[project]
+name = "inmorural-api"
+version = "0.1.0"
+description = "API de InmoRural"
+requires-python = "==3.14.*"
+dependencies = ["alembic==1.20.1", "cryptography==51.0.1", "inmorural-comun", "fastapi==0.168.5", "pydantic==2.14.4", "pyjwt==2.15.1", "sqlalchemy==2.1.10", "uvicorn"]
+
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["inmorural_api"]
+
+[tool.uv.sources]
+inmorural-comun = { workspace = true }

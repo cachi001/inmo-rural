@@ -1,0 +1,38 @@
+{
+  "name": "@inmorural/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "menu": "node scripts/generar-menu.ts",
+    "build": "pnpm menu && next build",
+    "tipos": "pnpm menu && next typegen && tsc --noEmit",
+    "estilo": "eslint . --max-warnings 0",
+    "pruebas": "vitest run"
+  },
+  "dependencies": {
+    "@clerk/nextjs": "7.15.3",
+    "@inmorural/cliente": "workspace:*",
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/context-async-hooks": "3.2.0",
+    "@opentelemetry/core": "3.2.0",
+    "@opentelemetry/exporter-logs-otlp-http": "0.303.0",
+    "@opentelemetry/exporter-trace-otlp-http": "0.303.0",
+    "@opentelemetry/resources": "3.2.0",
+    "@opentelemetry/sdk-logs": "3.2.0",
+    "@opentelemetry/sdk-trace": "3.2.0",
+    "next": "16.5.3",
+    "pino": "10.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,11 @@
+/* Propuesta de revisión 4. Estilo tomado de la referencia Casa (antiwebslop), en verde claro. */
+:root{
+  --paper:#f8f9f1; --surface:#ffffff; --ink:#15201a; --muted:#656f67; --line:#dfe3d6;
+  --accent:#bdf0bd; --accent-hover:#a9e8aa; --on-accent:#10261a; --deep:#0d140f;
+  --danger:#9e2f1e; --danger-night:#ffb4a4;
+  --serif:"Newsreader",Georgia,serif; --sans:"Instrument Sans",system-ui,sans-serif;
+  /* escala medida en la referencia */
+  --display:72px; --title:48px; --lead:20px; --body:18px; --ui:16px; --small:14px;
+  --pill:999px; --r-lg:24px;
+}
+@media(max-width:759px){:root{--display:46px;--title:36px;--lead:18px;--body:16px}}

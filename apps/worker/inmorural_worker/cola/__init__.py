@@ -1,0 +1,156 @@
+"""Cola de tareas: tomar una, prepararla y confirmarla una sola vez.
+
+Quien toma una tarea tiene un plazo. Al vencer, otro puede retomarla con un número
+de intento mayor, y el anterior ya no confirma. Los plazos usan la hora de la base.
+"""
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any, Protocol
+from uuid import UUID
+
+from sqlalchemy import Connection, text
+from sqlalchemy.exc import SQLAlchemyError
+
+from inmorural_comun.base import CupoAgotado, Grupo
+from inmorural_comun.telemetria import datos_del_error, registro, tramo_de_tarea
+
+# Valores iniciales, a confirmar con D02 y D08.
+SEGUNDOS_POR_INTENTO = 120
+SEGUNDOS_ANTES_DE_REINTENTAR = (30, 120, 600, 1800)
+MAXIMO_DE_INTENTOS = len(SEGUNDOS_ANTES_DE_REINTENTAR) + 1
+
+
+@dataclass(frozen=True)
+class Trabajo:
+    agencia: UUID
+    id: UUID
+    comando: UUID
+    tipo: str
+    recurso: UUID
+    intento: int
+
+
+class Tarea[Resultado](Protocol):
+    """Lo que define cada tipo de tarea."""
+
+    def preparar(self, trabajo: Trabajo) -> Resultado:
+        """Hace lo lento, sin transacción abierta. Puede repetirse: no pisa a otro intento."""
+
+    def confirmar(self, conexion: Connection, trabajo: Trabajo, resultado: Resultado) -> None:
+        """Guarda el resultado. Se deshace si la tarea no queda completa."""
+
+
+Tareas = Mapping[str, Tarea[Any]]
+
+
+class ResultadoIncierto(Exception):
+    """La tarea no puede saber si tuvo efecto: no se reintenta, la revisa una persona."""
+
+
+BUSCAR = text("SELECT agencia, trabajo FROM proximo_trabajo()")
+# Las condiciones se vuelven a comprobar si otro cambió la fila mientras se esperaba.
+TOMAR = text("""
+UPDATE trabajo SET estado = 'procesando', intentos = intentos + 1,
+  disponible_en = clock_timestamp() + make_interval(secs => :plazo)
+WHERE id = :id AND estado IN ('pendiente', 'procesando')
+  AND disponible_en <= clock_timestamp() AND intentos < :maximo
+  AND EXISTS (SELECT FROM agencia WHERE agencia.id = agencia_id AND agencia.estado = 'activa')
+RETURNING agencia_id, id, comando_id, tipo, recurso_id, intentos
+""")
+# Cada intento terminó con el trabajador caído: nadie llegó a anotar la falla.
+AGOTAR = text("""
+UPDATE trabajo SET estado = 'revision'
+WHERE id = :id AND estado IN ('pendiente', 'procesando')
+  AND disponible_en <= clock_timestamp() AND intentos >= :maximo
+RETURNING comando_id, intentos
+""")
+COMPLETAR = text("""
+UPDATE trabajo SET estado = 'completo'
+WHERE id = :id AND estado = 'procesando' AND intentos = :intento
+  AND disponible_en > clock_timestamp()
+  AND EXISTS (SELECT FROM agencia WHERE agencia.id = agencia_id AND agencia.estado = 'activa')
+""")
+DEVOLVER = text("""
+UPDATE trabajo SET estado = :estado,
+  disponible_en = clock_timestamp() + make_interval(secs => :espera)
+WHERE id = :id AND estado = 'procesando' AND intentos = :intento
+""")
+
+
+def tomar(grupo: Grupo, agencia: UUID, id: UUID) -> Trabajo | None:
+    """Toma la tarea si está disponible. Devuelve `None` si otro llegó antes."""
+    valores = {"id": id, "plazo": SEGUNDOS_POR_INTENTO, "maximo": MAXIMO_DE_INTENTOS}
+    with grupo.transaccion(agencia=agencia) as conexion:
+        fila = conexion.execute(TOMAR, valores).one_or_none()
+        agotada = None if fila else conexion.execute(AGOTAR, valores).one_or_none()
+    if agotada:
+        registro.error(
+            "Una tarea quedó en revisión",
+            agencia=agencia,
+            comando=agotada.comando_id,
+            intento=agotada.intentos,
+        )
+    return Trabajo(*fila) if fila else None
+
+
+def atender_la_siguiente(grupo: Grupo, tareas: Tareas) -> bool:
+    """Atiende la tarea más antigua que esté disponible. Devuelve `False` si no tomó ninguna."""
+    with grupo.transaccion() as conexion:
+        hallada = conexion.execute(BUSCAR).one_or_none()
+    if hallada is None:
+        return False
+    trabajo = tomar(grupo, hallada.agencia, hallada.trabajo)
+    if trabajo is None:
+        return False
+    atender(grupo, trabajo, tareas)
+    return True
+
+
+def atender(grupo: Grupo, trabajo: Trabajo, tareas: Tareas) -> None:
+    """Prepara y confirma una tarea tomada. No propaga sus errores."""
+    datos = {"agencia": trabajo.agencia, "comando": trabajo.comando, "intento": trabajo.intento}
+    with tramo_de_tarea(**datos):
+        registro.info("Tarea tomada", **datos)
+        try:
+            tarea = tareas[trabajo.tipo]
+            resultado = tarea.preparar(trabajo)
+            with grupo.transaccion(agencia=trabajo.agencia) as conexion:
+                # Primero la tarea: su fila queda tomada hasta guardar el efecto.
+                vigente = conexion.execute(
+                    COMPLETAR, {"id": trabajo.id, "intento": trabajo.intento}
+                ).rowcount
+                if vigente:
+                    tarea.confirmar(conexion, trabajo, resultado)
+        except Exception as error:
+            _devolver(grupo, trabajo, error, datos | datos_del_error(error))
+        else:
+            if vigente:
+                registro.info("Tarea completa", **datos)
+            else:
+                registro.warning("El intento ya no estaba vigente y no se confirmó", **datos)
+
+
+def _devolver(grupo: Grupo, trabajo: Trabajo, error: Exception, datos: dict[str, object]) -> None:
+    ultimo = trabajo.intento >= MAXIMO_DE_INTENTOS
+    a_revision = ultimo or isinstance(error, ResultadoIncierto)
+    espera = 0 if a_revision else SEGUNDOS_ANTES_DE_REINTENTAR[trabajo.intento - 1]
+    valores = {
+        "id": trabajo.id,
+        "intento": trabajo.intento,
+        "estado": "revision" if a_revision else "pendiente",
+        "espera": espera,
+    }
+    try:
+        with grupo.transaccion(agencia=trabajo.agencia) as conexion:
+            anotada = conexion.execute(DEVOLVER, valores).rowcount
+    except SQLAlchemyError, CupoAgotado:
+        # Sin base no se puede anotar. Vuelve a estar disponible cuando vence su plazo.
+        registro.warning("La falla de una tarea no se pudo anotar", **datos)
+        return
+    if not anotada:
+        registro.warning("Falló un intento que ya no estaba vigente", **datos)
+    elif a_revision:
+        registro.error("Una tarea quedó en revisión", **datos)
+    else:
+        registro.warning("Una tarea falló y se va a reintentar", **datos)

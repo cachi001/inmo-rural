@@ -124,7 +124,7 @@ stateDiagram-v2
 | --- | --- | --- | --- | --- |
 | HU03 | Como miembro invitado quiero abrir el panel de mi agencia para operar su inventario. | En piloto | La invitación aceptada deja un vínculo pendiente hasta su activación por R. | B13, B15 |
 | HU04 | Como integrante de una agencia quiero que cada equipo trabaje con su propia cartera. | En piloto | Sesión y acción autorizada en la agencia elegida. Revocar A no elimina B. | B16 |
-| HU05 | Como operador de Coevo quiero incorporar una inmobiliaria para preparar su sitio. | En piloto | Dos agencias de ensayo con marca autorizada y canal institucional de prueba. | B13, B14, B60a, B60b |
+| HU05 | Como operador de InmoRural quiero incorporar una inmobiliaria para preparar su sitio. | En piloto | Dos agencias de ensayo con marca autorizada y canal institucional de prueba. | B13, B14, B60a, B60b |
 
 ### Trabajo propio y compartido
 
@@ -1082,14 +1082,14 @@ B56 coteja las once referencias. B60b comprueba el retorno antes de B57. B64 sep
 
 ### Quién puede intervenir
 
-Coevo prepara la guía y define los responsables junto con Romero. El operador demuestra alta, modificación y baja. Sólo el responsable acordado acredita un canal externo. Producto documenta la decisión comercial.
+InmoRural prepara la guía y define los responsables junto con Romero. El operador demuestra alta, modificación y baja. Sólo el responsable acordado acredita un canal externo. Producto documenta la decisión comercial.
 
 ### Recorrido del piloto
 
 1. **Preparar la guía.** B60a identifica fuente, referencia, canal, responsable, plazo y evidencia. Sin responsable, dejar fuera el canal. La prueba usa un registro de ensayo, sin publicar ni cambiar portales reales.
 2. **Conciliar el inventario.** B56 compara once referencias, estados, permisos, importes, imágenes y fuentes. Los datos dudosos permanecen ocultos. No incorporar clientes o búsquedas.
 3. **Ensayar el retorno.** B60b ejecuta la guía sobre el inventario conciliado y deja evidencia AC3 para B57. Verificar que ninguna retirada reaparezca al volver a la planilla.
-4. **Decidir.** B64 revisa minutos de Romero y Coevo, fallos, tiempos y condiciones de pago por alta, abono y asistencia. Registrar avanzar, ajustar o detener y la razón.
+4. **Decidir.** B64 revisa minutos de Romero y InmoRural, fallos, tiempos y condiciones de pago por alta, abono y asistencia. Registrar avanzar, ajustar o detener y la razón.
 
 **Ejemplo de aceptación.** Un anuncio de ensayo aparece en dos canales. El cierre interno no acredita las bajas. Si sólo se documenta una, la otra sigue pendiente en la hoja manual.
 
@@ -1140,7 +1140,7 @@ flowchart TD
 
 | ID | Historia de origen | Tratamiento | Límite del piloto | Tareas |
 | --- | --- | --- | --- | --- |
-| HU42 | Como operador de Coevo quiero mantener alineados los avisos de portales con las fichas de la inmobiliaria. | Parcial | Control manual de dos canales de ensayo con titular, suplente y evidencia independiente. | B60a, B60b, B64 |
+| HU42 | Como operador de InmoRural quiero mantener alineados los avisos de portales con las fichas de la inmobiliaria. | Parcial | Control manual de dos canales de ensayo con titular, suplente y evidencia independiente. | B60a, B60b, B64 |
 | HU43 | Como visitante quiero dejar mis preferencias para que me contacten si aparece algo adecuado. | Postergada | No habilitar esta función en el piloto. | — |
 | HU44 | Como inmobiliaria quiero conservar las búsquedas de mi planilla al cambiar de herramienta. | Postergada | Conciliar once referencias. No migrar personas, contactos ni pedidos. | — |
 

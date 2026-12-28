@@ -1,0 +1,13 @@
+{
+  "name": "@inmorural/cliente",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "generar": "openapi-typescript ../../Definitiva/anexos/openapi.json -o src/contrato.ts",
+    "controlar": "node scripts/controlar.mjs"
+  },
+  "dependencies": { "openapi-fetch": "0.17.0" },
+  "devDependencies": { "openapi-typescript": "7.13.0", "typescript": "5.9.3" }
+}

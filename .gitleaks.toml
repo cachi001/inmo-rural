@@ -1,0 +1,9 @@
+[extend]
+useDefault = true
+
+# Ejemplo de la documentación de Loki, no una clave. Exige el archivo y el texto exactos.
+[[allowlists]]
+description = "Ejemplo user:apikey de la guía de Loki"
+condition = "AND"
+paths = ['''\.(agents|claude)/skills/loki/SKILL\.md$''']
+regexes = ['''^user:apikey$''']

@@ -1,6 +1,6 @@
 # CHANGES — Secuencia de Implementación
 
-> Índice canónico de todos los changes del proyecto **Coevo Inmobiliarias · Piloto Romero**.
+> Índice canónico de todos los changes del proyecto **InmoRural · Piloto Romero**.
 > Cada ficha agrupa trabajos del backlog de R14-S6 y **lleva varias sesiones**: quien la toma la puede dividir en pasos propios, pero nadie continúa sobre una tarea sin cerrar.
 > **Leer este archivo antes de empezar un item.** No autoriza el piloto.
 
@@ -56,6 +56,29 @@ El revisor comprueba el SHA actual y los checks requeridos. Si todo está
 correcto, aprueba y fusiona el PR tras cumplir las revisiones y checks exigidos.
 Si encuentra errores, solicita cambios y devuelve el PR abierto al autor.
 El autor actualiza la misma rama y pide otra revisión del nuevo SHA.
+
+---
+
+## Etapas y pases a `main`
+
+Cada etapa termina en algo que se puede probar. Ninguna ficha depende de otra de una etapa posterior.
+
+| Etapa | Fichas | Qué se puede probar al cerrarla |
+|---|---|---|
+| 1. Base (terminada) | C-01 a C-05 | Ingresar y elegir inmobiliaria |
+| 2. Primera respuesta | C-06, C-07, C-08, C-09, C-14 | Sumar usuarios, cargar una oferta, aprobarla y copiar la respuesta a una consulta |
+| 3. Propiedad completa | C-10, C-11, C-12, C-13, C-15, C-20 | Ubicación, fotos, reservas, ventas, lotes y tareas que se recuperan |
+| 4. Público | C-16, C-17, C-18, C-21 | Ficha pública con QR, catálogo con mapa y respaldos |
+| 5. Cierre | C-19, C-22, C-23, C-24, C-25 | Canales, alertas, recuperación y versión final del piloto |
+
+De `develop` a `main` se pasa al cerrar una etapa, por pull request, cuando:
+
+1. Todas sus fichas están unidas a `develop` y sus cambios archivados.
+2. Los controles de GitHub y `infra/pruebas/integral.sh` pasan.
+3. La persona responsable del repositorio probó la aplicación.
+4. Esa persona autoriza la unión.
+
+Un arreglo urgente de algo que falla en `main` puede pasar antes, también por pull request y con su autorización.
 
 ---
 
@@ -216,7 +239,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 ## FASE 0 — Base
 
 ### [C-01] `monorepo-docker-ci`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Resultado**: El proyecto arranca limpio y la integración corre en verde
 - **Zona**: infra/, .github/, packages/
 - **Scope**:
@@ -227,7 +250,6 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - M8: secretos fuera del repositorio y de las imágenes (S06); HTTPS, HSTS, CORS y CSP (S03)
   - Tests: arranque limpio, contrato y reversión
   - Backlog S6: B10, B11 (53 h sin reestimar)
-  - Pendiente: D02
   - Respecto de S6: B09 aceptaba la contención de la aplicación anterior; al construir de nuevo (M5) no condiciona el arranque
 - **Depende de**: ninguna
 - **Entrega a otros**: Estructura de carpetas, Docker, pruebas y cliente generado desde OpenAPI. Frena a: C-02
@@ -239,7 +261,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/02_descripcion_general.md`
 
 ### [C-02] `data-schema-rls`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Resultado**: Dos agencias aisladas en la base
 - **Zona**: apps/api/db/
 - **Scope**:
@@ -249,7 +271,6 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: aislamiento entre agencias y misma referencia en A y B
   - Entrega reversible de la base y límites de conexiones
   - Backlog S6: B12, B02, B83, B84 (89 h sin reestimar)
-  - Pendiente: D02; políticas de plataforma y trabajador
 - **Depende de**: C-01
 - **Entrega a otros**: Tablas base, contexto de agencia y datos sintéticos. Frena a: C-03, C-04, C-05, C-21
 - **Governance**: CRITICO
@@ -259,7 +280,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/05_reglas_de_negocio.md`
 
 ### [C-03] `observability-base`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Resultado**: Trazas y logs llegan sin datos personales
 - **Zona**: apps/api/telemetria/, infra/telemetria/
 - **Scope**:
@@ -267,7 +288,6 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Envío real de logs a Loki y trazas sin datos personales
   - Tests: exportador caído sin frenar operaciones
   - Backlog S6: B85 (27 h sin reestimar)
-  - Pendiente: D02
 - **Depende de**: C-02
 - **Entrega a otros**: Módulo común de telemetría. Frena a: C-04, C-05, C-22
 - **Governance**: ALTO
@@ -277,7 +297,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/14_seguridad_y_datos_personales.md`
 
 ### [C-04] `auth-clerk-authz`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Resultado**: Cada petición privada se autoriza por agencia
 - **Zona**: apps/api/auth/, apps/web/auth/
 - **Scope**:
@@ -288,7 +308,6 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Acordar roles y casos de referencia
   - Operaciones de la API: E01_01
   - Backlog S6: B15, B16, B17, B13 (79 h sin reestimar)
-  - Pendiente: D03
   - Respecto de S6: B15 pide agencias creadas (B14): se cumple con la semilla de dos agencias
 - **Depende de**: C-02, C-03
 - **Entrega a otros**: Usuario, agencia y permiso disponibles para cualquier endpoint. Frena a: C-06, C-14
@@ -299,7 +318,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/05_reglas_de_negocio.md`
 
 ### [C-05] `job-queue`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Resultado**: Un trabajo se toma una sola vez
 - **Zona**: apps/api/trabajos/, apps/worker/cola/
 - **Scope**:
@@ -442,7 +461,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Sumar las fotos a la vista previa de revisión
   - Operaciones de la API: E07_01, E07_02, E07_03, E07_04, E07_05, E04_03
   - Backlog S6: B86, B88, B26, B27 (106 h sin reestimar)
-  - Pendiente: D02, D04; proveedor de almacenamiento
+  - Pendiente: D04; proveedor de almacenamiento
 - **Depende de**: C-05, C-09, C-10
 - **Entrega a otros**: Fotos derivadas y su permiso. Frena a: C-13, C-15, C-16, C-20, C-21, C-25
 - **Governance**: CRITICO
@@ -505,7 +524,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: último responsable, suspensión y comprobante de un uso
   - Operaciones de la API: E01_02, E01_03, E01_04, E01_05, E01_06, E01_07, E01_08, E01_09, E01_10, E01_11, E01_12, E01_13
   - Backlog S6: B14 (20 h sin reestimar)
-  - Pendiente: D03; cómo viaja el comprobante
+  - Pendiente: cómo viaja el comprobante
 - **Depende de**: C-04
 - **Entrega a otros**: Alta real de agencias y miembros (reemplaza la semilla). Frena a: C-16, C-25
 - **Governance**: CRITICO
@@ -585,7 +604,6 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Cupos por agencia y ruta; capacidad separada para bajas
   - Tests: objetivos provisorios de carga
   - Backlog S6: B89, B90, B91 (80 h sin reestimar)
-  - Pendiente: D02
 - **Depende de**: C-17
 - **Entrega a otros**: Cupos e índices. Frena a: C-19, C-22
 - **Governance**: ALTO
@@ -658,7 +676,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Saturación y recuperación de colas con la ficha de carga D02
   - Tests: paso a manual cronometrado
   - Backlog S6: B55, B92, B93 (83 h sin reestimar)
-  - Pendiente: D02, D08
+  - Pendiente: D08
 - **Depende de**: C-03, C-18, C-19, C-20
 - **Entrega a otros**: Paneles, alertas y resultados de carga. Frena a: C-23
 - **Governance**: ALTO

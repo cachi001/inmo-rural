@@ -41,10 +41,10 @@ Requisito de B02, B08, B10, B12, B83, B84, B85, B75, B86, B93 · Otras tareas re
 | --- | --- | --- | --- | --- | --- |
 | D02-01 | ¿Qué información autorizan a reproducir en el entorno técnico? | A | Datos inventados de prueba | Datos inventados de prueba. Un conjunto sintético permite repetir la prueba sin copiar la cartera real completa. | B02 aísla ejemplos. B12 carga datos controlados. |
 | D02-02 | ¿Qué ubicación podemos usar para demostrar que una entrada es privada? | B | Puntos ficticios separados | Puntos ficticios separados. Con dos puntos distintos se puede comprobar que la edición no mueve el acceso. | B08 compara antes y después. B22 y B23 repiten con PR08. |
-| D02-03 | ¿Qué debe demostrar Coevo antes de levantar los servicios y cambiar datos de prueba? | A | Verificar y ensayar antes | Exigir autorización y prueba antes de cambios. El supuesto no concede permisos técnicos. | B09 precede a B10. B12 prueba interrupción y recuperación. |
+| D02-03 | ¿Qué debe demostrar InmoRural antes de levantar los servicios y cambiar datos de prueba? | A | Verificar y ensayar antes | Exigir autorización y prueba antes de cambios. El supuesto no concede permisos técnicos. | B09 precede a B10. B12 prueba interrupción y recuperación. |
 | D02-04 | ¿Qué evidencia necesita el responsable técnico para autorizar una versión? | B | Entrega reversible y medible | Entrega reversible y medible. Una versión debe poder retirarse sin perder la capacidad de frenar una publicación. | B83 prueba reversión, B84 reserva capacidad, B85 mide y B75 compara RN08. |
 
-## D03 · R03 · Romero y Coevo
+## D03 · R03 · Romero y InmoRural
 
 **Supuesto de trabajo**
 
@@ -63,7 +63,7 @@ Requisito de B13, B14, B15, B16 · Otras tareas relacionadas B11, B17, B76, B29,
 | D03-03 | ¿Qué puede hacer el asesor y qué se reserva a la persona responsable? | A | Operador prepara, responsable decide | Operador prepara, responsable decide. La aprobación identificada permite saber quién autorizó cada versión. | B13 fija roles. B16, B29 y B31 prueban la separación. |
 | D03-04 | ¿Qué acceso necesita soporte y quién reemplaza al último responsable? | B | Soporte asignado con límites | Soporte asignado con límites. Una asignación por agencia limita la intervención y deja una persona a cargo. P es plataforma, distinto de soporte. Sólo P puede reactivar una agencia suspendida tras la verificación requerida. | B16 y B17 prueban revocación y PR02 protege al último responsable. B17 exige AC4 con respuesta perdida. |
 
-## D06 · R03 · Romero y Coevo
+## D06 · R03 · Romero y InmoRural
 
 **Supuesto de trabajo**
 
@@ -126,7 +126,7 @@ Requisito de B30, B31, B32, B33, B36, B37 · Otras tareas relacionadas B04, B06,
 | D05-05 | ¿Qué datos debe contener la respuesta y cuándo se interrumpe? | A | Revisar y volver a consultar | Revisar y volver a consultar. La comprobación final evita reutilizar un precio o una disponibilidad que ya cambiaron. | B37 prepara y B38 vuelve a leer. Si cambia, descartar y repetir PR10. |
 | D05-06 | ¿Dónde termina el ensayo de respuesta? | B | Preparar, copiar o cancelar | Preparar, copiar o cancelar. La copia local mide preparación sin solicitar teléfonos ni abrir una vía de envío. | B37 y B38 rechazan pedido, teléfono y apertura. B63 mide hasta estar listo. |
 
-## D07 · R11 · Operación de Coevo
+## D07 · R11 · Operación de InmoRural
 
 **Supuesto de trabajo**
 
@@ -183,7 +183,7 @@ Requisito de B61, B63, B64 · Otras tareas relacionadas B37, B38, B39
 | D10-03 | ¿Cómo se evita que el segundo método gane porque ya conocen el caso? | A | Alternar el primer método | Alternar el primer método. Alternar el orden reduce el efecto de aprendizaje y deja el procedimiento reproducible. | B61 aprueba el orden. B63 anota método y secuencia. |
 | D10-04 | ¿Qué hacemos si un intento falla o falta una respuesta de un método? | B | Repetir o sustituir el par completo | Repetir o sustituir el par completo. Conservar el intento y sustituir sólo según un criterio previo evita elegir resultados favorables. Repetir ambos lados y mantener errores y minutos. El inicio de la nueva ronda nunca antecede al último fin del mismo código. Se admite igualdad al segundo. | B63 repite ambos métodos si cambia el caso. Extender si faltan pares. B63 y B64 rechazan inversión y solape. |
 | D10-05 | ¿Qué mejora de tiempo justificaría seguir evaluando? | A | Probar una meta del 30 % | Probar el 30 % de reducción como hipótesis de D10. No hay medición real. | B61 registra la meta. B63 calcula y B64 revisa las demás condiciones. |
-| D10-06 | ¿Qué pesa más si se responde más rápido pero aumenta el trabajo o hay errores? | B | No aumentar fallos y reducir trabajo total | No aumentar fallos y reducir trabajo total. Evita confundir velocidad con calidad o trasladar trabajo de Romero a Coevo. | B63 conserva intentos y minutos. B64 revisa si suben errores o no hay ahorro. |
+| D10-06 | ¿Qué pesa más si se responde más rápido pero aumenta el trabajo o hay errores? | B | No aumentar fallos y reducir trabajo total | No aumentar fallos y reducir trabajo total. Evita confundir velocidad con calidad o trasladar trabajo de Romero a InmoRural. | B63 conserva intentos y minutos. B64 revisa si suben errores o no hay ahorro. |
 | D10-07 | ¿Qué estarían dispuestos a pagar si el resultado cumple lo acordado? | A | Compromiso identificable | Preguntar por alta, abono y soporte con importe, moneda, periodicidad y decisor. Compromiso identificable es el criterio a contrastar. No hay respuesta, monto ni voluntad de pago confirmados. | B61 acuerda la pregunta. B64 documenta los tres conceptos y evidencia, sin cobrar. |
 | D10-08 | ¿Cuándo podrán analizar el resultado después del último caso? | B | Reservar una ventana posterior | Reservar una ventana posterior. Con una persona por perfil y jornadas de ocho horas, ese corte requiere al menos el día hábil siguiente. Comprobar las fechas hábiles en Jornadas. | Mover B64 si hace falta. Sus 18 h y USD 510 ya están incluidos. Estimar sólo excedentes. |
 

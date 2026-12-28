@@ -1,0 +1,282 @@
+# Entorno completo. Desde la raíz: docker compose -f infra/compose.yml up --build --wait
+name: inmorural
+
+x-endurecido: &endurecido
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp:mode=1777"]
+  restart: unless-stopped
+  logging: &registros
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+x-telemetria: &telemetria
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
+  INMORURAL_VERSION: ${INMORURAL_VERSION:-local}
+
+x-imagen-api: &api
+  context: ..
+  dockerfile: infra/imagenes/python.Dockerfile
+  target: api
+
+services:
+  # Crea las claves y el certificado de este entorno, y termina.
+  preparacion:
+    image: inmorural-entrada:${INMORURAL_VERSION:-local}
+    build: &entrada
+      context: ..
+      dockerfile: infra/imagenes/entrada.Dockerfile
+    user: root
+    entrypoint: ["preparar-claves"]
+    network_mode: none
+    environment:
+      INMORURAL_NOMBRE: ${INMORURAL_NOMBRE:-inmorural.localhost}
+    volumes:
+      - claves_base:/claves/base
+      - claves_migraciones:/claves/migraciones
+      - claves_api:/claves/api
+      - claves_trabajador:/claves/trabajador
+      - claves_entrada:/claves/entrada
+      - claves_clerk_api:/claves/clerk_api
+      - claves_clerk_web:/claves/clerk_web
+      - claves_clerk_ensayo:/claves/clerk_ensayo
+      - trazas:/almacenes/trazas
+
+  base:
+    image: postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4
+    # Presupuesto de conexiones: infra/README.md.
+    # Sus errores copian valores de las filas: no se anotan acá. La API registra el código de cada uno.
+    command: ["postgres", "-c", "max_connections=40", "-c", "log_min_messages=log"]
+    logging: *registros
+    environment:
+      POSTGRES_USER: inmorural
+      POSTGRES_DB: inmorural
+      POSTGRES_PASSWORD_FILE: /run/secrets/base_clave
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    volumes:
+      # PostgreSQL 18 guarda los datos en una subcarpeta de esta ruta.
+      - datos:/var/lib/postgresql
+      - claves_base:/run/secrets:ro
+    networks: [datos]
+    depends_on:
+      preparacion: { condition: service_completed_successfully }
+    healthcheck:
+      # Por red: durante la primera creación la base solo atiende por socket.
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "inmorural", "-d", "inmorural"]
+      interval: 5s
+      timeout: 4s
+      start_period: 60s
+      retries: 5
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  # Crea los usuarios limitados y termina. Es el único paso que entra con el superusuario.
+  usuarios:
+    <<: *endurecido
+    image: inmorural-api:${INMORURAL_VERSION:-local}
+    build: *api
+    command: ["python", "-m", "inmorural_api.db.usuarios"]
+    healthcheck: { disable: true }
+    environment:
+      INMORURAL_BASE_USUARIO: inmorural
+    volumes:
+      - claves_base:/run/secrets:ro
+      - claves_migraciones:/run/claves/migraciones:ro
+      - claves_api:/run/claves/api:ro
+      - claves_trabajador:/run/claves/trabajador:ro
+    networks: [datos]
+    depends_on:
+      base: { condition: service_healthy }
+    restart: "no"
+
+  # Aplica las migraciones pendientes y termina.
+  migraciones:
+    <<: *endurecido
+    image: inmorural-api:${INMORURAL_VERSION:-local}
+    build: *api
+    command: ["python", "-m", "inmorural_api.db.migrar"]
+    healthcheck: { disable: true }
+    environment:
+      INMORURAL_BASE_USUARIO: inmorural_migraciones
+    volumes: ["claves_migraciones:/run/secrets:ro"]
+    networks: [datos]
+    depends_on:
+      usuarios: { condition: service_completed_successfully }
+    restart: "no"
+
+  # Datos inventados, a pedido: docker compose -f infra/compose.yml run --rm --build datos
+  datos:
+    <<: *endurecido
+    profiles: [ensayo]
+    image: inmorural-datos:${INMORURAL_VERSION:-local}
+    build:
+      <<: *api
+      target: datos
+    environment:
+      INMORURAL_BASE_USUARIO: inmorural_migraciones
+    # El emisor de Clerk, para vincular usuarios con personas inventadas.
+    volumes: ["claves_migraciones:/run/secrets:ro", "claves_clerk_api:/run/clerk:ro"]
+    networks: [datos]
+    depends_on:
+      migraciones: { condition: service_completed_successfully }
+    restart: "no"
+
+  # A pedido, desde infra/cargar-claves-clerk.sh: pasa las claves de Clerk a sus volúmenes.
+  claves-clerk:
+    <<: *endurecido
+    profiles: [herramientas]
+    image: inmorural-api:${INMORURAL_VERSION:-local}
+    build: *api
+    command: ["python", "-m", "inmorural_api.auth.cargar_claves"]
+    healthcheck: { disable: true }
+    user: root
+    volumes:
+      - claves_clerk_api:/destino/api
+      - claves_clerk_web:/destino/web
+      - claves_clerk_ensayo:/destino/ensayo
+    # Sale a Internet una vez, a buscar la clave pública. No llega a la base.
+    networks: [salida]
+    depends_on:
+      preparacion: { condition: service_completed_successfully }
+    restart: "no"
+
+  api:
+    <<: *endurecido
+    image: inmorural-api:${INMORURAL_VERSION:-local}
+    build: *api
+    environment:
+      <<: *telemetria
+      INMORURAL_BASE_USUARIO: inmorural_api
+      INMORURAL_ORIGENES: ${INMORURAL_ORIGENES:-}
+      # Desde qué sitios puede venir una sesión de Clerk.
+      INMORURAL_CLERK_ORIGENES: ${INMORURAL_CLERK_ORIGENES:-https://${INMORURAL_NOMBRE:-inmorural.localhost}:${INMORURAL_PUERTO_HTTPS:-8443}}
+      # Sin decidir: ver knowledge-base/10.
+      INMORURAL_EXIGIR_SEGUNDO_FACTOR: ${INMORURAL_EXIGIR_SEGUNDO_FACTOR:-no}
+    volumes: ["claves_api:/run/secrets:ro", "claves_clerk_api:/run/clerk:ro"]
+    networks: [entrada, datos, telemetria]
+    depends_on:
+      migraciones: { condition: service_completed_successfully }
+
+  worker:
+    <<: *endurecido
+    image: inmorural-worker:${INMORURAL_VERSION:-local}
+    build:
+      context: ..
+      dockerfile: infra/imagenes/python.Dockerfile
+      target: worker
+    environment:
+      <<: *telemetria
+      INMORURAL_BASE_USUARIO: inmorural_trabajador
+    volumes: ["claves_trabajador:/run/secrets:ro"]
+    networks: [datos, telemetria]
+    depends_on:
+      migraciones: { condition: service_completed_successfully }
+
+  web:
+    <<: *endurecido
+    image: inmorural-web:${INMORURAL_VERSION:-local}
+    build:
+      context: ..
+      dockerfile: infra/imagenes/web.Dockerfile
+      target: web
+    environment:
+      <<: *telemetria
+      INMORURAL_API_URL: http://api:8000
+    volumes: ["claves_clerk_web:/run/secrets:ro"]
+    networks: [entrada, telemetria]
+    depends_on:
+      preparacion: { condition: service_completed_successfully }
+
+  entrada:
+    <<: *endurecido
+    image: inmorural-entrada:${INMORURAL_VERSION:-local}
+    build: *entrada
+    environment:
+      INMORURAL_NOMBRE: ${INMORURAL_NOMBRE:-inmorural.localhost}
+      INMORURAL_PUERTO_HTTPS: ${INMORURAL_PUERTO_HTTPS:-8443}
+    # Solo este servicio publica puertos, y solo en este equipo.
+    ports:
+      - "127.0.0.1:${INMORURAL_PUERTO_HTTP:-8080}:8080"
+      - "127.0.0.1:${INMORURAL_PUERTO_HTTPS:-8443}:8443"
+    volumes: ["claves_entrada:/run/claves:ro"]
+    networks: [entrada]
+    depends_on:
+      preparacion: { condition: service_completed_successfully }
+      web: { condition: service_healthy }
+
+  # Nadie espera a la telemetría: si falta, los servicios siguen. Detalle en infra/README.md.
+  collector:
+    <<: *endurecido
+    image: otel/opentelemetry-collector-contrib:0.167.0@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0
+    command: ["--config=/etc/collector.yaml"]
+    volumes: ["./telemetria/collector.yaml:/etc/collector.yaml:ro"]
+    networks: [telemetria, almacenes]
+    mem_limit: 128m
+
+  jaeger:
+    <<: *endurecido
+    image: jaegertracing/jaeger:2.23.0@sha256:3823829974ccfc2485d2e48b165579091f32295022ae80ca49704e2f4834116e
+    command: ["--config=/etc/jaeger.yaml"]
+    # Para que no guarde trazas de sus propias consultas.
+    environment: { OTEL_TRACES_SAMPLER: always_off }
+    volumes: ["./telemetria/jaeger.yaml:/etc/jaeger.yaml:ro", "trazas:/datos"]
+    networks: [almacenes]
+    mem_limit: 384m
+    depends_on:
+      preparacion: { condition: service_completed_successfully }
+
+  loki:
+    <<: *endurecido
+    image: grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e
+    command: ["-config.file=/etc/loki.yaml"]
+    volumes: ["./telemetria/loki.yaml:/etc/loki.yaml:ro", "registros:/loki"]
+    networks: [almacenes]
+    mem_limit: 384m
+
+  # A pedido: docker compose -f infra/compose.yml run --rm buscar <trace_id>
+  buscar:
+    <<: *endurecido
+    profiles: [buscar]
+    image: inmorural-web:${INMORURAL_VERSION:-local}
+    entrypoint: ["node", "/etc/buscar.mjs"]
+    healthcheck: { disable: true }
+    volumes: ["./telemetria/buscar.mjs:/etc/buscar.mjs:ro"]
+    networks: [almacenes]
+    restart: "no"
+
+  # A pedido: docker compose -f infra/compose.yml up visor
+  visor:
+    <<: *endurecido
+    profiles: [visor]
+    image: inmorural-entrada:${INMORURAL_VERSION:-local}
+    entrypoint: ["nginx", "-c", "/etc/visor.conf", "-g", "daemon off;"]
+    healthcheck: { disable: true }
+    volumes: ["./telemetria/visor.conf:/etc/visor.conf:ro"]
+    ports: ["127.0.0.1:${INMORURAL_PUERTO_JAEGER:-16686}:16686"]
+    networks: [almacenes, visor]
+    restart: "no"
+
+networks:
+  entrada:
+  datos:
+    internal: true
+  telemetria:
+    internal: true
+  almacenes:
+    internal: true
+  visor:
+  salida:
+
+volumes:
+  datos:
+  trazas:
+  registros:
+  claves_base:
+  claves_migraciones:
+  claves_api:
+  claves_trabajador:
+  claves_entrada:
+  claves_clerk_api:
+  claves_clerk_web:
+  claves_clerk_ensayo:

@@ -1,0 +1,58 @@
+[project]
+name = "inmorural"
+version = "0.1.0"
+description = "Espacio de trabajo Python de InmoRural"
+requires-python = "==3.14.*"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "inmorural-api",
+  "inmorural-worker",
+  "httpx2",
+  "jsonschema[format-nongpl]",
+  "mypy",
+  "pytest",
+  "ruff",
+  "types-jsonschema",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["apps/api", "apps/worker", "packages/comun"]
+
+[tool.uv.sources]
+inmorural-api = { workspace = true }
+inmorural-worker = { workspace = true }
+inmorural-comun = { workspace = true }
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ANN", "S", "ASYNC", "RUF", "G"]
+# Prohíbe armar mensajes con variables: los datos van como campos.
+logger-objects = ["inmorural_comun.telemetria.registro"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["inmorural_api", "inmorural_comun", "inmorural_worker", "comparacion", "datos_sinteticos", "ensayo", "firma"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/pruebas/**" = ["S101"]
+
+[tool.mypy]
+strict = true
+python_version = "3.14"
+plugins = ["pydantic.mypy"]
+mypy_path = ["apps/api/pruebas", "apps/api"]
+
+[tool.pytest.ini_options]
+testpaths = ["apps/api/pruebas", "apps/worker/pruebas", "packages/comun/pruebas"]
+pythonpath = ["apps/api/pruebas", "apps/api"]
+# El formato largo muestra los argumentos, y entre ellos la clave de la base.
+addopts = "--tb=short --import-mode=importlib --strict-markers -m 'not integracion'"
+filterwarnings = ["error"]
+markers = ["integracion: necesita un PostGIS real"]

@@ -1,7 +1,7 @@
 <!-- active-stack:agent-instruction -->
-# Coevo Inmobiliarias (Piloto Romero): instrucciones para agentes
+# InmoRural (Piloto Romero): instrucciones para agentes
 
-Aplicación multiagencia para cargar, aprobar, mostrar y responder ofertas de terrenos y campos. Especificada y todavía sin construir.
+Aplicación multiagencia para cargar, aprobar, mostrar y responder ofertas de terrenos y campos. Especificada y en construcción.
 
 ## Stack
 
@@ -62,7 +62,7 @@ Las preguntas de prioridad alta de [10](knowledge-base/10_preguntas_abiertas.md)
 |---|---|
 | Datos | `design-postgres-tables`, `postgres-database-migration`, `postgresql-code-review`, `design-postgis-tables` |
 | API y trabajador | `fastapi`, `pydantic`, `security-review` |
-| Web | `clerk-nextjs-patterns`, `vercel-react-best-practices`, `maplibre-tile-sources`, `design-system`, `emil-design-eng` |
+| Web | `clerk-nextjs-patterns`, `vercel-react-best-practices`, `maplibre-tile-sources`, `design-system`, `frontend-design`, `impeccable` (sin scripts), `emil-design-eng` |
 | Operación | `opentelemetry`, `loki`, `prometheus`, `dashboarding`, `multi-stage-dockerfile`, `github-actions-hardening` |
 | Entrega | `active-delivery`, `active-roadmap` |
 
@@ -105,13 +105,13 @@ Base de conocimiento → ficha de CHANGES.md → acordar alcance y criterios →
 Proyecto de equipo: la configuración vive en `.active-stack/team.json`.
 
 - Al iniciar la sesión, si existe `.active-stack/team.json`, usá la skill `active-delivery` para identificar a la persona y mostrar «qué me toca». Detalle en las `references/` de esa skill.
-- Una rama y un worktree por ficha: `<id>-slug`. Nunca dos agentes en la misma rama o carpeta.
-- Nada directo a `main`. PR chicos. Commit, push y PR solo con autorización de la persona.
+- Una rama y un worktree por ficha: `<id>-slug`, creada desde `develop` actualizada. Nunca dos agentes en la misma rama o carpeta.
+- Nada directo a `main` ni a `develop`. Los PR de cada ficha van contra `develop`; a `main` solo pasa, por PR, lo ya probado, al cerrar una etapa de [CHANGES.md](CHANGES.md) y con autorización del responsable del repositorio. PR chicos. Commit, push y PR solo con autorización de la persona.
 - No inventes nombres ni cuentas de integrantes: lo que falte queda pendiente hasta que el equipo lo complete.
 
 **Si la skill `active-delivery` no está disponible en este cliente**, aplicá la misma convención a mano:
 
-1. Una rama por ficha (`<id>-slug`) creada desde la rama principal actualizada.
-2. Todo cambio entra por pull request; sin push a `main` ni force-push.
+1. Una rama por ficha (`<id>-slug`) creada desde `develop` actualizada.
+2. Todo cambio entra por pull request contra `develop`; sin push a `main` ni `develop`, y sin force-push.
 3. Al terminar, dejá el handoff en `knowledge-base/entrega/<id>.md`: qué se hizo, cómo se verificó, qué sigue y qué decisiones quedan abiertas.
 <!-- /active-stack:team-mode -->

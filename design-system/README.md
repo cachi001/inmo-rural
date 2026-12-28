@@ -2,8 +2,10 @@
 
 Mode: system-and-mockups
 Mobile: responsive
-Revision: 3
-Approval: approved (2026-12-26, by user)
+Revision: 4
+Approval: pending
+
+Revisión 4: cambia solo el nombre del producto a InmoRural, pedido por el usuario el 2026-12-27. Colores, tipografía, medidas, logo y componentes son los de la revisión 3, aprobada el 2026-12-26. Falta que el usuario apruebe la revisión 4. Capturas afectadas: `previews/componentes-*.png`.
 
 Fuentes: [pantallas](../knowledge-base/12_pantallas_y_navegacion.md), [flujos](../knowledge-base/07_flujos_principales.md). Sin logo ni colores previos.
 
