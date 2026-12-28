@@ -17,6 +17,9 @@ Definitiva/anexos/*
 !Definitiva/anexos/casos-contrato.json
 !Definitiva/anexos/modelo.dbml
 !Definitiva/anexos/permisos.csv
+!Definitiva/laboratorio-zen/
+Definitiva/laboratorio-zen/*
+!Definitiva/laboratorio-zen/vigente-S6/
 **/node_modules
 **/.next
 **/__pycache__
