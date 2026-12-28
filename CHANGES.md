@@ -379,7 +379,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/12_pantallas_y_navegacion.md`
 
 ### [C-07] `rn08-python`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Responsable**: m3
 - **Resultado**: Los 18 casos dan lo mismo que ZEN
 - **Zona**: apps/api/reglas/
@@ -389,7 +389,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - ZEN (B75 y B76) queda fuera del piloto
   - Tests: los 18 casos y falla forzada
   - Backlog S6: B77, B78 (38 h sin reestimar)
-  - Pendiente: D04
+  - D04-01, el mínimo de casa de D04-02 y D04-03: aprobadas el 2026-12-28 (M17)
   - Respecto de S6: B77 pide la fracción (B24): la función la recibe como dato de entrada; C-15 la conecta
 - **Depende de**: C-01
 - **Cambio del 2026-12-28**: ya no depende de C-06; la función recibe las medidas como dato de entrada y C-08 la conecta

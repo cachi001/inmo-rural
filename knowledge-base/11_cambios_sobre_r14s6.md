@@ -20,6 +20,7 @@ Aprobados por el usuario el 26 de diciembre de 2026. **Donde difieran de `Defini
 | M14 | La cuenta de administración se crea sola al arrancar | [infra](../infra/README.md) | Aprobado el 28 de diciembre de 2026 |
 | M15 | Es un software para usar con inmobiliarias y datos reales: no depende de una autorización externa de piloto. Reemplaza lo que `Definitiva` diga sobre ensayo, autorización y aprobaciones de terceros | Todo el proyecto | Aprobado el 28 de diciembre de 2026 |
 | M16 | El perfil que administra la inmobiliaria se llama encargado, no dueño (corrige el nombre de M13) | [03](03_actores_y_roles.md), migración 0005 | Aprobado el 28 de diciembre de 2026 |
+| M17 | Mínimos para publicar: un campo exige hectáreas ofrecidas, una casa exige superficie cubierta y cada lote es una oferta con su fracción. Cierra D04-01, D04-03 y el mínimo de D04-02; el resto de D04 sigue abierto | [RN08](05_reglas_de_negocio.md), C-07 | Aprobado el 28 de diciembre de 2026 |
 
 ## M6 en detalle
 
