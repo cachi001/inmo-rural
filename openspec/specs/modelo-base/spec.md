@@ -7,11 +7,11 @@ Definir qué reglas del modelo hace cumplir la base por sí sola.
 ## Requirements
 
 ### Requirement: Correspondencia con el modelo aprobado
-Las nueve tablas MUST coincidir con `modelo.dbml` en campos, obligatoriedad, claves, relaciones e índices únicos.
+Las doce tablas MUST coincidir con `modelo.dbml` en campos, obligatoriedad, claves, relaciones e índices únicos.
 
 #### Scenario: Cotejo
 - **WHEN** se compara la base migrada con el modelo
-- **THEN** coinciden 101 campos, 21 relaciones y cinco índices únicos parciales
+- **THEN** coinciden 144 campos, 29 relaciones y seis índices únicos parciales
 
 #### Scenario: Diferencia
 - **WHEN** falta un campo o cambia una relación

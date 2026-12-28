@@ -29,7 +29,7 @@ La API MUST poder exigir segundo factor en las acciones de responsable mediante 
 - **THEN** responde 403, aunque el vínculo esté activo
 
 ### Requirement: Sesión propia
-`GET /api/v1/me` MUST devolver solo la persona de la sesión y sus vínculos activos.
+`GET /api/v1/me` MUST devolver solo la persona de la sesión, sus vínculos activos y si tiene una contraseña temporal pendiente o vencida.
 
 #### Scenario: Persona con dos agencias
 - **WHEN** consulta su sesión
@@ -42,6 +42,10 @@ La API MUST poder exigir segundo factor en las acciones de responsable mediante 
 #### Scenario: Persona sin vínculos activos
 - **WHEN** consulta su sesión
 - **THEN** recibe la lista vacía y la web muestra «sin acceso»
+
+#### Scenario: Contraseña temporal pendiente
+- **WHEN** consulta su sesión sin haberla cambiado
+- **THEN** la respuesta lo indica y la web lleva a elegir una contraseña propia
 
 ### Requirement: Claves fuera del repositorio
 Las claves de Clerk MUST leerse como secretos y no aparecer en el repositorio, las imágenes ni los registros.

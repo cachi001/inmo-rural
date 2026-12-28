@@ -137,7 +137,7 @@ NGINX limita `POST /api/v1/solicitudes` por dirección de origen: cinco seguidas
 - Mockups: [mockups/index.html](mockups/index.html), 30 pantallas y estados
 - Approval: approved (2026-12-28, by user), igualadas a las maquetas de C-04
 - Preview: rendered (2026-12-28, `mockups/previews/`, 390x844 y 1440x900)
-- Referencia: [maquetas de C-04](../archive/2026-12-27-c-04-auth-clerk-authz/mockups/index.html). Se agrega solo lo que ellas no muestran: motivos, errores, vencimiento y cambios de perfil.
+- Referencia: [maquetas de C-04](../2026-12-27-c-04-auth-clerk-authz/mockups/index.html). Se agrega solo lo que ellas no muestran: motivos, errores, vencimiento y cambios de perfil.
 - Visual verify: differences (2026-12-28), capturas en `mockups/verify/`, tomadas sobre `ca08beb`
 
 Cambios pedidos y aprobados por el usuario el 2026-12-28, que mandan sobre las maquetas de C-04 en el panel:

@@ -181,13 +181,12 @@ def test_cada_persona_quita_solo_el_suyo_aunque_haya_vencido(
     emitir(grupos.escritura, a, a.persona)
     emitir(grupos.escritura, b, b.persona, "-1 second")
     quitar = text("DELETE FROM acceso_temporal")
-    # El encargado lo ve, pero no puede darlo por cambiado.
+    # Desde una agencia se ven sus accesos, pero solo se quita el propio. Vencido también: la API
+    # lo quita cuando reconoce la contraseña que se eligió al recuperarla.
     with grupos.escritura.transaccion(agencia=a.id, persona=b.persona) as conexion:
-        assert conexion.execute(quitar).rowcount == 0
-    with grupos.escritura.transaccion(persona=b.persona) as conexion:
-        assert list(conexion.scalars(ACCESOS)) == [b.persona]
-        # Vencida también: la API la quita cuando reconoce la que eligió al recuperarla.
+        assert set(conexion.scalars(ACCESOS)) == {a.persona, b.persona}
         assert conexion.execute(quitar).rowcount == 1
+        assert list(conexion.scalars(ACCESOS)) == [a.persona]
     with grupos.escritura.transaccion(persona=a.persona) as conexion:
         assert conexion.execute(quitar).rowcount == 1
         assert list(conexion.scalars(ACCESOS)) == []
