@@ -1218,8 +1218,9 @@
       "version": 8,
       "nombre": "Ensayo",
       "slug": "ensayo",
-      "contacto": "Canal de ensayo",
-      "zona_horaria": "America/Argentina/Buenos_Aires"
+      "zona_horaria": "America/Argentina/Buenos_Aires",
+      "whatsapp": "351 555 0110",
+      "correo": "consultas@example.com"
     },
     "valido": false,
     "motivo": "T-S5-08 · Z08 · Agencia suspendida con datos ampliados"
@@ -1233,8 +1234,9 @@
       "version": 8,
       "nombre": "Ensayo",
       "slug": "ensayo",
-      "contacto": "Canal de ensayo",
-      "zona_horaria": "America/Argentina/Buenos_Aires"
+      "zona_horaria": "America/Argentina/Buenos_Aires",
+      "whatsapp": "351 555 0110",
+      "correo": "consultas@example.com"
     },
     "valido": true,
     "motivo": "T-S5-09 · Z09 · Agencia activa con datos ampliados"
@@ -2481,5 +2483,461 @@
     "ejemplo": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "valido": false,
     "motivo": "T-S6-61 · Límite del motivo"
+  },
+  {
+    "operacion": "E01_14",
+    "esquema": "SolicitarAlta",
+    "ejemplo": {
+      "nombre": "Campos del Valle",
+      "provincia_id": "14",
+      "localidad_id": "14119060000",
+      "encargado": {
+        "nombre": "Diego Sosa",
+        "correo": "diego.sosa@example.com"
+      },
+      "whatsapp": "351 555 0110",
+      "correo": "consultas@example.com",
+      "slug": "campos-del-valle"
+    },
+    "valido": true,
+    "motivo": "C-14 · Solicitud completa."
+  },
+  {
+    "operacion": "E01_14",
+    "esquema": "SolicitarAlta",
+    "ejemplo": {
+      "nombre": "Campos del Valle",
+      "provincia_id": "14",
+      "localidad_id": "14119060000",
+      "encargado": {
+        "nombre": "Diego Sosa",
+        "correo": "diego.sosa@example.com"
+      },
+      "clave": "una-frase-elegida",
+      "whatsapp": "351 555 0110",
+      "correo": "consultas@example.com",
+      "slug": "campos-del-valle"
+    },
+    "valido": false,
+    "motivo": "C-14 · No se elige contraseña al pedir el alta."
+  },
+  {
+    "operacion": "E01_14",
+    "esquema": "SolicitarAlta",
+    "ejemplo": {
+      "nombre": "Campos del Valle",
+      "provincia_id": "14",
+      "encargado": {
+        "nombre": "Diego Sosa",
+        "correo": "diego.sosa@example.com"
+      },
+      "whatsapp": "351 555 0110",
+      "correo": "consultas@example.com",
+      "slug": "campos-del-valle"
+    },
+    "valido": false,
+    "motivo": "C-14 · Falta la localidad."
+  },
+  {
+    "operacion": "E01_14",
+    "esquema": "SolicitarAlta",
+    "ejemplo": {
+      "nombre": "Campos del Valle",
+      "provincia_id": "14",
+      "localidad_id": "14119060000",
+      "encargado": {
+        "nombre": "Diego Sosa",
+        "correo": "diego.sosa"
+      },
+      "whatsapp": "351 555 0110",
+      "correo": "consultas@example.com",
+      "slug": "campos-del-valle"
+    },
+    "valido": false,
+    "motivo": "C-14 · Correo sin arroba."
+  },
+  {
+    "operacion": "E01_14",
+    "esquema": "SolicitarAlta",
+    "ejemplo": {
+      "nombre": "Campos del Valle",
+      "provincia_id": "14",
+      "localidad_id": "14119060000",
+      "encargado": {
+        "nombre": "Diego Sosa",
+        "correo": "diego.sosa@example.com"
+      },
+      "whatsapp": "llamar",
+      "correo": "consultas@example.com",
+      "slug": "campos-del-valle"
+    },
+    "valido": false,
+    "motivo": "C-14 · WhatsApp sin números."
+  },
+  {
+    "operacion": "E01_02",
+    "esquema": "AltaAgencia",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "slug": "campos-del-valle",
+      "nombre": "Campos del Valle",
+      "provincia_id": "14",
+      "localidad_id": "14119060000",
+      "encargado": {
+        "nombre": "Diego Sosa",
+        "correo": "diego.sosa@example.com"
+      },
+      "whatsapp": "351 555 0110",
+      "correo": "consultas@example.com"
+    },
+    "valido": true,
+    "motivo": "C-14 · Alta manual sin zona horaria."
+  },
+  {
+    "operacion": "E01_02",
+    "esquema": "AltaAgencia",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "slug": "campos-del-valle",
+      "nombre": "Campos del Valle",
+      "provincia_id": "14",
+      "localidad_id": "14119060000",
+      "responsable_inicial": "00000000-0000-4000-8000-000000000003",
+      "whatsapp": "351 555 0110",
+      "correo": "consultas@example.com"
+    },
+    "valido": false,
+    "motivo": "C-14 · Ya no recibe un identificador de responsable."
+  },
+  {
+    "operacion": "E01_16",
+    "esquema": "ResolverSolicitud",
+    "ejemplo": {
+      "decision": "aprobar",
+      "agencia_id": "00000000-0000-4000-8000-000000000001",
+      "slug": "campos-del-valle"
+    },
+    "valido": true,
+    "motivo": "C-14 · Aprobación."
+  },
+  {
+    "operacion": "E01_16",
+    "esquema": "ResolverSolicitud",
+    "ejemplo": {
+      "decision": "aprobar",
+      "agencia_id": "00000000-0000-4000-8000-000000000001"
+    },
+    "valido": false,
+    "motivo": "C-14 · Aprobación sin dirección web."
+  },
+  {
+    "operacion": "E01_16",
+    "esquema": "ResolverSolicitud",
+    "ejemplo": {
+      "decision": "rechazar",
+      "motivo": "Datos sin confirmar"
+    },
+    "valido": true,
+    "motivo": "C-14 · Rechazo con motivo."
+  },
+  {
+    "operacion": "E01_16",
+    "esquema": "ResolverSolicitud",
+    "ejemplo": {
+      "decision": "rechazar"
+    },
+    "valido": false,
+    "motivo": "C-14 · Rechazo sin motivo."
+  },
+  {
+    "operacion": "E01_16",
+    "esquema": "ResolverSolicitud",
+    "ejemplo": {
+      "decision": "rechazar",
+      "motivo": "   "
+    },
+    "valido": false,
+    "motivo": "C-14 · Motivo en blanco."
+  },
+  {
+    "operacion": "E01_16",
+    "esquema": "ResolverSolicitud",
+    "ejemplo": {
+      "decision": "rechazar",
+      "motivo": "Datos sin confirmar",
+      "slug": "campos-del-valle"
+    },
+    "valido": false,
+    "motivo": "C-14 · Un rechazo no reserva la dirección web."
+  },
+  {
+    "operacion": "E01_15",
+    "esquema": "Solicitud",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "estado": "pendiente",
+      "version": 1,
+      "nombre": "Campos del Valle",
+      "provincia_id": "14",
+      "localidad_id": "14119060000",
+      "encargado": {
+        "nombre": "Diego Sosa",
+        "correo": "diego.sosa@example.com"
+      },
+      "creada_en": "2026-12-27T21:40:00Z",
+      "whatsapp": "351 555 0110",
+      "correo": "consultas@example.com",
+      "slug": "campos-del-valle"
+    },
+    "valido": true,
+    "motivo": "C-14 · Pendiente."
+  },
+  {
+    "operacion": "E01_15",
+    "esquema": "Solicitud",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "estado": "rechazada",
+      "version": 1,
+      "nombre": "Campos del Valle",
+      "provincia_id": "14",
+      "localidad_id": "14119060000",
+      "encargado": {
+        "nombre": "Diego Sosa",
+        "correo": "diego.sosa@example.com"
+      },
+      "creada_en": "2026-12-27T21:40:00Z",
+      "resuelta_en": "2027-01-04T12:00:00Z",
+      "resuelta_por": "Administración",
+      "whatsapp": "351 555 0110",
+      "correo": "consultas@example.com",
+      "slug": "campos-del-valle"
+    },
+    "valido": false,
+    "motivo": "C-14 · Rechazada sin motivo."
+  },
+  {
+    "operacion": "E01_15",
+    "esquema": "Solicitud",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "estado": "pendiente",
+      "version": 1,
+      "nombre": "Campos del Valle",
+      "provincia_id": "14",
+      "localidad_id": "14119060000",
+      "encargado": {
+        "nombre": "Diego Sosa",
+        "correo": "diego.sosa@example.com"
+      },
+      "creada_en": "2026-12-27T21:40:00Z",
+      "agencia_id": "00000000-0000-4000-8000-000000000001",
+      "whatsapp": "351 555 0110",
+      "correo": "consultas@example.com",
+      "slug": "campos-del-valle"
+    },
+    "valido": false,
+    "motivo": "C-14 · Una pendiente no tiene inmobiliaria."
+  },
+  {
+    "operacion": "E01_18",
+    "esquema": "Acceso",
+    "ejemplo": {
+      "tipo": "clave_temporal",
+      "clave": "Hq7m-Xw3R-tK9f-Np4d-Vc6y",
+      "vence_en": "2027-01-04T12:00:00Z"
+    },
+    "valido": true,
+    "motivo": "C-14 · Contraseña mostrada una vez."
+  },
+  {
+    "operacion": "E01_18",
+    "esquema": "Acceso",
+    "ejemplo": {
+      "tipo": "clave_temporal",
+      "clave": "Hq7m-Xw3R-tK9f-Np4d-Vc6y"
+    },
+    "valido": false,
+    "motivo": "C-14 · Falta el vencimiento."
+  },
+  {
+    "operacion": "E01_18",
+    "esquema": "Acceso",
+    "ejemplo": {
+      "tipo": "cuenta_existente"
+    },
+    "valido": true,
+    "motivo": "C-14 · La persona ya tenía cuenta."
+  },
+  {
+    "operacion": "E01_18",
+    "esquema": "Acceso",
+    "ejemplo": {
+      "tipo": "cuenta_existente",
+      "clave": "Hq7m-Xw3R-tK9f-Np4d-Vc6y"
+    },
+    "valido": false,
+    "motivo": "C-14 · Una cuenta existente no recibe contraseña."
+  },
+  {
+    "operacion": "E01_18",
+    "esquema": "Acceso",
+    "ejemplo": {
+      "tipo": "ya_entregada",
+      "clave": "Hq7m-Xw3R-tK9f-Np4d-Vc6y"
+    },
+    "valido": false,
+    "motivo": "C-14 · Un reintento no repite la contraseña."
+  },
+  {
+    "operacion": "E01_18",
+    "esquema": "SumarMiembro",
+    "ejemplo": {
+      "nombre": "Julián Acosta",
+      "correo": "julian.acosta@example.com",
+      "perfil": "vendedor"
+    },
+    "valido": true,
+    "motivo": "C-14 · Persona nueva en el equipo."
+  },
+  {
+    "operacion": "E01_18",
+    "esquema": "SumarMiembro",
+    "ejemplo": {
+      "nombre": "Julián Acosta",
+      "correo": "julian.acosta@example.com",
+      "perfil": "administrador"
+    },
+    "valido": false,
+    "motivo": "C-14 · La administración no se da desde el equipo."
+  },
+  {
+    "operacion": "E01_17",
+    "esquema": "AgenciaAdministrada",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "slug": "campos-del-valle",
+      "nombre": "Campos del Valle",
+      "estado": "activa",
+      "version": 1,
+      "whatsapp": "351 555 0110",
+      "correo": "consultas@example.com",
+      "encargado": "Diego Sosa",
+      "ofertas": 3
+    },
+    "valido": false,
+    "motivo": "C-14 · La plataforma no ve la cartera."
+  },
+  {
+    "operacion": "E01_20",
+    "esquema": "CambiarClave",
+    "ejemplo": {
+      "clave": "una frase larga y propia"
+    },
+    "valido": true,
+    "motivo": "C-14 · Contraseña propia."
+  },
+  {
+    "operacion": "E01_20",
+    "esquema": "CambiarClave",
+    "ejemplo": {
+      "clave": "corta"
+    },
+    "valido": false,
+    "motivo": "C-14 · Menos de 15 caracteres."
+  },
+  {
+    "operacion": "E01_01",
+    "esquema": "Sesion",
+    "ejemplo": {
+      "persona_id": "00000000-0000-4000-8000-000000000004",
+      "es_administrador": false,
+      "accesos": [],
+      "clave_temporal": "vencida"
+    },
+    "valido": true,
+    "motivo": "C-14 · Contraseña temporal vencida."
+  },
+  {
+    "operacion": "ET_01",
+    "esquema": "Resultado",
+    "ejemplo": {
+      "estado": "confirmado",
+      "operacion": "E01_07"
+    },
+    "valido": false,
+    "motivo": "C-14 · Operación de invitación eliminada."
+  },
+  {
+    "operacion": "E01_14",
+    "esquema": "SolicitarAlta",
+    "ejemplo": {
+      "nombre": "Campos del Valle",
+      "provincia_id": "14",
+      "localidad_id": "14119060000",
+      "encargado": {
+        "nombre": "Diego Sosa",
+        "correo": "diego.sosa@example.com"
+      },
+      "whatsapp": "351 555 0110",
+      "correo": "consultas@example.com",
+      "slug": "campos-del-valle",
+      "matricula": "MP 1234"
+    },
+    "valido": true,
+    "motivo": "C-14 · Matrícula opcional."
+  },
+  {
+    "operacion": "E01_14",
+    "esquema": "SolicitarAlta",
+    "ejemplo": {
+      "nombre": "Campos del Valle",
+      "provincia_id": "14",
+      "localidad_id": "14119060000",
+      "encargado": {
+        "nombre": "Diego Sosa",
+        "correo": "diego.sosa@example.com"
+      },
+      "whatsapp": "351 555 0110",
+      "correo": "consultas@example.com"
+    },
+    "valido": false,
+    "motivo": "C-14 · Falta la dirección web propuesta."
+  },
+  {
+    "operacion": "E01_14",
+    "esquema": "SolicitarAlta",
+    "ejemplo": {
+      "nombre": "Campos del Valle",
+      "provincia_id": "14",
+      "localidad_id": "14119060000",
+      "encargado": {
+        "nombre": "Diego Sosa",
+        "correo": "diego.sosa@example.com"
+      },
+      "whatsapp": "351 555 0110",
+      "slug": "campos-del-valle"
+    },
+    "valido": false,
+    "motivo": "C-14 · Falta el correo de contacto."
+  },
+  {
+    "operacion": "E01_17",
+    "esquema": "AgenciaAdministrada",
+    "ejemplo": {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "slug": "campos-del-valle",
+      "nombre": "Campos del Valle",
+      "estado": "activa",
+      "version": 1,
+      "provincia_id": "14",
+      "localidad_id": "14119060000",
+      "whatsapp": "351 555 0110",
+      "correo": "consultas@example.com",
+      "encargado": "Diego Sosa",
+      "acceso_inicial": "vigente"
+    },
+    "valido": true,
+    "motivo": "C-14 · Contacto y encargado inicial."
   }
 ]

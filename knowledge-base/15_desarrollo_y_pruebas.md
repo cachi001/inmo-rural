@@ -21,7 +21,7 @@ Criterios, 43 casos y control de candidata: [10 Pruebas](../Definitiva/10-Prueba
 |---|---|---|
 | Unidad | Reglas, precios, medidas y RN08 (18 casos) | pytest |
 | Integración | API contra un PostGIS real, seguridad por fila e idempotencia | pytest |
-| Contrato | OpenAPI y [176 casos](../Definitiva/anexos/casos-contrato.json) | (TBD) |
+| Contrato | OpenAPI y [208 casos](../Definitiva/anexos/casos-contrato.json) | (TBD) |
 | Extremo a extremo | Recorrido mínimo en teléfono | Playwright |
 | Recuperación y carga | B54, B93, B94 | (TBD) |
 

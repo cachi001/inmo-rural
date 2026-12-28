@@ -456,7 +456,7 @@ Los invariantes usan los campos existentes de comando, actividad, revision y pre
 | id | uuid | No | PK  | Identificador estable interno asignado por el servicio. |
 | persona_id | uuid | No | FK | Autor autenticado. |
 | clave | uuid | No |  | Clave del cliente. Con agencia_id y persona_id identifica la intención y el respaldo OP-D. |
-| operacion | text | No |  | Identificador literal de una de 24 mutaciones HTTP o de OP_P_ALTA u OP_P_BAJA para uso interno. |
+| operacion | text | No |  | Identificador literal de una de 25 mutaciones HTTP conciliables o de OP_P_ALTA u OP_P_BAJA para uso interno. |
 | firma | text | No |  | Identidad de operación, destino, versión e intención validada. Incluir ruta HTTP o destino interno de OP-P. |
 | estado | text | No |  | pendiente, confirmado o rechazado. |
 | recurso_id | uuid | Sí |  | En E02_12 y E02_13 identificar oferta. En E05_02 reserva y en E04_04 preparación. En OP-P identificar permiso. |

@@ -17,11 +17,23 @@ flowchart LR
 ```
 
 ## Alta de agencia
-P aprueba la solicitud y la inmobiliaria queda con su encargado. El encargado suma a su equipo con contraseña temporal (M11 y M12).
+```mermaid
+flowchart LR
+  S["Solicitud pública"] --> P{"P la revisa"}
+  P -->|Rechaza con motivo| X["Rechazada"]
+  P -->|Aprueba| H["Habilitada, con su encargado"]
+  M["Alta manual de P"] --> H
+  H --> C["Contraseña temporal, vista una vez"]
+  C --> E["La persona elige la suya"]
+  E --> Q["El encargado suma a su equipo"]
+  Q --> C
+```
 
-**Envío del correo.** La API crea la invitación propia y pide a Clerk una [invitación de aplicación](https://clerk.com/docs/guides/users/inviting), que manda el correo y redirige a la pantalla de aceptación. Clerk solo entrega y autentica: el vínculo y el perfil los decide la API.
+- Quien da el alta ve la contraseña temporal una sola vez y se la pasa a la persona. No se envían correos.
+- Vence a los siete días. Hasta cambiarla, la persona no puede hacer otra cosa.
+- Quien ya tiene cuenta con ese correo verificado queda vinculado y entra con la contraseña que ya usa.
 
-**(TBD):** cómo viaja el comprobante de un uso sin quedar expuesto, y alinear el vencimiento (Clerk vence al mes). Sin proveedor de correo aparte.
+Cambios M11 y M12, ficha C-14. Reemplazan la invitación de `Definitiva`.
 
 ## Disponibilidad
 R u O reservan. R libera con motivo o cierra. Reofertar crea otra referencia.

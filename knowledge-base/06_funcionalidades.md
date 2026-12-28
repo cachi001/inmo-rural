@@ -4,7 +4,7 @@ Las historias HU01 a HU44 y su tratamiento están en [01 Funcional](../Definitiv
 
 | Épica | Entra en el piloto | Historias |
 |---|---|---|
-| E01 Agencias y permisos | Alta asistida, invitación, vínculos y suspensión | HU03–HU05 |
+| E01 Agencias y permisos | Solicitud y alta, equipo, contraseña temporal y suspensión | HU03–HU05 |
 | E02 Inventario y publicación | Borrador, revisión, aprobación, ocultar y retirar | HU07, HU08, HU12–HU14 |
 | E03 Ubicación y lotes | Punto privado, zona pública, entrada y lotes | HU09–HU11, HU37, HU38 (parcial) |
 | E04 Catálogo y respuesta | Búsqueda, mapa, ficha, QR y respuesta | HU01, HU15, HU17–HU22 (con límites) |

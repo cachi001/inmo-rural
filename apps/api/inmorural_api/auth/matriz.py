@@ -30,7 +30,7 @@ PERMISOS: dict[str, dict[str, Permiso]] = {
         colaborador="si",
     ),
     **_grupo(
-        "E01_05 E01_06 E01_07 E01_08 E01_09 E01_12 E01_13 E02_10 E02_13 E05_03 E05_04"
+        "E01_05 E01_12 E01_13 E01_18 E01_19 E02_10 E02_13 E05_03 E05_04"
         " E05_06 E05_07 E05_08 E07_05",
         encargado="si",
     ),
@@ -42,4 +42,6 @@ PERMISOS: dict[str, dict[str, Permiso]] = {
 }
 
 # Operaciones de la plataforma (columna P): administra agencias, no su cartera.
-DE_PLATAFORMA = frozenset({"E01_02", "E01_03", "E01_04", "ET_01"})
+DE_PLATAFORMA = frozenset(
+    {"E01_02", "E01_03", "E01_04", "E01_15", "E01_16", "E01_17", "E01_21", "ET_01"}
+)
