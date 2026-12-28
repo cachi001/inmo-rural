@@ -32,7 +32,8 @@ def test_token_vigente_identifica_a_la_persona(firmante: Firmante) -> None:
     "cambios",
     [
         {"exp": int(time()) - 60},
-        {"nbf": int(time()) + 60},
+        # Lejos en el futuro: la hora se calcula al juntar las pruebas, no al correr esta.
+        {"nbf": int(time()) + 3600},
         {"iss": "https://otro.invalid"},
         {"azp": "https://ajeno.invalid"},
         {"azp": None},
