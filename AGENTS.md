@@ -93,6 +93,7 @@ Las reglas generales del archivo global del cliente (autonomía por dominio, maq
 10. Antes de cambiar lenguajes, frameworks, base de datos, proveedores pagos o una decisión aprobada en [09](knowledge-base/09_decisiones_y_supuestos.md), frenar, explicar por qué y esperar la aprobación.
 11. Terminar cada ficha completa y tocar solo su zona.
 12. Commits con formato convencional (`feat:`, `fix:`).
+13. NUNCA cerrar ni archivar una ficha sin su consumo de tokens → se toma siempre, desde el primer bloque de trabajo (ver [Consumo de tokens](#consumo-de-tokens)).
 
 ## Flujo de trabajo
 
@@ -125,3 +126,12 @@ Proyecto de equipo: la configuración vive en `.active-stack/team.json`.
 2. Todo cambio entra por pull request contra `develop`; sin push a `main` ni `develop`, y sin force-push.
 3. Al terminar, dejá el handoff en `knowledge-base/entrega/<id>.md`: qué se hizo, cómo se verificó, qué sigue y qué decisiones quedan abiertas.
 <!-- /active-stack:team-mode -->
+
+## Consumo de tokens
+
+Es obligatorio en todas las fichas, con cualquier cliente de IA, y nadie queda eximido.
+
+1. Desde el primer bloque de trabajo, anotá la hora de inicio y de fin (UTC) de cada bloque.
+2. Tomá los tokens por modelo y categoría (entrada, salida y caché), incluidos revisiones, correcciones y subagentes. Cómo leerlos en cada cliente: `references/usage-accounting.md` de la skill `active-delivery`. En Claude Code, si la telemetría no estaba activa, se leen de la transcripción local de la sesión.
+3. Dejá las horas y los tokens en «Tiempo y consumo» de `knowledge-base/entrega/<id>.md`.
+4. Sin esa evidencia la ficha no se cierra ni se archiva. Si falta, queda como pendiente de recuperar; nunca como descartada.
