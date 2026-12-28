@@ -105,6 +105,21 @@ services:
       usuarios: { condition: service_completed_successfully }
     restart: "no"
 
+  # Deja creada la cuenta de administración, sin pedir nada.
+  administrador:
+    <<: *endurecido
+    image: inmorural-api:${INMORURAL_VERSION:-local}
+    build: *api
+    command: ["python", "-m", "inmorural_api.auth.administrador"]
+    healthcheck: { disable: true }
+    environment:
+      INMORURAL_BASE_USUARIO: inmorural_migraciones
+    volumes: ["claves_migraciones:/run/secrets:ro", "claves_clerk_api:/run/clerk:ro"]
+    networks: [datos]
+    depends_on:
+      migraciones: { condition: service_completed_successfully }
+    restart: "no"
+
   # Datos inventados, a pedido: docker compose -f infra/compose.yml run --rm --build datos
   datos:
     <<: *endurecido
@@ -156,6 +171,7 @@ services:
     volumes: ["claves_api:/run/secrets:ro", "claves_clerk_api:/run/clerk:ro"]
     networks: [entrada, datos, telemetria]
     depends_on:
+      administrador: { condition: service_completed_successfully }
       migraciones: { condition: service_completed_successfully }
 
   worker:

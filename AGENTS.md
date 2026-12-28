@@ -1,5 +1,5 @@
 <!-- active-stack:agent-instruction -->
-# InmoRural (Piloto Romero): instrucciones para agentes
+# InmoRural: instrucciones para agentes
 
 Aplicación multiagencia para cargar, aprobar, mostrar y responder ofertas de terrenos y campos. Especificada y en construcción.
 
@@ -80,7 +80,7 @@ Las reglas generales del archivo global del cliente (autonomía por dominio, maq
 1. NUNCA consultar datos sin separar por agencia → filtrar y aplicar seguridad por fila; probar con dos agencias.
 2. NUNCA confiar el permiso a la web ni solo a Clerk → lo decide la API en cada acción.
 3. NUNCA poner datos personales en registros, métricas o trazas, ni claves en el repositorio o las imágenes.
-4. NUNCA usar datos reales antes de la autorización del piloto → datos sintéticos.
+4. NUNCA poner datos personales reales en el repositorio, las pruebas ni las maquetas → ahí van inventados. El sistema se construye para funcionar con datos reales.
 
 **Código**
 5. Python con tipos y Ruff limpio; los datos de entrada rechazan campos no declarados (`extra='forbid'`).

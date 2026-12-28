@@ -1,10 +1,10 @@
-# InmoRural · Piloto Romero
+# InmoRural
 
 Aplicación multiagencia para cargar, aprobar, mostrar y responder ofertas de terrenos y campos.
 
 ## Estado
 
-El piloto está especificado y en construcción. La etapa 1 de 5 está terminada.
+Está especificado y en construcción. La etapa 1 de 5 está terminada.
 
 | Ya funciona | Todavía no |
 |---|---|
@@ -14,7 +14,7 @@ El piloto está especificado y en construcción. La etapa 1 de 5 está terminada
 | Ingreso con Clerk y permisos por agencia | Ficha pública, catálogo y respuestas |
 | Cola de trabajos | Pantallas dentro de cada inmobiliaria |
 
-Las once decisiones de Romero, la aceptación integrada y la autorización del piloto siguen pendientes. Solo se usan datos inventados.
+El objetivo es un software que funcione con inmobiliarias y datos reales. Para probar y mostrar se usan datos inventados.
 
 ## Levantar el proyecto
 
@@ -52,6 +52,7 @@ bash infra/pruebas/integral.sh
 ## Cómo se trabaja
 
 - [CHANGES.md](CHANGES.md) tiene las 25 fichas, sus dependencias y las cinco etapas.
+- [Quién hace qué](knowledge-base/entrega/asignaciones.md): el reparto de las fichas que faltan entre las seis personas del equipo.
 - Una rama y un worktree por ficha, desde `develop`. Los pull request van contra `develop`.
 - A `main` solo pasa lo probado, al cerrar una etapa y con autorización del responsable del repositorio.
 - Las reglas completas están en [AGENTS.md](AGENTS.md).

@@ -19,7 +19,7 @@ Una sola instalación, una sola API y una sola base para todas las agencias. «A
 S01 segundo factor (P y R), S03 HTTPS y cabeceras, S04 aislamiento en la base, S06 secretos y S09 respaldos. Detalle y P1 en la [revisión](../Definitiva/12-Propuesta-seguridad.md).
 
 ## Datos personales
-- En el piloto no hay datos reales hasta cerrar los controles P0 y el encuadre legal (S13).
+- Antes de cargar datos de personas reales se cierran los controles P0 y el encuadre legal (S13).
 - No se registran interesados.
 - Ninguna señal de observación lleva teléfono, correo, coordenadas privadas, textos preparados ni motivos.
 - **(TBD):** Ley 25.326, retención y borrado, a validar con un profesional.

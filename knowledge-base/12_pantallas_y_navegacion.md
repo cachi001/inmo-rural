@@ -4,14 +4,14 @@ Derivada de los recorridos de [03 Módulos](../Definitiva/03-Modulos.md). El map
 
 | Pantalla | Quién | Operaciones | Sprint S6 |
 |---|---|---|---|
-| Ingreso y elección de agencia | R, O, S | E01_01 | R04 |
+| Ingreso y elección de agencia | R, O, C | E01_01 | R04 |
 | Aceptar invitación | U | E01_10 | R04 |
 | Equipo e invitaciones | R | E01_06–E01_13 | R04 |
 | Agencia: alta y estado | P | E01_02–E01_04 | R04 |
-| Cartera: inmuebles y ofertas | R, O, S | E02_01–E02_06 | R04 |
-| Editor de borrador | R, O, S | E02_08, E02_09 | R05 |
-| Ubicación y contorno | R, O, S | E03_01–E03_03 | R05 |
-| Fotos | R, O, S | E07_01–E07_05 | R07 |
+| Cartera: inmuebles y ofertas | R, O, C | E02_01–E02_06 | R04 |
+| Editor de borrador | R, O, C | E02_08, E02_09 | R05 |
+| Ubicación y contorno | R, O, C | E03_01–E03_03 | R05 |
+| Fotos | R, O, C | E07_01–E07_05 | R07 |
 | Revisión y publicación | R aprueba | E02_10–E02_14 | R08 |
 | Reserva, cierre y reoferta | R, O | E05_01–E05_08 | R08 |
 | Catálogo, ficha y QR | V | E04_01–E04_03 | R09 |

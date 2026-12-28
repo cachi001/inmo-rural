@@ -4,7 +4,7 @@ Resumen operativo para la fundación. **No reemplaza a [Definitiva](../Definitiv
 
 **Cuál manda:** donde [11 Cambios sobre R14-S6](11_cambios_sobre_r14s6.md) difiera de `Definitiva`, manda 11. En todo lo demás manda `Definitiva`.
 
-**Estado:** especificado y en construcción. Las once decisiones de Romero, la aceptación y la autorización del piloto siguen pendientes.
+**Estado:** especificado y en construcción.
 
 | Archivo | Contenido |
 |---|---|

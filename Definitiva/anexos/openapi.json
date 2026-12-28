@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "InmoRural | Ensayo Romero · perfil de 14 sprints",
+    "title": "InmoRural | perfil de 14 sprints",
     "version": "1.7.0-piloto.r14-s6",
     "description": "Propuesta contractual de ensayo. Selección de R3 bajo /api/v1 para dos agencias de prueba, sin datos de compradores ni mensajería real. Excluye funcionalidades aplazadas. Contrato independiente para clientes del piloto. No acredita despliegue. S6 documenta hipótesis de diseño. No implica aprobación de Romero. Las reglas condicionales se validan en el dominio, incluso si el JSON es válido. Relevo de borrador con recibo histórico. Actualizar el cliente antes del ensayo."
   },
@@ -655,7 +655,7 @@
                   "estado": "pendiente",
                   "version": 1,
                   "destino": "prueba@example.invalid",
-                  "perfil": "operador",
+                  "perfil": "vendedor",
                   "vence_en": "2027-01-01T12:00:00Z"
                 }
               }
@@ -703,7 +703,7 @@
               },
               "example": {
                 "destino": "prueba@example.invalid",
-                "perfil": "operador",
+                "perfil": "vendedor",
                 "vence_en": "2027-01-01T12:00:00Z"
               }
             }
@@ -5703,9 +5703,9 @@
       "Perfil": {
         "type": "string",
         "enum": [
-          "responsable",
-          "operador",
-          "soporte"
+          "dueno",
+          "vendedor",
+          "colaborador"
         ]
       },
       "Disponibilidad": {
@@ -5939,6 +5939,9 @@
           "persona_id": {
             "$ref": "#/components/schemas/Id"
           },
+          "es_administrador": {
+            "type": "boolean"
+          },
           "accesos": {
             "type": "array",
             "items": {
@@ -5949,6 +5952,7 @@
         "additionalProperties": false,
         "required": [
           "persona_id",
+          "es_administrador",
           "accesos"
         ]
       },

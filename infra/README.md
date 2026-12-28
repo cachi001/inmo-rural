@@ -51,7 +51,7 @@ docker compose -f infra/compose.yml run --rm --build datos
 
 Se puede repetir: agrega lo que falte y no modifica lo existente. Si la base tiene una agencia ajena al juego, no carga nada. Los datos están en `apps/api/datos_sinteticos/` y no entran en las imágenes que se despliegan.
 
-**Nunca uses datos reales** antes de la autorización del piloto.
+Son solo para probar: no los cargues en una base donde ya haya inmobiliarias reales (el comando se niega).
 
 ## Base de datos
 
@@ -259,15 +259,21 @@ La API no llama a Clerk: valida cada sesión con la clave pública. Un servidor 
 | `INMORURAL_CLERK_ORIGENES` | la dirección del sitio | Desde qué sitios puede venir una sesión, separados por comas |
 | `INMORURAL_EXIGIR_SEGUNDO_FACTOR` | `no` | `si` exige segundo factor para actuar como responsable. [Sin decidir](../knowledge-base/10_preguntas_abiertas.md) |
 
+### Cuenta de administración
+
+Se crea sola: al cargar las claves queda el usuario en Clerk y cada arranque lo registra como administrador. El correo es `admin+clerk_test@example.com`, de prueba: Clerk no envía nada y el código es siempre `424242`. Para usar uno real, agregá al archivo de claves `INMORURAL_ADMIN_CORREO=...` y volvé a cargarlas.
+
+No tiene contraseña de fábrica: la primera vez se elige desde «Olvidé mi contraseña».
+
 ### Vincular un usuario
 
 Un usuario de Clerk no ve nada hasta que se lo vincula. Con los [datos sintéticos](#datos-sintéticos) cargados, copiá su identificador (`user_...`) del panel de Clerk:
 
 ```bash
-docker compose -f infra/compose.yml run --rm --build datos python -m datos_sinteticos.vincular user_XXXX responsable-norte
+docker compose -f infra/compose.yml run --rm --build datos python -m datos_sinteticos.vincular user_XXXX dueno-norte
 ```
 
-Personas inventadas: `responsable-norte`, `operador-norte`, `soporte-norte`, `responsable-sur` y `persona-compartida`, que está en las dos agencias. Volver a vincular el mismo usuario lo mueve. Para las cuentas de prueba usá correos con `+clerk_test`, que no envían nada.
+Personas inventadas: `dueno-norte`, `vendedor-norte`, `colaborador-norte`, `dueno-sur` y `persona-compartida`, que está en las dos agencias. Volver a vincular el mismo usuario lo mueve. Para las cuentas de prueba usá correos con `+clerk_test`, que no envían nada.
 
 ## Permisos en la API
 

@@ -3,7 +3,7 @@ import { type components, crearCliente } from "@inmorural/cliente";
 export type Acceso = components["schemas"]["MiAcceso"];
 
 export type Sesion =
-  | { tipo: "accesos"; accesos: readonly Acceso[] }
+  | { tipo: "accesos"; accesos: readonly Acceso[]; administra: boolean }
   | { tipo: "sin-acceso" }
   | { tipo: "falla" };
 
@@ -22,9 +22,9 @@ export async function consultarSesion(
     });
     if (response.status === 403) return { tipo: "sin-acceso" };
     if (!data) return { tipo: "falla" };
-    return data.accesos.length === 0
+    return data.accesos.length === 0 && !data.es_administrador
       ? { tipo: "sin-acceso" }
-      : { tipo: "accesos", accesos: data.accesos };
+      : { tipo: "accesos", accesos: data.accesos, administra: data.es_administrador };
   } catch {
     return { tipo: "falla" };
   }
