@@ -228,7 +228,68 @@ Si cambia el contrato, regenerá el cliente con `sh infra/generar-cliente.sh`.
 
 ## Claves
 
-El primer arranque crea un certificado y una clave al azar por usuario de la base. Cada una vive en su propio volumen de Docker, que solo se monta donde se usa. No pasan por la carpeta del proyecto. Las claves externas, como la de Clerk, se definen en su ficha.
+El primer arranque crea un certificado y una clave al azar por usuario de la base. Cada una vive en su propio volumen de Docker, que solo se monta donde se usa. No pasan por la carpeta del proyecto.
+
+## Ingreso con Clerk
+
+Sin claves de Clerk, el arranque genera unas **de ensayo**: todo levanta y las pruebas corren, pero nadie puede ingresar desde el navegador.
+
+### Cargar las claves
+
+1. Guardá en `~/.inmorural/clerk/.env`, **fuera del proyecto**, las dos claves de la instancia de desarrollo: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY`.
+2. Desde Git Bash, en la raíz:
+
+```bash
+bash infra/cargar-claves-clerk.sh
+docker compose -f infra/compose.yml up --build --wait --force-recreate api web
+```
+
+El script deriva la dirección de la instancia de la clave publicable, baja una vez su clave pública y deja cada dato en su volumen, sin mostrarlo. Admite otro archivo como argumento. Hay que repetirlo si cambian las claves en Clerk.
+
+| Volumen | Contiene | Quién lo monta |
+|---|---|---|
+| `claves_clerk_web` | Clave publicable y secreta | Web |
+| `claves_clerk_api` | Emisor y clave pública | API y `datos` |
+| `claves_clerk_ensayo` | Clave privada de ensayo; se borra al cargar las reales | Solo la preparación |
+
+La API no llama a Clerk: valida cada sesión con la clave pública. Un servidor con datos reales tiene que tener cargadas las claves reales.
+
+| Variable | Por defecto | Para qué |
+|---|---|---|
+| `INMORURAL_CLERK_ORIGENES` | la dirección del sitio | Desde qué sitios puede venir una sesión, separados por comas |
+| `INMORURAL_EXIGIR_SEGUNDO_FACTOR` | `no` | `si` exige segundo factor para actuar como responsable. [Sin decidir](../knowledge-base/10_preguntas_abiertas.md) |
+
+### Vincular un usuario
+
+Un usuario de Clerk no ve nada hasta que se lo vincula. Con los [datos sintéticos](#datos-sintéticos) cargados, copiá su identificador (`user_...`) del panel de Clerk:
+
+```bash
+docker compose -f infra/compose.yml run --rm --build datos python -m datos_sinteticos.vincular user_XXXX responsable-norte
+```
+
+Personas inventadas: `responsable-norte`, `operador-norte`, `soporte-norte`, `responsable-sur` y `persona-compartida`, que está en las dos agencias. Volver a vincular el mismo usuario lo mueve. Para las cuentas de prueba usá correos con `+clerk_test`, que no envían nada.
+
+## Permisos en la API
+
+Toda operación de una agencia usa el mismo control, con su `operation_id` y `{agenciaId}` en la ruta:
+
+```python
+from inmorural_api.auth.dependencias import Acceso, exigir
+
+
+@router.get("/agencias/{agenciaId}/ofertas", operation_id="E02_05")
+def listar(acceso: Annotated[Acceso, Depends(exigir("E02_05"))], lectura: Lectura) -> ...:
+    with lectura.transaccion(agencia=acceso.agencia, persona=acceso.persona) as conexion:
+        ...
+```
+
+| Caso | Respuesta |
+|---|---|
+| Sin sesión, vencida, de otra firma, emisor u origen | 401 |
+| Sin vínculo activo en esa agencia, o no existe | 404 |
+| Perfil insuficiente o agencia suspendida | 403 |
+
+La matriz está en `auth/matriz.py` y una prueba la compara con `permisos.csv`. **Dos límites no los aplica este control y le tocan a cada operación:** si `acceso.condicional` es verdadero, el perfil solo puede hacer parte (O y S proponen, R confirma); y el soporte trabaja solo donde fue asignado, asignación que el modelo todavía no tiene.
 
 ## Cambiar de versión y volver atrás
 

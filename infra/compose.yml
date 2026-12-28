@@ -38,6 +38,9 @@ services:
       - claves_api:/claves/api
       - claves_trabajador:/claves/trabajador
       - claves_entrada:/claves/entrada
+      - claves_clerk_api:/claves/clerk_api
+      - claves_clerk_web:/claves/clerk_web
+      - claves_clerk_ensayo:/claves/clerk_ensayo
       - trazas:/almacenes/trazas
 
   base:
@@ -112,10 +115,30 @@ services:
       target: datos
     environment:
       INMORURAL_BASE_USUARIO: inmorural_migraciones
-    volumes: ["claves_migraciones:/run/secrets:ro"]
+    # El emisor de Clerk, para vincular usuarios con personas inventadas.
+    volumes: ["claves_migraciones:/run/secrets:ro", "claves_clerk_api:/run/clerk:ro"]
     networks: [datos]
     depends_on:
       migraciones: { condition: service_completed_successfully }
+    restart: "no"
+
+  # A pedido, desde infra/cargar-claves-clerk.sh: pasa las claves de Clerk a sus volúmenes.
+  claves-clerk:
+    <<: *endurecido
+    profiles: [herramientas]
+    image: inmorural-api:${INMORURAL_VERSION:-local}
+    build: *api
+    command: ["python", "-m", "inmorural_api.auth.cargar_claves"]
+    healthcheck: { disable: true }
+    user: root
+    volumes:
+      - claves_clerk_api:/destino/api
+      - claves_clerk_web:/destino/web
+      - claves_clerk_ensayo:/destino/ensayo
+    # Sale a Internet una vez, a buscar la clave pública. No llega a la base.
+    networks: [salida]
+    depends_on:
+      preparacion: { condition: service_completed_successfully }
     restart: "no"
 
   api:
@@ -126,7 +149,11 @@ services:
       <<: *telemetria
       INMORURAL_BASE_USUARIO: inmorural_api
       INMORURAL_ORIGENES: ${INMORURAL_ORIGENES:-}
-    volumes: ["claves_api:/run/secrets:ro"]
+      # Desde qué sitios puede venir una sesión de Clerk.
+      INMORURAL_CLERK_ORIGENES: ${INMORURAL_CLERK_ORIGENES:-https://${INMORURAL_NOMBRE:-inmorural.localhost}:${INMORURAL_PUERTO_HTTPS:-8443}}
+      # Sin decidir: ver knowledge-base/10.
+      INMORURAL_EXIGIR_SEGUNDO_FACTOR: ${INMORURAL_EXIGIR_SEGUNDO_FACTOR:-no}
+    volumes: ["claves_api:/run/secrets:ro", "claves_clerk_api:/run/clerk:ro"]
     networks: [entrada, datos, telemetria]
     depends_on:
       migraciones: { condition: service_completed_successfully }
@@ -156,7 +183,10 @@ services:
     environment:
       <<: *telemetria
       INMORURAL_API_URL: http://api:8000
+    volumes: ["claves_clerk_web:/run/secrets:ro"]
     networks: [entrada, telemetria]
+    depends_on:
+      preparacion: { condition: service_completed_successfully }
 
   entrada:
     <<: *endurecido
@@ -236,6 +266,7 @@ networks:
   almacenes:
     internal: true
   visor:
+  salida:
 
 volumes:
   datos:
@@ -246,3 +277,6 @@ volumes:
   claves_api:
   claves_trabajador:
   claves_entrada:
+  claves_clerk_api:
+  claves_clerk_web:
+  claves_clerk_ensayo:

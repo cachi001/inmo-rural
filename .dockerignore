@@ -16,6 +16,7 @@ Definitiva/anexos/*
 !Definitiva/anexos/openapi.json
 !Definitiva/anexos/casos-contrato.json
 !Definitiva/anexos/modelo.dbml
+!Definitiva/anexos/permisos.csv
 **/node_modules
 **/.next
 **/__pycache__

@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 import inmorural_api
 from inmorural_api import salud
+from inmorural_api.auth.configuracion import ConfiguracionClerk
 from inmorural_api.db.grupos import Grupos
 from inmorural_api.errores import instalar_errores
 from inmorural_api.registro import registrar_modulos
@@ -31,6 +32,7 @@ async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
     try:
         try:
             app.state.grupos = Grupos.abrir()
+            app.state.clerk = ConfiguracionClerk.leer()
         except SecretoFaltante as error:
             # El registro descarta el texto del error: sin esto no se sabe cuál falta.
             registro.error("Falta un secreto obligatorio", secreto=error.nombre)

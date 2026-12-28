@@ -15,7 +15,7 @@ export default async function PaginaDePanel() {
     <Panel
       sesion={sesion}
       salir={
-        <SignOutButton>
+        <SignOutButton redirectUrl="/ingresar">
           <button type="button" className={estilos.segundo}>
             Cerrar sesión
           </button>

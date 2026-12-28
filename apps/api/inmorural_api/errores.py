@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict
+from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
@@ -88,6 +89,11 @@ async def _saturado(_: Request, __: Exception) -> Response:
     return respuesta_de_fallo(429, cabeceras={"Retry-After": "1"})
 
 
+async def _sin_base(_: Request, error: Exception) -> Response:
+    registro.error("La base no respondió", **datos_del_error(error))
+    return respuesta_de_fallo(503, cabeceras={"Retry-After": "1"})
+
+
 async def _inesperado(request: Request, siguiente: RequestResponseEndpoint) -> Response:
     try:
         return await siguiente(request)
@@ -102,4 +108,5 @@ def instalar_errores(app: FastAPI) -> None:
     app.add_exception_handler(HTTPException, _http)
     app.add_exception_handler(RequestValidationError, _validacion)
     app.add_exception_handler(CupoAgotado, _saturado)
+    app.add_exception_handler(OperationalError, _sin_base)
     app.middleware("http")(_inesperado)
