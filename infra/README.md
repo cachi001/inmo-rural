@@ -39,7 +39,8 @@ docker compose -f infra/compose.yml exec base psql -U inmorural
 | `INMORURAL_ORIGENES` | vacío | Otros orígenes que pueden llamar a la API, separados por comas |
 | `INMORURAL_VERSION` | `local` | Etiqueta de las imágenes |
 | `INMORURAL_PUERTO_JAEGER` | 16686 | Puerto de Jaeger, cuando se abre |
-| `COMPOSE_PROJECT_NAME` | `inmorural` | Separa los datos de dos copias de trabajo |
+
+`COMPOSE_PROJECT_NAME` es una variable propia de Docker, no del proyecto. Solo sirve si en **la misma computadora** querés correr dos copias a la vez sin que compartan datos.
 
 ## Datos sintéticos
 
@@ -92,7 +93,7 @@ El superusuario ve todo. Para comprobar el aislamiento, no uses `psql -U inmorur
 
 ### Agregar una migración
 
-1. Creá `apps/api/inmorural_api/db/migraciones/versions/v0004_<tema>.py`, con `revision = "0004"` y `down_revision = "0003"`. Los números son correlativos.
+1. Creá `apps/api/inmorural_api/db/migraciones/versions/vNNNN_<tema>.py`, con el número siguiente a la última y `down_revision` apuntando a ella. Los números son correlativos; si otra ficha se unió antes, renumerá la tuya.
 2. Toda tabla nueva lleva `agencia_id`, seguridad por fila activada y forzada, su política y sus permisos. Si falta la protección, las pruebas la nombran y fallan.
 3. Primero agregá y en una entrega posterior quitá: la versión anterior tiene que seguir funcionando.
 4. Para modificar datos existentes, recorré las agencias y fijá cada una. Sin agencia fijada, el cambio no alcanza ninguna fila y **no da error**.
@@ -236,6 +237,8 @@ Sin claves de Clerk, el arranque genera unas **de ensayo**: todo levanta y las p
 
 ### Cargar las claves
 
+Si sos del equipo, pedile las dos claves de desarrollo al responsable del repositorio, por un canal privado. Nunca se suben a Git.
+
 1. Guardá en `~/.inmorural/clerk/.env`, **fuera del proyecto**, las dos claves de la instancia de desarrollo: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY`.
 2. Desde Git Bash, en la raíz:
 
@@ -257,7 +260,7 @@ La API no llama a Clerk: valida cada sesión con la clave pública. Un servidor 
 | Variable | Por defecto | Para qué |
 |---|---|---|
 | `INMORURAL_CLERK_ORIGENES` | la dirección del sitio | Desde qué sitios puede venir una sesión, separados por comas |
-| `INMORURAL_EXIGIR_SEGUNDO_FACTOR` | `no` | `si` exige segundo factor para actuar como responsable. [Sin decidir](../knowledge-base/10_preguntas_abiertas.md) |
+| `INMORURAL_EXIGIR_SEGUNDO_FACTOR` | `no` | `si` exige segundo factor para actuar como encargado. Está apagado por decisión y se activa antes de cargar datos de personas reales |
 
 ### Cuenta de administración
 
@@ -295,7 +298,7 @@ def listar(acceso: Annotated[Acceso, Depends(exigir("E02_05"))], lectura: Lectur
 | Sin vínculo activo en esa agencia, o no existe | 404 |
 | Perfil insuficiente o agencia suspendida | 403 |
 
-La matriz está en `auth/matriz.py` y una prueba la compara con `permisos.csv`. **Dos límites no los aplica este control y le tocan a cada operación:** si `acceso.condicional` es verdadero, el perfil solo puede hacer parte (O y S proponen, R confirma); y el soporte trabaja solo donde fue asignado, asignación que el modelo todavía no tiene.
+La matriz está en `auth/matriz.py` y una prueba la compara con `permisos.csv`. **Dos límites no los aplica este control y le tocan a cada operación:** si `acceso.condicional` es verdadero, el perfil solo puede hacer parte (el vendedor o el colaborador proponen y el encargado confirma).
 
 ## Cambiar de versión y volver atrás
 

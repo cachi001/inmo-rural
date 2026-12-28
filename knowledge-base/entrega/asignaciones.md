@@ -26,6 +26,9 @@ Hoy arrancan **6 personas** a la vez. **C-26 va primero y conviene que sea corta
 - **Para cerrar:** se puede programar sin esto, contra el contrato y los datos de ejemplo, pero la ficha no se da por terminada hasta que esté unido y la integración probada.
 - Las carpetas compartidas entre fichas (`revision/`, `publico/`) se tocan solo al integrar.
 - Cada ficha crea su migración: quien une después renumera la suya sobre la última.
+- C-14 actualiza primero el contrato, en un pull request propio (ya no hay invitación por correo).
+- Los 18 casos de C-07 están en `Definitiva/anexos/planillas-y-auditoria.zip`, `trazabilidad/Casos-RN08.csv`.
+- Antes de empezar, aceptá la invitación al repositorio de GitHub y pedí las claves de Clerk de desarrollo.
 
 ## Todas las fichas
 
