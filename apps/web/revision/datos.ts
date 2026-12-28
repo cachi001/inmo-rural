@@ -36,6 +36,10 @@ const ESTADO_DE: Record<string, string> = {
   no_disponible: "No",
 };
 
+/** Una reservada también se corrige y se aprueba: sigue reservada, así que no le falta estar disponible (C-12). */
+export const sinReserva = (faltantes: readonly string[], reservada: boolean): string[] =>
+  faltantes.filter((f) => !(reservada && f === "no_disponible"));
+
 /** La lista «Antes de publicar». Sin faltantes (la regla no respondió) no hay lista. */
 export function antesDePublicar(faltantes: readonly string[], permiso: Permiso | undefined): Fila[] {
   const filas = GRUPOS.flatMap(({ texto, codigos, listo, siempre }): Fila[] => {

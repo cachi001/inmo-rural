@@ -47,11 +47,11 @@ def test_repetir_no_cambia_nada(crear_base: CrearBase, claves: dict[str, str]) -
     base = crear_base()
     administrador = crear_motor(usuario="inmorural", base=base)
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor:
-        assert migrar(motor) == "0008"
+        assert migrar(motor) == "0011"
         with administrador.begin() as conexion:
             sembrar(conexion)
             antes = (conexion.scalar(ESQUEMA), conexion.scalar(RECUENTO))
-        assert migrar(motor) == "0008"
+        assert migrar(motor) == "0011"
     with administrador.connect() as conexion:
         assert (conexion.scalar(ESQUEMA), conexion.scalar(RECUENTO)) == antes
     administrador.dispose()
@@ -95,8 +95,8 @@ def test_un_corte_no_deja_tablas_a_medias(crear_base: CrearBase, claves: dict[st
                 conexion.rollback()
                 time.sleep(0.1)
         assert tablas(administrador) in ([], ["alembic_version"])
-        assert migrar(motor) == "0008"
-    assert len(tablas(administrador)) == 16
+        assert migrar(motor) == "0011"
+    assert len(tablas(administrador)) == 19
     administrador.dispose()
 
 
@@ -108,15 +108,15 @@ def test_dos_a_la_vez(crear_base: CrearBase, claves: dict[str, str]) -> None:
             return migrar(motor)
 
     with ThreadPoolExecutor(2) as hilos:
-        assert list(hilos.map(una, range(2))) == ["0008", "0008"]
+        assert list(hilos.map(una, range(2))) == ["0011", "0011"]
 
 
 def test_una_defectuosa_se_nombra_y_no_deja_rastro(
     crear_base: CrearBase, claves: dict[str, str], tmp_path: Path
 ) -> None:
     base = crear_base()
-    (tmp_path / "v0008_rota.py").write_text(
-        'from alembic import op\nrevision = "0009"\ndown_revision = "0008"\n'
+    (tmp_path / "v0012_rota.py").write_text(
+        'from alembic import op\nrevision = "0012"\ndown_revision = "0011"\n'
         'def upgrade():\n    op.execute("CREATE TABLE a_medias (id int)")\n'
         "    op.execute(\"SELECT 'dato-privado'::int\")\n",
         encoding="utf-8",
@@ -127,11 +127,11 @@ def test_una_defectuosa_se_nombra_y_no_deja_rastro(
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor:
         with pytest.raises(MigracionFallida) as error:
             migrar(motor, config)
-        assert "0008" in str(error.value)
+        assert "0011" in str(error.value)
         assert "22P02" in str(error.value)
         assert "dato-privado" not in str(error.value)
         assert "a_medias" not in tablas(motor)
-        assert migrar(motor) == "0008"
+        assert migrar(motor) == "0011"
 
 
 def test_una_version_anterior_acepta_la_base_adelantada(

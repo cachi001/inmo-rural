@@ -32,7 +32,7 @@
 .peligro{background:#b3261e;border-color:#b3261e}
 .peligro:hover{background:#8c1d17;border-color:#8c1d17}
 .desp button[disabled]{opacity:.5;cursor:not-allowed}
-.hoja{width:min(460px,calc(100% - 32px));padding:20px;border:0;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 12px 32px rgb(0 0 0/.16)}
+.hoja{width:min(460px,calc(100% - 32px));margin:auto;padding:20px;border:0;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 12px 32px rgb(0 0 0/.16)}
 .hoja::backdrop{background:rgb(0 0 0/.35)}
 .hoja h2{font-size:18px;margin-bottom:6px}
 .hoja .campo{margin-top:12px}

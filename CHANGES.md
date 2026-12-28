@@ -500,7 +500,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/12_pantallas_y_navegacion.md`
 
 ### [C-12] `reserve-and-close`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[ ]` construida y verificada; espera las migraciones 0009 y 0010 en `develop`
 - **Responsable**: m7
 - **Resultado**: Una oferta reservada o cerrada deja de ofrecerse
 - **Zona**: apps/api/disponibilidad/, apps/web/disponibilidad/
@@ -510,7 +510,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: una sola reserva activa; oferta cerrada no se ofrece
   - Operaciones de la API: E05_01, E05_02, E05_03, E05_04, E05_05, E05_06, E05_07, E05_08
   - Backlog S6: B30, B31, B04 (76 h sin reestimar)
-  - Pendiente: D05
+  - D05 aprobada el 2026-12-28 (M20)
 - **Depende de**: C-08
 - **Entrega a otros**: Estado de disponibilidad. Frena a: C-13, C-16, C-19, C-21
 - **Governance**: ALTO

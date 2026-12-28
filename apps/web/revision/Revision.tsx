@@ -17,7 +17,7 @@ import e from "./revision.module.css";
 export type Props = {
   slug: string;
   perfil: Acceso["perfil"];
-  oferta: { id: string; version: number; referencia: string; oculta?: boolean };
+  oferta: { id: string; version: number; referencia: string; oculta?: boolean; reservada?: boolean };
   revision: { id: string; estado: string; autorizacion?: Permiso };
   titulo: string;
   subtitulo: string;
@@ -328,7 +328,8 @@ export function Revision(props: Props) {
       return;
     }
     if (accion === "aprobar") {
-      router.push(`/panel/${slug}/propiedad/${oferta.referencia}?aviso=${oferta.oculta ? "aprobada" : "publicada"}`);
+      const aviso = oferta.reservada ? "reservada" : oferta.oculta ? "aprobada" : "publicada";
+      router.push(`/panel/${slug}/propiedad/${oferta.referencia}?aviso=${aviso}`);
       return;
     }
     terminar(LISTO[accion] ?? "Listo");
@@ -373,7 +374,9 @@ export function Revision(props: Props) {
             detalle: faltan
               ? "Faltan datos"
               : autorizada
-                ? "Queda publicada con estos datos"
+                ? oferta.reservada
+                  ? "Se actualizan los datos y sigue reservada"
+                  : "Queda publicada con estos datos"
                 : "Falta el permiso del propietario",
             apagada: faltan || !autorizada || ocupado,
             hacer: () => void decidir("aprobar"),
@@ -462,6 +465,17 @@ export function Revision(props: Props) {
     avisos.push(
       <Aviso key="error" titulo="No se hizo el cambio" tono="falla">
         <p>{respuesta.mensaje}</p>
+      </Aviso>,
+    );
+  }
+  if (oferta.reservada && revision.estado !== "aprobada") {
+    avisos.push(
+      <Aviso key="reservada" titulo="Está reservada">
+        <p>
+          {encargado
+            ? "Podés aprobar los cambios. No se vuelve a ofrecer hasta que liberes la reserva."
+            : "Podés corregir los datos. No se vuelve a ofrecer hasta que el encargado libere la reserva."}
+        </p>
       </Aviso>,
     );
   }

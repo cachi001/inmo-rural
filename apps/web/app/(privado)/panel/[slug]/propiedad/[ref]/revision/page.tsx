@@ -4,6 +4,7 @@ import { exigirAcceso, exigirPropiedad } from "../../../../../../../cartera/acce
 import { datosDe } from "../../../../../../../cartera/ficha";
 import p from "../../../../../../../cartera/panel.module.css";
 import { vistaPrevia } from "../../../../../../../revision/api";
+import { sinReserva } from "../../../../../../../revision/datos";
 import { publicacion, ultimo } from "../../../../../../../revision/cargar";
 import { Historial } from "../../../../../../../revision/Partes";
 import { Revision } from "../../../../../../../revision/Revision";
@@ -25,6 +26,7 @@ export default async function PaginaDeRevision({ params }: { params: Promise<{ s
     vistaPrevia(api, oferta.id, revision.id),
     publicacion(api, oferta.id),
   ]);
+  const reservada = oferta.disponibilidad === "reservada";
   const titulo = revision.contenido.titulo ?? "Sin nombre";
   const enviada = revision.estado === "en_revision" ? ultimo(editorial, "enviar", revision.id) : undefined;
   const devolucion = revision.estado === "rechazada" ? ultimo(editorial, "rechazar", revision.id) : undefined;
@@ -39,6 +41,7 @@ export default async function PaginaDeRevision({ params }: { params: Promise<{ s
         version: oferta.version,
         referencia: oferta.referencia,
         oculta: oferta.visibilidad === "oculta",
+        reservada,
       }}
       revision={{
         id: revision.id,
@@ -47,7 +50,7 @@ export default async function PaginaDeRevision({ params }: { params: Promise<{ s
       }}
       titulo={titulo}
       subtitulo={subtitulo.join(" · ")}
-      faltantes={previa === "sin_servicio" ? undefined : previa.faltantes}
+      faltantes={previa === "sin_servicio" ? undefined : sinReserva(previa.faltantes, reservada)}
       {...(devolucion && { devolucion })}
       datos={
         <div className={p.box}>
