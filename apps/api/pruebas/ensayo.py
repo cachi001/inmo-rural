@@ -39,12 +39,11 @@ def abrir(usuario: str, clave: str, base: str, limite: int = 0) -> Iterator[Engi
         motor.dispose()
 
 
-def sembrar(
-    conexion: Connection, referencia: str = "campo-1", perfil: str = "dueno"
-) -> Agencia:
+def sembrar(conexion: Connection, referencia: str = "campo-1", perfil: str = "dueno") -> Agencia:
     """Crea una agencia con una oferta. Entra como superusuario, que no tiene límites de fila."""
     a = Agencia(*(uuid4() for _ in range(7)))
-    valores = {**a.__dict__, "referencia": referencia, "slug": f"ensayo-{a.id.hex[:12]}", "perfil": perfil}
+    valores = {**a.__dict__, "referencia": referencia, "perfil": perfil}
+    valores["slug"] = f"ensayo-{a.id.hex[:12]}"
     for orden in (
         "INSERT INTO agencia (id, slug, nombre, contacto, estado, zona_horaria)"
         " VALUES (:id, :slug, 'Ensayo', 'canal', 'activa', 'America/Argentina/Cordoba')",
