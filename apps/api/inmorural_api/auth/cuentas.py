@@ -292,6 +292,8 @@ class CuentasDeEnsayo:
                 raise CorreoEnUso
             cuenta = Cuenta(f"user_{uuid4().hex}", correo_verificado=False, alta=alta)
             self._cuentas[correo.casefold()] = (cuenta, clave)
+            # Como en Clerk: una cuenta recién creada todavía no confirmó su correo.
+            self.sin_confirmar.add(cuenta.sujeto)
         return cuenta.sujeto
 
     def cambiar_clave(self, sujeto: str, clave: str) -> None:

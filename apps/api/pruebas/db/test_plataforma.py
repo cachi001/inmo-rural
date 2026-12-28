@@ -383,6 +383,7 @@ def test_el_alta_crea_todo_y_el_encargado_entra_al_cambiar_la_clave(
     cabeceras = firmante.cabeceras(cuenta.sujeto)
     privada = f"/privada/{datos['id']}"
     assert plataforma.cliente.get(privada, headers=cabeceras).status_code == 403
+    cuentas.sin_confirmar.discard(cuenta.sujeto)  # puso el código del correo
     cambio = plataforma.cliente.put("/api/v1/me/clave", json={"clave": PROPIA}, headers=cabeceras)
     assert cambio.status_code == 204
     assert plataforma.cliente.get(privada, headers=cabeceras).status_code == 200
@@ -846,6 +847,7 @@ def test_reemplaza_la_clave_inicial_hasta_que_la_cambia(
     assert plataforma.reemplazar(datos["id"], clave=clave) == {"tipo": "ya_entregada"}
     assert cuentas.es_la_actual(cuenta.sujeto, nueva["clave"])
     assert plataforma.agencia(datos["id"])["acceso_inicial"] == "vigente"
+    cuentas.sin_confirmar.discard(cuenta.sujeto)  # puso el código del correo
     cambio = plataforma.cliente.put(
         "/api/v1/me/clave", json={"clave": PROPIA}, headers=firmante.cabeceras(cuenta.sujeto)
     )

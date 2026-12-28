@@ -118,7 +118,7 @@ function OtraClaveInicial({
         <div className={estilos.acciones}>
           <Aviso tipo="mal">
             {textoDeFallo(fallo, {
-              409: "No se le puede generar otra: ya eligió la suya.",
+              409: "No se le puede generar otra: ya confirmó su correo. Puede entrar con «Olvidé mi contraseña».",
               503: "No pudimos generar la contraseña. Esperá un momento y reintentá.",
             })}
           </Aviso>

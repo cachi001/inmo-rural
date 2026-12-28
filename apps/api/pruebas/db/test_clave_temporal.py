@@ -98,7 +98,17 @@ def sumar(a: Agencia, grupos: Grupos, cuentas: CuentasDeEnsayo) -> Persona:
     return Persona(id_, lista.sujeto, correo, acceso.clave)
 
 
-def elegir(cliente: TestClient, firmante: Firmante, persona: Persona, clave: str = PROPIA) -> int:
+def elegir(
+    cliente: TestClient,
+    firmante: Firmante,
+    persona: Persona,
+    clave: str = PROPIA,
+    *,
+    confirma: bool = True,
+) -> int:
+    if confirma:
+        # La persona pone el código que le llegó por correo.
+        cliente.app.state.cuentas.sin_confirmar.discard(persona.sujeto)  # type: ignore[attr-defined]
     respuesta = cliente.put(
         "/api/v1/me/clave", json={"clave": clave}, headers=firmante.cabeceras(persona.sujeto)
     )
@@ -176,11 +186,9 @@ def test_sin_confirmar_el_correo_no_se_elige(
     cliente: TestClient, firmante: Firmante, persona: Persona, cuentas: CuentasDeEnsayo
 ) -> None:
     """Quien dio el alta conoce la temporal, pero no recibe el código."""
-    cuentas.sin_confirmar.add(persona.sujeto)
-    assert elegir(cliente, firmante, persona) == 403
+    assert elegir(cliente, firmante, persona, confirma=False) == 403
     assert cuentas.es_la_actual(persona.sujeto, persona.clave)
     assert sesion(cliente, firmante, persona)["clave_temporal"] == "vigente"
-    cuentas.sin_confirmar.clear()
     assert elegir(cliente, firmante, persona) == 204
 
 
@@ -270,9 +278,18 @@ def test_no_se_reemplaza_la_propia_ni_la_de_otra_agencia(
     assert cuentas.es_la_actual(persona.sujeto, PROPIA)
 
 
-@pytest.mark.parametrize("primero", ["persona", "encargado"])
-def test_si_se_cruzan_nunca_queda_vigente_una_que_conoce_otro(
-    primero: str,
+def test_con_el_correo_confirmado_no_se_da_otra(
+    persona: Persona, agencias: DosAgencias, grupos: Grupos, cuentas: CuentasDeEnsayo
+) -> None:
+    """Confirmó y no llegó a elegir: con otra temporal, quien la pide se quedaría con la cuenta."""
+    cuentas.sin_confirmar.discard(persona.sujeto)
+    with pytest.raises(HTTPException) as error:
+        reemplazo(agencias[0], grupos, cuentas, persona)
+    assert error.value.status_code == 409
+    assert cuentas.es_la_actual(persona.sujeto, persona.clave)
+
+
+def test_un_reemplazo_durante_el_cambio_se_rechaza(
     cliente: TestClient,
     firmante: Firmante,
     persona: Persona,
@@ -281,28 +298,42 @@ def test_si_se_cruzan_nunca_queda_vigente_una_que_conoce_otro(
     cuentas: CuentasDeEnsayo,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Mientras Clerk atiende a uno, el otro hace su cambio completo."""
+    original = cuentas.cambiar_clave
+
+    def cambiar(sujeto: str, clave: str) -> None:
+        with pytest.raises(HTTPException) as error:
+            reemplazo(agencias[0], grupos, cuentas, persona)
+        assert error.value.status_code == 409
+        original(sujeto, clave)
+
+    monkeypatch.setattr(cuentas, "cambiar_clave", cambiar)
+    assert elegir(cliente, firmante, persona) == 204
+    assert cuentas.es_la_actual(persona.sujeto, PROPIA)
+
+
+def test_si_confirma_mientras_se_reemplaza_la_nueva_no_se_entrega(
+    cliente: TestClient,
+    firmante: Firmante,
+    persona: Persona,
+    agencias: DosAgencias,
+    grupos: Grupos,
+    cuentas: CuentasDeEnsayo,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Mientras Clerk atiende el reemplazo, la persona hace todo su primer ingreso."""
     original = cuentas.cambiar_clave
     cruzado: list[bool] = []
-
-    def otro() -> None:
-        if primero == "persona":
-            reemplazo(agencias[0], grupos, cuentas, persona)
-        else:
-            assert elegir(cliente, firmante, persona) == 204
 
     def cambiar(sujeto: str, clave: str) -> None:
         if not cruzado:
             cruzado.append(True)
-            otro()
+            assert elegir(cliente, firmante, persona) == 204
         original(sujeto, clave)
 
     monkeypatch.setattr(cuentas, "cambiar_clave", cambiar)
-    if primero == "persona":
-        assert elegir(cliente, firmante, persona) == 409
-    else:
-        assert reemplazo(agencias[0], grupos, cuentas, persona) is not None
-    assert sesion(cliente, firmante, persona)["clave_temporal"] == "vigente"
+    with pytest.raises(HTTPException) as error:
+        reemplazo(agencias[0], grupos, cuentas, persona)
+    assert error.value.status_code == 409
 
 
 # Preparación de la cuenta

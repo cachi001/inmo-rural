@@ -42,6 +42,9 @@ REEMPLAZAR = text(
     "UPDATE acceso_temporal SET emitida_por = :por, vence_en = now() + make_interval(days => :dias)"
     " WHERE persona_id = :persona AND agencia_id = :agencia"
 )
+REEMPLAZABLE = text(
+    "SELECT 1 FROM acceso_temporal WHERE persona_id = :persona AND agencia_id = :agencia"
+)
 VENCIMIENTO = text("SELECT vence_en FROM acceso_temporal WHERE persona_id = :persona")
 POR_IDENTIDAD = text("SELECT persona_por_identidad(:emisor, :sujeto)")
 SITUACION = text("SELECT situacion_de_acceso(:persona)")
@@ -158,8 +161,13 @@ def preparar_cuenta(
     # nadie recibió su contraseña.
     cortada = persona is None and cuenta.alta is not None and not cuenta.correo_verificado
     if cortada or situacion == "libre":
+        confirmada = situacion == "libre" and cuentas.correo_confirmado(cuenta.sujeto)
         cuentas.cambiar_clave(cuenta.sujeto, clave)
-        return CuentaLista(cuenta.sujeto, clave, retomada=situacion == "libre")
+        # Ya confirmó su correo: quien la suma no puede conocer su contraseña. La anterior la sabe
+        # quien la emitió, así que queda una que nadie conoce y la persona recupera la suya.
+        return CuentaLista(
+            cuenta.sujeto, None if confirmada else clave, retomada=situacion == "libre"
+        )
     # A quien ya estuvo en esta inmobiliaria se lo reconoce sin que confirme el correo, pero solo
     # por el suyo: pudo agregar a su cuenta el de quien se está sumando.
     conocida = ya_estuvo and cuenta.correo_principal
@@ -213,15 +221,25 @@ def reemplazar(
 ) -> Acceso:
     """Otra contraseña temporal para quien no cambió la anterior.
 
-    409 si ya eligió la suya o si la emitió otra inmobiliaria. Si Clerk falla, la anterior
-    sigue sirviendo y se puede repetir.
+    409 si ya confirmó su correo, si ya eligió la suya o si la emitió otra inmobiliaria. Con el
+    correo confirmado, quien la pide podría completar el ingreso en su lugar: la persona la
+    recupera sola. Si Clerk falla, la anterior sigue sirviendo y se puede repetir.
     """
     datos = {"persona": persona, "agencia": agencia, "por": por, "dias": DIAS_DE_VIGENCIA}
+    with grupo.transaccion(agencia=agencia, persona=por) as conexion:
+        if conexion.execute(REEMPLAZABLE, datos).first() is None:
+            raise HTTPException(409)
+    # Antes de tocar nada: renovar el plazo reviviría la anterior, que conoce quien la emitió.
+    if cuentas.correo_confirmado(sujeto):
+        raise HTTPException(409)
     with grupo.transaccion(agencia=agencia, persona=por) as conexion:
         if conexion.execute(REEMPLAZAR, datos).rowcount == 0:
             raise HTTPException(409)
     clave = generar_clave()
     cuentas.cambiar_clave(sujeto, clave)
+    # Confirmó mientras respondía Clerk: la nueva no se entrega y nadie la conoce.
+    if cuentas.correo_confirmado(sujeto):
+        raise HTTPException(409)
     # Si la persona eligió la suya mientras respondía Clerk, la que vale es esta, que conoce
     # quien la emitió: tiene que volver a quedar pendiente.
     with grupo.transaccion(agencia=agencia, persona=por) as conexion:

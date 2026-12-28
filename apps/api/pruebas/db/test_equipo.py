@@ -547,6 +547,7 @@ def test_sumar_a_alguien_sin_cuenta(
     # Entra, la cambia y recién ahí opera, solo en esta inmobiliaria.
     ruta = f"/agencias/{a.id}"
     assert api.pedir("GET", ruta, cuenta.sujeto).status_code == 403
+    confirmar(cuentas, cuenta.sujeto)
     cambio = api.pedir("PUT", "/me/clave", cuenta.sujeto, json={"clave": PROPIA})
     assert cambio.status_code == 204
     assert api.pedir("GET", ruta, cuenta.sujeto).status_code == 200
@@ -1182,6 +1183,11 @@ def test_la_clave_y_los_datos_personales_no_quedan_en_ningun_lado(
 # Ataques de la revisión de seguridad de C-14
 
 
+def confirmar(cuentas: Cuentas, sujeto: str) -> None:
+    """La persona pone el código que le llegó por correo."""
+    cuentas.sin_confirmar.discard(sujeto)
+
+
 def elegir(api: Api, cabeceras: dict[str, str], clave: str) -> int:
     pedido = {"clave": clave}
     respuesta = api.cliente.put("/api/v1/me/clave", json=pedido, headers=cabeceras)
@@ -1210,7 +1216,8 @@ def test_una_sesion_anterior_al_alta_no_elige_la_clave(
     assert cuentas.es_la_actual(sujeto, clave)
     ruta = f"/api/v1/agencias/{b.id}/miembros"
     assert api.cliente.get(ruta, headers=viejo).status_code == 403
-    # La persona, con la que recibió, sí puede.
+    # La persona, con la que recibió y el código del correo, sí puede.
+    confirmar(cuentas, sujeto)
     assert elegir(api, api.firmante.cabeceras(sujeto), PROPIA) == 204
 
 
@@ -1247,6 +1254,7 @@ def test_no_se_termina_el_ingreso_si_dejaron_otra_entrada(
     cuenta = cuentas.buscar(correo)
     assert cuenta is not None
     cabeceras = api.firmante.cabeceras(cuenta.sujeto)
+    confirmar(cuentas, cuenta.sujeto)
     with monkeypatch.context() as agregado:
         agregado.setattr(cuentas, "tiene_otros_medios", lambda _: True)
         assert elegir(api, cabeceras, PROPIA) == 422
@@ -1323,3 +1331,20 @@ def test_muchas_altas_a_la_vez_no_ocupan_toda_la_api(
 
 def _primeras(altas: list[Future[Response]], cuantas: int) -> list[int]:
     return [f.result().status_code for f in islice(as_completed(altas, timeout=8), cuantas)]
+
+
+def test_quien_confirmo_su_correo_no_recibe_otra_temporal(
+    api: Api, agencias: DosAgencias, cuentas: Cuentas
+) -> None:
+    """Salió de `a` con el correo confirmado y el ingreso sin terminar; la suma `b`."""
+    a, b = agencias
+    correo = correo_nuevo()
+    sumado = api.valido(api.sumar(a, correo), "MiembroSumado", 201)
+    cuenta = cuentas.buscar(correo)
+    assert cuenta is not None
+    confirmar(cuentas, cuenta.sujeto)
+    api.valido(api.cambiar(a, sumado["miembro"]["id"], "revocar"), "Miembro")
+    nuevo = api.valido(api.sumar(b, correo), "MiembroSumado", 201)["acceso"]
+    assert nuevo == {"tipo": "cuenta_existente"}
+    # La que conocía `a` deja de servir: la persona recupera la suya por correo.
+    assert not cuentas.es_la_actual(cuenta.sujeto, sumado["acceso"]["clave"])

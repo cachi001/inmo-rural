@@ -177,7 +177,7 @@ function OtraClave({
         <div className={estilos.acciones}>
           <Aviso tipo="mal">
             {textoDeFallo(fallo, {
-              409: "No se le puede generar otra: ya eligió la suya, o se la dio otra inmobiliaria.",
+              409: "No se le puede generar otra: ya confirmó su correo o se la dio otra inmobiliaria. Puede entrar con «Olvidé mi contraseña».",
               503: "No pudimos generar la contraseña. Esperá un momento y reintentá.",
             })}
           </Aviso>

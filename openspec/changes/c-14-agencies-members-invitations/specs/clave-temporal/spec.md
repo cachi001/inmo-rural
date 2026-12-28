@@ -66,6 +66,10 @@ Un encargado SHALL poder generar otra contraseña temporal para alguien de su eq
 - **WHEN** se pide un reemplazo para quien ya eligió la suya
 - **THEN** responde 409 y su contraseña no cambia
 
+#### Scenario: Correo ya confirmado
+- **WHEN** se pide un reemplazo para quien confirmó su correo y todavía no eligió la contraseña
+- **THEN** responde 409, la anterior no cambia ni renueva su plazo y la persona la recupera por correo
+
 #### Scenario: Emitida por otra inmobiliaria
 - **WHEN** el pedido viene de una inmobiliaria distinta de la que dio el alta
 - **THEN** responde 409 y no cambia nada

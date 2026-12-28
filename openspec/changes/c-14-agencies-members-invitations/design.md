@@ -34,6 +34,8 @@ La contraseña nueva pasa por la API, así que ese campo se declara secreto y se
 
 **Antes de elegir la contraseña se confirma el correo (aprobada el 2026-12-28).** Clerk manda un código a la dirección de la cuenta y la API no acepta `PUT /me/clave` hasta que figure confirmada por la propia persona (403, sin cambiar el contrato). Quien dio el alta conoce la contraseña temporal pero no recibe ese código, así que no puede completar el primer ingreso ni quedarse con la cuenta. No es una invitación: la contraseña temporal se sigue entregando en persona. Cierra la falla que encontró la prueba 9.5.
 
+**Con el correo confirmado no hay otra contraseña temporal (aprobada el 2026-12-28).** La confirmación queda en Clerk aunque la persona no llegue a elegir su contraseña; con otra temporal, quien la pide podría elegirla en su lugar. El reemplazo responde 409 sin tocar el plazo. Si otra inmobiliaria suma a alguien que salió en ese estado, se pone una contraseña que nadie conoce y se responde «cuenta existente». En los dos casos la persona entra con «Olvidé mi contraseña».
+
 ### 3. Quien ya tiene cuenta se vincula por correo verificado (aprobada el 2026-12-28)
 Se busca la cuenta en Clerk por correo exacto y se acepta solo si lo verificó la propia persona. **Uno creado por la API no cuenta como verificado:** Clerk lo marcaría así por defecto, y un encargado podría crear la cuenta de otra persona, elegir la contraseña y heredar el acceso cuando otra inmobiliaria sume ese correo. Por eso las cuentas se crean con el correo reservado, y queda verificado cuando la persona confirma un código.
 
@@ -107,7 +109,7 @@ NGINX limita `POST /api/v1/solicitudes` por dirección de origen: cinco seguidas
 
 - **[La clave secreta de Clerk en la API permite tomar cualquier cuenta]** → volumen propio, un solo módulo con acciones cerradas y prueba de que no aparece en imágenes ni registros.
 - **[Quien da el alta conoce la contraseña temporal]** → no sirve para operar, vence y se cierran las otras sesiones al cambiarla. Queda una ventana: esa persona podría entrar primero y elegir la contraseña. Clerk puede pedir además un código por correo en un equipo nuevo; no se cuenta con eso como control.
-- **[Quien da el alta intenta completar el primer ingreso]** → la API exige el correo confirmado con un código que solo llega a su dueño. Queda un caso: si quien da el alta también lee ese correo, puede hacerlo; ya controla la dirección.
+- **[Quien da el alta intenta completar el primer ingreso]** → la API exige el correo confirmado con un código que solo llega a su dueño. Quedan dos casos aceptados: si quien da el alta también lee ese correo, puede hacerlo, porque ya controla la dirección; y si entra con la temporal justo entre que la persona confirma el código y guarda su contraseña, ambos con sesión a la vez.
 - **[Quien dio el alta conserva una sesión abierta]** → al elegir la contraseña se rechaza un token emitido antes que la temporal vigente. Queda una ventana: si la persona termina su ingreso antes de que venza ese token (un minuto), todavía sirve hasta vencer.
 - **[Quien dio el alta deja otra entrada en la cuenta]** (un correo, un dispositivo o Google) → el primer ingreso no se completa si la cuenta tiene algo más que su correo y su contraseña. Hay que limpiarla desde el panel de Clerk.
 - **[Muchas altas a la vez]** → se atienden de a una y esperan hasta cuatro; el resto recibe 429, para no ocupar la API de las demás inmobiliarias.
