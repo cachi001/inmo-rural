@@ -297,7 +297,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/14_seguridad_y_datos_personales.md`
 
 ### [C-04] `auth-clerk-authz`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Resultado**: Cada petición privada se autoriza por agencia
 - **Zona**: apps/api/auth/, apps/web/auth/
 - **Scope**:
