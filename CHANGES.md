@@ -82,6 +82,15 @@ Un arreglo urgente de algo que falla en `main` puede pasar antes, también por p
 
 ---
 
+## Pedido y todavía sin ficha
+
+Se vio en las maquetas y ninguna ficha lo cubre. Falta decidir en qué etapa entra.
+
+- Portada pública, «Nosotros», «Sumá tu inmobiliaria», menú y pie.
+- Visor 3D del terreno: falta elegir el proveedor de imágenes y si el visitante ve la ubicación exacta.
+
+---
+
 ## Árbol de dependencias
 
 Cada ficha cuelga de su dependencia más profunda; `+` indica las demás.
@@ -309,6 +318,16 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Operaciones de la API: E01_01
   - Backlog S6: B15, B16, B17, B13 (79 h sin reestimar)
   - Respecto de S6: B15 pide agencias creadas (B14): se cumple con la semilla de dos agencias
+- **Entregado (2026-12-27)**, detalle en [el traspaso](knowledge-base/entrega/C-04.md):
+  - Pantallas propias de ingreso, recuperación de contraseña, elección de inmobiliaria y «sin acceso»
+  - Sesión validada en la API, permisos por agencia y operación y `GET /api/v1/me`
+  - Claves de Clerk en volúmenes de Docker y comando para vincular un usuario de prueba
+- **Quedó afuera o abierto**:
+  - Segundo factor: preparado y apagado; se define antes de usar datos reales
+  - Roles: se implementaron responsable, operador y soporte; su reemplazo está en conversación y no está aprobado
+  - «Soporte solo donde fue asignado» no se puede exigir: la base no guarda asignaciones
+  - `/panel/<inmobiliaria>` solo muestra el nombre hasta que lleguen sus pantallas (C-06)
+  - Sin probar el ingreso real por `https://inmorural.localhost:8443`
 - **Depende de**: C-02, C-03
 - **Entrega a otros**: Usuario, agencia y permiso disponibles para cualquier endpoint. Frena a: C-06, C-14
 - **Governance**: CRITICO
@@ -350,6 +369,8 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Operaciones de la API: ET_01, E02_01, E02_02, E02_03, E02_04, E02_05, E02_06, E02_08, E02_09
   - Backlog S6: B18, B20, B21, B03, B05 (111 h sin reestimar)
   - Pendiente: D01, D04
+  - La cartera reemplaza la pantalla provisoria de `/panel/<inmobiliaria>`
+  - Solo se difunden campos y lotes (M10)
 - **Depende de**: C-04
 - **Entrega a otros**: Modelo de oferta y revisión con su versión. Frena a: C-07
 - **Governance**: ALTO
@@ -525,6 +546,14 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Operaciones de la API: E01_02, E01_03, E01_04, E01_05, E01_06, E01_07, E01_08, E01_09, E01_10, E01_11, E01_12, E01_13
   - Backlog S6: B14 (20 h sin reestimar)
   - Pendiente: cómo viaja el comprobante
+- **Cambios aprobados el 2026-12-27** (mandan sobre el Scope; ver [11](knowledge-base/11_cambios_sobre_r14s6.md)):
+  - M12: la inmobiliaria envía una solicitud de alta sin elegir contraseña; la plataforma la aprueba o la rechaza con motivo. Estados: pendiente, habilitada, suspendida y rechazada. Necesita migración
+  - M11: los usuarios entran con una contraseña temporal que cambian en el primer ingreso. No hay invitación por correo
+  - Provincia y localidad se eligen de listas del conjunto de datos de Argentina (Georef)
+- **Por definir antes de empezar**:
+  - Roles y permisos (administración, dueño, vendedor, colaborador)
+  - Cómo se crea la cuenta de administración de la plataforma
+  - Actualizar el contrato: las operaciones de invitación ya no corresponden
 - **Depende de**: C-04
 - **Entrega a otros**: Alta real de agencias y miembros (reemplaza la semilla). Frena a: C-16, C-25
 - **Governance**: CRITICO
