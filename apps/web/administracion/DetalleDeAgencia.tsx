@@ -39,51 +39,53 @@ export function DetalleDeAgencia({
   const activa = agencia.estado === "activa";
   const { tono, nombre } = SITUACION[activa ? "habilitada" : "suspendida"];
   return (
-    <div className={estilos.angosto}>
+    <div>
       <Volver href="/administracion">Volver a Inmobiliarias</Volver>
       <Cabecera titulo={agencia.nombre} bajada={`${DIRECCION_PUBLICA}/${agencia.slug}`} />
-      <section className={estilos.caja}>
-        <h2>Datos</h2>
-        <Pares
-          datos={[
-            [
-              "Estado",
-              <Estado key="estado" tono={tono}>
-                {nombre}
-              </Estado>,
-            ],
-            ["Encargado", agencia.encargado],
-            ["Localidad", lugar],
-            ["WhatsApp", agencia.whatsapp],
-            ["Correo", agencia.correo],
-            ["Motivo", agencia.motivo],
-          ]}
-        />
-        {activa && (
-          <div className={clases(estilos.fila, estilos.acciones)}>
-            <a
-              className={clases(estilos.boton, estilos.peligro, estilos.ancho)}
-              href={`/administracion/inmobiliarias/${agencia.id}/suspender`}
-            >
-              Suspender
-            </a>
-          </div>
-        )}
-      </section>
-      {!activa && (
+      <div className={estilos.detalle}>
         <section className={estilos.caja}>
-          <h2>Reactivar</h2>
-          <p className={estilos.tenue}>Necesita al menos un encargado activo.</p>
-          <CambiarEstado agencia={agencia} estado="activa" />
+          <h2>Datos</h2>
+          <Pares
+            datos={[
+              [
+                "Estado",
+                <Estado key="estado" tono={tono}>
+                  {nombre}
+                </Estado>,
+              ],
+              ["Encargado", agencia.encargado],
+              ["Localidad", lugar],
+              ["WhatsApp", agencia.whatsapp],
+              ["Correo", agencia.correo],
+              ["Motivo", agencia.motivo],
+            ]}
+          />
+          {activa && (
+            <div className={clases(estilos.fila, estilos.acciones)}>
+              <a
+                className={clases(estilos.boton, estilos.peligro, estilos.ancho)}
+                href={`/administracion/inmobiliarias/${agencia.id}/suspender`}
+              >
+                Suspender
+              </a>
+            </div>
+          )}
         </section>
-      )}
-      {activa && agencia.acceso_inicial && (
-        <OtraClaveInicial
-          agenciaId={agencia.id}
-          vencida={agencia.acceso_inicial === "vencida"}
-          alGenerar={setAcceso}
-        />
-      )}
+        {!activa && (
+          <section className={estilos.caja}>
+            <h2>Reactivar</h2>
+            <p className={estilos.tenue}>Necesita al menos un encargado activo.</p>
+            <CambiarEstado agencia={agencia} estado="activa" />
+          </section>
+        )}
+        {activa && agencia.acceso_inicial && (
+          <OtraClaveInicial
+            agenciaId={agencia.id}
+            vencida={agencia.acceso_inicial === "vencida"}
+            alGenerar={setAcceso}
+          />
+        )}
+      </div>
     </div>
   );
 }

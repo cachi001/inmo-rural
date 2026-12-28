@@ -75,9 +75,11 @@
 .quien summary:hover{border-color:var(--ink)}
 .quien small{display:block;color:var(--muted)}
 .cuenta{position:absolute;right:0;bottom:calc(100% + 6px);left:0;z-index:2;display:grid;gap:8px;padding:8px;border:1px solid var(--control-line);border-radius:10px;background:#fff;box-shadow:var(--shadow)}
-.contenido{width:100%;max-width:1160px;padding:22px clamp(16px,2.5vw,32px) 90px}
+.contenido{width:100%;padding:22px clamp(16px,2.5vw,32px) 90px}
 .angosto{max-width:calc(700px - 2*clamp(16px,2.5vw,32px))}
-.lados{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.detalle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.detalle>*+*{margin-top:0}
+.detalle>section{margin-top:0}
 
 .filtros{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
 .filtros button{min-height:30px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
@@ -104,7 +106,16 @@
 .tabla td{padding:6px 14px;border-top:1px solid var(--line)}
 .tabla td:last-child{text-align:right}
 .menu{display:none}
-.reglas{margin:12px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+.ventana{width:min(520px,100% - 40px);max-height:calc(100dvh - 40px);padding:0;overflow:hidden;border:0;border-radius:14px;background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+.ventana[open]{display:flex;flex-direction:column}
+.ventana::backdrop{background:rgb(10 10 10/.45)}
+.ventana>header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 22px;border-bottom:1px solid var(--line)}
+.ventana>header h2{margin:0}
+.ventana>header button{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:18px;cursor:pointer}
+.ventana>div{min-height:0;overflow-y:auto;padding:14px 22px 22px}
+.ventana>div section{margin:0;padding:0;border:0}
+.fin{display:flex;justify-content:flex-end;gap:8px;margin-top:24px}
+body:has(.ventana){overflow:hidden}
 .pantalla .pie{margin-top:8px}
 .pantalla .rotulo{margin-top:14px;font-size:13px;font-weight:600}
 .clave{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:6px 0 10px;padding:12px 14px;border:1px dashed var(--control-line);border-radius:10px}
@@ -131,7 +142,15 @@
   .cajon nav a{min-height:48px;color:var(--ink)}
   .cajon footer{display:grid;gap:8px;margin-top:auto;padding:14px 20px 20px;border-top:1px solid var(--line)}
   .cajon footer small{display:block;margin-top:-8px;color:var(--muted)}
-  .dos,.lados{grid-template-columns:minmax(0,1fr)}
+  .dos,.detalle{grid-template-columns:minmax(0,1fr)}
+  .ventana{width:100%;max-width:100%;max-height:92dvh;margin:auto 0 0;border-radius:16px 16px 0 0}
+  .ventana>div{padding:12px 16px 0}
+  .ventana form{margin-bottom:0}
+  .fin{position:sticky;bottom:0;margin:32px -16px 0;padding:12px 16px 16px;border-top:1px solid var(--line);background:#fff}
+  .fin button{flex:1}
+  html:has(.pantalla),.ventana>div,.cajon{scrollbar-width:none}
+  .gente tr td:nth-child(2),.gente tr td:nth-child(3){display:inline-block;margin-right:10px;color:var(--muted)}
+  .gente tr td:nth-child(4):not(:has(details)){display:none}
   .filtros{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
   .filtros button{grid-column:span 2;padding:0 4px}
   .filtros button:nth-child(n+4){grid-column:span 3}

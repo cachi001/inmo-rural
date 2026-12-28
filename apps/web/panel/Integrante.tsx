@@ -106,7 +106,7 @@ export function Integrante({
   const primera = pedida && acciones.includes(pedida) ? pedida : acciones[0];
   const suspender = pedida === "suspender" && primera === "suspender";
   return (
-    <div className={estilos.angosto}>
+    <div className={suspender ? estilos.angosto : undefined}>
       {volver}
       {suspender ? (
         <Cabecera
@@ -116,21 +116,23 @@ export function Integrante({
       ) : (
         cabecera
       )}
-      {miembro.clave_temporal && !suspender && (
-        <OtraClave
+      <div className={suspender ? undefined : estilos.detalle}>
+        {miembro.clave_temporal && !suspender && (
+          <OtraClave
+            agenciaId={agencia.id}
+            miembro={miembro}
+            alGenerar={setAcceso}
+          />
+        )}
+        <Cambiar
           agenciaId={agencia.id}
           miembro={miembro}
-          alGenerar={setAcceso}
+          acciones={suspender ? ["suspender"] : acciones}
+          primera={primera ?? "perfil"}
+          listado={listado}
+          propio={propio}
         />
-      )}
-      <Cambiar
-        agenciaId={agencia.id}
-        miembro={miembro}
-        acciones={suspender ? ["suspender"] : acciones}
-        primera={primera ?? "perfil"}
-        listado={listado}
-        propio={propio}
-      />
+      </div>
     </div>
   );
 }

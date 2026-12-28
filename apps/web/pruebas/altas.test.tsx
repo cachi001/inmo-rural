@@ -13,6 +13,7 @@ import { buscarEnPaginas, leerPrimeras, leerTodo } from "../comun/paginas";
 import { Inmobiliarias } from "../administracion/Inmobiliarias";
 import { crearApi, falloDe, type Resultado } from "../comun/resultado";
 import { controlar, erroresDeCampos, errorDeMotivo, leerFormulario } from "../comun/validar";
+import { Equipo } from "../panel/Equipo";
 import { accionesPosibles, textoDeClave } from "../panel/Integrante";
 import { encargadosActivos, type Miembro, nombreCorto } from "../panel/perfiles";
 
@@ -248,4 +249,13 @@ test("el buscador no distingue mayúsculas ni tildes", () => {
   expect(contiene("ALGARR", "Los Algarrobos")).toBe(true);
   expect(contiene("", "Los Algarrobos")).toBe(true);
   expect(contiene("sierra", "Los Algarrobos", "")).toBe(false);
+});
+
+test("agregar una persona se abre aparte y solo lo ofrece a quien administra", () => {
+  const agencia = { id: "a", nombre: "Los Algarrobos", slug: "los-algarrobos" };
+  const pantalla = (administra: boolean) =>
+    renderToStaticMarkup(<Equipo agencia={agencia} miembros={[]} administra={administra} />);
+  expect(pantalla(true)).toContain("+ Agregar persona");
+  expect(pantalla(true)).not.toContain("Correo para ingresar");
+  expect(pantalla(false)).not.toContain("+ Agregar persona");
 });

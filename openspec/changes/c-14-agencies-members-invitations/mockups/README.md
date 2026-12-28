@@ -12,3 +12,5 @@ Abrí [index.html](index.html) y usá el botón «Pantallas». No necesita inter
 - El menú muestra solo lo que entrega C-14. Personas, correos, inmobiliarias y contraseñas son inventados.
 
 Fondo del panel, acciones en un icono y menú del celular (pedido del 2026-12-28), con buscador, filtros y menú de acciones: Approval: approved (2026-12-28, by user).
+
+Lista a todo el ancho, detalle en dos columnas y «Agregar persona» en una ventana emergente (pedido del 2026-12-28; `equipo`, `equipo-agregar`, `equipo-creado`): Approval: approved (2026-12-28, by user).

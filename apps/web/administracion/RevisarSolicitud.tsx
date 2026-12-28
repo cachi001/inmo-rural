@@ -123,7 +123,7 @@ export function RevisarSolicitud({ solicitud, lugar }: { solicitud: Solicitud; l
   }
 
   return (
-    <div className={estilos.angosto}>
+    <div>
       {cabecera}
       {fallo && !errores.slug && !ocupado && (
         <Aviso tipo="mal">
@@ -133,45 +133,47 @@ export function RevisarSolicitud({ solicitud, lugar }: { solicitud: Solicitud; l
           })}
         </Aviso>
       )}
-      {rechazada && (
+      <div className={estilos.detalle}>
+        {rechazada && (
+          <section className={estilos.caja}>
+            <Pares
+              datos={[
+                ["Motivo", solicitud.motivo],
+                ["Resuelta por", solicitud.resuelta_por],
+                ["Fecha", solicitud.resuelta_en && diaYHora(solicitud.resuelta_en)],
+              ]}
+            />
+          </section>
+        )}
+        {!rechazada && datos}
         <section className={estilos.caja}>
-          <Pares
-            datos={[
-              ["Motivo", solicitud.motivo],
-              ["Resuelta por", solicitud.resuelta_por],
-              ["Fecha", solicitud.resuelta_en && diaYHora(solicitud.resuelta_en)],
-            ]}
-          />
+          <h2>{rechazada ? "Aprobar igual" : "Aprobar"}</h2>
+          <p className={estilos.tenue}>
+            Se crea la inmobiliaria y el acceso de {encargado.nombre}.
+            {!rechazada && " La dirección es la que propuso: revisala."}
+          </p>
+          <p className={clases(estilos.tenue, estilos.acciones)}>
+            Nadie comprobó estos datos. Antes de pasarle la contraseña, confirmá por tu cuenta que el pedido
+            es de esa persona.
+          </p>
+          <form ref={formulario} method="post" noValidate onSubmit={enviar}>
+            <Enlace etiqueta="Dirección web" valor={solicitud.slug} error={errores.slug} />
+            <div className={clases(estilos.fila, estilos.acciones)}>
+              <button className={clases(estilos.boton, estilos.ancho)} disabled={ocupado}>
+                {ocupado ? "Un momento…" : "Aprobar y crear acceso"}
+              </button>
+              {!rechazada && (
+                <a
+                  className={clases(estilos.boton, estilos.peligro, estilos.ancho)}
+                  href={`/administracion/solicitudes/${solicitud.id}/rechazar`}
+                >
+                  Rechazar
+                </a>
+              )}
+            </div>
+          </form>
         </section>
-      )}
-      {!rechazada && datos}
-      <section className={estilos.caja}>
-        <h2>{rechazada ? "Aprobar igual" : "Aprobar"}</h2>
-        <p className={estilos.tenue}>
-          Se crea la inmobiliaria y el acceso de {encargado.nombre}.
-          {!rechazada && " La dirección es la que propuso: revisala."}
-        </p>
-        <p className={clases(estilos.tenue, estilos.acciones)}>
-          Nadie comprobó estos datos. Antes de pasarle la contraseña, confirmá por tu cuenta que el pedido
-          es de esa persona.
-        </p>
-        <form ref={formulario} method="post" noValidate onSubmit={enviar}>
-          <Enlace etiqueta="Dirección web" valor={solicitud.slug} error={errores.slug} />
-          <div className={clases(estilos.fila, estilos.acciones)}>
-            <button className={clases(estilos.boton, estilos.ancho)} disabled={ocupado}>
-              {ocupado ? "Un momento…" : "Aprobar y crear acceso"}
-            </button>
-            {!rechazada && (
-              <a
-                className={clases(estilos.boton, estilos.peligro, estilos.ancho)}
-                href={`/administracion/solicitudes/${solicitud.id}/rechazar`}
-              >
-                Rechazar
-              </a>
-            )}
-          </div>
-        </form>
-      </section>
+      </div>
     </div>
   );
 }

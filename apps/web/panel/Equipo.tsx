@@ -14,8 +14,9 @@ import { MenuDeAcciones } from "../comun/pantalla/Acciones";
 import { Buscador } from "../comun/pantalla/Buscador";
 import { Lista } from "../comun/pantalla/Campos";
 import estilos from "../comun/pantalla/pantalla.module.css";
-import { Aviso, Cabecera, Estado, type Tono, Volver } from "../comun/pantalla/Piezas";
+import { Aviso, Cabecera, Estado, type Tono } from "../comun/pantalla/Piezas";
 import { useFocoEnError } from "../comun/pantalla/useFoco";
+import { Ventana } from "../comun/pantalla/Ventana";
 import { textoDeFallo } from "../comun/resultado";
 import { useEnvio } from "../comun/useEnvio";
 import { controlar, type Errores, erroresDeCampos, leerFormulario } from "../comun/validar";
@@ -44,54 +45,80 @@ export function Equipo({
 }) {
   const [acceso, setAcceso] = useAcceso();
   const [sumada, setSumada] = useState<{ miembro: Miembro; correo: string }>();
+  const [agregando, setAgregando] = useState(false);
   const listado = `/panel/${agencia.slug}/usuarios`;
 
-  if (sumada && acceso) {
-    const { miembro, correo } = sumada;
-    const conCuenta = acceso.tipo === "cuenta_existente";
-    return (
-      <div className={estilos.angosto}>
-        {!conCuenta && <Volver href={listado}>Volver a Usuarios</Volver>}
-        <Cabecera
-          titulo={conCuenta ? `${miembro.nombre} ya está en tu equipo` : "Usuario creado"}
-          bajada={
-            conCuenta
-              ? "No hace falta pasarle una contraseña."
-              : `${miembro.nombre} · ${PERFIL[miembro.perfil]}`
-          }
-        />
-        <Entrega
-          persona={miembro.nombre}
-          correo={correo}
-          acceso={acceso}
-          listo={listado}
-          {...(conCuenta && { perfil: PERFIL[miembro.perfil], salida: "Volver a Usuarios" })}
-        />
-      </div>
-    );
-  }
-
-  const tabla = <Directorio miembros={miembros} listado={listado} administra={administra} />;
   return (
     <>
-      <Cabecera titulo="Usuarios" bajada={`Inmobiliaria ${agencia.nombre}`} />
-      {administra ? (
-        <div className={estilos.lados}>
-          {tabla}
+      <Cabecera titulo="Usuarios" bajada={`Inmobiliaria ${agencia.nombre}`}>
+        {administra && (
+          <button
+            type="button"
+            className={clases(estilos.boton, estilos.ancho)}
+            onClick={() => setAgregando(true)}
+          >
+            + Agregar persona
+          </button>
+        )}
+      </Cabecera>
+      <Directorio miembros={miembros} listado={listado} administra={administra} />
+      {sumada && acceso ? (
+        <Creada {...sumada} acceso={acceso} listado={listado} />
+      ) : (
+        agregando && (
           <Sumar
             agenciaId={agencia.id}
+            alCerrar={() => setAgregando(false)}
             alSumar={(miembro, correo, nuevo) => {
               setSumada({ miembro, correo });
               setAcceso(nuevo);
             }}
           />
-        </div>
-      ) : (
-        tabla
+        )
       )}
     </>
   );
 }
+
+/** Lo que se le pasa a quien se acaba de sumar. Cerrarla carga el listado de nuevo. */
+function Creada({
+  miembro,
+  correo,
+  acceso,
+  listado,
+}: {
+  miembro: Miembro;
+  correo: string;
+  acceso: Acceso;
+  listado: string;
+}) {
+  const conCuenta = acceso.tipo === "cuenta_existente";
+  return (
+    <Ventana
+      titulo={conCuenta ? `${miembro.nombre} ya está en tu equipo` : "Usuario creado"}
+      alCerrar={() => window.location.assign(listado)}
+    >
+      <p className={estilos.tenue}>
+        {conCuenta
+          ? "No hace falta pasarle una contraseña."
+          : PERFIL[miembro.perfil]}
+      </p>
+      <Entrega
+        persona={miembro.nombre}
+        correo={correo}
+        acceso={acceso}
+        listo={listado}
+        {...(conCuenta && { perfil: PERFIL[miembro.perfil], salida: "Volver a Usuarios" })}
+      />
+    </Ventana>
+  );
+}
+
+const ALCANCE: Record<Perfil, string> = {
+  vendedor: "Vendedor: carga, envía a revisión, responde y reserva.",
+  colaborador: "Colaborador: ve propiedades y carga borradores y fotos.",
+  encargado: "Encargado: todo, incluidos los usuarios.",
+};
 
 const ESTADOS = ["Activo", "Acceso pendiente", "Suspendido"] as const;
 
@@ -155,7 +182,7 @@ function Tabla({
   administra: boolean;
 }) {
   return (
-    <table className={estilos.tabla}>
+    <table className={clases(estilos.tabla, estilos.gente)}>
       <thead>
         <tr>
           <th>Persona</th>
@@ -226,14 +253,17 @@ function Accion({ miembro, detalle }: { miembro: Miembro; detalle: string }) {
 function Sumar({
   agenciaId,
   alSumar,
+  alCerrar,
 }: {
   agenciaId: string;
+  alCerrar: () => void;
   alSumar: (miembro: Miembro, correo: string, acceso: Acceso) => void;
 }) {
   const api = useApi();
   const [errores, setErrores] = useState<Errores>({});
   const [enviado, setEnviado] = useState<ReturnType<typeof armarMiembro>>();
   const formulario = useFocoEnError(errores);
+  const [perfilElegido, setPerfilElegido] = useState<Perfil>("vendedor");
   const { ocupado, fallo, mandar } = useEnvio(
     (cuerpo: ReturnType<typeof armarMiembro>, { clave }) =>
       api((cliente, comunes) =>
@@ -285,13 +315,24 @@ function Sumar({
   };
 
   const conErrores = Object.keys(errores).length > 0;
+  // Mientras la API responde no se cierra: se perdería la contraseña.
+  const cerrar = () => {
+    if (!ocupado) alCerrar();
+  };
   return (
-    <section className={estilos.caja}>
-      <h2>Agregar una persona</h2>
+    <Ventana titulo="Agregar una persona" alCerrar={cerrar}>
       <form ref={formulario} method="post" noValidate onSubmit={(evento) => void enviar(evento)}>
         <fieldset className={estilos.grupo} disabled={ocupado || incierto !== undefined}>
           <CamposDePersona errores={errores} />
-          <Lista etiqueta="Perfil" name="perfil" defaultValue="vendedor">
+          <Lista
+            etiqueta="Perfil"
+            name="perfil"
+            ayuda={ALCANCE[perfilElegido]}
+            value={perfilElegido}
+            onChange={(e) =>
+              setPerfilElegido(PERFILES.find((p) => p === e.target.value) ?? "vendedor")
+            }
+          >
             {PERFILES.map((perfil) => (
               <option key={perfil} value={perfil}>
                 {PERFIL[perfil]}
@@ -308,26 +349,20 @@ function Sumar({
             </Aviso>
           </div>
         )}
-        <div className={estilos.acciones}>
-          <button className={clases(estilos.boton, estilos.entero)} disabled={ocupado}>
+        <div className={estilos.fin}>
+          <button
+            type="button"
+            className={clases(estilos.boton, estilos.secundario)}
+            disabled={ocupado}
+            onClick={cerrar}
+          >
+            Cancelar
+          </button>
+          <button className={estilos.boton} disabled={ocupado}>
             {ocupado ? "Un momento…" : incierto ? "Reintentar" : "Crear usuario"}
           </button>
         </div>
       </form>
-      <p className={clases(estilos.tenue, estilos.pie)}>
-        Vas a ver una contraseña temporal para pasarle.
-      </p>
-      <ul className={estilos.reglas}>
-        <li>
-          <b>Vendedor:</b> carga, envía a revisión, responde y reserva.
-        </li>
-        <li>
-          <b>Colaborador:</b> ve propiedades y carga borradores y fotos.
-        </li>
-        <li>
-          <b>Encargado:</b> todo, incluidos los usuarios.
-        </li>
-      </ul>
-    </section>
+    </Ventana>
   );
 }

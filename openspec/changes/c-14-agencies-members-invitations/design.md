@@ -138,6 +138,13 @@ NGINX limita `POST /api/v1/solicitudes` por dirección de origen: cinco seguidas
 - Referencia: [maquetas de C-04](../archive/2026-12-27-c-04-auth-clerk-authz/mockups/index.html). Se agrega solo lo que ellas no muestran: motivos, errores, vencimiento y cambios de perfil.
 - Visual verify: differences (2026-12-28), capturas en `mockups/verify/`, tomadas sobre `ca08beb`
 
+Cambios pedidos y aprobados por el usuario el 2026-12-28, que mandan sobre las maquetas de C-04 en el panel:
+
+- Fondo gris muy claro, sin flecha junto al perfil y menú desplegable en el celular.
+- Buscador, filtros sin cantidades y acciones de cada fila en un menú (no estaban en la ficha).
+- La lista usa todo el ancho; el detalle va en dos columnas en computadora.
+- «Agregar persona» y su contraseña temporal van en una ventana emergente, con la explicación del perfil elegido en lugar de la lista de los tres.
+
 ### Comparación con las maquetas (9.3)
 
 Se compararon a simple vista las 30 pantallas en teléfono y escritorio, con una API simulada y sin Clerk real. Sin fallas que frenen, desbordes ni errores de consola inesperados.
