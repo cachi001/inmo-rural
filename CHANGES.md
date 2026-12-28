@@ -365,7 +365,8 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Búsqueda y lectura de inmuebles y ofertas internas
   - Operaciones de la API: ET_01, E02_01, E02_02, E02_03, E02_04, E02_05, E02_06, E02_08, E02_09
   - Backlog S6: B18, B20, B21, B03, B05 (111 h sin reestimar)
-  - Pendiente: D01, D04
+  - Pendiente: D01
+  - D04 aprobada el 2026-12-28 (M17 y M18)
   - La cartera reemplaza la pantalla provisoria de `/panel/<inmobiliaria>`
   - Solo se difunden campos y lotes (M10)
 - **Depende de**: C-04
@@ -412,7 +413,8 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: versión invalidada por cambio posterior
   - Operaciones de la API: E02_10, E02_11, E02_12, E02_14
   - Backlog S6: B28, B29 (56 h sin reestimar)
-  - Pendiente: D04, D05
+  - Pendiente: D05
+  - D04 aprobada el 2026-12-28 (M17 y M18)
   - Respecto de S6: De B28, la ubicación, la fracción y las fotos en la vista previa pasan a C-10, C-15 y C-11
   - Respecto de S6: B29 pide las referencias decididas (B01): se construye con datos sintéticos; las reales las define el equipo después
 - **Depende de**: C-05, C-06, C-07
@@ -462,7 +464,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Sumar la ubicación a la vista previa de revisión
   - Operaciones de la API: E03_01, E03_02
   - Backlog S6: B22, B23, B08 (63 h sin reestimar)
-  - Pendiente: D04
+  - D04 aprobada el 2026-12-28 (M17 y M18)
 - **Depende de**: C-08
 - **Entrega a otros**: Zona, entrada y contorno públicos. Frena a: C-11, C-15, C-16
 - **Governance**: CRITICO
@@ -485,7 +487,8 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Sumar las fotos a la vista previa de revisión
   - Operaciones de la API: E07_01, E07_02, E07_03, E07_04, E07_05, E04_03
   - Backlog S6: B86, B88, B26, B27 (106 h sin reestimar)
-  - Pendiente: D04; proveedor de almacenamiento
+  - Pendiente: proveedor de almacenamiento
+  - D04 aprobada el 2026-12-28 (M17 y M18)
 - **Depende de**: C-05, C-09, C-10
 - **Entrega a otros**: Fotos derivadas y su permiso. Frena a: C-13, C-15, C-16, C-20, C-21, C-25
 - **Governance**: CRITICO
@@ -580,7 +583,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Sumar la fracción a la vista previa y conectar la confirmación con la regla de faltantes
   - Operaciones de la API: E03_03
   - Backlog S6: B24, B25 (41 h sin reestimar)
-  - Pendiente: D04
+  - D04 aprobada el 2026-12-28 (M17 y M18)
 - **Depende de**: C-10, C-11
 - **Entrega a otros**: Contorno y lote individual. Frena a: C-25
 - **Governance**: MEDIO
