@@ -28,6 +28,13 @@ export function Marco({
         <Icono nombre="propiedades" />
         <span>Propiedades</span>
       </Seccion>
+      {/* El colaborador no prepara respuestas; la API lo vuelve a decidir en cada acción. */}
+      {acceso.perfil !== "colaborador" && (
+        <Seccion href={`${base}/respuesta`} segmento="respuesta">
+          <Icono nombre="respuesta" />
+          <span>Responder consultas</span>
+        </Seccion>
+      )}
       {/* Solo el encargado aprueba; la API lo vuelve a decidir en cada acción. */}
       {acceso.perfil === "encargado" && (
         <Seccion href={`${base}/por-aprobar`} segmento="por-aprobar">
