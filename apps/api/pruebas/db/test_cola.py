@@ -589,13 +589,15 @@ def test_se_agrega_a_una_base_con_datos(
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor:
         assert migrar(motor, anterior) == "0002"
         with administrador.begin() as conexion:
-            sembrar(conexion)
-        assert migrar(motor) == "0003"
+            sembrar(conexion, perfil="responsable")
+        assert migrar(motor) == "0004"
         # La versión anterior sigue aceptando la base, y repetir no cambia nada.
-        assert migrar(motor, anterior) == "0003"
+        assert migrar(motor, anterior) == "0004"
     with administrador.connect() as conexion:
         assert conexion.scalar(text("SELECT count(*) FROM oferta")) == 1
         assert conexion.scalar(text("SELECT count(*) FROM trabajo")) == 0
+        # La migración convierte los perfiles que ya estaban cargados.
+        assert conexion.scalar(text("SELECT perfil FROM membresia")) == "dueno"
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor, motor.connect() as conexion:
         config = configuracion()
         config.attributes["conexion"] = conexion
@@ -603,6 +605,7 @@ def test_se_agrega_a_una_base_con_datos(
         conexion.commit()
     with administrador.connect() as conexion:
         assert conexion.scalar(text("SELECT to_regclass('trabajo')")) is None
+        assert conexion.scalar(text("SELECT perfil FROM membresia")) == "responsable"
         assert conexion.scalar(text("SELECT count(*) FROM oferta")) == 1
         permiso = text(
             "SELECT has_column_privilege('inmorural_trabajador', 'agencia', 'id', 'SELECT')"

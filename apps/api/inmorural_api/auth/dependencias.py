@@ -18,13 +18,14 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import text
 
 from inmorural_api.auth.configuracion import ConfiguracionClerk
-from inmorural_api.auth.matriz import PERMISOS, Perfil
+from inmorural_api.auth.matriz import DE_PLATAFORMA, PERMISOS, Perfil
 from inmorural_api.auth.token import Identidad, TokenInvalido, verificar
 from inmorural_api.db.grupos import Lectura
 
 _portador = HTTPBearer(auto_error=False, scheme_name="ClerkSession")
 
 PERSONA = text("SELECT persona_por_identidad(:emisor, :sujeto)")
+ES_ADMINISTRADOR = text("SELECT es_administrador(:persona)")
 VINCULO = text(
     "SELECT m.id, m.perfil, a.estado AS estado_de_agencia"
     " FROM membresia m JOIN agencia a ON a.id = m.agencia_id"
@@ -106,10 +107,32 @@ def exigir(operacion: str) -> Callable[..., Acceso]:
             raise HTTPException(403)
         if (
             configuracion.exigir_segundo_factor
-            and perfil == "responsable"
+            and perfil == "dueno"
             and not identidad.segundo_factor
         ):
             raise HTTPException(403)
         return Acceso(agenciaId, persona, vinculo.id, perfil, permiso == "condicional")
+
+    return comprobar
+
+
+def exigir_administrador(operacion: str) -> Callable[..., UUID]:
+    """La persona administra la plataforma. Devuelve su identificador."""
+    if operacion not in DE_PLATAFORMA:
+        raise KeyError(operacion)
+
+    def comprobar(
+        identidad: IdentidadVerificada,
+        persona: Persona,
+        lectura: Lectura,
+        configuracion: Configuracion,
+    ) -> UUID:
+        with lectura.transaccion(persona=persona) as conexion:
+            administra = conexion.scalar(ES_ADMINISTRADOR, {"persona": persona})
+        if not administra:
+            raise HTTPException(403)
+        if configuracion.exigir_segundo_factor and not identidad.segundo_factor:
+            raise HTTPException(403)
+        return persona
 
     return comprobar

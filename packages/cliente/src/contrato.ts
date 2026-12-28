@@ -923,7 +923,7 @@ export interface components {
         /** @enum {string} */
         Operacion: "venta" | "alquiler";
         /** @enum {string} */
-        Perfil: "responsable" | "operador" | "soporte";
+        Perfil: "dueno" | "vendedor" | "colaborador";
         /** @enum {string} */
         Disponibilidad: "disponible" | "reservada" | "vendida" | "alquilada";
         /** @enum {string} */
@@ -978,6 +978,7 @@ export interface components {
         };
         Sesion: {
             persona_id: components["schemas"]["Id"];
+            es_administrador: boolean;
             accesos: components["schemas"]["MiAcceso"][];
         };
         Invitar: {
@@ -1862,7 +1863,7 @@ export interface operations {
                 /**
                  * @example {
                  *       "destino": "prueba@example.invalid",
-                 *       "perfil": "operador",
+                 *       "perfil": "vendedor",
                  *       "vence_en": "2027-01-01T12:00:00Z"
                  *     }
                  */
@@ -1883,7 +1884,7 @@ export interface operations {
                      *       "estado": "pendiente",
                      *       "version": 1,
                      *       "destino": "prueba@example.invalid",
-                     *       "perfil": "operador",
+                     *       "perfil": "vendedor",
                      *       "vence_en": "2027-01-01T12:00:00Z"
                      *     }
                      */

@@ -6,7 +6,7 @@ from fastapi import APIRouter, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import text
 
-from inmorural_api.auth.dependencias import Persona
+from inmorural_api.auth.dependencias import ES_ADMINISTRADOR, Persona
 from inmorural_api.auth.matriz import Perfil
 from inmorural_api.db.grupos import Lectura
 
@@ -35,6 +35,7 @@ class Sesion(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     persona_id: UUID
+    es_administrador: bool
     accesos: list[MiAcceso]
 
 
@@ -42,5 +43,7 @@ class Sesion(BaseModel):
 def mi_sesion(persona: Persona, lectura: Lectura, response: Response) -> Sesion:
     with lectura.transaccion(persona=persona) as conexion:
         filas = conexion.execute(ACCESOS, {"persona": persona}).mappings().all()
+        administra = bool(conexion.scalar(ES_ADMINISTRADOR, {"persona": persona}))
     response.headers["Cache-Control"] = "no-store"
-    return Sesion(persona_id=persona, accesos=[MiAcceso.model_validate(dict(f)) for f in filas])
+    accesos = [MiAcceso.model_validate(dict(f)) for f in filas]
+    return Sesion(persona_id=persona, es_administrador=administra, accesos=accesos)

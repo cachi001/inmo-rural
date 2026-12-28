@@ -1,4 +1,4 @@
-Project inmorural_romero_r14_s4 {
+Project inmorural_r14_s4 {
   database_type: 'PostgreSQL'
   Note: 'Proyección lógica del ensayo acelerado. Sin DDL de migración. Requiere PostGIS. Completar índices parciales e invariantes documentados antes de diseñar una migración.'
 }

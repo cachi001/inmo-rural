@@ -26,10 +26,10 @@ class Agencia:
 PERSONAS: list[Fila] = [
     {"id": identificador("persona", clave), "emisor": EMISOR, "sujeto": clave, "nombre": nombre}
     for clave, nombre in (
-        ("responsable-norte", "Lucía Ferreyra"),
-        ("operador-norte", "Martín Sosa"),
-        ("soporte-norte", "Carolina Ledesma"),
-        ("responsable-sur", "Diego Peralta"),
+        ("dueno-norte", "Lucía Ferreyra"),
+        ("vendedor-norte", "Martín Sosa"),
+        ("colaborador-norte", "Carolina Ledesma"),
+        ("dueno-sur", "Diego Peralta"),
         # Trabaja en las dos agencias, con un perfil distinto en cada una.
         ("persona-compartida", "Sofía Quiroga"),
     )
@@ -37,12 +37,12 @@ PERSONAS: list[Fila] = [
 
 VINCULOS = {
     "norte": {
-        "responsable-norte": "responsable",
-        "operador-norte": "operador",
-        "soporte-norte": "soporte",
-        "persona-compartida": "operador",
+        "dueno-norte": "dueno",
+        "vendedor-norte": "vendedor",
+        "colaborador-norte": "colaborador",
+        "persona-compartida": "vendedor",
     },
-    "sur": {"responsable-sur": "responsable", "persona-compartida": "soporte"},
+    "sur": {"dueno-sur": "dueno", "persona-compartida": "colaborador"},
 }
 
 # tipo, código, referencia, operación, visibilidad

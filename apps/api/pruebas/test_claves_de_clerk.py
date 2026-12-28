@@ -44,6 +44,7 @@ def cargar(
         return jwks
 
     monkeypatch.setattr(cargar_claves, "bajar_jwks", bajar)
+    monkeypatch.setattr(cargar_claves, "asegurar_administrador", lambda _s, _c: "user_admin")
     monkeypatch.setattr("sys.stdin", io.StringIO(contenido))
     return cargar_claves.main(destino), pedidos
 
@@ -63,6 +64,7 @@ def test_deja_cada_dato_en_su_volumen_sin_mostrarlo(
     assert archivos == {
         "api/clerk_emisor": f"https://{DOMINIO}",
         "api/clerk_clave_publica": firmante.pem_publico,
+        "api/clerk_administrador": "user_admin",
         "web/clerk_clave_publicable": PUBLICABLE,
         "web/clerk_clave_secreta": SECRETA,
     }
@@ -97,3 +99,14 @@ def test_si_algo_falta_no_cambia_nada_ni_muestra_valores(
     salida = capsys.readouterr()
     for valor in (PUBLICABLE, SECRETA, "otra-cosa-secreta"):
         assert valor not in salida.out + salida.err
+
+
+@pytest.mark.parametrize(
+    ("linea", "correo"),
+    [
+        ("", "admin+clerk_test@example.com"),
+        ("INMORURAL_ADMIN_CORREO=quien@ejemplo.invalid", "quien@ejemplo.invalid"),
+    ],
+)
+def test_el_correo_de_administracion_tiene_uno_de_ensayo(linea: str, correo: str) -> None:
+    assert cargar_claves.correo_de_administracion(f"{ARCHIVO}{linea}\n") == correo

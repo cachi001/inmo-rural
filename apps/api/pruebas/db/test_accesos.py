@@ -31,7 +31,7 @@ def vincular(administrador: Engine, agencia: Agencia, persona: UUID, estado: str
         conexion.execute(
             text(
                 "INSERT INTO membresia (agencia_id, id, persona_id, perfil, estado, cambio_por)"
-                " VALUES (:a, :id, :p, 'operador', :estado, :p)"
+                " VALUES (:a, :id, :p, 'vendedor', :estado, :p)"
             ),
             {"a": agencia.id, "id": uuid4(), "p": persona, "estado": estado},
         )
@@ -63,7 +63,8 @@ def test_con_agencia_fijada_no_ve_sus_otros_vinculos(
 def test_leer_los_propios_no_permite_cambiarlos(grupos: Grupos, agencias: DosAgencias) -> None:
     a = agencias[0]
     with grupos.escritura.transaccion(persona=a.persona) as conexion:
-        for orden in ("UPDATE membresia SET perfil = 'soporte'", "UPDATE agencia SET nombre = 'x'"):
+        cambios = ("UPDATE membresia SET perfil = 'colaborador'", "UPDATE agencia SET nombre = 'x'")
+        for orden in cambios:
             assert conexion.execute(text(orden)).rowcount == 0
 
 
@@ -105,7 +106,7 @@ def test_plataforma_da_de_alta_y_cambia_el_estado(administrador: Engine) -> None
             "INSERT INTO persona (id, emisor, sujeto, nombre)"
             " VALUES (:p, 'https://ensayo.invalid', CAST(:p AS text), 'Persona')",
             "INSERT INTO membresia (agencia_id, id, persona_id, perfil, estado, cambio_por)"
-            " VALUES (:a, :m, :p, 'responsable', 'activa', :p)",
+            " VALUES (:a, :m, :p, 'dueno', 'activa', :p)",
             "INSERT INTO comando (agencia_id, id, persona_id, clave, operacion, firma, estado)"
             " VALUES (:a, :c, :p, :c, 'alta', 'firma', 'pendiente')",
         ):
@@ -198,6 +199,6 @@ def test_plataforma_reutiliza_una_persona_registrada(
             "INSERT INTO agencia (id, slug, nombre, contacto, estado, zona_horaria)"
             " VALUES (:a, :slug, 'Alta', 'canal', 'activa', 'America/Argentina/Cordoba')",
             "INSERT INTO membresia (agencia_id, id, persona_id, perfil, estado, cambio_por)"
-            " VALUES (:a, :m, :p, 'responsable', 'activa', :p)",
+            " VALUES (:a, :m, :p, 'dueno', 'activa', :p)",
         ):
             conexion.execute(text(orden), valores)

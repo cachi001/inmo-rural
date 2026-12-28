@@ -10,6 +10,7 @@ import binascii
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -17,10 +18,15 @@ from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 from jwt.algorithms import RSAAlgorithm
 
+from inmorural_api.auth.administrador import USUARIO_DE_CLERK
 from inmorural_api.auth.configuracion import CLAVE_PUBLICA, EMISOR
 
 PUBLICABLE = "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"
 SECRETA = "CLERK_SECRET_KEY"
+CORREO_ADMIN = "INMORURAL_ADMIN_CORREO"
+# De prueba: Clerk no envía nada y acepta siempre el código 424242.
+CORREO_ADMIN_DE_ENSAYO = "admin+clerk_test@example.com"
+API_DE_CLERK = "https://api.clerk.com/v1/users"
 FORMAS = {
     PUBLICABLE: re.compile(r"pk_(test|live)_[A-Za-z0-9+/=]+"),
     SECRETA: re.compile(r"sk_(test|live)_[A-Za-z0-9]+"),
@@ -44,6 +50,38 @@ def leer_variables(contenido: str) -> dict[str, str]:
         if not forma.fullmatch(halladas.get(nombre, "")):
             raise CargaFallida(f"Falta {nombre} en el archivo, o no tiene la forma esperada")
     return halladas
+
+
+def correo_de_administracion(contenido: str) -> str:
+    for linea in contenido.splitlines():
+        nombre, separador, valor = linea.strip().removeprefix("export ").partition("=")
+        if separador and nombre.strip() == CORREO_ADMIN:
+            return valor.strip().strip("\"'") or CORREO_ADMIN_DE_ENSAYO
+    return CORREO_ADMIN_DE_ENSAYO
+
+
+def asegurar_administrador(secreta: str, correo: str) -> str:
+    """Busca el usuario de ese correo en Clerk y, si no está, lo crea sin contraseña."""
+    cabeceras = {
+        "Authorization": f"Bearer {secreta}",
+        "Content-Type": "application/json",
+        "User-Agent": "inmorural",
+    }
+    consulta = f"{API_DE_CLERK}?{urllib.parse.urlencode({'email_address': correo})}"
+    halladas = _pedir(urllib.request.Request(consulta, headers=cabeceras))  # noqa: S310
+    if isinstance(halladas, list) and halladas:
+        return str(halladas[0]["id"])
+    cuerpo = json.dumps({"email_address": [correo], "skip_password_requirement": True})
+    nueva = _pedir(urllib.request.Request(API_DE_CLERK, data=cuerpo.encode(), headers=cabeceras))
+    if not isinstance(nueva, dict):
+        raise CargaFallida("Clerk no devolvió la cuenta de administración")
+    return str(nueva["id"])
+
+
+def _pedir(pedido: urllib.request.Request) -> object:
+    with urllib.request.urlopen(pedido, timeout=SEGUNDOS_DE_ESPERA) as respuesta:  # noqa: S310
+        datos: object = json.loads(respuesta.read(1_000_000))
+    return datos
 
 
 def emisor_de(publicable: str) -> str:
@@ -92,10 +130,13 @@ def _escribir(ruta: Path, valor: str) -> None:
     nueva.replace(ruta)
 
 
-def guardar(destino: Path, variables: dict[str, str], emisor: str, pem: str) -> None:
+def guardar(
+    destino: Path, variables: dict[str, str], emisor: str, pem: str, administrador: str
+) -> None:
     """`destino` tiene una carpeta por volumen: api, web y ensayo."""
     _escribir(destino / "api" / EMISOR, emisor)
     _escribir(destino / "api" / CLAVE_PUBLICA, pem)
+    _escribir(destino / "api" / USUARIO_DE_CLERK, administrador)
     _escribir(destino / "web" / "clerk_clave_publicable", variables[PUBLICABLE])
     _escribir(destino / "web" / "clerk_clave_secreta", variables[SECRETA])
     # Con claves reales, la privada de ensayo no sirve y no tiene que quedar.
@@ -104,9 +145,12 @@ def guardar(destino: Path, variables: dict[str, str], emisor: str, pem: str) -> 
 
 def main(destino: Path = Path("/destino")) -> int:
     try:
-        variables = leer_variables(sys.stdin.read())
+        contenido = sys.stdin.read()
+        variables = leer_variables(contenido)
         emisor = emisor_de(variables[PUBLICABLE])
-        guardar(destino, variables, emisor, pem_de(bajar_jwks(emisor)))
+        pem = pem_de(bajar_jwks(emisor))
+        correo = correo_de_administracion(contenido)
+        guardar(destino, variables, emisor, pem, asegurar_administrador(variables[SECRETA], correo))
     except CargaFallida as error:
         sys.stderr.write(f"{error}. No se cambió nada.\n")
         return 1

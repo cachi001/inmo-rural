@@ -2,10 +2,10 @@
 
 Mode: system-and-mockups
 Mobile: responsive
-Revision: 4
-Approval: pending
+Revision: 5
+Approval: approved (2026-12-27, by user)
 
-Revisión 4: cambia solo el nombre del producto a InmoRural, pedido por el usuario el 2026-12-27. Colores, tipografía, medidas, logo y componentes son los de la revisión 3, aprobada el 2026-12-26. Falta que el usuario apruebe la revisión 4. Capturas afectadas: `previews/componentes-*.png`.
+Revisión 5: `tokens.css` toma los colores de las maquetas de ingreso que el usuario aprobó el 2026-12-27 y el producto se llama InmoRural. Las capturas `previews/componentes-*.png` son anteriores.
 
 Fuentes: [pantallas](../knowledge-base/12_pantallas_y_navegacion.md), [flujos](../knowledge-base/07_flujos_principales.md). Sin logo ni colores previos.
 
@@ -21,8 +21,9 @@ Fuentes: [pantallas](../knowledge-base/12_pantallas_y_navegacion.md), [flujos](.
 
 | Perfil | Entrada | Pestañas |
 |---|---|---|
-| Responsable | Cartera | Cartera, Por aprobar, Canales, Agencia |
-| Operador | Cartera | Cartera, Borradores, Canales |
+| Dueño | Cartera | Cartera, Por aprobar, Canales, Agencia |
+| Vendedor | Cartera | Cartera, Borradores, Canales |
+| Colaborador | Cartera | Cartera, Borradores |
 | Visitante | Catálogo | Sin pestañas |
 | Plataforma | Agencias | Agencias |
 | Persona invitada | Ingreso | Sin pestañas |
@@ -31,7 +32,7 @@ Aprobado como base: un vistazo del sistema que se mejora durante el desarrollo. 
 
 ## Pendiente (TBD)
 
-- Logo y color definitivos.
+- Logo definitivo.
 - Confirmar contra el modelo de datos los datos de ejemplo de las tarjetas.
 
 ## Cómo reemplazar

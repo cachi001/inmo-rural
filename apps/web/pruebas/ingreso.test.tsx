@@ -13,7 +13,7 @@ const ACCESO = {
   slug: "algarrobos",
   nombre: "Los Algarrobos",
   membresia_id: "m",
-  perfil: "responsable" as const,
+  perfil: "dueno" as const,
 };
 
 const pedidoQueResponde = (cuerpo: unknown, status = 200) =>
@@ -34,16 +34,17 @@ test("sin clave publicable se detiene y dice cuál falta", () => {
 });
 
 test("manda el token a la API y devuelve los accesos", async () => {
-  const pedido = pedidoQueResponde({ persona_id: "p", accesos: [ACCESO] });
+  const pedido = pedidoQueResponde({ persona_id: "p", es_administrador: false, accesos: [ACCESO] });
   const sesion = await consultarSesion("https://api.test", "token-de-prueba", pedido);
-  expect(sesion).toEqual({ tipo: "accesos", accesos: [ACCESO] });
+  expect(sesion).toEqual({ tipo: "accesos", accesos: [ACCESO], administra: false });
   const enviado = pedido.mock.calls[0]?.[0] as Request;
   expect(enviado.headers.get("authorization")).toBe("Bearer token-de-prueba");
 });
 
 test("sin vínculos o con 403 no hay acceso, y un error no se toma como acceso", async () => {
   for (const [cuerpo, status, tipo] of [
-    [{ persona_id: "p", accesos: [] }, 200, "sin-acceso"],
+    [{ persona_id: "p", es_administrador: false, accesos: [] }, 200, "sin-acceso"],
+    [{ persona_id: "p", es_administrador: true, accesos: [] }, 200, "accesos"],
     [{}, 403, "sin-acceso"],
     [{}, 500, "falla"],
   ] as const) {
@@ -54,9 +55,17 @@ test("sin vínculos o con 403 no hay acceso, y un error no se toma como acceso",
 
 test("el panel lista cada inmobiliaria con su perfil y siempre deja salir", () => {
   const html = renderToStaticMarkup(
-    <Panel sesion={{ tipo: "accesos", accesos: [ACCESO] }} salir={<button>Salir</button>} />,
+    <Panel sesion={{ tipo: "accesos", accesos: [ACCESO], administra: false }} salir={<button>Salir</button>} />,
   );
   expect(html).toContain('href="/panel/algarrobos"');
-  expect(html).toContain("Responsable");
+  expect(html).toContain("Dueño");
+  expect(html).toContain("Salir");
+});
+
+test("la administración sin inmobiliarias ve su entrada y no un «sin acceso»", () => {
+  const html = renderToStaticMarkup(
+    <Panel sesion={{ tipo: "accesos", accesos: [], administra: true }} salir={<button>Salir</button>} />,
+  );
+  expect(html).toContain("Administración de InmoRural");
   expect(html).toContain("Salir");
 });

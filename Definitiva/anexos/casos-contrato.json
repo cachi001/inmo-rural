@@ -697,7 +697,7 @@
     "ejemplo": {
       "accion": "perfil",
       "motivo": "Reasignación",
-      "perfil": "responsable"
+      "perfil": "dueno"
     },
     "valido": true,
     "motivo": "T-S3-11 · La protección del último R pertenece al dominio."
