@@ -157,7 +157,7 @@ sujeto, origen, vigencia = sys.argv[1], sys.argv[2], int(sys.argv[3])
 ahora = int(time.time())
 datos = {"iss": "https://identidad.ensayo.invalid", "sub": sujeto, "azp": origen}
 with open("/ensayo/clerk_clave_privada") as clave:
-    print(jwt.encode(datos | {"nbf": ahora - 600, "exp": ahora + vigencia}, clave.read(), algorithm="RS256"))
+    print(jwt.encode(datos | {"iat": ahora - 600, "nbf": ahora - 600, "exp": ahora + vigencia}, clave.read(), algorithm="RS256"))
 PY
 }
 mi_sesion() { pedir -H "Authorization: Bearer $1" "$sitio/api/v1/me"; }
