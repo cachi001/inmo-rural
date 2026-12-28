@@ -199,6 +199,29 @@ def test_no_se_puede_repetir_la_temporal(
     assert sesion(cliente, firmante, persona)["clave_temporal"] == "vigente"
 
 
+def test_la_que_eligio_al_recuperarla_vale_como_definitiva(
+    cliente: TestClient, firmante: Firmante, persona: Persona, cuentas: CuentasDeEnsayo
+) -> None:
+    # Lo que hace «Olvidé mi contraseña» en Clerk, antes de que la API se entere.
+    cuentas.cambiar_clave(persona.sujeto, PROPIA)
+    assert elegir(cliente, firmante, persona, PROPIA) == 204
+    assert elegir(cliente, firmante, persona, PROPIA) == 409
+
+
+def test_vencida_la_temporal_vale_la_recuperada_y_no_otra(
+    cliente: TestClient,
+    firmante: Firmante,
+    persona: Persona,
+    cuentas: CuentasDeEnsayo,
+    administrador: Engine,
+) -> None:
+    vencer(administrador, persona)
+    assert elegir(cliente, firmante, persona, persona.clave) == 403
+    assert elegir(cliente, firmante, persona, PROPIA) == 403
+    cuentas.cambiar_clave(persona.sujeto, PROPIA)
+    assert elegir(cliente, firmante, persona, PROPIA) == 204
+
+
 @pytest.mark.parametrize("clave", ["corta", "x" * 73])
 def test_el_largo_se_rechaza_sin_mostrarla(
     clave: str, cliente: TestClient, firmante: Firmante, persona: Persona

@@ -32,6 +32,10 @@ Con una contraseña temporal pendiente, la persona MUST NOT poder hacer nada má
 - **WHEN** elige una contraseña propia que cumple las reglas
 - **THEN** la temporal deja de servir, se cierran sus otras sesiones y puede operar
 
+#### Scenario: Recuperada antes del primer ingreso
+- **WHEN** la persona elige una contraseña con «Olvidé mi contraseña» sin haber terminado su primer ingreso
+- **THEN** esa contraseña vale como definitiva, aunque la temporal haya vencido, y no se le pide otra
+
 #### Scenario: Salida a mitad del primer ingreso
 - **WHEN** la persona todavía no eligió su contraseña y quiere irse
 - **THEN** las pantallas del código y de la contraseña nueva le ofrecen cerrar la sesión

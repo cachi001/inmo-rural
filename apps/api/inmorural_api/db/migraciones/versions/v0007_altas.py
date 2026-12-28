@@ -78,6 +78,7 @@ CREATE TABLE acceso_temporal (
   agencia_id uuid NOT NULL REFERENCES agencia ON DELETE RESTRICT ON UPDATE RESTRICT,
   emitida_por uuid NOT NULL REFERENCES persona ON DELETE RESTRICT ON UPDATE RESTRICT,
   vence_en timestamptz NOT NULL,
+  huella text NOT NULL,
   creado_en timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX acceso_temporal_por_agencia ON acceso_temporal (agencia_id);
@@ -105,7 +106,7 @@ ALTER TABLE acceso_temporal FORCE ROW LEVEL SECURITY;
 CREATE POLICY acceso_propio ON acceso_temporal FOR SELECT TO inmorural_api
   USING (persona_id = persona_actual());
 CREATE POLICY acceso_propio_cambiado ON acceso_temporal FOR DELETE TO inmorural_api
-  USING (persona_id = persona_actual() AND vence_en > now());
+  USING (persona_id = persona_actual());
 CREATE POLICY acceso_de_agencia ON acceso_temporal FOR SELECT TO inmorural_api
   USING (agencia_id = agencia_actual());
 CREATE POLICY acceso_emitido ON acceso_temporal FOR INSERT TO inmorural_api
@@ -121,11 +122,11 @@ CREATE POLICY acceso_emitido_por_plataforma ON acceso_temporal FOR INSERT TO inm
 CREATE POLICY acceso_reemplazado_por_plataforma ON acceso_temporal
   FOR UPDATE TO inmorural_plataforma
   USING (agencia_id = agencia_actual()) WITH CHECK (agencia_id = agencia_actual());
-GRANT SELECT, INSERT (persona_id, agencia_id, emitida_por, vence_en),
-  UPDATE (emitida_por, vence_en), DELETE ON acceso_temporal TO inmorural_api;
+GRANT SELECT, INSERT (persona_id, agencia_id, emitida_por, vence_en, huella),
+  UPDATE (emitida_por, vence_en, huella), DELETE ON acceso_temporal TO inmorural_api;
 GRANT SELECT (persona_id, agencia_id, vence_en),
-  INSERT (persona_id, agencia_id, emitida_por, vence_en),
-  UPDATE (emitida_por, vence_en) ON acceso_temporal TO inmorural_plataforma;
+  INSERT (persona_id, agencia_id, emitida_por, vence_en, huella),
+  UPDATE (emitida_por, vence_en, huella) ON acceso_temporal TO inmorural_plataforma;
 """
 
 # Las invitaciones dejaron de existir en el contrato. La tabla queda porque `membresia` la señala.

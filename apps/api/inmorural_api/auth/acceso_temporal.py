@@ -1,9 +1,10 @@
 """Contraseña temporal: generarla, saber si sigue pendiente y dar acceso a una persona.
 
 La contraseña solo existe en la respuesta de quien la pidió. En la base queda que falta
-cambiarla, quién la emitió y cuándo vence.
+cambiarla, quién la emitió, cuándo vence y su huella, para reconocerla sin guardarla.
 """
 
+import hashlib
 import secrets
 import string
 from collections.abc import Iterator
@@ -31,15 +32,19 @@ SEGUNDOS_DE_TURNO = 15
 PEDIDOS_EN_TURNO = 4
 
 PENDIENTE = text(
-    "SELECT CASE WHEN vence_en > now() THEN 'vigente' ELSE 'vencida' END AS estado, vence_en"
+    "SELECT CASE WHEN vence_en > now() THEN 'vigente' ELSE 'vencida' END AS estado,"
+    " vence_en, huella"
     " FROM acceso_temporal WHERE persona_id = :persona"
 )
 EMITIR = text(
-    "INSERT INTO acceso_temporal (persona_id, agencia_id, emitida_por, vence_en)"
-    " VALUES (:persona, :agencia, :por, now() + make_interval(days => :dias))"
+    "INSERT INTO acceso_temporal (persona_id, agencia_id, emitida_por, vence_en, huella)"
+    " VALUES (:persona, :agencia, :por, now() + make_interval(days => :dias), :huella)"
 )
 REEMPLAZAR = text(
-    "UPDATE acceso_temporal SET emitida_por = :por, vence_en = now() + make_interval(days => :dias)"
+    "UPDATE acceso_temporal SET emitida_por = :por,"
+    " vence_en = now() + make_interval(days => :dias),"
+    # Sin huella nueva queda la anterior, que es la que sirve hasta que Clerk acepte otra.
+    " huella = COALESCE(:huella, huella)"
     " WHERE persona_id = :persona AND agencia_id = :agencia"
 )
 REEMPLAZABLE = text(
@@ -98,11 +103,20 @@ def generar_clave() -> str:
             return clave
 
 
+def huella_de(clave: str) -> str:
+    """Alcanza con SHA-256: la temporal tiene unos 115 bits al azar y no se puede adivinar."""
+    return hashlib.sha256(clave.encode()).hexdigest()
+
+
 @dataclass(frozen=True)
 class Pendiente:
     estado: EstadoClaveTemporal
     # También identifica la emisión: cada reemplazo lo cambia.
     vence_en: datetime
+    huella: str
+
+    def es_la_temporal(self, clave: str) -> bool:
+        return secrets.compare_digest(huella_de(clave), self.huella)
 
     @property
     def emitida_en(self) -> datetime:
@@ -114,7 +128,7 @@ class Pendiente:
 def pendiente(conexion: Connection, persona: UUID) -> Pendiente | None:
     """Necesita la persona fijada en la transacción."""
     fila = conexion.execute(PENDIENTE, {"persona": persona}).one_or_none()
-    return None if fila is None else Pendiente(fila.estado, fila.vence_en)
+    return None if fila is None else Pendiente(fila.estado, fila.vence_en, fila.huella)
 
 
 @contextmanager
@@ -206,7 +220,7 @@ def emitir(
     if cuenta.clave is None:
         return CUENTA_EXISTENTE
     datos = {"persona": persona, "agencia": agencia, "por": por, "dias": DIAS_DE_VIGENCIA}
-    conexion.execute(EMITIR, datos)
+    conexion.execute(EMITIR, datos | {"huella": huella_de(cuenta.clave)})
     return _entregar(conexion, persona, cuenta.clave)
 
 
@@ -225,7 +239,13 @@ def reemplazar(
     correo confirmado, quien la pide podría completar el ingreso en su lugar: la persona la
     recupera sola. Si Clerk falla, la anterior sigue sirviendo y se puede repetir.
     """
-    datos = {"persona": persona, "agencia": agencia, "por": por, "dias": DIAS_DE_VIGENCIA}
+    datos: dict[str, object] = {
+        "persona": persona,
+        "agencia": agencia,
+        "por": por,
+        "dias": DIAS_DE_VIGENCIA,
+        "huella": None,
+    }
     with grupo.transaccion(agencia=agencia, persona=por) as conexion:
         if conexion.execute(REEMPLAZABLE, datos).first() is None:
             raise HTTPException(409)
@@ -242,6 +262,7 @@ def reemplazar(
         raise HTTPException(409)
     # Si la persona eligió la suya mientras respondía Clerk, la que vale es esta, que conoce
     # quien la emitió: tiene que volver a quedar pendiente.
+    datos["huella"] = huella_de(clave)
     with grupo.transaccion(agencia=agencia, persona=por) as conexion:
         if conexion.execute(REEMPLAZAR, datos).rowcount == 0:
             conexion.execute(EMITIR, datos)

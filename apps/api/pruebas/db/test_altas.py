@@ -27,8 +27,8 @@ PEDIR = text(
     " ON CONFLICT DO NOTHING"
 )
 EMITIR = text(
-    "INSERT INTO acceso_temporal (persona_id, agencia_id, emitida_por, vence_en)"
-    " VALUES (:p, :a, :por, now() + CAST(:plazo AS interval))"
+    "INSERT INTO acceso_temporal (persona_id, agencia_id, emitida_por, vence_en, huella)"
+    " VALUES (:p, :a, :por, now() + CAST(:plazo AS interval), 'de-ensayo')"
 )
 ACCESOS = text("SELECT persona_id FROM acceso_temporal")
 
@@ -174,7 +174,7 @@ def test_no_se_emite_en_nombre_de_otra_agencia(grupos: Grupos, agencias: DosAgen
         assert codigo(error.value) == SIN_PERMISO
 
 
-def test_cada_persona_quita_solo_el_suyo_y_si_no_vencio(
+def test_cada_persona_quita_solo_el_suyo_aunque_haya_vencido(
     grupos: Grupos, agencias: DosAgencias
 ) -> None:
     a, b = agencias
@@ -186,7 +186,8 @@ def test_cada_persona_quita_solo_el_suyo_y_si_no_vencio(
         assert conexion.execute(quitar).rowcount == 0
     with grupos.escritura.transaccion(persona=b.persona) as conexion:
         assert list(conexion.scalars(ACCESOS)) == [b.persona]
-        assert conexion.execute(quitar).rowcount == 0
+        # Vencida también: la API la quita cuando reconoce la que eligió al recuperarla.
+        assert conexion.execute(quitar).rowcount == 1
     with grupos.escritura.transaccion(persona=a.persona) as conexion:
         assert conexion.execute(quitar).rowcount == 1
         assert list(conexion.scalars(ACCESOS)) == []

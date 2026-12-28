@@ -24,7 +24,7 @@ Las maquetas y la propuesta se aprueban antes de empezar el grupo 3.
 ## 4. Clerk desde la API
 
 - [x] 4.1 Entregar la clave secreta a la API en un volumen propio; verificar que sin ella no arranque y que no aparezca en imágenes ni registros. `integral.sh` hoy exige que la API no la tenga: cambiar ese control por «solo web y API la tienen, y el trabajador no»
-- [x] 4.2 Módulo con las cuatro acciones y su reemplazo para ensayo; verificar plazos, errores, correo sin verificar y ausencia de datos en registros, sin red
+- [x] 4.2 Módulo con las cinco acciones y su reemplazo para ensayo; verificar plazos, errores, correo sin verificar y ausencia de datos en registros, sin red
 
 ## 5. Contraseña temporal
 
@@ -53,7 +53,7 @@ Las maquetas y la propuesta se aprueban antes de empezar el grupo 3.
 ## 9. Integración
 
 - [x] 9.1 Correr `controles.sh` y `integral.sh` completos; verificar que terminen sin errores. Aprobados sobre `ca08beb`: [ejecución en GitHub](https://github.com/cachi001/inmo-rural/actions/runs/52316555545)
-- [ ] 9.2 Confirmar en el navegador que «Olvidé mi contraseña» funciona con una cuenta creada por la API. Recorrido real con correos `+clerk_test`: solicitar, aprobar, entrar, cambiar contraseña, sumar un vendedor y revocarlo; verificar cada paso en el navegador
+- [x] 9.2 Confirmar en el navegador que «Olvidé mi contraseña» funciona con una cuenta creada por la API. Recorrido real con correos `+clerk_test`: solicitar, aprobar, entrar, cambiar contraseña, sumar un vendedor y revocarlo; verificar cada paso en el navegador. Hecho el 2026-12-28 por el usuario con una cuenta creada por la API: recupera la contraseña y el primer ingreso se la volvía a pedir. Corregido el mismo día: la recuperada queda como definitiva, con pruebas contra la base
 - [x] 9.5 Crear una cuenta, completar el primer ingreso con una contraseña y después confirmar el correo como su dueño: ver si la contraseña anterior sigue entrando y anotar el resultado (pedido en la revisión del PR 26). Si sigue, quien dio el alta podría llegar a otra inmobiliaria. **Resultado: sigue.** Detalle en «Risks» de `design.md`
 - [x] 9.6 Cerrar la falla de 9.5 y repetir la prueba con Clerk de desarrollo. Con el correo confirmado, «Generar otra contraseña» responde que no se puede (probado por el usuario el 2026-12-28)
 - [x] 9.3 Comparar cada pantalla con su maqueta en teléfono y escritorio; registrar el resultado en `design.md`

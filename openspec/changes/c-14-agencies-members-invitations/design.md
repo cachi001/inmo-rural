@@ -24,13 +24,13 @@ La API la genera con el generador seguro del sistema (20 caracteres sin símbolo
 *Alternativas:* mandarla por correo exige un proveedor nuevo y contradice M11.
 
 ### 2. El cambio obligatorio lo controla la API
-Una tabla `acceso_temporal` tiene una fila por persona con la contraseña sin cambiar: persona, agencia que la emitió, quién y vencimiento. Nunca la contraseña. `exigir` y `exigir_administrador` rechazan con 403 mientras exista la fila. `PUT /me/clave` comprueba en Clerk que la nueva no sea la actual, la cambia, cierra las otras sesiones y borra la fila.
+Una tabla `acceso_temporal` tiene una fila por persona con la contraseña sin cambiar: persona, agencia que la emitió, quién y vencimiento. Nunca la contraseña. `exigir` y `exigir_administrador` rechazan con 403 mientras exista la fila. `PUT /me/clave` rechaza la temporal (la reconoce por su huella; si venció, solo admite la que la persona ya eligió al recuperarla), la cambia, cierra las otras sesiones y borra la fila.
 
 *Alternativas:*
 - Marcarla como comprometida en Clerk (`set_compromised`): la documentación no aclara si el ingreso se rechaza o queda pendiente, ni si se puede deshacer, y no maneja vencimiento.
 - Cambiarla desde el navegador: la API no podría saber si de verdad cambió.
 
-La contraseña nueva pasa por la API, así que ese campo se declara secreto y se prueba que no aparezca en errores, registros ni trazas. Quien use «Olvidé mi contraseña» antes del cambio entra igual, pero tiene que elegirla otra vez.
+La contraseña nueva pasa por la API, así que ese campo se declara secreto y se prueba que no aparezca en errores, registros ni trazas. Quien use «Olvidé mi contraseña» antes del cambio deja esa contraseña como definitiva (aprobado el 2026-12-28): la web la manda a `PUT /me/clave` y la API la acepta porque no coincide con la huella (SHA-256) de la temporal.
 
 **Antes de elegir la contraseña se confirma el correo (aprobada el 2026-12-28).** Clerk manda un código a la dirección de la cuenta y la API no acepta `PUT /me/clave` hasta que figure confirmada por la propia persona (403, sin cambiar el contrato). Quien dio el alta conoce la contraseña temporal pero no recibe ese código, así que no puede completar el primer ingreso ni quedarse con la cuenta. No es una invitación: la contraseña temporal se sigue entregando en persona. Cierra la falla que encontró la prueba 9.5.
 
@@ -39,7 +39,7 @@ La contraseña nueva pasa por la API, así que ese campo se declara secreto y se
 ### 3. Quien ya tiene cuenta se vincula por correo verificado (aprobada el 2026-12-28)
 Se busca la cuenta en Clerk por correo exacto y se acepta solo si lo verificó la propia persona. **Uno creado por la API no cuenta como verificado:** Clerk lo marcaría así por defecto, y un encargado podría crear la cuenta de otra persona, elegir la contraseña y heredar el acceso cuando otra inmobiliaria sume ese correo. Por eso las cuentas se crean con el correo reservado, y queda verificado cuando la persona confirma un código.
 
-Probado con Clerk de desarrollo el 2026-12-28: una cuenta reservada ingresa con la contraseña temporal; al cambiarla, la temporal se rechaza; una contraseña filtrada no se admite; y confirmar un código de ingreso por correo deja la dirección verificada por la persona. **Sin confirmar:** la recuperación de contraseña no figuró entre las opciones de ingreso, ni en una cuenta reservada ni en una creada por defecto, así que no depende de esta decisión. Se comprueba en el navegador en la tarea 9.2. Sin esa condición, alguien podría registrar un correo ajeno y recibir el acceso de otra persona. No se tocan su contraseña ni su nombre. El encargado se entera de que el correo ya tenía cuenta: es inevitable, porque no recibe contraseña.
+Probado con Clerk de desarrollo el 2026-12-28: una cuenta reservada ingresa con la contraseña temporal; al cambiarla, la temporal se rechaza; una contraseña filtrada no se admite; y confirmar un código de ingreso por correo deja la dirección verificada por la persona. La recuperación de contraseña se comprobó en el navegador (tarea 9.2). Sin esa condición, alguien podría registrar un correo ajeno y recibir el acceso de otra persona. No se tocan su contraseña ni su nombre. El encargado se entera de que el correo ya tenía cuenta: es inevitable, porque no recibe contraseña.
 
 Tres casos más, resueltos al cruzar altas y equipo (2026-12-28):
 
@@ -113,6 +113,7 @@ NGINX limita `POST /api/v1/solicitudes` por dirección de origen: cinco seguidas
 - **[Quien dio el alta conserva una sesión abierta]** → al elegir la contraseña se rechaza un token emitido antes que la temporal vigente. Queda una ventana: si la persona termina su ingreso antes de que venza ese token (un minuto), todavía sirve hasta vencer.
 - **[Quien dio el alta deja otra entrada en la cuenta]** (un correo, un dispositivo o Google) → el primer ingreso no se completa si la cuenta tiene algo más que su correo y su contraseña. Hay que limpiarla desde el panel de Clerk.
 - **[Reintentar con Clerk caído]** → renovar una contraseña temporal mueve el plazo antes de llamar a Clerk; si Clerk falla, una temporal vencida vuelve a servir siete días. Hallazgo bajo, sin corregir: solo con el correo sin confirmar, y quien la conoce no recibe el código.
+- **[Recuperada y vencida]** → la API reconoce la recuperada porque es la actual y no es la temporal. Quien conoce la temporal, puede abrir sesión y la cambia desde Clerk, podría completar un ingreso vencido. Hallazgo bajo, aceptado: exige el correo ya confirmado por su dueño y un primer ingreso sin terminar.
 - **[Muchas altas a la vez]** → se atienden de a una y esperan hasta cuatro; el resto recibe 429, para no ocupar la API de las demás inmobiliarias.
 - **[Solicitud con el correo de otra persona]** → la pantalla de aprobación avisa que los datos no están comprobados. Una segunda solicitud con el mismo correo no se guarda ni se le informa a la plataforma.
 - **[La persona no recibe el código]** → no puede completar el primer ingreso; el correo tiene que existir y ser suyo.
@@ -146,6 +147,7 @@ Cambios pedidos y aprobados por el usuario el 2026-12-28, que mandan sobre las m
 - La lista usa todo el ancho; el detalle va en dos columnas en computadora.
 - «Agregar persona» y su contraseña temporal van en una ventana emergente, con la explicación del perfil elegido en lugar de la lista de los tres.
 - El código y la contraseña nueva tienen «Cerrar sesión»: sin eso no se podía salir a mitad del primer ingreso.
+- El código de «Olvidé mi contraseña» y el de equipo nuevo usan los seis casilleros de la pantalla `codigo` de C-04, con «Reenviar el código».
 
 ### Comparación con las maquetas (9.3)
 

@@ -7,7 +7,7 @@ Las doce tablas MUST coincidir con `modelo.dbml` en campos, obligatoriedad, clav
 
 #### Scenario: Cotejo
 - **WHEN** se compara la base migrada con el modelo
-- **THEN** coinciden 139 campos, 29 relaciones y seis índices únicos parciales
+- **THEN** coinciden 144 campos, 29 relaciones y seis índices únicos parciales
 
 #### Scenario: Diferencia
 - **WHEN** falta un campo o cambia una relación

@@ -544,9 +544,9 @@ Orden sugerido según la prioridad; no refleja duraciones.
 ## FASE 3 — Entrega 3 — Agencias, equipo y lotes
 
 ### [C-14] `agencies-members-invitations`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` terminada
 - **Responsable**: m2
-- **Resultado**: Una persona invitada entra con su perfil
+- **Resultado**: Una persona dada de alta entra con su perfil
 - **Zona**: apps/api/agencias/, apps/web/agencias/
 - **Scope**:
   - Alta asistida y suspensión de agencia; identidad de la agencia

@@ -85,8 +85,6 @@ def elegir_clave(
             actual = pendiente(conexion, persona)
         if actual is None:
             raise HTTPException(409)
-        if actual.estado == "vencida":
-            raise HTTPException(403)
         # Un token anterior es de una sesión que ya se cerró: la abrió quien conocía la contraseña
         # reemplazada, y no puede elegir la definitiva.
         if identidad.emitido_en < actual.emitida_en:
@@ -95,8 +93,13 @@ def elegir_clave(
         # podría completar el primer ingreso y quedarse con la cuenta.
         if not cuentas.correo_confirmado(identidad.sujeto):
             raise HTTPException(403)
-        if cuentas.es_la_actual(identidad.sujeto, clave):
-            raise HTTPException(422)
+        vencida = actual.estado == "vencida"
+        if actual.es_la_temporal(clave):
+            raise HTTPException(403 if vencida else 422)
+        # Si repite la que ya tiene y no es la temporal, la eligió con «Olvidé mi contraseña»:
+        # vale como definitiva, aunque la temporal haya vencido. Otra distinta, ya no.
+        if vencida and not cuentas.es_la_actual(identidad.sujeto, clave):
+            raise HTTPException(403)
         try:
             cuentas.cambiar_clave(identidad.sujeto, clave)
         except ClaveNoAdmitida:

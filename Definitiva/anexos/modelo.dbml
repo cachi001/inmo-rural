@@ -72,6 +72,7 @@ Table acceso_temporal {
   agencia_id uuid [not null, note: 'Agencia que la emitió.']
   emitida_por uuid [not null, note: 'Quien dio el alta o el reemplazo.']
   vence_en timestamptz [not null, note: 'Siete días después de emitida.']
+  huella text [not null, note: 'SHA-256 de la temporal, para reconocerla sin guardarla.']
   creado_en timestamptz [not null, note: 'Instante de la primera emisión.']
   indexes {
     persona_id [pk]
