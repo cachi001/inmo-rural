@@ -70,7 +70,7 @@ Cargá la skill que corresponda antes de escribir código. Las reglas resumidas 
 
 ## Roadmap
 
-[CHANGES.md](CHANGES.md) tiene 25 fichas, de C-01 (armar el proyecto) a C-25 (pruebas y versión final). El avance y los responsables se llevan en ClickUp. Antes de empezar una ficha, leé sus dependencias, su zona y su «Leer antes».
+[CHANGES.md](CHANGES.md) tiene 26 fichas: de C-01 (armar el proyecto) a C-25 (pruebas y versión final), más C-26 (modelo de datos completo), que va al principio de la etapa 2. El avance y los responsables se llevan en ClickUp. Antes de empezar una ficha, leé sus dependencias, su zona y su «Leer antes».
 
 ## Reglas duras
 
@@ -106,7 +106,7 @@ Contestá en lenguaje llano, sin tocar archivos todavía:
 
 1. Actualizá `develop` (`git fetch`) y buscá a la persona en [quién hace qué](knowledge-base/entrega/asignaciones.md) por nombre o usuario de GitHub. Si no está, decilo: no la asignes vos.
 2. Contale sus fichas en orden: qué se logra con cada una y qué necesita antes.
-3. Mirá en `CHANGES.md` cuáles ya están hechas (`[x]`) y decí **cuál puede empezar hoy**. Si ninguna, decí qué ficha espera y de quién es, y qué puede adelantar.
+3. Mirá en `CHANGES.md` cuáles ya están hechas (`[x]`) y, según **Para empezar**, decí **cuál puede arrancar hoy** y qué le faltará para cerrarla. Si ninguna, decí qué ficha espera y de quién es, y qué puede adelantar.
 4. Para la que puede empezar, explicá los pasos: levantar el proyecto, leer su «Leer antes», acordar alcance y criterios, maqueta si tiene pantalla, rama `<id>-slug`, pruebas y pull request contra `develop`.
 5. Preguntale si arrancan.
 

@@ -21,14 +21,15 @@ Reglas de este plan:
 - **Supuesto a confirmar:** se puede programar con datos sintéticos y opciones provisionales antes de que se firmen las decisiones D. Una ficha no se cierra con su decisión pendiente.
 - Cada ficha con pantalla usa el [diseño aprobado](design-system/README.md) y suma su maqueta.
 - **El orden lo marca el valor**: cada entrega deja algo que se puede mostrar. El orden de las fichas es la prioridad sugerida y se puede cambiar.
-- **Depende de** lista lo que tiene que estar terminado para empezar. Donde difiere de R14-S6, la tarea lo dice en «Respecto de S6».
+- Cada ficha pendiente dice dos cosas: **Para empezar** (lo que tiene que estar unido antes de arrancar) y **Depende de** (lo que tiene que estar unido para integrarla y cerrarla). Donde difiere de R14-S6, la tarea lo dice en «Respecto de S6».
 - El objetivo es un software que funcione: al terminar las fichas se puede dar de alta una inmobiliaria real y trabajar con sus datos. Los datos inventados son para probar y mostrar.
 - Antes de cargar datos de personas reales tienen que estar hechos los controles de seguridad y de datos personales de las fichas de cierre, incluido el segundo factor.
 - Las decisiones D no bloquean la programación, pero la tarea no se cierra sin ellas.
 
 Para que nadie se pise ni deje trabajo a medias:
 
-- Una tarea empieza cuando las de **Depende de** están **terminadas y unidas**.
+- Una tarea empieza cuando las de **Para empezar** están unidas a `develop`. Mientras las de **Depende de** no estén, se trabaja contra el contrato y los datos de ejemplo; se cierra recién cuando están unidas y la integración probada.
+- Las carpetas compartidas con otra ficha (por ejemplo `revision/` o `publico/`) se tocan solo al integrar, con la otra ya unida.
 - La toma una persona y la cierra completa; no se pasa a medias a otra.
 - Dentro de una tarea, web y API pueden avanzar a la vez con el contrato de [openapi.json](Definitiva/anexos/openapi.json).
 - Cada tarea trabaja en su **Zona**. Si necesita tocar otra, avisa a quien la tiene antes de empezar.
@@ -66,7 +67,7 @@ Cada etapa termina en algo que se puede probar. Ninguna ficha depende de otra de
 | Etapa | Fichas | Qué se puede probar al cerrarla |
 |---|---|---|
 | 1. Base (terminada) | C-01 a C-05 | Ingresar y elegir inmobiliaria |
-| 2. Primera respuesta | C-06, C-07, C-08, C-09, C-14 | Sumar usuarios, cargar una oferta, aprobarla y copiar la respuesta a una consulta |
+| 2. Primera respuesta | C-26, C-06, C-07, C-08, C-09, C-14 | Sumar usuarios, cargar una oferta, aprobarla y copiar la respuesta a una consulta |
 | 3. Propiedad completa | C-10, C-11, C-12, C-13, C-15, C-20 | Ubicación, fotos, reservas, ventas, lotes y tareas que se recuperan |
 | 4. Público | C-16, C-17, C-18, C-21 | Ficha pública con QR, catálogo con mapa y respaldos |
 | 5. Cierre | C-19, C-22, C-23, C-24, C-25 | Canales, alertas, recuperación y versión final del piloto |
@@ -123,93 +124,11 @@ C-01 monorepo-docker-ci
         └── C-05 job-queue  (+ C-02)
 ```
 
-### Paralelismo por fase
-
-```
-GATE 0: ninguna
-  → C-01 monorepo-docker-ci  [Agente A]
-
-GATE 1: C-01 ✓
-  → C-02 data-schema-rls  [Agente A]
-
-GATE 2: C-02 ✓
-  → C-03 observability-base  [Agente A]
-
-GATE 3: C-03 ✓
-  → C-04 auth-clerk-authz  [Agente A]
-  → C-05 job-queue  [Agente B]
-
-GATE 4: C-04, C-05 ✓
-  → C-06 offer-draft  [Agente A]
-  → C-14 agencies-members-invitations  [Agente B]
-
-GATE 5: C-06, C-14 ✓
-  → C-07 rn08-python  [Agente A]
-
-GATE 6: C-07 ✓
-  → C-08 review-and-approve  [Agente A]
-
-GATE 7: C-08 ✓   ← FORK
-  → C-09 first-copyable-answer  [Agente A]
-  → C-10 location-privacy  [Agente B]
-  → C-12 reserve-and-close  [Agente C]
-
-GATE 8: C-09, C-10, C-12 ✓
-  → C-11 private-photos  [Agente A]
-
-GATE 9: C-11 ✓   ← FORK
-  → C-13 hide-and-withdraw  [Agente A]
-  → C-15 land-and-lots  [Agente B]
-  → C-20 task-recovery  [Agente C]
-
-GATE 10: C-13, C-15, C-20 ✓
-  → C-16 public-card-and-qr  [Agente A]
-  → C-21 backup-and-restore  [Agente B]
-
-GATE 11: C-16, C-21 ✓
-  → C-17 catalog-filters-and-map  [Agente A]
-
-GATE 12: C-17 ✓
-  → C-18 limits-and-performance  [Agente A]
-
-GATE 13: C-18 ✓
-  → C-19 response-complete  [Agente A]
-
-GATE 14: C-19 ✓
-  → C-22 failures-alerts-load  [Agente A]
-  → C-24 manual-channels-and-transition  [Agente B]
-
-GATE 15: C-22, C-24 ✓
-  → C-23 integral-recovery  [Agente A]
-
-GATE 16: C-23 ✓
-  → C-25 regression-and-candidate  [Agente A]
-
-```
+C-26 complete-data-model cuelga de C-02: no está en el árbol porque no la cierra ninguna otra, pero nueve fichas la necesitan para empezar.
 
 ### Qué se puede hacer a la vez
 
-Cada fila arranca cuando están terminadas las tareas que necesita. Las tareas de una fila no comparten carpetas.
-
-| Momento | Al mismo tiempo |
-|---|---|
-| 1 | C-01 monorepo-docker-ci |
-| 2 | C-02 data-schema-rls |
-| 3 | C-03 observability-base |
-| 4 | C-04 auth-clerk-authz, C-05 job-queue |
-| 5 | C-06 offer-draft, C-14 agencies-members-invitations |
-| 6 | C-07 rn08-python |
-| 7 | C-08 review-and-approve |
-| 8 | C-09 first-copyable-answer, C-10 location-privacy, C-12 reserve-and-close |
-| 9 | C-11 private-photos |
-| 10 | C-13 hide-and-withdraw, C-15 land-and-lots, C-20 task-recovery |
-| 11 | C-16 public-card-and-qr, C-21 backup-and-restore |
-| 12 | C-17 catalog-filters-and-map |
-| 13 | C-18 limits-and-performance |
-| 14 | C-19 response-complete |
-| 15 | C-22 failures-alerts-load, C-24 manual-channels-and-transition |
-| 16 | C-23 integral-recovery |
-| 17 | C-25 regression-and-candidate |
+El árbol de arriba es el orden para **cerrar**. Quién puede **empezar** y cuándo está en [quién hace qué](knowledge-base/entrega/asignaciones.md).
 
 ### Camino crítico (17 changes — mínimo irreducible)
 
@@ -218,30 +137,6 @@ C-01 → C-02 → C-03 → C-04 → C-06 → C-07 → C-08 → C-09 → C-11 →
 ```
 
 Hasta la primera respuesta copiable: `C-01 → C-02 → C-03 → C-04 → C-06 → C-07 → C-08 → C-09`.
-
-### Plan óptimo con 3 agentes
-
-Orden sugerido según la prioridad; no refleja duraciones.
-
-| Paso | Agente A | Agente B | Agente C |
-|---|---|---|---|
-| 1 | C-01 | — | — |
-| 2 | C-02 | — | — |
-| 3 | C-03 | — | — |
-| 4 | C-04 | C-05 | — |
-| 5 | C-06 | C-14 | — |
-| 6 | C-07 | — | — |
-| 7 | C-08 | — | — |
-| 8 | C-09 | C-10 | C-12 |
-| 9 | C-11 | — | — |
-| 10 | C-13 | C-15 | C-20 |
-| 11 | C-16 | C-21 | — |
-| 12 | C-17 | — | — |
-| 13 | C-18 | — | — |
-| 14 | C-19 | — | — |
-| 15 | C-22 | C-24 | — |
-| 16 | C-23 | — | — |
-| 17 | C-25 | — | — |
 
 ---
 
@@ -355,9 +250,26 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ## FASE 1 — Entrega 1 — Cargar, aprobar y copiar
 
-### [C-06] `offer-draft`
+### [C-26] `complete-data-model`
 - **Estado**: `[ ]` pendiente
 - **Responsable**: m1
+- **Resultado**: Las tablas que faltan existen, separadas por agencia y con datos de ejemplo
+- **Zona**: apps/api/db/, apps/api/datos_sinteticos/
+- **Scope**:
+  - Migración con lo que falta de [modelo.dbml](Definitiva/anexos/modelo.dbml): autorizacion, publicacion, reserva, cierre, importe_cierre, ubicacion, preparacion, archivo y foto_revision
+  - Seguridad por fila y permisos en cada tabla (S04); pruebas de aislamiento con dos agencias
+  - Datos de ejemplo suficientes para empezar C-08 a C-17 sin esperar a la ficha anterior
+  - Sin operaciones de la API ni pantallas
+- **Depende de**: C-02
+- **Entrega a otros**: Esquema completo y datos de ejemplo. Frena el arranque de: C-08 a C-13 y C-15 a C-17
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/04_modelo_de_datos.md`
+  - `knowledge-base/14_seguridad_y_datos_personales.md`
+
+### [C-06] `offer-draft`
+- **Estado**: `[ ]` pendiente
+- **Responsable**: m5
 - **Resultado**: Se carga un borrador y se edita sin pisar cambios
 - **Zona**: apps/api/ofertas/, apps/web/cartera/
 - **Scope**:
@@ -372,6 +284,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Pendiente: D01, D04
   - La cartera reemplaza la pantalla provisoria de `/panel/<inmobiliaria>`
   - Solo se difunden campos y lotes (M10)
+- **Para empezar**: nada
 - **Depende de**: C-04
 - **Entrega a otros**: Modelo de oferta y revisión con su versión. Frena a: C-07
 - **Governance**: ALTO
@@ -395,6 +308,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Backlog S6: B77, B78 (38 h sin reestimar)
   - Pendiente: D04
   - Respecto de S6: B77 pide la fracción (B24): la función la recibe como dato de entrada; C-15 la conecta
+- **Para empezar**: nada
 - **Depende de**: C-06
 - **Entrega a otros**: Función que devuelve decisión y faltantes. Frena a: C-08
 - **Governance**: ALTO
@@ -418,6 +332,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Pendiente: D04, D05
   - Respecto de S6: De B28, la ubicación, la fracción y las fotos en la vista previa pasan a C-10, C-15 y C-11
   - Respecto de S6: B29 pide las referencias decididas (B01): se construye con datos sintéticos; las reales las define el equipo después
+- **Para empezar**: C-26
 - **Depende de**: C-05, C-07
 - **Entrega a otros**: Revisión vigente y publicada que se puede consultar. Frena a: C-09, C-10, C-12, C-13
 - **Governance**: ALTO
@@ -429,7 +344,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-09] `first-copyable-answer`
 - **Estado**: `[ ]` pendiente
-- **Responsable**: m5
+- **Responsable**: m1
 - **Resultado**: Se copia una respuesta vigente con su enlace
 - **Zona**: apps/api/publico/, apps/api/respuesta/, apps/web/publico/, apps/web/respuesta/
 - **Scope**:
@@ -441,6 +356,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Operaciones de la API: E04_02, E04_04, E04_05, E04_06
   - Backlog S6: sin ítem propio; horas sin estimar
   - Pendiente: M4 no incluido; solo datos sintéticos
+- **Para empezar**: C-26
 - **Depende de**: C-08
 - **Entrega a otros**: Ficha mínima por referencia y preparación de respuesta. Frena a: C-11, C-16, C-19
 - **Governance**: ALTO
@@ -466,6 +382,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Operaciones de la API: E03_01, E03_02
   - Backlog S6: B22, B23, B08 (63 h sin reestimar)
   - Pendiente: D04
+- **Para empezar**: C-26
 - **Depende de**: C-08
 - **Entrega a otros**: Zona, entrada y contorno públicos. Frena a: C-11, C-15, C-16
 - **Governance**: CRITICO
@@ -489,6 +406,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Operaciones de la API: E07_01, E07_02, E07_03, E07_04, E07_05, E04_03
   - Backlog S6: B86, B88, B26, B27 (106 h sin reestimar)
   - Pendiente: D04; proveedor de almacenamiento
+- **Para empezar**: C-26
 - **Depende de**: C-05, C-09, C-10
 - **Entrega a otros**: Fotos derivadas y su permiso. Frena a: C-13, C-15, C-16, C-20, C-21, C-25
 - **Governance**: CRITICO
@@ -510,6 +428,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Operaciones de la API: E05_01, E05_02, E05_03, E05_04, E05_05, E05_06, E05_07, E05_08
   - Backlog S6: B30, B31, B04 (76 h sin reestimar)
   - Pendiente: D05
+- **Para empezar**: C-26
 - **Depende de**: C-08
 - **Entrega a otros**: Estado de disponibilidad. Frena a: C-13, C-16, C-19, C-21
 - **Governance**: ALTO
@@ -531,6 +450,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Backlog S6: B32, B06, B07 (45 h sin reestimar)
   - Pendiente: D05
   - Respecto de S6: B06 pide las referencias decididas (B01): se construye con datos sintéticos; las reales las define el equipo después
+- **Para empezar**: C-26
 - **Depende de**: C-08, C-11, C-12
 - **Entrega a otros**: Estado de visibilidad y barrera de difusión. Frena a: C-16, C-19
 - **Governance**: CRITICO
@@ -562,6 +482,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Provincia y localidad se eligen de listas del conjunto de datos de Argentina (Georef)
 - **Por definir antes de empezar**:
   - Actualizar el contrato: las operaciones de invitación ya no corresponden
+- **Para empezar**: nada
 - **Depende de**: C-04
 - **Entrega a otros**: Alta real de agencias y miembros (reemplaza la semilla). Frena a: C-16, C-25
 - **Governance**: CRITICO
@@ -584,6 +505,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Operaciones de la API: E03_03
   - Backlog S6: B24, B25 (41 h sin reestimar)
   - Pendiente: D04
+- **Para empezar**: C-26
 - **Depende de**: C-10, C-11
 - **Entrega a otros**: Contorno y lote individual. Frena a: C-25
 - **Governance**: MEDIO
@@ -607,6 +529,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Fotos autorizadas en la ficha pública y en el QR
   - Backlog S6: B33, B36 (39 h sin reestimar)
   - Pendiente: D05
+- **Para empezar**: C-26
 - **Depende de**: C-09, C-10, C-11, C-12, C-13, C-14
 - **Entrega a otros**: Ficha pública definitiva. Frena a: C-17, C-24
 - **Governance**: MEDIO
@@ -626,6 +549,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: «más de 50 ha» y monedas incompatibles
   - Operaciones de la API: E04_01
   - Backlog S6: B34, B35 (48 h sin reestimar)
+- **Para empezar**: C-26
 - **Depende de**: C-16
 - **Entrega a otros**: Búsqueda pública. Frena a: C-18, C-19
 - **Governance**: MEDIO
@@ -645,6 +569,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Cupos por agencia y ruta; capacidad separada para bajas
   - Tests: objetivos provisorios de carga
   - Backlog S6: B89, B90, B91 (80 h sin reestimar)
+- **Para empezar**: C-17
 - **Depende de**: C-17
 - **Entrega a otros**: Cupos e índices. Frena a: C-19, C-22
 - **Governance**: ALTO
@@ -664,6 +589,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: reserva, retiro o precio cambiado bloquean la copia
   - Backlog S6: B37, B38 (52 h sin reestimar)
   - Pendiente: D05
+- **Para empezar**: C-09
 - **Depende de**: C-09, C-12, C-13, C-17, C-18
 - **Entrega a otros**: Respuesta completa y compartir. Frena a: C-22, C-24
 - **Governance**: ALTO
@@ -686,6 +612,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: corte del trabajador y del almacén
   - Modo sombra antes de activar la revalidación
   - Backlog S6: B48, B81, B82 (49 h sin reestimar)
+- **Para empezar**: nada
 - **Depende de**: C-05, C-11
 - **Entrega a otros**: Reintento y revalidación de trabajos. Frena a: C-21, C-22, C-24
 - **Governance**: ALTO
@@ -704,6 +631,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: pérdida y tiempo medidos contra los límites
   - Backlog S6: B54 (29 h sin reestimar)
   - Pendiente: D08; herramienta de respaldo
+- **Para empezar**: nada
 - **Depende de**: C-02, C-11, C-12, C-20
 - **Entrega a otros**: Procedimiento de respaldo y restauración. Frena a: C-23, C-24
 - **Governance**: CRITICO
@@ -722,6 +650,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: paso a manual cronometrado
   - Backlog S6: B55, B92, B93 (83 h sin reestimar)
   - Pendiente: D08
+- **Para empezar**: C-18, C-19
 - **Depende de**: C-03, C-18, C-19, C-20
 - **Entrega a otros**: Paneles, alertas y resultados de carga. Frena a: C-23
 - **Governance**: ALTO
@@ -739,6 +668,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Conciliar bajas y revocaciones antes de reabrir
   - Backlog S6: B94 (28 h sin reestimar)
   - Pendiente: D08
+- **Para empezar**: C-21, C-22
 - **Depende de**: C-21, C-22
 - **Entrega a otros**: Evidencia de recuperación. Frena a: C-25
 - **Governance**: CRITICO
@@ -761,6 +691,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Guía manual, planilla de control y vuelta atrás
   - Backlog S6: B39, B60a, B56, B60b (69 h sin reestimar)
   - Pendiente: D01, D07
+- **Para empezar**: C-16, C-19
 - **Depende de**: C-16, C-19, C-20, C-21
 - **Entrega a otros**: Guía manual y planilla de control. Frena a: C-25
 - **Governance**: MEDIO
@@ -781,6 +712,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Aceptación de la candidata
   - Backlog S6: B09, B57, B59 (78 h sin reestimar)
   - Pendiente: D08, D12
+- **Para empezar**: C-23, C-24
 - **Depende de**: C-11, C-14, C-15, C-23, C-24
 - **Entrega a otros**: Candidata del piloto. Frena a: nadie
 - **Governance**: CRITICO
