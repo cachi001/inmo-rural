@@ -13,7 +13,12 @@ from comparacion import validador
 from ensayo import Agencia, DosAgencias
 from firma import EMISOR, Firmante
 from inmorural_api.auth import rutas
-from inmorural_api.auth.acceso_temporal import emitir, preparar_cuenta, reemplazar
+from inmorural_api.auth.acceso_temporal import (
+    CuentaLista,
+    emitir,
+    preparar_cuenta,
+    reemplazar,
+)
 from inmorural_api.auth.cuentas import (
     ClaveNoAdmitida,
     Cuenta,
@@ -66,9 +71,15 @@ def persona(agencias: DosAgencias, grupos: Grupos, cuentas: CuentasDeEnsayo) -> 
     return sumar(agencias[0], grupos, cuentas)
 
 
+def preparar(cuentas: CuentasDeEnsayo, grupos: Grupos, correo: str, agencia: UUID) -> CuentaLista:
+    return preparar_cuenta(
+        cuentas, grupos.lectura, emisor=EMISOR, correo=correo, agencia=agencia, alta=uuid4()
+    )
+
+
 def sumar(a: Agencia, grupos: Grupos, cuentas: CuentasDeEnsayo) -> Persona:
     correo, id_ = f"{uuid4().hex}@example.com", uuid4()
-    lista = preparar_cuenta(cuentas, grupos.lectura, emisor=EMISOR, correo=correo, alta=uuid4())
+    lista = preparar(cuentas, grupos, correo, a.id)
     with grupos.escritura.transaccion(agencia=a.id, persona=a.persona) as conexion:
         conexion.execute(
             text("INSERT INTO persona (id, emisor, sujeto, nombre) VALUES (:p, :e, :s, 'Nueva')"),
@@ -290,7 +301,7 @@ def test_una_cuenta_verificada_no_recibe_clave(
 ) -> None:
     cuentas = CuentasDeEnsayo()
     monkeypatch.setattr(cuentas, "buscar", lambda _: Cuenta("user_x", True, None))
-    lista = preparar_cuenta(cuentas, grupos.lectura, emisor=EMISOR, correo="a@b.c", alta=uuid4())
+    lista = preparar(cuentas, grupos, "a@b.c", uuid4())
     assert (lista.sujeto, lista.clave) == ("user_x", None)
 
 
@@ -299,9 +310,7 @@ def test_una_cuenta_sin_verificar_se_rechaza(
 ) -> None:
     def pedir() -> int:
         with pytest.raises(HTTPException) as error:
-            preparar_cuenta(
-                cuentas, grupos.lectura, emisor=EMISOR, correo=persona.correo, alta=uuid4()
-            )
+            preparar(cuentas, grupos, persona.correo, uuid4())
         return error.value.status_code
 
     # La creó otra alta y ya tiene persona: es de alguien.
@@ -315,14 +324,14 @@ def test_una_cuenta_sin_verificar_se_rechaza(
 def test_un_alta_cortada_se_retoma(grupos: Grupos, cuentas: CuentasDeEnsayo) -> None:
     correo = f"{uuid4().hex}@example.com"
 
-    def preparar() -> tuple[str, str]:
-        lista = preparar_cuenta(cuentas, grupos.lectura, emisor=EMISOR, correo=correo, alta=uuid4())
+    def intentar() -> tuple[str, str]:
+        lista = preparar(cuentas, grupos, correo, uuid4())
         assert lista.clave is not None
         return lista.sujeto, lista.clave
 
     # La primera nunca llegó a guardar la persona.
-    sujeto, perdida = preparar()
-    otra_vez, clave = preparar()
+    sujeto, perdida = intentar()
+    otra_vez, clave = intentar()
     assert otra_vez == sujeto
     assert not cuentas.es_la_actual(sujeto, perdida)
     assert cuentas.es_la_actual(sujeto, clave)

@@ -6,11 +6,13 @@ cambiarla, quién la emitió y cuándo vence.
 
 import secrets
 import string
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
 from threading import Lock
 from typing import Annotated, Literal
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi import Depends, HTTPException, Request
 from pydantic import Field
@@ -40,8 +42,16 @@ REEMPLAZAR = text(
 )
 VENCIMIENTO = text("SELECT vence_en FROM acceso_temporal WHERE persona_id = :persona")
 POR_IDENTIDAD = text("SELECT persona_por_identidad(:emisor, :sujeto)")
+SITUACION = text("SELECT situacion_de_acceso(:persona)")
+LIBERAR = text("SELECT liberar_acceso(:persona)")
+YA_ESTUVO = text(
+    "SELECT 1 FROM membresia WHERE agencia_id = :agencia AND persona_id = :persona LIMIT 1"
+)
+CREAR_PERSONA = text(
+    "INSERT INTO persona (id, emisor, sujeto, nombre) VALUES (:id, :emisor, :sujeto, :nombre)"
+    " ON CONFLICT DO NOTHING"
+)
 
-# Dos altas del mismo correo a la vez se pisarían la contraseña.
 _turno = Lock()
 
 
@@ -63,6 +73,8 @@ class CuentaLista:
 
     sujeto: str
     clave: str | None = field(default=None, repr=False)
+    # Tenía pendiente una contraseña de una inmobiliaria en la que ya no está.
+    retomada: bool = False
 
 
 def generar_clave() -> str:
@@ -93,34 +105,74 @@ def pendiente(conexion: Connection, persona: UUID) -> Pendiente | None:
     return None if fila is None else Pendiente(fila.estado, fila.vence_en)
 
 
-def preparar_cuenta(
-    cuentas: Cuentas, lectura: Grupo, *, emisor: str, correo: str, alta: UUID
-) -> CuentaLista:
-    """Busca o crea la cuenta de quien se suma. Se llama fuera de toda transacción.
+@contextmanager
+def turno() -> Iterator[None]:
+    """Un alta o un reemplazo por vez, desde que se busca el comando hasta que se confirma.
 
-    422 si el correo tiene una cuenta que la persona no confirmó.
+    Dos a la vez para el mismo correo se pisarían la contraseña. Quien espera todavía no tomó
+    ninguna conexión. Vale para esta réplica: entre dos, el choque termina en 409 y se repite.
     """
     if not _turno.acquire(timeout=SEGUNDOS_DE_TURNO):
         raise CuentasNoDisponibles
     try:
-        cuenta = cuentas.buscar(correo)
-        clave = generar_clave()
-        if cuenta is None:
-            try:
-                return CuentaLista(cuentas.crear(correo=correo, clave=clave, alta=alta), clave)
-            except CorreoEnUso:
-                raise HTTPException(409) from None
-        if cuenta.correo_verificado:
-            return CuentaLista(cuenta.sujeto)
-        with lectura.transaccion() as conexion:
-            registrada = conexion.scalar(POR_IDENTIDAD, {"emisor": emisor, "sujeto": cuenta.sujeto})
-        # La creó un alta que se cortó antes de guardarse: nadie recibió su contraseña.
-        if cuenta.alta is not None and registrada is None:
-            cuentas.cambiar_clave(cuenta.sujeto, clave)
-            return CuentaLista(cuenta.sujeto, clave)
-        raise HTTPException(422)
+        yield
     finally:
         _turno.release()
+
+
+def preparar_cuenta(
+    cuentas: Cuentas, lectura: Grupo, *, emisor: str, correo: str, agencia: UUID, alta: UUID
+) -> CuentaLista:
+    """Busca o crea la cuenta de quien se suma. Se llama en su `turno` y sin transacción abierta.
+
+    422 si el correo tiene una cuenta que la persona no confirmó, o si todavía no terminó el
+    primer ingreso que le dio otra inmobiliaria.
+    """
+    cuenta = cuentas.buscar(correo)
+    clave = generar_clave()
+    if cuenta is None:
+        try:
+            return CuentaLista(cuentas.crear(correo=correo, clave=clave, alta=alta), clave)
+        except CorreoEnUso:
+            raise HTTPException(409) from None
+    with lectura.transaccion(agencia=agencia) as conexion:
+        persona = conexion.scalar(POR_IDENTIDAD, {"emisor": emisor, "sujeto": cuenta.sujeto})
+        datos = {"persona": persona, "agencia": agencia}
+        situacion = conexion.scalar(SITUACION, datos)
+        ya_estuvo = conexion.scalar(YA_ESTUVO, datos) is not None
+    # Una cuenta sin persona y con la marca es de un alta que se cortó antes de guardarse:
+    # nadie recibió su contraseña.
+    cortada = persona is None and cuenta.alta is not None and not cuenta.correo_verificado
+    if cortada or situacion == "libre":
+        cuentas.cambiar_clave(cuenta.sujeto, clave)
+        return CuentaLista(cuenta.sujeto, clave, retomada=situacion == "libre")
+    # A quien ya estuvo en esta inmobiliaria se lo reconoce sin que confirme el correo.
+    if situacion is None and (cuenta.correo_verificado or ya_estuvo):
+        return CuentaLista(cuenta.sujeto)
+    raise HTTPException(422)
+
+
+def registrar_persona(
+    conexion: Connection, cuenta: CuentaLista, *, emisor: str, nombre: str
+) -> UUID:
+    """La persona de esa cuenta, antes de vincularla. Si ya existía, conserva su nombre.
+
+    409 si en el medio cambió la situación con la que se preparó la cuenta.
+    """
+    identidad = {"emisor": emisor, "sujeto": cuenta.sujeto}
+    datos = identidad | {"id": uuid4(), "nombre": nombre}
+    creada = conexion.execute(CREAR_PERSONA, datos).rowcount == 1
+    persona: UUID = conexion.execute(POR_IDENTIDAD, identidad).scalar_one()
+    if cuenta.retomada:
+        if not conexion.scalar(LIBERAR, {"persona": persona}):
+            raise HTTPException(409)
+    # Otra alta registró esta cuenta recién creada: la contraseña que vale puede ser la suya.
+    elif cuenta.clave is not None and not creada:
+        raise HTTPException(409)
+    # Se le emitió una contraseña temporal después de mirarla.
+    elif cuenta.clave is None and conexion.scalar(SITUACION, {"persona": persona}) is not None:
+        raise HTTPException(409)
+    return persona
 
 
 def emitir(

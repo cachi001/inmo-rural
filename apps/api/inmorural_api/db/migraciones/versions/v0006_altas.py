@@ -172,6 +172,56 @@ CREATE POLICY membresia_de_funciones ON membresia
   FOR SELECT TO inmorural_funciones USING (true);
 """
 
+# Para reemplazar la contraseña hace falta la cuenta de Clerk, que plataforma no puede leer. Solo
+# la del encargado inicial, y mientras no cambie la que emitió esa misma inmobiliaria.
+SUJETO_DEL_ENCARGADO = """
+CREATE FUNCTION sujeto_del_encargado_inicial(buscada uuid) RETURNS text
+  LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp
+  AS $$ SELECT p.sujeto FROM public.solicitud_alta s
+    JOIN public.acceso_temporal t ON t.persona_id = s.encargado_id AND t.agencia_id = s.agencia_id
+    JOIN public.persona p ON p.id = s.encargado_id WHERE s.agencia_id = buscada $$;
+REVOKE ALL ON FUNCTION sujeto_del_encargado_inicial(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION sujeto_del_encargado_inicial(uuid) TO inmorural_plataforma;
+ALTER FUNCTION sujeto_del_encargado_inicial(uuid) OWNER TO inmorural_funciones;
+GRANT SELECT (agencia_id, encargado_id) ON solicitud_alta TO inmorural_funciones;
+GRANT SELECT (persona_id, agencia_id) ON acceso_temporal TO inmorural_funciones;
+CREATE POLICY solicitud_de_funciones ON solicitud_alta
+  FOR SELECT TO inmorural_funciones USING (true);
+CREATE POLICY acceso_de_funciones ON acceso_temporal
+  FOR SELECT TO inmorural_funciones USING (true);
+"""
+
+# Antes de sumar a alguien que ya tiene cuenta. «ocupado»: no terminó su primer ingreso, y quien
+# lo sumó conoce su contraseña; vincularlo a otra inmobiliaria le daría también ese acceso.
+# «libre»: tampoco lo terminó, pero ya no está en ninguna, así que se le puede emitir otra.
+# Quien administra la plataforma nunca está libre.
+SITUACION_DE_ACCESO = """
+CREATE FUNCTION situacion_de_acceso(buscada uuid) RETURNS text
+  LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp
+  AS $$ SELECT CASE WHEN EXISTS (SELECT 1 FROM public.membresia m
+        WHERE m.persona_id = t.persona_id AND m.estado <> 'revocada')
+      OR EXISTS (SELECT 1 FROM public.administrador a WHERE a.persona_id = t.persona_id)
+      THEN 'ocupado' ELSE 'libre' END
+    FROM public.acceso_temporal t WHERE t.persona_id = buscada $$;
+CREATE FUNCTION liberar_acceso(buscada uuid) RETURNS boolean
+  LANGUAGE sql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, pg_temp
+  AS $$ WITH quitado AS (DELETE FROM public.acceso_temporal t WHERE t.persona_id = buscada
+      AND NOT EXISTS (SELECT 1 FROM public.membresia m
+        WHERE m.persona_id = t.persona_id AND m.estado <> 'revocada')
+      AND NOT EXISTS (SELECT 1 FROM public.administrador a WHERE a.persona_id = t.persona_id)
+      RETURNING 1)
+    SELECT EXISTS (SELECT 1 FROM quitado) $$;
+REVOKE ALL ON FUNCTION situacion_de_acceso(uuid), liberar_acceso(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION situacion_de_acceso(uuid), liberar_acceso(uuid)
+  TO inmorural_api, inmorural_plataforma;
+ALTER FUNCTION situacion_de_acceso(uuid) OWNER TO inmorural_funciones;
+ALTER FUNCTION liberar_acceso(uuid) OWNER TO inmorural_funciones;
+GRANT SELECT (persona_id) ON membresia TO inmorural_funciones;
+GRANT DELETE ON acceso_temporal TO inmorural_funciones;
+CREATE POLICY acceso_liberado_por_funciones ON acceso_temporal
+  FOR DELETE TO inmorural_funciones USING (true);
+"""
+
 
 def upgrade() -> None:
     for orden in (
@@ -184,6 +234,8 @@ def upgrade() -> None:
         PERMISOS_DE_API,
         PERMISOS_DE_PLATAFORMA,
         FUNCIONES,
+        SUJETO_DEL_ENCARGADO,
+        SITUACION_DE_ACCESO,
     ):
         op.execute(orden)
 
@@ -194,9 +246,12 @@ def downgrade() -> None:
 SET ROLE inmorural_funciones;
 DROP FUNCTION tiene_encargado_activo(uuid);
 DROP FUNCTION nombre_de_administrador(uuid);
+DROP FUNCTION sujeto_del_encargado_inicial(uuid);
+DROP FUNCTION situacion_de_acceso(uuid);
+DROP FUNCTION liberar_acceso(uuid);
 RESET ROLE;
 DROP POLICY membresia_de_funciones ON membresia;
-REVOKE SELECT (agencia_id, perfil, estado) ON membresia FROM inmorural_funciones;
+REVOKE SELECT (agencia_id, persona_id, perfil, estado) ON membresia FROM inmorural_funciones;
 REVOKE SELECT (nombre) ON persona FROM inmorural_funciones;
 REVOKE INSERT ON actividad FROM inmorural_plataforma;
 DROP POLICY comando_propio_de_plataforma ON comando;

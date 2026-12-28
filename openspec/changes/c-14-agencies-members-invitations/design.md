@@ -37,6 +37,12 @@ Se busca la cuenta en Clerk por correo exacto y se acepta solo si lo verificó l
 
 Probado con Clerk de desarrollo el 2026-12-28: una cuenta reservada ingresa con la contraseña temporal; al cambiarla, la temporal se rechaza; una contraseña filtrada no se admite; y confirmar un código de ingreso por correo deja la dirección verificada por la persona. **Sin confirmar:** la recuperación de contraseña no figuró entre las opciones de ingreso, ni en una cuenta reservada ni en una creada por defecto, así que no depende de esta decisión. Se comprueba en el navegador en la tarea 9.2. Sin esa condición, alguien podría registrar un correo ajeno y recibir el acceso de otra persona. No se tocan su contraseña ni su nombre. El encargado se entera de que el correo ya tenía cuenta: es inevitable, porque no recibe contraseña.
 
+Tres casos más, resueltos al cruzar altas y equipo (2026-12-28):
+
+- **No terminó el primer ingreso que le dio otra inmobiliaria, y sigue vinculado:** 422, aunque el correo esté verificado. Quien lo sumó conoce la contraseña y podría elegir la definitiva; vincularlo le daría también el acceso nuevo.
+- **No lo terminó y ya no está en ninguna:** se le emite otra contraseña y la anterior deja de servir. Nunca a quien administra la plataforma.
+- **Vuelve a la misma inmobiliaria con su propia contraseña:** se lo reconoce aunque no haya confirmado el correo.
+
 ### 4. La API recibe la clave secreta de Clerk (aprobada el 2026-12-28)
 Hace falta para crear usuarios y cambiar contraseñas. Va en un volumen propio, montado solo en la API, y se lee al arrancar como los demás secretos. Un único módulo (`auth/cuentas.py`) la usa y expone cuatro acciones: buscar por correo, crear, cambiar la contraseña y comprobar si una contraseña es la actual. Las llamadas se confirmaron con la especificación publicada por Clerk (2026-11-18). No admite rutas ni parámetros libres.
 
@@ -93,14 +99,16 @@ Cada cambio de equipo bloquea primero la fila de la agencia y después cuenta lo
 Una copia de Georef, reducida a identificador y nombre, se guarda en `packages/georef` con su fecha y fuente. La web muestra las listas y la API valida contra la misma copia, sin llamar a un servicio externo. C-06 puede usarla para los inmuebles.
 
 ### 11. Freno a la solicitud pública
-NGINX limita `POST /api/v1/solicitudes` por dirección de origen: cinco por hora como valor inicial. No se agrega un CAPTCHA, que sería otro proveedor.
+NGINX limita `POST /api/v1/solicitudes` por dirección de origen: cinco seguidas y después una por minuto, que es el ritmo más bajo que admite. Cinco por hora, lo pensado al principio, exigiría un módulo aparte. No se agrega un CAPTCHA, que sería otro proveedor.
 
 ## Risks / Trade-offs
 
 - **[La clave secreta de Clerk en la API permite tomar cualquier cuenta]** → volumen propio, un solo módulo con acciones cerradas y prueba de que no aparece en imágenes ni registros.
 - **[Quien da el alta conoce la contraseña temporal]** → no sirve para operar, vence y se cierran las otras sesiones al cambiarla. Queda una ventana: esa persona podría entrar primero y elegir la contraseña. Clerk puede pedir además un código por correo en un equipo nuevo; no se cuenta con eso como control.
 - **[Clerk caído]** → no hay altas ni cambios de contraseña; lo demás sigue.
-- **[Varias personas detrás de una misma dirección]** → comparten el límite de solicitudes; el valor se ajusta al medir.
+- **[Varias personas detrás de una misma dirección]** → comparten el límite de solicitudes; el valor se ajusta al medir. Al desplegar hay que comprobar que NGINX vea la dirección real y no la de un intermediario.
+- **[Ingreso con Google habilitado en Clerk]** → verificaría un correo sin cambiar la contraseña que conoce quien dio el alta. Tiene que estar apagado.
+- **[Dos altas del mismo correo en réplicas distintas]** → solo durante un cambio de versión. Una termina en 409 y se repite.
 - **[Datos personales en solicitudes]** → visibles solo para la plataforma. Su plazo de borrado depende de S13.
 
 ## Migration Plan

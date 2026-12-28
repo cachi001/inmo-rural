@@ -30,19 +30,19 @@ Las maquetas y la propuesta se aprueban antes de empezar el grupo 3.
 
 - [x] 5.1 Emisión, vencimiento y rechazo en `exigir` y `exigir_administrador`; verificar con la matriz completa que nada privado pase con el cambio pendiente
 - [x] 5.2 `PUT /me/clave` y `clave_temporal` en `/me`; verificar cambio, contraseña no admitida, vencida y falla de Clerk
-- [ ] 5.3 Reemplazo por encargado y por plataforma; verificar los 409 de contraseña propia y de otra agencia. Resolver el caso de quien tiene un acceso vencido de una agencia que ya la revocó y se suma a otra: hoy ninguna podría reemplazarlo
+- [x] 5.3 Reemplazo por encargado y por plataforma; verificar los 409 de contraseña propia y de otra agencia.
 
 ## 6. Alta de inmobiliarias
 
 - [x] 6.1 Copia de Georef con fuente, fecha y licencia; verificar que cada localidad tenga provincia y que una combinación inválida dé 400
-- [ ] 6.2 Solicitud pública y límite en NGINX; verificar repetición de correo, 429 y que no se cree ninguna cuenta
-- [ ] 6.3 Resolución y alta manual en tres pasos; verificar cortes después de cada paso, reintento, dos resoluciones a la vez y dirección ocupada
-- [ ] 6.4 Lista, suspensión, reactivación y edición; verificar 409, 422 y efecto en el pedido siguiente
+- [x] 6.2 Solicitud pública y límite en NGINX; verificar repetición de correo, 429 y que no se cree ninguna cuenta
+- [x] 6.3 Resolución y alta manual en tres pasos; verificar cortes después de cada paso, reintento, dos resoluciones a la vez y dirección ocupada
+- [x] 6.4 Lista, suspensión, reactivación y edición; verificar 409, 422 y efecto en el pedido siguiente
 
 ## 7. Equipo
 
-- [ ] 7.1 Sumar, listar y consultar integrantes; verificar los escenarios de `equipo-de-agencia` con dos agencias
-- [ ] 7.2 Cambios de perfil y vigencia; verificar último encargado con dos bajas simultáneas en PostgreSQL real
+- [x] 7.1 Sumar, listar y consultar integrantes; verificar los escenarios de `equipo-de-agencia` con dos agencias
+- [x] 7.2 Cambios de perfil y vigencia; verificar último encargado con dos bajas simultáneas en PostgreSQL real
 
 ## 8. Web
 

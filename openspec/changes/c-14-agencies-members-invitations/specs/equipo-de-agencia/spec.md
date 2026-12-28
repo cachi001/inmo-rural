@@ -25,6 +25,14 @@ El encargado SHALL poder sumar a una persona con nombre, correo y perfil. El ví
 - **WHEN** la cuenta la creó otra inmobiliaria y la persona nunca confirmó el correo
 - **THEN** se lo trata como sin verificar
 
+#### Scenario: Primer ingreso sin terminar en otra inmobiliaria
+- **WHEN** la persona todavía no cambió la contraseña temporal que le dio otra inmobiliaria en la que sigue
+- **THEN** responde 422 y no la vincula
+
+#### Scenario: Primer ingreso sin terminar y sin vínculos
+- **WHEN** ya no está en ninguna inmobiliaria y nunca cambió su contraseña temporal
+- **THEN** se la vincula con una contraseña temporal nueva y la anterior deja de servir
+
 #### Scenario: Persona que ya está en el equipo
 - **WHEN** ya tiene un vínculo no revocado en esa inmobiliaria
 - **THEN** responde 409 y no cambia nada
