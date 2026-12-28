@@ -25,7 +25,7 @@ Las imágenes que se despliegan MUST NOT incluir los datos sintéticos.
 - **THEN** no aparecen
 
 #### Scenario: Rutas de muestra
-- **WHEN** se piden `/romero/lote` y `/romero/muestra` con la base en marcha y con la base caída
+- **WHEN** se piden `/ensayo/lote` y `/ensayo/muestra` con la base en marcha y con la base caída
 - **THEN** responden 404 en los dos casos
 
 ### Requirement: Carga solo en bases de ensayo

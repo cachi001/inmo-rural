@@ -56,7 +56,7 @@ La web no accede a la base. Redis es opcional y solo entra si una medición lo j
 | Clerk (plan Pro) | Identidad, segundo factor y correo de invitación | Sin acceso privado ni invitaciones nuevas; el permiso lo decide siempre la API | Probar la invitación |
 | Mapas (IGN) | Mapa base | La lista sigue funcionando | Condiciones de uso comercial |
 | Almacenamiento S3 | Fotos privadas y respaldos | No se entregan fotos; ficha de texto si está autorizada | Proveedor |
-| Compartir del teléfono | Texto y enlace a WhatsApp u otra app | Queda copiar | Acuerdo de Romero |
+| Compartir del teléfono | Texto y enlace a WhatsApp u otra app | Queda copiar | Se construye en C-19 |
 
 No hay integración con portales, mensajería automática, catastro ni cobros en el piloto.
 

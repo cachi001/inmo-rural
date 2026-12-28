@@ -1,8 +1,8 @@
 # CHANGES — Secuencia de Implementación
 
-> Índice canónico de todos los changes del proyecto **InmoRural · Piloto Romero**.
+> Índice canónico de todos los changes del proyecto **InmoRural**.
 > Cada ficha agrupa trabajos del backlog de R14-S6 y **lleva varias sesiones**: quien la toma la puede dividir en pasos propios, pero nadie continúa sobre una tarea sin cerrar.
-> **Leer este archivo antes de empezar un item.** No autoriza el piloto.
+> **Leer este archivo antes de empezar un item.**
 
 ---
 
@@ -22,9 +22,9 @@ Reglas de este plan:
 - Cada ficha con pantalla usa el [diseño aprobado](design-system/README.md) y suma su maqueta.
 - **El orden lo marca el valor**: cada entrega deja algo que se puede mostrar. El orden de las fichas es la prioridad sugerida y se puede cambiar.
 - **Depende de** lista lo que tiene que estar terminado para empezar. Donde difiere de R14-S6, la tarea lo dice en «Respecto de S6».
-- Lo pendiente con Romero (decidir las once referencias, B01, 17 h; medir cómo se trabaja hoy, M2 y M3; mostrarle las maquetas; autorizar el ensayo, medir doce consultas y decidir si se sigue, B61, B63 y B64, 62 h) no es desarrollo: no tiene ficha y se incorpora con sus respuestas.
-- Los datos reales y los accesos externos entran recién con la autorización del piloto (B61), que queda pendiente.
-- Las decisiones D y las respuestas de Romero no bloquean la programación con datos sintéticos, pero la tarea no se cierra sin ellas.
+- El objetivo es un software que funcione: al terminar las fichas se puede dar de alta una inmobiliaria real y trabajar con sus datos. Los datos inventados son para probar y mostrar.
+- Antes de cargar datos de personas reales tienen que estar hechos los controles de seguridad y de datos personales de las fichas de cierre, incluido el segundo factor.
+- Las decisiones D no bloquean la programación, pero la tarea no se cierra sin ellas.
 
 Para que nadie se pise ni deje trabajo a medias:
 
@@ -322,10 +322,10 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Pantallas propias de ingreso, recuperación de contraseña, elección de inmobiliaria y «sin acceso»
   - Sesión validada en la API, permisos por agencia y operación y `GET /api/v1/me`
   - Claves de Clerk en volúmenes de Docker y comando para vincular un usuario de prueba
+  - M13: perfiles dueño, vendedor y colaborador (asistente)
+  - M14: la cuenta de administración se crea sola al arrancar
 - **Quedó afuera o abierto**:
-  - Segundo factor: preparado y apagado; se define antes de usar datos reales
-  - Roles: se implementaron responsable, operador y soporte; su reemplazo está en conversación y no está aprobado
-  - «Soporte solo donde fue asignado» no se puede exigir: la base no guarda asignaciones
+  - Segundo factor: preparado y apagado por decisión; se activa antes de cargar datos de personas reales
   - `/panel/<inmobiliaria>` solo muestra el nombre hasta que lleguen sus pantallas (C-06)
   - Sin probar el ingreso real por `https://inmorural.localhost:8443`
 - **Depende de**: C-02, C-03
@@ -357,6 +357,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-06] `offer-draft`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m1
 - **Resultado**: Se carga un borrador y se edita sin pisar cambios
 - **Zona**: apps/api/ofertas/, apps/web/cartera/
 - **Scope**:
@@ -383,6 +384,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-07] `rn08-python`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m3
 - **Resultado**: Los 18 casos dan lo mismo que ZEN
 - **Zona**: apps/api/reglas/
 - **Scope**:
@@ -403,6 +405,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-08] `review-and-approve`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m4
 - **Resultado**: R aprueba una revisión y queda publicada
 - **Zona**: apps/api/revision/, apps/web/revision/
 - **Scope**:
@@ -414,7 +417,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Backlog S6: B28, B29 (56 h sin reestimar)
   - Pendiente: D04, D05
   - Respecto de S6: De B28, la ubicación, la fracción y las fotos en la vista previa pasan a C-10, C-15 y C-11
-  - Respecto de S6: B29 pide las referencias decididas (B01): se construye con datos sintéticos; las reales se deciden después con Romero
+  - Respecto de S6: B29 pide las referencias decididas (B01): se construye con datos sintéticos; las reales las define el equipo después
 - **Depende de**: C-05, C-07
 - **Entrega a otros**: Revisión vigente y publicada que se puede consultar. Frena a: C-09, C-10, C-12, C-13
 - **Governance**: ALTO
@@ -426,12 +429,13 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-09] `first-copyable-answer`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m5
 - **Resultado**: Se copia una respuesta vigente con su enlace
 - **Zona**: apps/api/publico/, apps/api/respuesta/, apps/web/publico/, apps/web/respuesta/
 - **Scope**:
   - Respuesta mínima con E04_02, E04_04 y E04_06: ficha por referencia, texto y enlace
   - Revalidar vigencia antes de copiar; sin destinatario ni canal
-  - Sirve para mostrar el recorrido a Romero y empezar a medir (M2)
+  - Sirve para mostrar el recorrido y empezar a medir (M2)
   - Es una respuesta mínima completa; los criterios de B37 y B38 se verifican en C-19
   - Tests: oferta cambiada entre preparar y copiar
   - Operaciones de la API: E04_02, E04_04, E04_05, E04_06
@@ -451,6 +455,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-10] `location-privacy`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m3
 - **Resultado**: El punto privado no sale en ninguna respuesta pública
 - **Zona**: apps/api/ubicacion/, apps/web/ubicacion/, apps/api/revision/, apps/web/revision/
 - **Scope**:
@@ -472,6 +477,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-11] `private-photos`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m5
 - **Resultado**: Las fotos autorizadas se ven y las revocadas no
 - **Zona**: apps/api/fotos/, apps/worker/fotos/, apps/web/fotos/, apps/web/publico/, apps/api/revision/, apps/web/revision/
 - **Scope**:
@@ -494,6 +500,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-12] `reserve-and-close`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m2
 - **Resultado**: Una oferta reservada o cerrada deja de ofrecerse
 - **Zona**: apps/api/disponibilidad/, apps/web/disponibilidad/
 - **Scope**:
@@ -513,6 +520,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-13] `hide-and-withdraw`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m1
 - **Resultado**: Lo oculto o retirado no se ve
 - **Zona**: apps/api/visibilidad/, apps/web/visibilidad/
 - **Scope**:
@@ -522,7 +530,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Operaciones de la API: E02_13
   - Backlog S6: B32, B06, B07 (45 h sin reestimar)
   - Pendiente: D05
-  - Respecto de S6: B06 pide las referencias decididas (B01): se construye con datos sintéticos; las reales se deciden después con Romero
+  - Respecto de S6: B06 pide las referencias decididas (B01): se construye con datos sintéticos; las reales las define el equipo después
 - **Depende de**: C-08, C-11, C-12
 - **Entrega a otros**: Estado de visibilidad y barrera de difusión. Frena a: C-16, C-19
 - **Governance**: CRITICO
@@ -536,6 +544,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-14] `agencies-members-invitations`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m2
 - **Resultado**: Una persona invitada entra con su perfil
 - **Zona**: apps/api/agencias/, apps/web/agencias/
 - **Scope**:
@@ -548,11 +557,10 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Pendiente: cómo viaja el comprobante
 - **Cambios aprobados el 2026-12-27** (mandan sobre el Scope; ver [11](knowledge-base/11_cambios_sobre_r14s6.md)):
   - M12: la inmobiliaria envía una solicitud de alta sin elegir contraseña; la plataforma la aprueba o la rechaza con motivo. Estados: pendiente, habilitada, suspendida y rechazada. Necesita migración
+  - M13 y M14 ya están hechos: perfiles dueño, vendedor y colaborador, y cuenta de administración creada al arrancar
   - M11: los usuarios entran con una contraseña temporal que cambian en el primer ingreso. No hay invitación por correo
   - Provincia y localidad se eligen de listas del conjunto de datos de Argentina (Georef)
 - **Por definir antes de empezar**:
-  - Roles y permisos (administración, dueño, vendedor, colaborador)
-  - Cómo se crea la cuenta de administración de la plataforma
   - Actualizar el contrato: las operaciones de invitación ya no corresponden
 - **Depende de**: C-04
 - **Entrega a otros**: Alta real de agencias y miembros (reemplaza la semilla). Frena a: C-16, C-25
@@ -565,6 +573,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-15] `land-and-lots`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m4
 - **Resultado**: No se publica sin confirmar la fracción
 - **Zona**: apps/api/lotes/, apps/web/lotes/, apps/api/revision/, apps/web/revision/
 - **Scope**:
@@ -588,6 +597,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-16] `public-card-and-qr`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m2
 - **Resultado**: La ficha y el QR muestran solo lo vigente
 - **Zona**: apps/api/publico/, apps/web/publico/
 - **Scope**:
@@ -607,6 +617,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-17] `catalog-filters-and-map`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m3
 - **Resultado**: El visitante filtra y ve lista y mapa
 - **Zona**: apps/api/catalogo/, apps/web/catalogo/
 - **Scope**:
@@ -626,6 +637,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-18] `limits-and-performance`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m6
 - **Resultado**: Se cumplen los objetivos de carga
 - **Zona**: apps/api/catalogo/, apps/api/limites/
 - **Scope**:
@@ -643,14 +655,15 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-19] `response-complete`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m1
 - **Resultado**: Un cambio desde otro teléfono bloquea la copia
 - **Zona**: apps/api/respuesta/, apps/web/respuesta/
 - **Scope**:
   - Respuesta completa E04_04 a E04_06 con revalidación entre dos dispositivos
-  - M4: compartir desde el teléfono sin destinatario, solo con acuerdo de Romero
+  - M4: compartir desde el teléfono sin destinatario
   - Tests: reserva, retiro o precio cambiado bloquean la copia
   - Backlog S6: B37, B38 (52 h sin reestimar)
-  - Pendiente: D05; acuerdo sobre M4
+  - Pendiente: D05
 - **Depende de**: C-09, C-12, C-13, C-17, C-18
 - **Entrega a otros**: Respuesta completa y compartir. Frena a: C-22, C-24
 - **Governance**: ALTO
@@ -665,6 +678,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-20] `task-recovery`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m6
 - **Resultado**: Un corte no repite efectos
 - **Zona**: apps/worker/recuperacion/
 - **Scope**:
@@ -682,6 +696,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-21] `backup-and-restore`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m4
 - **Resultado**: Una copia se restaura aislada y se mide
 - **Zona**: infra/respaldos/
 - **Scope**:
@@ -698,6 +713,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-22] `failures-alerts-load`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m5
 - **Resultado**: Las fallas avisan y se pasa a manual a tiempo
 - **Zona**: infra/alertas/, pruebas/carga/
 - **Scope**:
@@ -715,6 +731,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-23] `integral-recovery`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m2
 - **Resultado**: Se recupera todo junto sin republicar lo revocado
 - **Zona**: pruebas/recuperacion/
 - **Scope**:
@@ -735,6 +752,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-24] `manual-channels-and-transition`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m6
 - **Resultado**: Las bajas se hacen en dos canales y se puede volver atrás
 - **Zona**: apps/api/canales/, apps/web/canales/, docs/operacion/
 - **Scope**:
@@ -754,6 +772,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-25] `regression-and-candidate`
 - **Estado**: `[ ]` pendiente
+- **Responsable**: m1
 - **Resultado**: Una versión aceptada con toda su evidencia
 - **Zona**: pruebas/regresion/
 - **Scope**:

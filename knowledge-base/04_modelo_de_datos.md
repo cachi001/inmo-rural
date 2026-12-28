@@ -1,10 +1,10 @@
 # Modelo de datos
 
-20 tablas. Diccionario en [05 Datos](../Definitiva/05-Datos.md) y esquema en [modelo.dbml](../Definitiva/anexos/modelo.dbml).
+20 tablas del esquema de base, más `administrador` (M14). Diccionario en [05 Datos](../Definitiva/05-Datos.md) y esquema en [modelo.dbml](../Definitiva/anexos/modelo.dbml).
 
 | Dominio | Tablas |
 |---|---|
-| Agencias y acceso | agencia, persona, invitacion, membresia |
+| Agencias y acceso | agencia, persona, invitacion, membresia, administrador |
 | Inventario | inmueble, oferta, revision, autorizacion, publicacion |
 | Ubicación | ubicacion, permiso_precision |
 | Respuesta | preparacion |
@@ -25,7 +25,7 @@
 
 ## Datos iniciales
 
-Dos agencias de ensayo y datos sintéticos.
+Al arrancar solo existe la cuenta de administración. Las dos agencias de ensayo y sus datos inventados se cargan a pedido.
 
 ## Glosario
 
