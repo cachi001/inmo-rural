@@ -13,6 +13,9 @@ Aprobados por el usuario el 26 de diciembre de 2026. **Donde difieran de `Defini
 | M7 | Probar ZEN con su librería de Python | Al reincorporar ZEN | Pospuesto |
 | M8 | Seguridad P0 | S01, S03, S04, S06, S09 | Aprobado |
 | M9 | Observabilidad propuesta | B85, B92 y envío de logs | Aprobado |
+| M10 | Difundir solo campos y lotes; las casas pueden sumarse después | RN09 y visión | Aprobado el 27 de diciembre de 2026 |
+| M11 | La plataforma registra cada inmobiliaria con su primer usuario; los usuarios entran con una contraseña temporal que cambian en el primer ingreso, sin invitación por correo | Alta y equipo (C-14); reemplaza el envío de invitación de [07](07_flujos_principales.md) | Aprobado el 27 de diciembre de 2026 |
+| M12 | La inmobiliaria envía una solicitud de alta sin elegir contraseña; la plataforma la aprueba o la rechaza con motivo. Al aprobar se genera la contraseña temporal. Estados: pendiente, habilitada, suspendida y rechazada | Alta (C-14); necesita migración: hoy la base solo admite activa y suspendida. La plataforma también puede registrarla a mano (M11) | Aprobado el 27 de diciembre de 2026 |
 
 ## M6 en detalle
 

@@ -6,7 +6,7 @@ Selección de las que no se pueden romper. El texto completo de las 50 está en 
 - **RN15** Solo R aprueba. Editar no cambia lo publicado. Ocultar, proteger o retirar no dependen del motor de reglas.
 - **RN16** Solo se ofrece una revisión aprobada, publicada y disponible.
 - **RN08** Faltantes por tipo: campo, superficie ofrecida; casa, superficie cubierta; lote, fracción y superficie ofrecida. No aprueba ni autoriza.
-- **RN09** Solo campo, casa y lote individual se difunden.
+- **RN09** Solo campo y lote individual se difunden (M10).
 - **RN14** Máximo 30 fotos y 12 destacados por revisión.
 
 ## Precio y medidas
