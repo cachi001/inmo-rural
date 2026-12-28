@@ -47,13 +47,13 @@ Es el único punto que cruza agencias. Es la misma pregunta que quedó abierta e
 | Función que busca y toma | Un solo paso, con `SKIP LOCKED` | Escribe en varias agencias por encima de la seguridad por fila |
 | Permiso del trabajador sobre toda la tabla | La más simple | Un error suyo alcanza a todas las agencias |
 
-La función es de `coevo_funciones`, un usuario que no puede iniciar sesión y solo lee lo necesario de `trabajo` y `agencia`. Solo el trabajador puede llamarla. Devuelve la tarea vencida más antigua de una agencia activa.
+La función es de `inmorural_funciones`, un usuario que no puede iniciar sesión y solo lee lo necesario de `trabajo` y `agencia`. Solo el trabajador puede llamarla. Devuelve la tarea vencida más antigua de una agencia activa.
 
 Este cambio ajusta lo previsto en C-02, donde la función también tomaba la tarea. La función es `proximo_trabajo()`, creada en la migración `0003`. Devuelve también las tareas sin intentos restantes, para que `tomar` las pase a `revision` y no tapen la cola.
 
 ### 8. Cómo corre el trabajador
 
-Las tareas van en un hilo aparte, así el control de estado sigue mientras una tarea trabaja. Las dos partes comparten una sola conexión: el usuario del trabajador admite dos y durante una entrega corren dos versiones. Al detenerse espera 5 segundos; lo que no termine se retoma al vencer su plazo. La candidata de `infra/entregar.sh` corre con `COEVO_TRABAJADOR_SIN_TAREAS=1`, para no tomar tareas reales antes de aprobarse.
+Las tareas van en un hilo aparte, así el control de estado sigue mientras una tarea trabaja. Las dos partes comparten una sola conexión: el usuario del trabajador admite dos y durante una entrega corren dos versiones. Al detenerse espera 5 segundos; lo que no termine se retoma al vencer su plazo. La candidata de `infra/entregar.sh` corre con `INMORURAL_TRABAJADOR_SIN_TAREAS=1`, para no tomar tareas reales antes de aprobarse.
 
 ### 3. Tomar por un tiempo, con número de intento
 

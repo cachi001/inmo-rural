@@ -21,7 +21,7 @@ const juntar = (pares) => pares.map(([clave, valor]) => `${clave}=${valor}`).joi
 
 async function registrosCon(filtro) {
   const consulta = new URLSearchParams({
-    query: `{service_name=~"coevo-.+"} | ${filtro}`,
+    query: `{service_name=~"inmorural-.+"} | ${filtro}`,
     since: "336h",
     limit: "500",
     direction: "forward",

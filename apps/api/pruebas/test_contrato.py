@@ -4,8 +4,8 @@ from typing import Any
 
 from fastapi import FastAPI
 
-from coevo_api.principal import app
 from comparacion import fuera_del_contrato, validador
+from inmorural_api.principal import app
 
 RAIZ = Path(__file__).parents[3]
 

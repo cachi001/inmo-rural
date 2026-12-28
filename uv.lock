@@ -4,10 +4,10 @@ requires-python = "==3.14.*"
 
 [manifest]
 members = [
-    "coevo",
-    "coevo-api",
-    "coevo-comun",
-    "coevo-worker",
+    "inmorural",
+    "inmorural-api",
+    "inmorural-comun",
+    "inmorural-worker",
 ]
 
 [[package]]
@@ -221,92 +221,6 @@ wheels = [
 ]
 
 [[package]]
-name = "coevo"
-version = "0.1.0"
-source = { virtual = "." }
-
-[package.dev-dependencies]
-dev = [
-    { name = "coevo-api" },
-    { name = "coevo-worker" },
-    { name = "httpx2" },
-    { name = "jsonschema", extra = ["format-nongpl"] },
-    { name = "mypy" },
-    { name = "pytest" },
-    { name = "ruff" },
-    { name = "types-jsonschema" },
-]
-
-[package.metadata]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "coevo-api", editable = "apps/api" },
-    { name = "coevo-worker", editable = "apps/worker" },
-    { name = "httpx2" },
-    { name = "jsonschema", extras = ["format-nongpl"] },
-    { name = "mypy" },
-    { name = "pytest" },
-    { name = "ruff" },
-    { name = "types-jsonschema" },
-]
-
-[[package]]
-name = "coevo-api"
-version = "0.1.0"
-source = { editable = "apps/api" }
-dependencies = [
-    { name = "alembic" },
-    { name = "coevo-comun" },
-    { name = "fastapi" },
-    { name = "pydantic" },
-    { name = "sqlalchemy" },
-    { name = "uvicorn" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "alembic", specifier = "==1.20.1" },
-    { name = "coevo-comun", editable = "packages/comun" },
-    { name = "fastapi", specifier = "==0.168.5" },
-    { name = "pydantic", specifier = "==2.14.4" },
-    { name = "sqlalchemy", specifier = "==2.1.10" },
-    { name = "uvicorn" },
-]
-
-[[package]]
-name = "coevo-comun"
-version = "0.1.0"
-source = { editable = "packages/comun" }
-dependencies = [
-    { name = "opentelemetry-exporter-otlp-proto-http" },
-    { name = "opentelemetry-sdk" },
-    { name = "psycopg", extra = ["binary"] },
-    { name = "sqlalchemy" },
-    { name = "structlog" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "opentelemetry-exporter-otlp-proto-http", specifier = "==1.46.2" },
-    { name = "opentelemetry-sdk", specifier = "==1.46.2" },
-    { name = "psycopg", extras = ["binary"], specifier = "==3.3.11" },
-    { name = "sqlalchemy", specifier = "==2.1.10" },
-    { name = "structlog", specifier = "==26.1.0" },
-]
-
-[[package]]
-name = "coevo-worker"
-version = "0.1.0"
-source = { editable = "apps/worker" }
-dependencies = [
-    { name = "coevo-comun" },
-]
-
-[package.metadata]
-requires-dist = [{ name = "coevo-comun", editable = "packages/comun" }]
-
-[[package]]
 name = "colorama"
 version = "0.4.6"
 source = { registry = "https://pypi.org/simple" }
@@ -418,6 +332,92 @@ sdist = { url = "https://files.pythonhosted.org/packages/01/e1/2069291243c926a2f
 wheels = [
     { url = "https://files.pythonhosted.org/packages/56/43/4ca9e49d27a1fcf6bece6f6aec0ea46bb9112489b93d4b688fb415457bdb/iniconfig-2.3.1-py3-none-any.whl", hash = "sha256:9121e2c1fdb355232495be3194c8dfe87ccc2d5dee45947b78e68f499790d7a7", size = 7552, upload-time = "2026-10-06T22:48:36.959Z" },
 ]
+
+[[package]]
+name = "inmorural"
+version = "0.1.0"
+source = { virtual = "." }
+
+[package.dev-dependencies]
+dev = [
+    { name = "httpx2" },
+    { name = "inmorural-api" },
+    { name = "inmorural-worker" },
+    { name = "jsonschema", extra = ["format-nongpl"] },
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "ruff" },
+    { name = "types-jsonschema" },
+]
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "httpx2" },
+    { name = "inmorural-api", editable = "apps/api" },
+    { name = "inmorural-worker", editable = "apps/worker" },
+    { name = "jsonschema", extras = ["format-nongpl"] },
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "ruff" },
+    { name = "types-jsonschema" },
+]
+
+[[package]]
+name = "inmorural-api"
+version = "0.1.0"
+source = { editable = "apps/api" }
+dependencies = [
+    { name = "alembic" },
+    { name = "fastapi" },
+    { name = "inmorural-comun" },
+    { name = "pydantic" },
+    { name = "sqlalchemy" },
+    { name = "uvicorn" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic", specifier = "==1.20.1" },
+    { name = "fastapi", specifier = "==0.168.5" },
+    { name = "inmorural-comun", editable = "packages/comun" },
+    { name = "pydantic", specifier = "==2.14.4" },
+    { name = "sqlalchemy", specifier = "==2.1.10" },
+    { name = "uvicorn" },
+]
+
+[[package]]
+name = "inmorural-comun"
+version = "0.1.0"
+source = { editable = "packages/comun" }
+dependencies = [
+    { name = "opentelemetry-exporter-otlp-proto-http" },
+    { name = "opentelemetry-sdk" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "sqlalchemy" },
+    { name = "structlog" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "opentelemetry-exporter-otlp-proto-http", specifier = "==1.46.2" },
+    { name = "opentelemetry-sdk", specifier = "==1.46.2" },
+    { name = "psycopg", extras = ["binary"], specifier = "==3.3.11" },
+    { name = "sqlalchemy", specifier = "==2.1.10" },
+    { name = "structlog", specifier = "==26.1.0" },
+]
+
+[[package]]
+name = "inmorural-worker"
+version = "0.1.0"
+source = { editable = "apps/worker" }
+dependencies = [
+    { name = "inmorural-comun" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "inmorural-comun", editable = "packages/comun" }]
 
 [[package]]
 name = "isoduration"

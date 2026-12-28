@@ -7,7 +7,7 @@ from types import ModuleType
 import pytest
 from fastapi import FastAPI
 
-from coevo_api.registro import ModuloInvalido, registrar_modulos
+from inmorural_api.registro import ModuloInvalido, registrar_modulos
 
 VALIDO = """
 from fastapi import APIRouter

@@ -8,11 +8,11 @@ from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
-from coevo_comun.base import CupoAgotado
-from coevo_comun.telemetria import datos_del_error, identificador_de_traza, registro
+from inmorural_comun.base import CupoAgotado
+from inmorural_comun.telemetria import datos_del_error, identificador_de_traza, registro
 
 # Dominio reservado: identifica el tipo de error y no se consulta.
-BASE_DE_TIPOS = "https://coevo.invalid/errores/"
+BASE_DE_TIPOS = "https://inmorural.invalid/errores/"
 
 FALLOS: dict[int, tuple[str, str, str]] = {
     400: ("pedido_invalido", "Pedido inválido", "Revisá los datos enviados."),

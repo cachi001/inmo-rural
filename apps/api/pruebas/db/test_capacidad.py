@@ -9,18 +9,18 @@ import pytest
 from sqlalchemy import Connection, Engine, text
 from sqlalchemy.exc import OperationalError
 
-from coevo_api.db import grupos as g
-from coevo_api.db.grupos import Grupos
-from coevo_api.db.usuarios import MAXIMO_DE_CONEXIONES
-from coevo_comun.base import CupoAgotado, base_responde, crear_motor
 from ensayo import DosAgencias
+from inmorural_api.db import grupos as g
+from inmorural_api.db.grupos import Grupos
+from inmorural_api.db.usuarios import MAXIMO_DE_CONEXIONES
+from inmorural_comun.base import CupoAgotado, base_responde, crear_motor
 
 pytestmark = pytest.mark.integracion
 
 
 @pytest.fixture
 def propios(base: str, claves: dict[str, str]) -> Iterator[Grupos]:
-    abiertos = Grupos.abrir(usuario="coevo_api", clave=claves["coevo_api"], base=base)
+    abiertos = Grupos.abrir(usuario="inmorural_api", clave=claves["inmorural_api"], base=base)
     yield abiertos
     abiertos.cerrar()
 

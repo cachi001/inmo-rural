@@ -1,6 +1,6 @@
 # CHANGES — Secuencia de Implementación
 
-> Índice canónico de todos los changes del proyecto **Coevo Inmobiliarias · Piloto Romero**.
+> Índice canónico de todos los changes del proyecto **InmoRural · Piloto Romero**.
 > Cada ficha agrupa trabajos del backlog de R14-S6 y **lleva varias sesiones**: quien la toma la puede dividir en pasos propios, pero nadie continúa sobre una tarea sin cerrar.
 > **Leer este archivo antes de empezar un item.** No autoriza el piloto.
 

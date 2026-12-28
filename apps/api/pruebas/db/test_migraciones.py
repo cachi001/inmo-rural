@@ -10,11 +10,11 @@ from pathlib import Path
 import pytest
 from sqlalchemy import Engine, text
 
-import coevo_api.db
-from coevo_api.db.migrar import MigracionFallida, configuracion, migrar
-from coevo_api.db.usuarios import MIGRACIONES
-from coevo_comun.base import crear_motor
+import inmorural_api.db
 from ensayo import CrearBase, abrir, sembrar
+from inmorural_api.db.migrar import MigracionFallida, configuracion, migrar
+from inmorural_api.db.usuarios import MIGRACIONES
+from inmorural_comun.base import crear_motor
 
 pytestmark = pytest.mark.integracion
 
@@ -45,7 +45,7 @@ def tablas(motor: Engine) -> list[str]:
 
 def test_repetir_no_cambia_nada(crear_base: CrearBase, claves: dict[str, str]) -> None:
     base = crear_base()
-    administrador = crear_motor(usuario="coevo", base=base)
+    administrador = crear_motor(usuario="inmorural", base=base)
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor:
         assert migrar(motor) == "0003"
         with administrador.begin() as conexion:
@@ -59,21 +59,21 @@ def test_repetir_no_cambia_nada(crear_base: CrearBase, claves: dict[str, str]) -
 
 def test_un_corte_no_deja_tablas_a_medias(crear_base: CrearBase, claves: dict[str, str]) -> None:
     base = crear_base()
-    administrador = crear_motor(usuario="coevo", base=base)
-    entorno = os.environ | {"COEVO_BASE_USUARIO": MIGRACIONES, "COEVO_BASE_NOMBRE": base}
-    entorno["COEVO_SECRETOS"] = str(
-        Path(os.environ.get("COEVO_CLAVES", "/run/claves")) / "migraciones"
+    administrador = crear_motor(usuario="inmorural", base=base)
+    entorno = os.environ | {"INMORURAL_BASE_USUARIO": MIGRACIONES, "INMORURAL_BASE_NOMBRE": base}
+    entorno["INMORURAL_SECRETOS"] = str(
+        Path(os.environ.get("INMORURAL_CLAVES", "/run/claves")) / "migraciones"
     )
     esperando = text(
         "SELECT count(*) FROM pg_stat_activity WHERE datname = :b AND usename = :u"
         " AND wait_event_type = 'Lock'"
     )
     # Una tabla homónima sin confirmar detiene la migración después de crear las anteriores.
-    bloqueador = crear_motor(usuario="coevo", base=base)
+    bloqueador = crear_motor(usuario="inmorural", base=base)
     with bloqueador.connect() as traba:
         traba.execute(text("SET idle_in_transaction_session_timeout = 0"))
         traba.execute(text("CREATE TABLE oferta (id int)"))
-        proceso = subprocess.Popen([sys.executable, "-m", "coevo_api.db.migrar"], env=entorno)
+        proceso = subprocess.Popen([sys.executable, "-m", "inmorural_api.db.migrar"], env=entorno)
         limite = time.monotonic() + 20
         detenida = 0
         while not detenida and time.monotonic() < limite:
@@ -122,7 +122,7 @@ def test_una_defectuosa_se_nombra_y_no_deja_rastro(
         encoding="utf-8",
     )
     config = configuracion()
-    propias = Path(coevo_api.db.__file__).parent / "migraciones/versions"
+    propias = Path(inmorural_api.db.__file__).parent / "migraciones/versions"
     config.set_main_option("version_locations", f"{propias}:{tmp_path}")
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor:
         with pytest.raises(MigracionFallida) as error:

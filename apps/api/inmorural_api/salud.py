@@ -5,8 +5,8 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel
 
-from coevo_api.db.grupos import Sonda
-from coevo_comun.base import base_responde
+from inmorural_api.db.grupos import Sonda
+from inmorural_comun.base import base_responde
 
 router = APIRouter(prefix="/salud", tags=["salud"])
 

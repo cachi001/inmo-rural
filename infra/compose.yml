@@ -1,5 +1,5 @@
 # Entorno completo. Desde la raíz: docker compose -f infra/compose.yml up --build --wait
-name: coevo
+name: inmorural
 
 x-endurecido: &endurecido
   read_only: true
@@ -13,7 +13,7 @@ x-endurecido: &endurecido
 
 x-telemetria: &telemetria
   OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
-  COEVO_VERSION: ${COEVO_VERSION:-local}
+  INMORURAL_VERSION: ${INMORURAL_VERSION:-local}
 
 x-imagen-api: &api
   context: ..
@@ -23,7 +23,7 @@ x-imagen-api: &api
 services:
   # Crea las claves y el certificado de este entorno, y termina.
   preparacion:
-    image: coevo-entrada:${COEVO_VERSION:-local}
+    image: inmorural-entrada:${INMORURAL_VERSION:-local}
     build: &entrada
       context: ..
       dockerfile: infra/imagenes/entrada.Dockerfile
@@ -31,7 +31,7 @@ services:
     entrypoint: ["preparar-claves"]
     network_mode: none
     environment:
-      COEVO_NOMBRE: ${COEVO_NOMBRE:-coevo.localhost}
+      INMORURAL_NOMBRE: ${INMORURAL_NOMBRE:-inmorural.localhost}
     volumes:
       - claves_base:/claves/base
       - claves_migraciones:/claves/migraciones
@@ -47,8 +47,8 @@ services:
     command: ["postgres", "-c", "max_connections=40", "-c", "log_min_messages=log"]
     logging: *registros
     environment:
-      POSTGRES_USER: coevo
-      POSTGRES_DB: coevo
+      POSTGRES_USER: inmorural
+      POSTGRES_DB: inmorural
       POSTGRES_PASSWORD_FILE: /run/secrets/base_clave
       POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
     volumes:
@@ -60,7 +60,7 @@ services:
       preparacion: { condition: service_completed_successfully }
     healthcheck:
       # Por red: durante la primera creación la base solo atiende por socket.
-      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "coevo", "-d", "coevo"]
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "inmorural", "-d", "inmorural"]
       interval: 5s
       timeout: 4s
       start_period: 60s
@@ -71,12 +71,12 @@ services:
   # Crea los usuarios limitados y termina. Es el único paso que entra con el superusuario.
   usuarios:
     <<: *endurecido
-    image: coevo-api:${COEVO_VERSION:-local}
+    image: inmorural-api:${INMORURAL_VERSION:-local}
     build: *api
-    command: ["python", "-m", "coevo_api.db.usuarios"]
+    command: ["python", "-m", "inmorural_api.db.usuarios"]
     healthcheck: { disable: true }
     environment:
-      COEVO_BASE_USUARIO: coevo
+      INMORURAL_BASE_USUARIO: inmorural
     volumes:
       - claves_base:/run/secrets:ro
       - claves_migraciones:/run/claves/migraciones:ro
@@ -90,12 +90,12 @@ services:
   # Aplica las migraciones pendientes y termina.
   migraciones:
     <<: *endurecido
-    image: coevo-api:${COEVO_VERSION:-local}
+    image: inmorural-api:${INMORURAL_VERSION:-local}
     build: *api
-    command: ["python", "-m", "coevo_api.db.migrar"]
+    command: ["python", "-m", "inmorural_api.db.migrar"]
     healthcheck: { disable: true }
     environment:
-      COEVO_BASE_USUARIO: coevo_migraciones
+      INMORURAL_BASE_USUARIO: inmorural_migraciones
     volumes: ["claves_migraciones:/run/secrets:ro"]
     networks: [datos]
     depends_on:
@@ -106,12 +106,12 @@ services:
   datos:
     <<: *endurecido
     profiles: [ensayo]
-    image: coevo-datos:${COEVO_VERSION:-local}
+    image: inmorural-datos:${INMORURAL_VERSION:-local}
     build:
       <<: *api
       target: datos
     environment:
-      COEVO_BASE_USUARIO: coevo_migraciones
+      INMORURAL_BASE_USUARIO: inmorural_migraciones
     volumes: ["claves_migraciones:/run/secrets:ro"]
     networks: [datos]
     depends_on:
@@ -120,12 +120,12 @@ services:
 
   api:
     <<: *endurecido
-    image: coevo-api:${COEVO_VERSION:-local}
+    image: inmorural-api:${INMORURAL_VERSION:-local}
     build: *api
     environment:
       <<: *telemetria
-      COEVO_BASE_USUARIO: coevo_api
-      COEVO_ORIGENES: ${COEVO_ORIGENES:-}
+      INMORURAL_BASE_USUARIO: inmorural_api
+      INMORURAL_ORIGENES: ${INMORURAL_ORIGENES:-}
     volumes: ["claves_api:/run/secrets:ro"]
     networks: [entrada, datos, telemetria]
     depends_on:
@@ -133,14 +133,14 @@ services:
 
   worker:
     <<: *endurecido
-    image: coevo-worker:${COEVO_VERSION:-local}
+    image: inmorural-worker:${INMORURAL_VERSION:-local}
     build:
       context: ..
       dockerfile: infra/imagenes/python.Dockerfile
       target: worker
     environment:
       <<: *telemetria
-      COEVO_BASE_USUARIO: coevo_trabajador
+      INMORURAL_BASE_USUARIO: inmorural_trabajador
     volumes: ["claves_trabajador:/run/secrets:ro"]
     networks: [datos, telemetria]
     depends_on:
@@ -148,27 +148,27 @@ services:
 
   web:
     <<: *endurecido
-    image: coevo-web:${COEVO_VERSION:-local}
+    image: inmorural-web:${INMORURAL_VERSION:-local}
     build:
       context: ..
       dockerfile: infra/imagenes/web.Dockerfile
       target: web
     environment:
       <<: *telemetria
-      COEVO_API_URL: http://api:8000
+      INMORURAL_API_URL: http://api:8000
     networks: [entrada, telemetria]
 
   entrada:
     <<: *endurecido
-    image: coevo-entrada:${COEVO_VERSION:-local}
+    image: inmorural-entrada:${INMORURAL_VERSION:-local}
     build: *entrada
     environment:
-      COEVO_NOMBRE: ${COEVO_NOMBRE:-coevo.localhost}
-      COEVO_PUERTO_HTTPS: ${COEVO_PUERTO_HTTPS:-8443}
+      INMORURAL_NOMBRE: ${INMORURAL_NOMBRE:-inmorural.localhost}
+      INMORURAL_PUERTO_HTTPS: ${INMORURAL_PUERTO_HTTPS:-8443}
     # Solo este servicio publica puertos, y solo en este equipo.
     ports:
-      - "127.0.0.1:${COEVO_PUERTO_HTTP:-8080}:8080"
-      - "127.0.0.1:${COEVO_PUERTO_HTTPS:-8443}:8443"
+      - "127.0.0.1:${INMORURAL_PUERTO_HTTP:-8080}:8080"
+      - "127.0.0.1:${INMORURAL_PUERTO_HTTPS:-8443}:8443"
     volumes: ["claves_entrada:/run/claves:ro"]
     networks: [entrada]
     depends_on:
@@ -208,7 +208,7 @@ services:
   buscar:
     <<: *endurecido
     profiles: [buscar]
-    image: coevo-web:${COEVO_VERSION:-local}
+    image: inmorural-web:${INMORURAL_VERSION:-local}
     entrypoint: ["node", "/etc/buscar.mjs"]
     healthcheck: { disable: true }
     volumes: ["./telemetria/buscar.mjs:/etc/buscar.mjs:ro"]
@@ -219,11 +219,11 @@ services:
   visor:
     <<: *endurecido
     profiles: [visor]
-    image: coevo-entrada:${COEVO_VERSION:-local}
+    image: inmorural-entrada:${INMORURAL_VERSION:-local}
     entrypoint: ["nginx", "-c", "/etc/visor.conf", "-g", "daemon off;"]
     healthcheck: { disable: true }
     volumes: ["./telemetria/visor.conf:/etc/visor.conf:ro"]
-    ports: ["127.0.0.1:${COEVO_PUERTO_JAEGER:-16686}:16686"]
+    ports: ["127.0.0.1:${INMORURAL_PUERTO_JAEGER:-16686}:16686"]
     networks: [almacenes, visor]
     restart: "no"
 

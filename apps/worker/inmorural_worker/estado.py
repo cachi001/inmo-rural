@@ -9,7 +9,7 @@ VIGENCIA_EN_SEGUNDOS = 20.0
 
 
 def archivo_de_estado() -> Path:
-    return Path(os.environ.get("COEVO_WORKER_ESTADO", "/tmp/coevo-worker"))  # noqa: S108
+    return Path(os.environ.get("INMORURAL_WORKER_ESTADO", "/tmp/inmorural-worker"))  # noqa: S108
 
 
 def anotar(listo: bool) -> None:

@@ -2,7 +2,7 @@
 
 ## Context
 
-C-01 dejó una base con un único usuario, `coevo`, que es superusuario. PostgreSQL nunca aplica la seguridad por fila a un superusuario. Además, la API y el trabajador montan el volumen que guarda su clave. El modelo aprobado está en `Definitiva/anexos/modelo.dbml`. Los motivos están en [proposal.md](proposal.md).
+C-01 dejó una base con un único usuario, `inmorural`, que es superusuario. PostgreSQL nunca aplica la seguridad por fila a un superusuario. Además, la API y el trabajador montan el volumen que guarda su clave. El modelo aprobado está en `Definitiva/anexos/modelo.dbml`. Los motivos están en [proposal.md](proposal.md).
 
 ## Goals / Non-Goals
 
@@ -38,14 +38,14 @@ sequenceDiagram
 
 | Usuario | Entra | Puede |
 |---|---|---|
-| `coevo` | Solo el paso de preparación | Crear usuarios. No lo usa ningún servicio |
-| `coevo_migraciones` | Paso de migración | Es dueño de las tablas y cambia el esquema |
-| `coevo_api` | API | Leer y escribir con agencia fijada; en `actividad`, solo leer y agregar |
-| `coevo_trabajador` | Trabajador | Conectarse. C-05 le da permisos sobre `trabajo` |
-| `coevo_plataforma` | Nadie todavía | Alta y estado de agencias. Se habilita con la ficha que implemente esas operaciones |
-| `coevo_funciones` | Nadie, no puede iniciar sesión | Dueño de las funciones que cruzan agencias |
+| `inmorural` | Solo el paso de preparación | Crear usuarios. No lo usa ningún servicio |
+| `inmorural_migraciones` | Paso de migración | Es dueño de las tablas y cambia el esquema |
+| `inmorural_api` | API | Leer y escribir con agencia fijada; en `actividad`, solo leer y agregar |
+| `inmorural_trabajador` | Trabajador | Conectarse. C-05 le da permisos sobre `trabajo` |
+| `inmorural_plataforma` | Nadie todavía | Alta y estado de agencias. Se habilita con la ficha que implemente esas operaciones |
+| `inmorural_funciones` | Nadie, no puede iniciar sesión | Dueño de las funciones que cruzan agencias |
 
-Ninguno, salvo `coevo`, es superusuario ni tiene `BYPASSRLS`. Se descartó un solo usuario limitado: un error en el trabajador tendría los permisos de la API.
+Ninguno, salvo `inmorural`, es superusuario ni tiene `BYPASSRLS`. Se descartó un solo usuario limitado: un error en el trabajador tendría los permisos de la API.
 
 ### 2. Agencia y persona dentro de la transacción
 
@@ -89,7 +89,7 @@ La base controla claves, relaciones, unicidad y valores permitidos. Quedan para 
 
 ### 10. Datos sintéticos
 
-Viven en `apps/api/datos_sinteticos/`, fuera del paquete `coevo_api`, y se cargan con un paso manual del entorno. Los identificadores son fijos, así repetir la carga no duplica. Entra con el usuario de migraciones y fija la agencia en cada bloque.
+Viven en `apps/api/datos_sinteticos/`, fuera del paquete `inmorural_api`, y se cargan con un paso manual del entorno. Los identificadores son fijos, así repetir la carga no duplica. Entra con el usuario de migraciones y fija la agencia en cada bloque.
 
 ### 11. Conexiones
 

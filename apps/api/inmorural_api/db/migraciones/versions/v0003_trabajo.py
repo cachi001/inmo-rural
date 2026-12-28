@@ -36,9 +36,9 @@ ALTER TABLE trabajo ENABLE ROW LEVEL SECURITY;
 ALTER TABLE trabajo FORCE ROW LEVEL SECURITY;
 CREATE POLICY trabajo_de_agencia ON trabajo
   USING (agencia_id = agencia_actual()) WITH CHECK (agencia_id = agencia_actual());
-GRANT SELECT, INSERT (agencia_id, id, comando_id, tipo, recurso_id) ON trabajo TO coevo_api;
-GRANT SELECT, UPDATE (estado, intentos, disponible_en) ON trabajo TO coevo_trabajador;
-GRANT SELECT (id, estado) ON agencia TO coevo_trabajador;
+GRANT SELECT, INSERT (agencia_id, id, comando_id, tipo, recurso_id) ON trabajo TO inmorural_api;
+GRANT SELECT, UPDATE (estado, intentos, disponible_en) ON trabajo TO inmorural_trabajador;
+GRANT SELECT (id, estado) ON agencia TO inmorural_trabajador;
 """
 
 # El único acceso entre agencias: solo lee y devuelve dos identificadores (decisión 2 de C-05).
@@ -52,10 +52,10 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS $$
   LIMIT 1
 $$;
 REVOKE ALL ON FUNCTION proximo_trabajo() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION proximo_trabajo() TO coevo_trabajador;
-ALTER FUNCTION proximo_trabajo() OWNER TO coevo_funciones;
-GRANT SELECT (agencia_id, id, estado, disponible_en) ON trabajo TO coevo_funciones;
-CREATE POLICY trabajo_de_funciones ON trabajo FOR SELECT TO coevo_funciones USING (true);
+GRANT EXECUTE ON FUNCTION proximo_trabajo() TO inmorural_trabajador;
+ALTER FUNCTION proximo_trabajo() OWNER TO inmorural_funciones;
+GRANT SELECT (agencia_id, id, estado, disponible_en) ON trabajo TO inmorural_funciones;
+CREATE POLICY trabajo_de_funciones ON trabajo FOR SELECT TO inmorural_funciones USING (true);
 """
 
 
@@ -67,8 +67,8 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     """Solo para bases de ensayo: borra las tareas."""
-    op.execute("SET ROLE coevo_funciones")
+    op.execute("SET ROLE inmorural_funciones")
     op.execute("DROP FUNCTION proximo_trabajo()")
     op.execute("RESET ROLE")
-    op.execute("REVOKE SELECT (id, estado) ON agencia FROM coevo_trabajador")
+    op.execute("REVOKE SELECT (id, estado) ON agencia FROM inmorural_trabajador")
     op.execute("DROP TABLE trabajo")

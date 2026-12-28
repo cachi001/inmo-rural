@@ -154,7 +154,7 @@ class _RegistrosVigilados(LogRecordExporter):
 class Telemetria:
     """Lo que está en uso. Sin destino configurado, solo se escribe en la salida estándar."""
 
-    servicio: str = "coevo"
+    servicio: str = "inmorural"
     version: str = "local"
     trazas: TracerProvider | None = None
     registros: LoggerProvider | None = None
@@ -259,7 +259,7 @@ def iniciar(
         trazas = OTLPSpanExporter(timeout=SEGUNDOS_DE_ENVIO)
     if registros is None and _hacia("LOGS"):
         registros = OTLPLogExporter(timeout=SEGUNDOS_DE_ENVIO)
-    version = os.environ.get("COEVO_VERSION", "local")
+    version = os.environ.get("INMORURAL_VERSION", "local")
     # Se arma a mano: el recurso automático agrega el nombre del equipo y del proceso.
     recurso = Resource({"service.name": servicio, "service.version": version})
     nueva = Telemetria(servicio, version)
@@ -281,7 +281,7 @@ def iniciar(
                 schedule_delay_millis=MILISEGUNDOS_ENTRE_ENVIOS,
             )
         )
-        nueva.envio = nueva.registros.get_logger("coevo")
+        nueva.envio = nueva.registros.get_logger("inmorural")
     logging.root.handlers = [_DeBibliotecas()]
     logging.root.setLevel(logging.WARNING)
     # Uvicorn escribe por su cuenta, con el texto completo de cada error.
@@ -298,7 +298,7 @@ def iniciar(
 def _trazador() -> trace.Tracer:
     if _activa.trazas is None:
         return trace.NoOpTracer()
-    return _activa.trazas.get_tracer("coevo")
+    return _activa.trazas.get_tracer("inmorural")
 
 
 @contextmanager

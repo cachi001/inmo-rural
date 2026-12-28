@@ -33,7 +33,7 @@ Ninguna en `openspec/specs/`: las de C-01 todavía no se archivaron. La reversi�
 
 ## Impact
 
-- **Código:** `apps/api/coevo_api/db/`, zona de la ficha. Fuera de ella: `packages/comun/` (transacción con agencia) e `infra/` (usuarios, claves y paso de migración).
+- **Código:** `apps/api/inmorural_api/db/`, zona de la ficha. Fuera de ella: `packages/comun/` (transacción con agencia) e `infra/` (usuarios, claves y paso de migración).
 - **Dependencias:** Alembic 1.20.1, ya aprobada. No hace falta otra: ninguna de las nueve tablas tiene geometría.
 - **API:** el contrato no cambia.
 - **Equipo:** frena a C-03, C-04, C-05 y C-21.

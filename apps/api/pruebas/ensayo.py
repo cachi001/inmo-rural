@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import Connection, Engine, text
 
-from coevo_comun.base import crear_motor
+from inmorural_comun.base import crear_motor
 
 CrearBase = Callable[[], str]
 

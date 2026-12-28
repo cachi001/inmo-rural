@@ -1,4 +1,4 @@
-# Coevo Inmobiliarias · Piloto Romero
+# InmoRural · Piloto Romero
 
 Documentación de base para la fundación del proyecto: **[Definitiva/LEEME.md](Definitiva/LEEME.md)**.
 

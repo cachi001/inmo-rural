@@ -5,9 +5,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, ConfigDict
 
-from coevo_api.errores import FALLOS, instalar_errores
-from coevo_comun.base import CupoAgotado
 from comparacion import validador
+from inmorural_api.errores import FALLOS, instalar_errores
+from inmorural_comun.base import CupoAgotado
 
 
 class Entrada(BaseModel):

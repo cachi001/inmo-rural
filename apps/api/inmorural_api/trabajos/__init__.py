@@ -1,11 +1,11 @@
-"""Alta de tareas en segundo plano. Las atiende `coevo_worker.cola`."""
+"""Alta de tareas en segundo plano. Las atiende `inmorural_worker.cola`."""
 
 from typing import Literal
 from uuid import UUID, uuid4
 
 from sqlalchemy import Connection, text
 
-from coevo_comun.telemetria import registro
+from inmorural_comun.telemetria import registro
 
 ENCOLAR = text("""
 INSERT INTO trabajo (agencia_id, id, comando_id, tipo, recurso_id)

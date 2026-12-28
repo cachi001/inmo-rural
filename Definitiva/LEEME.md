@@ -1,4 +1,4 @@
-# Coevo Inmobiliarias · Piloto Romero · Documentación vigente
+# InmoRural · Piloto Romero · Documentación vigente
 
 Base para la fundación del proyecto, consolidada el 26 de diciembre de 2026 desde la especificación **R14-S6**.
 

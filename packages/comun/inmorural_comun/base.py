@@ -10,8 +10,8 @@ from sqlalchemy import URL, Connection, Engine, create_engine, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.exc import TimeoutError as EsperaVencida
 
-from coevo_comun.secretos import leer_secreto
-from coevo_comun.telemetria import tramo
+from inmorural_comun.secretos import leer_secreto
+from inmorural_comun.telemetria import tramo
 
 SEGUNDOS_DE_CONEXION = 2
 MILISEGUNDOS_DE_CONSULTA = 2000
@@ -35,11 +35,11 @@ def crear_motor(
     url = URL.create(
         "postgresql+psycopg",
         # Sin valor por defecto: cada servicio declara con qué usuario entra.
-        username=usuario or os.environ["COEVO_BASE_USUARIO"],
+        username=usuario or os.environ["INMORURAL_BASE_USUARIO"],
         password=clave or leer_secreto("base_clave"),
-        host=os.environ.get("COEVO_BASE_SERVIDOR", "base"),
-        port=int(os.environ.get("COEVO_BASE_PUERTO", "5432")),
-        database=base or os.environ.get("COEVO_BASE_NOMBRE", "coevo"),
+        host=os.environ.get("INMORURAL_BASE_SERVIDOR", "base"),
+        port=int(os.environ.get("INMORURAL_BASE_PUERTO", "5432")),
+        database=base or os.environ.get("INMORURAL_BASE_NOMBRE", "inmorural"),
     )
     opciones = {
         "statement_timeout": limite_de_consulta,
@@ -95,8 +95,8 @@ class Grupo:
                     conexion.execute(text("SET TRANSACTION READ ONLY"))
                 conexion.execute(
                     text(
-                        "SELECT set_config('coevo.agencia', :agencia, true),"
-                        " set_config('coevo.persona', :persona, true)"
+                        "SELECT set_config('inmorural.agencia', :agencia, true),"
+                        " set_config('inmorural.persona', :persona, true)"
                     ),
                     {
                         "agencia": "" if agencia is None else str(agencia),

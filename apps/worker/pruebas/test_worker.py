@@ -11,16 +11,16 @@ from typing import cast
 
 import pytest
 
-from coevo_comun.base import crear_motor
-from coevo_worker import __main__ as principal
-from coevo_worker.cola import Tareas
-from coevo_worker.estado import VIGENCIA_EN_SEGUNDOS, anotar, archivo_de_estado, esta_listo
+from inmorural_comun.base import crear_motor
+from inmorural_worker import __main__ as principal
+from inmorural_worker.cola import Tareas
+from inmorural_worker.estado import VIGENCIA_EN_SEGUNDOS, anotar, archivo_de_estado, esta_listo
 
 
 @pytest.fixture
 def estado(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     destino = tmp_path / "estado"
-    monkeypatch.setenv("COEVO_WORKER_ESTADO", str(destino))
+    monkeypatch.setenv("INMORURAL_WORKER_ESTADO", str(destino))
     return destino
 
 
@@ -35,13 +35,13 @@ def test_estado_segun_la_ultima_senal(estado: Path) -> None:
 
 def lanzar(tmp_path: Path) -> subprocess.Popen[str]:
     entorno = os.environ | {
-        "COEVO_SECRETOS": str(tmp_path),
-        "COEVO_BASE_USUARIO": "coevo_trabajador",
-        "COEVO_BASE_SERVIDOR": "127.0.0.1",
-        "COEVO_BASE_PUERTO": "1",
+        "INMORURAL_SECRETOS": str(tmp_path),
+        "INMORURAL_BASE_USUARIO": "inmorural_trabajador",
+        "INMORURAL_BASE_SERVIDOR": "127.0.0.1",
+        "INMORURAL_BASE_PUERTO": "1",
     }
     return subprocess.Popen(
-        [sys.executable, "-m", "coevo_worker"],
+        [sys.executable, "-m", "inmorural_worker"],
         env=entorno,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -74,9 +74,9 @@ def test_sin_secreto_se_detiene_y_lo_nombra(estado: Path, tmp_path: Path) -> Non
 def test_con_la_base_caida_la_cola_espera_y_se_detiene(
     estado: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("COEVO_BASE_SERVIDOR", "127.0.0.1")
-    monkeypatch.setenv("COEVO_BASE_PUERTO", "1")
-    motor, detener = crear_motor(usuario="coevo_trabajador", clave="x"), Event()
+    monkeypatch.setenv("INMORURAL_BASE_SERVIDOR", "127.0.0.1")
+    monkeypatch.setenv("INMORURAL_BASE_PUERTO", "1")
+    motor, detener = crear_motor(usuario="inmorural_trabajador", clave="x"), Event()
     with ThreadPoolExecutor(1) as hilos:
         corriendo = hilos.submit(
             principal.ejecutar, motor, detener, 0.05, cast(Tareas, {"tipo": object()})
@@ -99,7 +99,7 @@ def test_una_falla_de_la_cola_llega_al_hilo_principal(
 
     monkeypatch.setattr(principal, "atender_la_siguiente", fallar)
     monkeypatch.setattr(principal, "base_responde", lambda _: True)
-    motor = crear_motor(usuario="coevo_trabajador", clave="x")
+    motor = crear_motor(usuario="inmorural_trabajador", clave="x")
     with pytest.raises(RuntimeError):
         principal.ejecutar(motor, Event(), 0.05, cast(Tareas, {"tipo": object()}))
     motor.dispose()
@@ -109,8 +109,8 @@ def test_una_falla_que_lo_detiene_no_muestra_su_texto(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     (tmp_path / "base_clave").write_text("clave-de-prueba", encoding="utf-8")
-    monkeypatch.setenv("COEVO_SECRETOS", str(tmp_path))
-    monkeypatch.setenv("COEVO_BASE_USUARIO", "coevo_trabajador")
+    monkeypatch.setenv("INMORURAL_SECRETOS", str(tmp_path))
+    monkeypatch.setenv("INMORURAL_BASE_USUARIO", "inmorural_trabajador")
 
     def fallar(*_: object, **__: object) -> None:
         raise RuntimeError("Falló con 3515550199")

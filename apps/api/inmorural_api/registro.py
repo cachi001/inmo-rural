@@ -1,6 +1,6 @@
 """Incorpora las rutas de cada módulo sin una lista central.
 
-Un módulo es un paquete dentro de `coevo_api` con un archivo `rutas.py` que
+Un módulo es un paquete dentro de `inmorural_api` con un archivo `rutas.py` que
 define `router`. Alcanza con crear la carpeta para publicarlo.
 """
 

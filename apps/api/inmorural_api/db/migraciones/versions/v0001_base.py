@@ -230,7 +230,7 @@ CREATE INDEX actividad_por_fecha ON actividad (agencia_id, ocurrido_en, id);
 # Al terminar una transacción el ajuste puede quedar vacío y no nulo: los dos son «sin agencia».
 AGENCIA_ACTUAL = """
 CREATE FUNCTION agencia_actual() RETURNS uuid LANGUAGE sql STABLE PARALLEL SAFE
-  RETURN nullif(current_setting('coevo.agencia', true), '')::uuid
+  RETURN nullif(current_setting('inmorural.agencia', true), '')::uuid
 """
 
 DE_AGENCIA = (
@@ -251,17 +251,17 @@ ALTER TABLE agencia ENABLE ROW LEVEL SECURITY;
 ALTER TABLE agencia FORCE ROW LEVEL SECURITY;
 CREATE POLICY agencia_propia ON agencia
   USING (id = agencia_actual()) WITH CHECK (id = agencia_actual());
-CREATE POLICY agencia_migraciones ON agencia FOR SELECT TO coevo_migraciones USING (true);
-GRANT SELECT, UPDATE (version, nombre, contacto, zona_horaria) ON agencia TO coevo_api;
+CREATE POLICY agencia_migraciones ON agencia FOR SELECT TO inmorural_migraciones USING (true);
+GRANT SELECT, UPDATE (version, nombre, contacto, zona_horaria) ON agencia TO inmorural_api;
 
 ALTER TABLE persona ENABLE ROW LEVEL SECURITY;
 ALTER TABLE persona FORCE ROW LEVEL SECURITY;
-CREATE POLICY persona_migraciones ON persona TO coevo_migraciones
+CREATE POLICY persona_migraciones ON persona TO inmorural_migraciones
   USING (true) WITH CHECK (true);
 
 GRANT SELECT, INSERT, UPDATE ON invitacion, membresia, inmueble, oferta, revision, comando
-  TO coevo_api;
-GRANT SELECT, INSERT ON actividad TO coevo_api;
+  TO inmorural_api;
+GRANT SELECT, INSERT ON actividad TO inmorural_api;
 """
 
 

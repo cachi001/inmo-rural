@@ -12,8 +12,8 @@ from uuid import UUID
 from sqlalchemy import Connection, text
 from sqlalchemy.exc import SQLAlchemyError
 
-from coevo_comun.base import CupoAgotado, Grupo
-from coevo_comun.telemetria import datos_del_error, registro, tramo_de_tarea
+from inmorural_comun.base import CupoAgotado, Grupo
+from inmorural_comun.telemetria import datos_del_error, registro, tramo_de_tarea
 
 # Valores iniciales, a confirmar con D02 y D08.
 SEGUNDOS_POR_INTENTO = 120

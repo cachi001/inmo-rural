@@ -8,7 +8,7 @@ import pytest
 from opentelemetry.sdk.logs.export import InMemoryLogRecordExporter
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
-from coevo_comun import telemetria as t
+from inmorural_comun import telemetria as t
 
 SEÑUELOS = ("+54 9 351 555-0199", "persona@ensayo.invalid", "-31.4201,-64.1888", "Texto privado")
 ENTRADA = "00-" + "a1" * 16 + "-" + "b2" * 8 + "-01"

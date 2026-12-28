@@ -8,10 +8,10 @@ from fastapi import APIRouter, FastAPI
 from fastapi.testclient import TestClient
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
-from coevo_api.errores import instalar_errores
-from coevo_api.telemetria import TrazarPedidos
-from coevo_comun import telemetria
 from comparacion import validador
+from inmorural_api.errores import instalar_errores
+from inmorural_api.telemetria import TrazarPedidos
+from inmorural_comun import telemetria
 
 SEÑUELO = "3515550199"
 CABECERAS = {

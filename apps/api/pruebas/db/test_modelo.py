@@ -8,8 +8,8 @@ import pytest
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import IntegrityError
 
-from coevo_api.db.grupos import Grupos
 from ensayo import DosAgencias
+from inmorural_api.db.grupos import Grupos
 
 pytestmark = pytest.mark.integracion
 

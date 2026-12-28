@@ -115,13 +115,13 @@ AC3 verifica once referencias, dos canales y retorno manual. PR46 acredita recup
 
 1. Antes de D17 ratificar en D10 doce consignas anónimas con resultado esperado. C01 a C04 son campos, C05 a C08 casas y C09 a C12 lotes. Son consultas sobre once referencias, sin alta de inmuebles ficticios.
 
-2. Alternar el primer método, planilla en los códigos impares y Coevo en los pares. Usar el mismo dispositivo para cada par. Desde la lectura hasta la primera respuesta correcta lista para copiar. En Coevo exigir texto y enlace vigentes tras E04_06. No contactar compradores.
+2. Alternar el primer método, planilla en los códigos impares y InmoRural en los pares. Usar el mismo dispositivo para cada par. Desde la lectura hasta la primera respuesta correcta lista para copiar. En InmoRural exigir texto y enlace vigentes tras E04_06. No contactar compradores.
 
 3. Acreditar diez jornadas hábiles completas y distintas como mínimo. Conservar fecha, inicio, fin, segundos, aciertos, fallos, minutos de ambos equipos, versión e incidentes. Tratar un cero de esfuerzo distinto de un dato ausente.
 
 4. Mantener la ronda fallida. Repetir ambos lados con motivo. Si cambia la consigna, documentar equivalencia de categoría y reemplazar el par entero. Mantener el mismo código y sumar todos los segundos, minutos y errores sin duplicar alta o soporte.
 
-5. Comparar medianas acumuladas de los mismos doce pares válidos. Reducción = 1 menos la mediana Coevo dividida por la mediana de planilla. D10 propone al menos 30 %, sin aumento de fallos y menor esfuerzo conjunto. Sin muestra válida ampliar con autorización.
+5. Comparar medianas acumuladas de los mismos doce pares válidos. Reducción = 1 menos la mediana InmoRural dividida por la mediana de planilla. D10 propone al menos 30 %, sin aumento de fallos y menor esfuerzo conjunto. Sin muestra válida ampliar con autorización.
 
 6. Ante precio incorrecto, exposición de datos, cruce entre agencias o retirada visible, detener y conservar evidencia. Reconciliar y repetir aceptación. Exigir autorización nueva antes de otra campaña. No borrar intentos ni incidentes.
 
@@ -435,7 +435,7 @@ Como responsable de agencia quiero distribuir atribuciones para saber quién pre
 - Revisión S6 — · Casos asignados —
 - Referencias S1 —
 
-1. Romero y Coevo revisan una matriz de acciones por rol. Las decisiones sin resolver siguen denegadas.
+1. Romero y InmoRural revisan una matriz de acciones por rol. Las decisiones sin resolver siguen denegadas.
 2. Quedan tres ejemplos anonimizados de campo, casa y lote, el circuito actual y las personas que validarán las pruebas.
 3. Acordar acciones por rol y dos agencias, alcance anónimo, custodio y retiro por conjunto. Sin aval, sólo casos ficticios y privilegios denegados. Documentar custodia de muestras y cambio de perfil de Activa a Activa. Delimitar las excepciones de plataforma, invitación e identidad. P no opera la cartera.
 
@@ -500,7 +500,7 @@ Semanas 7–8 · 117 h · USD 3.617,23 con entorno. Probar dos agencias, Clerk, 
 
 Desarrollo 12 h · QA 4 h · Producto 4 h
 
-Como operador de Coevo quiero dar de alta agencias y sus marcas para preparar el piloto.
+Como operador de InmoRural quiero dar de alta agencias y sus marcas para preparar el piloto.
 
 - Requiere B12, B13, B84 · Exige D03
 - Supuestos D03 · Reglas RN04, RN20, RN05
@@ -712,7 +712,7 @@ Como responsable técnico quiero validar las tablas en cada imagen para evitar d
 
 Desarrollo 14 h · QA 5 h · Producto 4 h
 
-Como operador de Coevo quiero identificar la política aplicada por agencia para poder explicar y revertir un resultado.
+Como operador de InmoRural quiero identificar la política aplicada por agencia para poder explicar y revertir un resultado.
 
 - Requiere B75, B12 · Exige —
 - Supuestos D03, D12 · Reglas RN05, RN08, RN47, RN09, RN50
@@ -1308,7 +1308,7 @@ Como responsable del piloto quiero ensayar operación y vuelta al circuito manua
 - Revisión S6 — · Casos asignados AC3
 - Referencias S1 S08
 
-1. Un operador repite alta, cambio y baja en ensayo. Anotar tiempos separados de Romero y Coevo y constancia de los canales externos aplicables.
+1. Un operador repite alta, cambio y baja en ensayo. Anotar tiempos separados de Romero y InmoRural y constancia de los canales externos aplicables.
 2. Verificar escalamiento, horario y retorno al proceso manual. Sin constancia, dejar pendiente. No conectar portales.
 3. Tras B56 repetir alta, cambio, baja y retorno en dos canales simulados. Un comprobante faltante queda pendiente. Adjuntar AC3 antes de B57. Reservar la dedicación diaria indicada en Agenda de S6. AC3 acredita sólo once referencias, dos canales y vuelta manual.
 

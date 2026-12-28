@@ -25,11 +25,11 @@ done
 
 if [ -s "$entrada/certificado.pem" ] && [ -s "$entrada/certificado.clave" ] &&
   openssl x509 -checkend 2592000 -noout -in "$entrada/certificado.pem" > /dev/null &&
-  openssl x509 -checkhost "$COEVO_NOMBRE" -noout -in "$entrada/certificado.pem" | grep -q "does match"; then
+  openssl x509 -checkhost "$INMORURAL_NOMBRE" -noout -in "$entrada/certificado.pem" | grep -q "does match"; then
   echo "Certificado: se conserva"
 else
   openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 365 \
-    -subj "/CN=$COEVO_NOMBRE" -addext "subjectAltName=DNS:$COEVO_NOMBRE" \
+    -subj "/CN=$INMORURAL_NOMBRE" -addext "subjectAltName=DNS:$INMORURAL_NOMBRE" \
     -keyout "$entrada/certificado.clave" -out "$entrada/certificado.pem" 2> /dev/null
   chown 101:101 "$entrada/certificado.clave" "$entrada/certificado.pem"
   chmod 400 "$entrada/certificado.clave"

@@ -2,7 +2,7 @@
 
 | Elemento | Valor | Estado |
 |---|---|---|
-| Nombre | Coevo Inmobiliarias | De la documentación |
+| Nombre | InmoRural | Definido por el usuario (2026-12-27) |
 | Logo | `assets/logo.svg` | **(TBD)** provisorio |
 | Color principal | Verde claro `#2b8250` (el más claro que mantiene texto blanco legible) | **(TBD)** propuesta |
 | Tipografía | La del dispositivo | Propuesta |

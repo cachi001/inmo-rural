@@ -10,7 +10,7 @@ from typing import Annotated, Self
 from fastapi import Depends, Request
 from sqlalchemy import Engine
 
-from coevo_comun.base import Grupo, crear_motor
+from inmorural_comun.base import Grupo, crear_motor
 
 CONEXIONES_DE_LECTURA = 5
 CONEXIONES_DE_ESCRITURA = 3

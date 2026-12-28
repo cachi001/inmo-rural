@@ -5,10 +5,10 @@ import sys
 
 from sqlalchemy import Connection, Engine, text
 
-from coevo_comun.base import Grupo, crear_motor
 from datos_sinteticos.juego import AGENCIAS, PERSONAS, Fila
+from inmorural_comun.base import Grupo, crear_motor
 
-registro = logging.getLogger("coevo.datos")
+registro = logging.getLogger("inmorural.datos")
 
 
 class BaseConOtrosDatos(RuntimeError):

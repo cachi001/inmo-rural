@@ -8,7 +8,7 @@ const config: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: raiz,
   turbopack: { root: raiz },
-  transpilePackages: ["@coevo/cliente"],
+  transpilePackages: ["@inmorural/cliente"],
   poweredByHeader: false,
 };
 

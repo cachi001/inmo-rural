@@ -1,7 +1,7 @@
 <!-- active-stack:agent-instruction -->
-# Coevo Inmobiliarias (Piloto Romero): instrucciones para agentes
+# InmoRural (Piloto Romero): instrucciones para agentes
 
-Aplicación multiagencia para cargar, aprobar, mostrar y responder ofertas de terrenos y campos. Especificada y todavía sin construir.
+Aplicación multiagencia para cargar, aprobar, mostrar y responder ofertas de terrenos y campos. Especificada y en construcción.
 
 ## Stack
 
@@ -62,7 +62,7 @@ Las preguntas de prioridad alta de [10](knowledge-base/10_preguntas_abiertas.md)
 |---|---|
 | Datos | `design-postgres-tables`, `postgres-database-migration`, `postgresql-code-review`, `design-postgis-tables` |
 | API y trabajador | `fastapi`, `pydantic`, `security-review` |
-| Web | `clerk-nextjs-patterns`, `vercel-react-best-practices`, `maplibre-tile-sources`, `design-system`, `emil-design-eng` |
+| Web | `clerk-nextjs-patterns`, `vercel-react-best-practices`, `maplibre-tile-sources`, `design-system`, `frontend-design`, `impeccable` (sin scripts), `emil-design-eng` |
 | Operación | `opentelemetry`, `loki`, `prometheus`, `dashboarding`, `multi-stage-dockerfile`, `github-actions-hardening` |
 | Entrega | `active-delivery`, `active-roadmap` |
 
