@@ -66,12 +66,17 @@ class ReglaNoDisponible(HTTPException):
         super().__init__(503, headers={"Retry-After": "1"})
 
 
-def _en_python(hechos: Hechos) -> object:
+def _faltantes(hechos: Hechos) -> list[Faltante]:
     faltantes: list[Faltante] = []
     if hechos.tipo == "lote" and not hechos.fraccion_confirmada:
         faltantes.append("fraccion_confirmada")
     if not hechos.medida_apta:
         faltantes.append("cubierta_m2" if hechos.tipo == "casa" else "ofrecida_m2")
+    return faltantes
+
+
+def _en_python(hechos: Hechos) -> object:
+    faltantes = _faltantes(hechos)
     return {"decision": "COMPLETAR" if faltantes else "CONFORME", "faltantes": faltantes}
 
 
@@ -86,7 +91,11 @@ def evaluar(
     """
     try:
         hechos = Hechos(tipo=tipo, medida_apta=medida_apta, fraccion_confirmada=fraccion_confirmada)
-        return Resultado.model_validate(motor(hechos))
+        resultado = Resultado.model_validate(motor(hechos))
+        # Un motor puede contestar con la forma correcta y aun así contradecir los hechos.
+        if resultado.faltantes != _faltantes(hechos):
+            raise ValueError("los faltantes no corresponden a los hechos")
+        return resultado
     except Exception as error:
         registro.error("RN08 no respondió", **{"rn08.version": VERSION}, **datos_del_error(error))
         raise ReglaNoDisponible from error

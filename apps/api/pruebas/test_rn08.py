@@ -13,7 +13,7 @@ from pydantic import ValidationError
 
 from comparacion import validador
 from inmorural_api.errores import instalar_errores
-from inmorural_api.reglas.rn08 import VERSION, Hechos, Motor, ReglaNoDisponible, evaluar
+from inmorural_api.reglas.rn08 import VERSION, Hechos, Motor, ReglaNoDisponible, Tipo, evaluar
 
 LABORATORIO = Path(__file__).parents[3] / "Definitiva/laboratorio-zen/vigente-S6"
 
@@ -118,6 +118,28 @@ def test_una_salida_incoherente_no_se_usa(salida: object) -> None:
     assert not Draft202012Validator(leer("Salida.json")).is_valid(salida)
     with pytest.raises(ReglaNoDisponible):
         evaluar("campo", medida_apta=True, fraccion_confirmada=False, motor=con_salida(salida))
+
+
+# Cumplen el esquema de salida, pero no corresponden a lo que se preguntó.
+AJENAS: list[tuple[Tipo, bool, bool, list[str]]] = [
+    ("campo", False, False, []),
+    ("campo", False, False, ["cubierta_m2"]),
+    ("campo", True, False, ["ofrecida_m2"]),
+    ("casa", False, False, ["ofrecida_m2"]),
+    ("casa", True, False, ["fraccion_confirmada"]),
+    ("lote", False, False, ["ofrecida_m2"]),
+    ("lote", False, False, ["ofrecida_m2", "fraccion_confirmada"]),
+]
+
+
+@pytest.mark.parametrize(("tipo", "medida", "fraccion", "faltantes"), AJENAS, ids=str)
+def test_una_salida_que_contradice_los_hechos_no_se_usa(
+    tipo: Tipo, medida: bool, fraccion: bool, faltantes: list[str]
+) -> None:
+    salida = {"decision": "COMPLETAR" if faltantes else "CONFORME", "faltantes": faltantes}
+    assert Draft202012Validator(leer("Salida.json")).is_valid(salida)
+    with pytest.raises(ReglaNoDisponible):
+        evaluar(tipo, medida_apta=medida, fraccion_confirmada=fraccion, motor=con_salida(salida))
 
 
 @pytest.mark.parametrize("motor", [roto, con_salida(None)], ids=["error", "incoherente"])
