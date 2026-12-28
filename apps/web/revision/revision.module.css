@@ -1,0 +1,57 @@
+/* Revisión y «Por aprobar», como en la maqueta aprobada de C-08. Lo común viene de cartera/panel.module.css. */
+.chk{list-style:none;margin:0;padding:0}
+.chk li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:14px}
+.chk li:first-child{border-top:0}
+.no{background:#fdf3f2;border-color:#efc4bf;color:#8c1d17}
+.aviso{display:flex;gap:12px;align-items:flex-start;border:1px solid #b9c1ba;background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.aviso::before{content:"!";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ffb545;color:#2b1a00;font-size:13px;font-weight:700}
+.aviso.bien::before{content:"✓";background:#d8f3dc;color:#0f4d2a}
+.aviso.falla{border-color:#efc4bf}
+.aviso.falla::before{background:#b3261e;color:#fff}
+.aviso b{display:block;margin-bottom:2px}
+.aviso p{margin:0;color:var(--muted);font-size:14px}
+.aviso p + p{margin-top:8px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.hist li:first-child{border-top:0}
+.hist small{display:block;color:var(--muted)}
+.hist q{display:block;margin-top:4px;color:var(--ink);font-style:italic}
+.lista{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.fila{display:grid;grid-template-columns:1fr auto auto;gap:6px 16px;align-items:center;padding:14px 16px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.fila:first-child{border-top:0}
+.fila:hover{background:var(--soft)}
+.fila b{display:block}
+.fila small{color:var(--muted)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.kv:first-of-type{border-top:0}
+.kv span{color:var(--muted)}
+.nota{margin-top:10px}
+.aparte{margin-bottom:12px}
+.permiso fieldset{margin:0 0 12px}
+.ancho{width:100%}
+.peligro{background:#b3261e;border-color:#b3261e}
+.peligro:hover{background:#8c1d17;border-color:#8c1d17}
+.desp button[disabled]{opacity:.5;cursor:not-allowed}
+.hoja{width:min(460px,calc(100% - 32px));padding:20px;border:0;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 12px 32px rgb(0 0 0/.16)}
+.hoja::backdrop{background:rgb(0 0 0/.35)}
+.hoja h2{font-size:18px;margin-bottom:6px}
+.hoja .campo{margin-top:12px}
+.hoja .pie{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.error{color:#b3261e;font-size:13px;margin-top:6px}
+@media(max-width:899px){
+ .fila{grid-template-columns:1fr auto}
+ .fila .cuando{grid-column:1/-1}
+ .hoja{width:100%;max-width:none;margin:auto 0 0;border-radius:16px 16px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+ .hoja::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:#b9c1ba;margin:-8px auto 14px}
+ .hoja .pie > *{flex:1}
+ /* La barra fija de abajo es la de panel.module.css; el desplegable se abre hacia arriba. */
+ details > .arriba{position:absolute;left:0;right:0;bottom:calc(100% + 8px);top:auto;margin:0;box-shadow:0 -8px 24px rgb(0 0 0/.14)}
+ .decidir,.decidir summary{width:100%}
+ /* Primero los avisos, después lo que falta y al final los datos. */
+ .columnas{display:flex;flex-direction:column;align-items:stretch;gap:14px}
+ .columnas > div:first-child{display:contents}
+ .columnas > div:last-child{order:-1}
+ .avisos{order:-2}
+ .avisos > :last-child{margin-bottom:0}
+ .aviso a{min-height:44px}
+}

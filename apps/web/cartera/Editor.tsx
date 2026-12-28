@@ -243,13 +243,21 @@ export function Editor({
         </div>
       </div>
       <nav className={estilos.pasos} aria-label="Secciones de la propiedad">
-        {SECCIONES.map(([nombre, icono], i) => (
-          <span key={nombre} {...(i === 0 ? { "aria-current": "step" as const } : { "aria-disabled": true })}>
-            <Icono nombre={icono} />
-            {nombre}
-            {i > 0 && <small>Pronto</small>}
-          </span>
-        ))}
+        {SECCIONES.map(([nombre, icono], i) =>
+          // La revisión (C-08) ya existe para una propiedad guardada; ubicación y fotos llegan después.
+          nombre === "Revisión" && !nueva ? (
+            <Link key={nombre} href={`/panel/${slug}/propiedad/${inicial.referencia.toLowerCase()}/revision`}>
+              <Icono nombre={icono} />
+              {nombre}
+            </Link>
+          ) : (
+            <span key={nombre} {...(i === 0 ? { "aria-current": "step" as const } : { "aria-disabled": true })}>
+              <Icono nombre={icono} />
+              {nombre}
+              {i > 0 && <small>Pronto</small>}
+            </span>
+          ),
+        )}
       </nav>
       {fallo && (
         <div className={`${estilos.alerta} ${estilos.falla}`} role="alert">

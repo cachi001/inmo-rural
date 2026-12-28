@@ -1,0 +1,64 @@
+import { redirect } from "next/navigation";
+
+import { exigirAcceso, exigirPropiedad } from "../../../../../../../cartera/acceso";
+import { datosDe } from "../../../../../../../cartera/ficha";
+import p from "../../../../../../../cartera/panel.module.css";
+import { vistaPrevia } from "../../../../../../../revision/api";
+import { publicacion, ultimo } from "../../../../../../../revision/cargar";
+import { Historial } from "../../../../../../../revision/Partes";
+import { Revision } from "../../../../../../../revision/Revision";
+
+const ESTADO: Record<string, string> = {
+  borrador: "borrador",
+  en_revision: "enviada a revisión",
+  rechazada: "devuelta",
+  aprobada: "publicada",
+};
+
+export default async function PaginaDeRevision({ params }: { params: Promise<{ slug: string; ref: string }> }) {
+  const { slug, ref } = await params;
+  const { acceso, api } = await exigirAcceso(slug);
+  const { oferta, tipo, revision } = await exigirPropiedad(slug, ref);
+  if (!revision) redirect(`/panel/${slug}/propiedad/${oferta.referencia}`);
+
+  const [previa, editorial] = await Promise.all([
+    vistaPrevia(api, oferta.id, revision.id),
+    publicacion(api, oferta.id),
+  ]);
+  const titulo = revision.contenido.titulo ?? "Sin nombre";
+  const enviada = revision.estado === "en_revision" ? ultimo(editorial, "enviar", revision.id) : undefined;
+  const devolucion = revision.estado === "rechazada" ? ultimo(editorial, "rechazar", revision.id) : undefined;
+  const subtitulo = [titulo, enviada ? `enviada por ${enviada.quien}` : (ESTADO[revision.estado] ?? revision.estado)];
+
+  return (
+    <Revision
+      slug={slug}
+      perfil={acceso.perfil}
+      oferta={{ id: oferta.id, version: oferta.version, referencia: oferta.referencia }}
+      revision={{
+        id: revision.id,
+        estado: revision.estado,
+        ...(revision.autorizacion && { autorizacion: revision.autorizacion }),
+      }}
+      titulo={titulo}
+      subtitulo={subtitulo.join(" · ")}
+      faltantes={previa === "sin_servicio" ? undefined : previa.faltantes}
+      {...(devolucion && { devolucion })}
+      datos={
+        <div className={p.box}>
+          <h2>Datos a publicar</h2>
+          <dl className={p.specs}>
+            {datosDe(oferta, tipo, revision.contenido).map(([nombre, valor]) => (
+              <div key={nombre}>
+                <dt>{nombre}</dt>
+                <dd>{valor}</dd>
+              </div>
+            ))}
+          </dl>
+          {revision.contenido.descripcion && <p className={p.conAire}>{revision.contenido.descripcion}</p>}
+        </div>
+      }
+      historial={<Historial lineas={editorial.lineas} />}
+    />
+  );
+}

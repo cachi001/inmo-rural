@@ -110,9 +110,9 @@ html body :where(.app) input[aria-invalid="true"]{border-color:#b3261e}
 .acciones summary::-webkit-details-marker{display:none}
 .desp{position:absolute;left:0;top:calc(100% + 6px);z-index:30;min-width:290px;background:#fff;border:1px solid #b9c1ba;border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0/.14)}
 .desp{padding:6px}
-.desp button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;cursor:pointer}
-.desp button{padding:10px 12px}
-.desp button:hover{background:#f4f6f3}
+.desp button,.app .desp a{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;cursor:pointer;color:inherit;text-decoration:none}
+.desp button,.desp a{padding:10px 12px}
+.desp button:hover,.desp a:hover{background:#f4f6f3}
 .desp b{display:block;font-size:14px}
 .desp small{color:#56605a;font-size:12px}
 .navm{display:none}
@@ -214,9 +214,16 @@ html body :where(.app) input[aria-invalid="true"]{border-color:#b3261e}
 .grande > .ic{width:40px;height:40px;color:#15803d}
 .desp b > .ic{width:15px;height:15px;vertical-align:-2px;margin-right:4px}
 .pasos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border:1px solid #c6cec7;border-radius:12px;margin-bottom:14px;overflow:hidden}
-.pasos span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600;color:#56605a;border-bottom:3px solid transparent}
-.pasos span{padding:10px 4px 7px}
+.pasos span,.app .pasos a{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:600;color:#56605a;border-bottom:3px solid transparent;text-decoration:none}
+.pasos span,.pasos a{padding:10px 4px 7px}
+.app .pasos a:hover{color:#181818;background:#f4f6f3}
 .pasos span[aria-current]{color:#181818;border-bottom-color:#15803d;background:#f0f6f1}
 .pasos span[aria-current] > .ic{color:#15803d}
 .pasos span[aria-disabled]{color:#8a958c}
 .pasos small{font-size:11px;font-weight:500}
+
+/* Aviso de lo que se acaba de hacer (C-08). */
+.listo{position:fixed;left:50%;bottom:24px;translate:-50% 0;z-index:70;background:#181818;color:#fff;border-radius:10px;padding:12px 18px;font-size:14px;animation:irse 4s forwards}
+@keyframes irse{0%,80%{opacity:1}100%{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.listo{animation:none}}
+@media(max-width:899px){.listo{bottom:96px}}

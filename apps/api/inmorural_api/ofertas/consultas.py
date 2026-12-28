@@ -15,6 +15,7 @@ from inmorural_api.ofertas.modelos import (
     Monto,
     Oferta,
     Pendiente,
+    PermisoDifusion,
     Precio,
     Resumen,
     Revision,
@@ -43,8 +44,10 @@ WHERE o.agencia_id = :agencia
 """
 
 REVISION = text(
-    "SELECT r.*, o.version AS version_oferta FROM revision r"
+    "SELECT r.*, o.version AS version_oferta, a.decision AS a_decision,"
+    " a.evidencia AS a_evidencia, a.confirmada_en AS a_confirmada_en FROM revision r"
     " JOIN oferta o ON o.agencia_id = r.agencia_id AND o.id = r.oferta_id"
+    " LEFT JOIN autorizacion a ON a.agencia_id = r.agencia_id AND a.revision_id = r.id"
     " WHERE r.agencia_id = :agencia AND r.oferta_id = :oferta AND r.id = :revision"
 )
 
@@ -133,6 +136,13 @@ def leer_revision(
     datos: dict[str, Any] = {campo: fila[campo] for campo in [*textos, "destacados", "pendientes"]}
     datos |= {medida: _decimal(fila[medida], 4) for medida in medidas}
     contenido = Edicion.model_construct(precio=_precio(fila), **datos)
+    autorizacion = None
+    if fila["a_decision"] is not None:
+        autorizacion = PermisoDifusion.model_construct(
+            decision=fila["a_decision"],
+            evidencia=fila["a_evidencia"],
+            confirmada_en=fila["a_confirmada_en"],
+        )
     return Revision.model_construct(
         id=fila["id"],
         oferta_id=fila["oferta_id"],
@@ -140,4 +150,5 @@ def leer_revision(
         version_oferta=fila["version_oferta"],
         estado=fila["estado"],
         contenido=contenido,
+        autorizacion=autorizacion,
     )

@@ -58,6 +58,14 @@ class Conflicto(HTTPException):
         self.campos = campos
 
 
+class ReglaIncumplida(HTTPException):
+    """422 que nombra lo que falta. Solo códigos de regla: nunca el contenido."""
+
+    def __init__(self, campos: list[str] | None = None) -> None:
+        super().__init__(422)
+        self.campos = campos or None
+
+
 def respuesta_de_fallo(
     estado: int,
     campos: list[str] | None = None,
@@ -91,7 +99,7 @@ async def _http(_: Request, error: Exception) -> Response:
         raise error
     cabeceras = dict(error.headers) if error.headers else None
     version = error.version_actual if isinstance(error, Conflicto) else None
-    campos = error.campos if isinstance(error, Conflicto) else None
+    campos = error.campos if isinstance(error, Conflicto | ReglaIncumplida) else None
     return respuesta_de_fallo(
         error.status_code, campos=campos, cabeceras=cabeceras, version_actual=version
     )

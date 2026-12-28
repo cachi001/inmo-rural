@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 
 import estilos from "./panel.module.css";
 
+const SEGMENTOS = ["usuarios", "inmobiliaria", "por-aprobar"] as const;
+
 /** Los enlaces del menú. Saber en cuál se está lo resuelve el navegador. */
 export function Seccion({
   href,
@@ -13,11 +15,11 @@ export function Seccion({
 }: {
   href: string;
   /** El tramo de la dirección de la sección; las propiedades son todo lo demás. */
-  segmento?: "usuarios" | "inmobiliaria";
+  segmento?: (typeof SEGMENTOS)[number];
   children: ReactNode;
 }) {
   const actual = useSelectedLayoutSegment();
-  const esta = segmento ? actual === segmento : actual !== "usuarios" && actual !== "inmobiliaria";
+  const esta = segmento ? actual === segmento : !SEGMENTOS.some((s) => s === actual);
   return (
     <a className={estilos.it} href={href} aria-current={esta ? "page" : undefined}>
       {children}
