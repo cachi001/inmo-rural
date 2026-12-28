@@ -51,7 +51,7 @@ bash infra/pruebas/integral.sh
 
 ## Cómo se trabaja
 
-- [CHANGES.md](CHANGES.md) tiene las 26 fichas, sus dependencias y las cinco etapas.
+- [CHANGES.md](CHANGES.md) tiene las 25 fichas, sus dependencias y las cinco etapas.
 - [Quién hace qué](knowledge-base/entrega/asignaciones.md): el reparto de las fichas que faltan entre las siete personas del equipo. Al clonar, preguntale a tu asistente «soy <tu nombre>, ¿qué tengo que hacer?».
 - Una rama y un worktree por ficha, desde `develop`. Los pull request van contra `develop`.
 - A `main` solo pasa lo probado, al cerrar una etapa y con autorización del responsable del repositorio.
