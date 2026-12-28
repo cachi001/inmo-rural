@@ -32,6 +32,8 @@ Una tabla `acceso_temporal` tiene una fila por persona con la contraseña sin ca
 
 La contraseña nueva pasa por la API, así que ese campo se declara secreto y se prueba que no aparezca en errores, registros ni trazas. Quien use «Olvidé mi contraseña» antes del cambio entra igual, pero tiene que elegirla otra vez.
 
+**Antes de elegir la contraseña se confirma el correo (aprobada el 2026-12-28).** Clerk manda un código a la dirección de la cuenta y la API no acepta `PUT /me/clave` hasta que figure confirmada por la propia persona (403, sin cambiar el contrato). Quien dio el alta conoce la contraseña temporal pero no recibe ese código, así que no puede completar el primer ingreso ni quedarse con la cuenta. No es una invitación: la contraseña temporal se sigue entregando en persona. Cierra la falla que encontró la prueba 9.5.
+
 ### 3. Quien ya tiene cuenta se vincula por correo verificado (aprobada el 2026-12-28)
 Se busca la cuenta en Clerk por correo exacto y se acepta solo si lo verificó la propia persona. **Uno creado por la API no cuenta como verificado:** Clerk lo marcaría así por defecto, y un encargado podría crear la cuenta de otra persona, elegir la contraseña y heredar el acceso cuando otra inmobiliaria sume ese correo. Por eso las cuentas se crean con el correo reservado, y queda verificado cuando la persona confirma un código.
 
@@ -105,11 +107,12 @@ NGINX limita `POST /api/v1/solicitudes` por dirección de origen: cinco seguidas
 
 - **[La clave secreta de Clerk en la API permite tomar cualquier cuenta]** → volumen propio, un solo módulo con acciones cerradas y prueba de que no aparece en imágenes ni registros.
 - **[Quien da el alta conoce la contraseña temporal]** → no sirve para operar, vence y se cierran las otras sesiones al cambiarla. Queda una ventana: esa persona podría entrar primero y elegir la contraseña. Clerk puede pedir además un código por correo en un equipo nuevo; no se cuenta con eso como control.
-- **[ABIERTA, alta: quien da el alta puede quedarse con la cuenta]** → si completa el primer ingreso antes que la persona, su contraseña sigue vigente aunque después el dueño confirme el correo. Probado el 2026-12-28 con Clerk de desarrollo: Clerk la mantiene como actual, la sesión que ya tenía abierta sigue activa y solo en un navegador nuevo pide un segundo paso. Como el correo ya figura confirmado, otra inmobiliaria vincula la cuenta sin emitir otra contraseña (`preparar_cuenta`) y esa sesión llega a sus datos. Hay que cerrarla antes de unir.
+- **[Quien da el alta intenta completar el primer ingreso]** → la API exige el correo confirmado con un código que solo llega a su dueño. Queda un caso: si quien da el alta también lee ese correo, puede hacerlo; ya controla la dirección.
 - **[Quien dio el alta conserva una sesión abierta]** → al elegir la contraseña se rechaza un token emitido antes que la temporal vigente. Queda una ventana: si la persona termina su ingreso antes de que venza ese token (un minuto), todavía sirve hasta vencer.
 - **[Quien dio el alta deja otra entrada en la cuenta]** (un correo, un dispositivo o Google) → el primer ingreso no se completa si la cuenta tiene algo más que su correo y su contraseña. Hay que limpiarla desde el panel de Clerk.
 - **[Muchas altas a la vez]** → se atienden de a una y esperan hasta cuatro; el resto recibe 429, para no ocupar la API de las demás inmobiliarias.
 - **[Solicitud con el correo de otra persona]** → la pantalla de aprobación avisa que los datos no están comprobados. Una segunda solicitud con el mismo correo no se guarda ni se le informa a la plataforma.
+- **[La persona no recibe el código]** → no puede completar el primer ingreso; el correo tiene que existir y ser suyo.
 - **[Clerk caído]** → no hay altas ni cambios de contraseña; lo demás sigue.
 - **[Varias personas detrás de una misma dirección]** → comparten el límite de solicitudes; el valor se ajusta al medir. Al desplegar hay que comprobar que NGINX vea la dirección real y no la de un intermediario.
 - **[Configuración de Clerk]** → requisitos en cada instancia: Google y demás ingresos externos apagados, y la edición del correo restringida para las personas. La API lo controla en el primer ingreso, pero no después.

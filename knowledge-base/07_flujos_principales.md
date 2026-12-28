@@ -24,12 +24,13 @@ flowchart LR
   P -->|Aprueba| H["Habilitada, con su encargado"]
   M["Alta manual de P"] --> H
   H --> C["Contraseña temporal, vista una vez"]
-  C --> E["La persona elige la suya"]
+  C --> K["Confirma su correo con un código"]
+  K --> E["La persona elige la suya"]
   E --> Q["El encargado suma a su equipo"]
   Q --> C
 ```
 
-- Quien da el alta ve la contraseña temporal una sola vez y se la pasa a la persona. No se envían correos.
+- Quien da el alta ve la contraseña temporal una sola vez y se la pasa a la persona. No se envían invitaciones; en el primer ingreso llega un código para confirmar el correo.
 - Vence a los siete días. Hasta cambiarla, la persona no puede hacer otra cosa.
 - Quien ya tiene cuenta con ese correo verificado queda vinculado y entra con la contraseña que ya usa.
 
