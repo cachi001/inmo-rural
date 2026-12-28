@@ -403,7 +403,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/09_decisiones_y_supuestos.md`
 
 ### [C-08] `review-and-approve`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Responsable**: m4
 - **Resultado**: R aprueba una revisión y queda publicada
 - **Zona**: apps/api/revision/, apps/web/revision/
@@ -414,7 +414,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: versión invalidada por cambio posterior
   - Operaciones de la API: E02_10, E02_11, E02_12, E02_14
   - Backlog S6: B28, B29 (56 h sin reestimar)
-  - Pendiente: D05
+  - D05 aprobada el 2026-12-28 (M20)
   - D04 aprobada el 2026-12-28 (M17 y M18)
   - Respecto de S6: De B28, la ubicación, la fracción y las fotos en la vista previa pasan a C-10, C-15 y C-11
   - Respecto de S6: B29 pide las referencias decididas (B01): se construye con datos sintéticos; las reales las define el equipo después

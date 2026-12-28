@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { datosDe, estadoDe, type Oferta, type Revision, type Tipo } from "./ficha";
 import { Icono, type NombreDeIcono } from "./Icono";
@@ -21,15 +22,36 @@ export function Detalle({
   oferta,
   tipo,
   revision,
+  publicacion,
+  aviso,
 }: {
   slug: string;
   oferta: Oferta;
   tipo: Tipo;
   revision: Revision | undefined;
+  /** La publicación y el historial (C-08). */
+  publicacion?: ReactNode;
+  /** Lo que se acaba de hacer, como «Publicada». */
+  aviso?: string | undefined;
 }) {
   const contenido = revision?.contenido;
   const estado = estadoDe(oferta);
-  const editable = estado.grupo !== "en_revision" && estado.grupo !== "vendida" && estado.texto !== "Retirada";
+  // La revisión enviada se mira en la revisión y no en el estado comercial: una reservada también puede estar enviada.
+  const enviada = revision?.estado === "en_revision" || estado.grupo === "en_revision";
+  const editable = !enviada && estado.grupo !== "vendida" && estado.texto !== "Retirada";
+  const base = `/panel/${slug}/propiedad/${oferta.referencia}`;
+  // Una sola acción va en un botón; dos, en un desplegable.
+  const revisar = revision && revision.estado !== "aprobada";
+  const editarBoton = (
+    <Link className={estilos.btn} href={`${base}/editar`}>
+      <Icono nombre="editar" /> Editar
+    </Link>
+  );
+  const revisarBoton = (
+    <Link className={estilos.btn} href={`${base}/revision`}>
+      <Icono nombre="aprobar" /> Revisar
+    </Link>
+  );
   return (
     <>
       <Link className={estilos.back} href={`/panel/${slug}`}>
@@ -46,13 +68,34 @@ export function Detalle({
           </p>
         </div>
         <div className={estilos.row}>
-          {editable && (
-            <Link className={estilos.btn} href={`/panel/${slug}/propiedad/${oferta.referencia}/editar`}>
-              <Icono nombre="editar" /> Editar
-            </Link>
+          {editable && revisar ? (
+            <details className={estilos.acciones}>
+              <summary className={estilos.btn}>
+                Acciones <Icono nombre="abajo" />
+              </summary>
+              <div className={estilos.desp}>
+                <Link href={`${base}/editar`}>
+                  <b>
+                    <Icono nombre="editar" /> Editar
+                  </b>
+                  <small>Cambiar los datos del borrador</small>
+                </Link>
+                <Link href={`${base}/revision`}>
+                  <b>
+                    <Icono nombre="aprobar" /> Revisar
+                  </b>
+                  <small>Ver qué falta, dar el permiso y enviar</small>
+                </Link>
+              </div>
+            </details>
+          ) : editable ? (
+            editarBoton
+          ) : (
+            revisar && revisarBoton
           )}
         </div>
       </div>
+      <div className={publicacion ? estilos.cols : undefined}>
       <div className={estilos.box}>
         <h2>
           <Icono nombre="datos" /> Datos
@@ -70,6 +113,13 @@ export function Detalle({
         </dl>
         {contenido?.descripcion && <p className={estilos.conAire}>{contenido.descripcion}</p>}
       </div>
+      {publicacion && <div>{publicacion}</div>}
+      </div>
+      {aviso && (
+        <p className={estilos.listo} role="status">
+          {aviso}
+        </p>
+      )}
     </>
   );
 }

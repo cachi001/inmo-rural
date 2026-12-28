@@ -3,7 +3,14 @@
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    model_validator,
+)
 
 Tipo = Literal["campo", "lote", "loteo", "casa", "departamento", "local"]
 Operacion = Literal["venta", "alquiler"]
@@ -149,6 +156,14 @@ class Oferta(Modelo):
     resumen: Resumen | None = None
 
 
+class PermisoDifusion(Pedido):
+    """Lo que el encargado confirmó con el propietario sobre esta revisión (C-08)."""
+
+    decision: Literal["autorizada", "bloqueada"]
+    evidencia: Texto
+    confirmada_en: AwareDatetime
+
+
 class Revision(Modelo):
     id: UUID
     oferta_id: UUID
@@ -156,6 +171,7 @@ class Revision(Modelo):
     version_oferta: int
     estado: EstadoDeRevision
     contenido: Edicion
+    autorizacion: PermisoDifusion | None = None
 
 
 class PaginaBien(Modelo):

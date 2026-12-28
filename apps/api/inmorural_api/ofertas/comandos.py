@@ -39,6 +39,8 @@ class Hecho:
 
     recurso_id: UUID
     version: int | None = None
+    # Cuando la actividad es sobre otro recurso que el del comando.
+    actividad_sobre: UUID | None = None
 
 
 @dataclass(frozen=True)
@@ -97,7 +99,7 @@ def ejecutar[R](
                 "comando": comando,
                 "tipo": intencion.tipo,
                 "recurso": intencion.recurso,
-                "recurso_id": hecho.recurso_id,
+                "recurso_id": hecho.actividad_sobre or hecho.recurso_id,
                 "actor": acceso.membresia,
             },
         )

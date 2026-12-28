@@ -13,7 +13,7 @@ import {
 type Esquemas = components["schemas"];
 export type Oferta = Esquemas["Oferta"];
 /** Solo lo que usa la pantalla; la ubicación llega con C-10. */
-export type Revision = Pick<Esquemas["Revision"], "id" | "estado" | "contenido">;
+export type Revision = Pick<Esquemas["Revision"], "id" | "estado" | "contenido" | "autorizacion">;
 export type Edicion = Esquemas["Edicion"];
 export type Tipo = Esquemas["Tipo"];
 export type Operacion = Esquemas["Operacion"];
@@ -190,6 +190,9 @@ export function estadoDe(
   if (oferta.disponibilidad === "alquilada") return { grupo: "vendida", texto: "Alquilada", tono: "res" };
   if (oferta.disponibilidad === "reservada") return { grupo: "reservada", texto: "Reservada", tono: "res" };
   if (revision === "en_revision") return { grupo: "en_revision", texto: "En revisión", tono: "rev" };
+  if (revision === "rechazada" && oferta.visibilidad === "borrador") {
+    return { grupo: "borrador", texto: "Devuelta", tono: "rev" };
+  }
   if (oferta.visibilidad === "publicada") return { grupo: "disponible", texto: "Disponible", tono: "ok" };
   if (oferta.visibilidad === "oculta") return { grupo: "oculta", texto: "Oculta", tono: "off" };
   if (oferta.visibilidad === "retirada") return { grupo: "oculta", texto: "Retirada", tono: "off" };

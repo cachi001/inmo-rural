@@ -62,12 +62,18 @@ export function Editor({
   const [fallo, setFallo] = useState<string>();
   const [conflicto, setConflicto] = useState<Conflicto>();
   const [creado, setCreado] = useState<Creado>();
+  const [sinGuardar, setSinGuardar] = useState(false);
+  /** Lo que está guardado: cambia si se descarta lo propio ante un conflicto. */
+  const [guardado, setGuardado] = useState(inicial);
   const [guardando, empezar] = useTransition();
   const claves = useRef(new Map<string, string>());
   /** Lo enviado sin respuesta: si ya está guardado, el conflicto es con uno mismo. */
   const sinConfirmar = useRef<Campos[]>([]);
 
   const nueva = !oferta;
+  const revision = `/panel/${slug}/propiedad/${inicial.referencia.toLowerCase()}/revision`;
+  // La revisión muestra lo guardado: con cambios a medio guardar, se avisa antes de salir.
+  const cambiado = JSON.stringify(campos) !== JSON.stringify(guardado);
   const casa = campos.tipo === "casa";
 
   /** La misma intención lleva la misma clave; si cambia el contenido, cambia la clave. */
@@ -243,14 +249,43 @@ export function Editor({
         </div>
       </div>
       <nav className={estilos.pasos} aria-label="Secciones de la propiedad">
-        {SECCIONES.map(([nombre, icono], i) => (
-          <span key={nombre} {...(i === 0 ? { "aria-current": "step" as const } : { "aria-disabled": true })}>
-            <Icono nombre={icono} />
-            {nombre}
-            {i > 0 && <small>Pronto</small>}
-          </span>
-        ))}
+        {SECCIONES.map(([nombre, icono], i) =>
+          // La revisión (C-08) ya existe para una propiedad guardada; ubicación y fotos llegan después.
+          nombre === "Revisión" && !nueva ? (
+            <Link
+              key={nombre}
+              href={revision}
+              onClick={(evento) => {
+                if (!cambiado) return;
+                evento.preventDefault();
+                setSinGuardar(true);
+              }}
+            >
+              <Icono nombre={icono} />
+              {nombre}
+            </Link>
+          ) : (
+            <span key={nombre} {...(i === 0 ? { "aria-current": "step" as const } : { "aria-disabled": true })}>
+              <Icono nombre={icono} />
+              {nombre}
+              {i > 0 && <small>Pronto</small>}
+            </span>
+          ),
+        )}
       </nav>
+      {sinGuardar && cambiado && (
+        <div className={`${estilos.alerta} ${estilos.aviso}`} role="alert">
+          <h2>
+            <Icono nombre="alerta" /> Hay cambios sin guardar
+          </h2>
+          <p>La revisión muestra lo último guardado. Guardá el borrador antes de revisarlo o enviarlo.</p>
+          <p className={estilos.conAire}>
+            <Link className={`${estilos.btn} ${estilos.sec}`} href={revision}>
+              Ir sin guardar
+            </Link>
+          </p>
+        </div>
+      )}
       {fallo && (
         <div className={`${estilos.alerta} ${estilos.falla}`} role="alert">
           <h2>
@@ -307,6 +342,7 @@ export function Editor({
                 disabled={guardando}
                 onClick={() => {
                   setCampos(conflicto.campos);
+                  setGuardado(conflicto.campos);
                   setBase(conflicto.extras);
                   setErrores({});
                   setConflicto(undefined);

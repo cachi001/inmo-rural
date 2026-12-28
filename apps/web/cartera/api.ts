@@ -37,9 +37,31 @@ export async function todasLasOfertas(api: Api): Promise<Oferta[]> {
   return ofertas;
 }
 
-/** La revisión que se edita o se muestra: la de trabajo o, si no hay, la publicada. */
+/** Lo que cambia la revisión vigente; ocultar, mostrar o retirar no la cambian. */
+const DEL_CICLO = new Set(["enviar", "publicar", "rechazar"]);
+
+/** La última revisión, si la devolvieron: se corrige a partir de ella y no de lo publicado. */
+async function devuelta(api: Api, oferta: Oferta): Promise<string | undefined> {
+  if (oferta.resumen?.estado !== "rechazada") return undefined;
+  let cursor: string | undefined;
+  do {
+    const { data } = await api.cliente.GET("/agencias/{agenciaId}/ofertas/{ofertaId}/publicaciones", {
+      ...api.opciones(),
+      headers: { Authorization: api.autorizacion },
+      params: { path: { agenciaId: api.agenciaId, ofertaId: oferta.id }, query: { limite: 25, ...(cursor && { cursor }) } },
+    });
+    // Sin historial no se sabe cuál corregir: mejor fallar que abrir otra y perder lo devuelto.
+    if (!data) throw new Error("La API no respondió el historial");
+    const ultimo = data.items.find((e) => DEL_CICLO.has(e.accion));
+    if (ultimo) return ultimo.accion === "rechazar" ? ultimo.revision_id : undefined;
+    cursor = data.siguiente;
+  } while (cursor);
+  return undefined;
+}
+
+/** La revisión que se edita o se muestra: la de trabajo, la devuelta o, si no hay, la publicada. */
 export async function revisionDe(api: Api, oferta: Oferta): Promise<Revision | undefined> {
-  const revisionId = oferta.revision_trabajo_id ?? oferta.revision_publica_id;
+  const revisionId = oferta.revision_trabajo_id ?? (await devuelta(api, oferta)) ?? oferta.revision_publica_id;
   if (!revisionId) return undefined;
   const { data } = await api.cliente.GET("/agencias/{agenciaId}/ofertas/{ofertaId}/revisiones/{revisionId}", {
     ...api.opciones(),

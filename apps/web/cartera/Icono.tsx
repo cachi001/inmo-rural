@@ -25,6 +25,7 @@ const TRAZOS = {
   buscar: ["M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14Z", "m16 16 4 4"],
   alerta: ["M12 3 2 20h20Z", "M12 10v4M12 17h.01"],
   tilde: ["m5 12 5 5 9-10"],
+  aprobar: ["m9 11 3 3 8-8", "M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"],
   deshacer: ["M9 7 4 12l5 5", "M4 12h10a6 6 0 0 1 6 6"],
 } as const;
 
