@@ -100,6 +100,16 @@ Base de conocimiento → ficha de CHANGES.md → acordar alcance y criterios →
 <!-- /active-stack:agent-instruction -->
 
 <!-- active-stack:team-mode -->
+## Cuando alguien dice «soy X, ¿qué tengo que hacer?»
+
+Contestá en lenguaje llano, sin tocar archivos todavía:
+
+1. Actualizá `develop` (`git fetch`) y buscá a la persona en [quién hace qué](knowledge-base/entrega/asignaciones.md) por nombre o usuario de GitHub. Si no está, decilo: no la asignes vos.
+2. Contale sus fichas en orden: qué se logra con cada una y qué necesita antes.
+3. Mirá en `CHANGES.md` cuáles ya están hechas (`[x]`) y decí **cuál puede empezar hoy**. Si ninguna, decí qué ficha espera y de quién es, y qué puede adelantar.
+4. Para la que puede empezar, explicá los pasos: levantar el proyecto, leer su «Leer antes», acordar alcance y criterios, maqueta si tiene pantalla, rama `<id>-slug`, pruebas y pull request contra `develop`.
+5. Preguntale si arrancan.
+
 ## Reglas de equipo
 
 Proyecto de equipo: la configuración vive en `.active-stack/team.json`.

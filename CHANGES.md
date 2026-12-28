@@ -322,7 +322,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Pantallas propias de ingreso, recuperación de contraseña, elección de inmobiliaria y «sin acceso»
   - Sesión validada en la API, permisos por agencia y operación y `GET /api/v1/me`
   - Claves de Clerk en volúmenes de Docker y comando para vincular un usuario de prueba
-  - M13: perfiles dueño, vendedor y colaborador (asistente)
+  - M13 y M16: perfiles encargado, vendedor y colaborador (asistente)
   - M14: la cuenta de administración se crea sola al arrancar
 - **Quedó afuera o abierto**:
   - Segundo factor: preparado y apagado por decisión; se activa antes de cargar datos de personas reales
@@ -500,7 +500,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-12] `reserve-and-close`
 - **Estado**: `[ ]` pendiente
-- **Responsable**: m2
+- **Responsable**: m7
 - **Resultado**: Una oferta reservada o cerrada deja de ofrecerse
 - **Zona**: apps/api/disponibilidad/, apps/web/disponibilidad/
 - **Scope**:
@@ -520,7 +520,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 
 ### [C-13] `hide-and-withdraw`
 - **Estado**: `[ ]` pendiente
-- **Responsable**: m1
+- **Responsable**: m7
 - **Resultado**: Lo oculto o retirado no se ve
 - **Zona**: apps/api/visibilidad/, apps/web/visibilidad/
 - **Scope**:
@@ -557,7 +557,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Pendiente: cómo viaja el comprobante
 - **Cambios aprobados el 2026-12-27** (mandan sobre el Scope; ver [11](knowledge-base/11_cambios_sobre_r14s6.md)):
   - M12: la inmobiliaria envía una solicitud de alta sin elegir contraseña; la plataforma la aprueba o la rechaza con motivo. Estados: pendiente, habilitada, suspendida y rechazada. Necesita migración
-  - M13 y M14 ya están hechos: perfiles dueño, vendedor y colaborador, y cuenta de administración creada al arrancar
+  - M13, M14 y M16 ya están hechos: perfiles encargado, vendedor y colaborador, y cuenta de administración creada al arrancar
   - M11: los usuarios entran con una contraseña temporal que cambian en el primer ingreso. No hay invitación por correo
   - Provincia y localidad se eligen de listas del conjunto de datos de Argentina (Georef)
 - **Por definir antes de empezar**:

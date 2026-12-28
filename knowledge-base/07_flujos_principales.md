@@ -17,7 +17,7 @@ flowchart LR
 ```
 
 ## Alta de agencia
-P aprueba la solicitud y la inmobiliaria queda con su dueño. El dueño suma a su equipo con contraseña temporal (M11 y M12).
+P aprueba la solicitud y la inmobiliaria queda con su encargado. El encargado suma a su equipo con contraseña temporal (M11 y M12).
 
 **Envío del correo.** La API crea la invitación propia y pide a Clerk una [invitación de aplicación](https://clerk.com/docs/guides/users/inviting), que manda el correo y redirige a la pantalla de aceptación. Clerk solo entrega y autentica: el vínculo y el perfil los decide la API.
 
