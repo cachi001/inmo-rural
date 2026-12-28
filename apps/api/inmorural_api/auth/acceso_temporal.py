@@ -42,9 +42,12 @@ EMITIR = text(
 )
 REEMPLAZAR = text(
     "UPDATE acceso_temporal SET emitida_por = :por,"
-    " vence_en = now() + make_interval(days => :dias),"
-    # Sin huella nueva queda la anterior, que es la que sirve hasta que Clerk acepte otra.
-    " huella = COALESCE(:huella, huella)"
+    " vence_en = now() + make_interval(days => :dias)"
+    " WHERE persona_id = :persona AND agencia_id = :agencia"
+)
+# Aparte y recién cuando Clerk aceptó la nueva: hasta entonces vale la anterior.
+ANOTAR_HUELLA = text(
+    "UPDATE acceso_temporal SET huella = :huella"
     " WHERE persona_id = :persona AND agencia_id = :agencia"
 )
 REEMPLAZABLE = text(
@@ -239,13 +242,7 @@ def reemplazar(
     correo confirmado, quien la pide podría completar el ingreso en su lugar: la persona la
     recupera sola. Si Clerk falla, la anterior sigue sirviendo y se puede repetir.
     """
-    datos: dict[str, object] = {
-        "persona": persona,
-        "agencia": agencia,
-        "por": por,
-        "dias": DIAS_DE_VIGENCIA,
-        "huella": None,
-    }
+    datos = {"persona": persona, "agencia": agencia, "por": por, "dias": DIAS_DE_VIGENCIA}
     with grupo.transaccion(agencia=agencia, persona=por) as conexion:
         if conexion.execute(REEMPLAZABLE, datos).first() is None:
             raise HTTPException(409)
@@ -262,10 +259,12 @@ def reemplazar(
         raise HTTPException(409)
     # Si la persona eligió la suya mientras respondía Clerk, la que vale es esta, que conoce
     # quien la emitió: tiene que volver a quedar pendiente.
-    datos["huella"] = huella_de(clave)
+    nueva = datos | {"huella": huella_de(clave)}
     with grupo.transaccion(agencia=agencia, persona=por) as conexion:
         if conexion.execute(REEMPLAZAR, datos).rowcount == 0:
-            conexion.execute(EMITIR, datos)
+            conexion.execute(EMITIR, nueva)
+        else:
+            conexion.execute(ANOTAR_HUELLA, nueva)
         return _entregar(conexion, persona, clave)
 
 
