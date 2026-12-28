@@ -1,0 +1,17 @@
+{
+ "session": "fb3cf493-cdb1-4742-be67-49f3f0a7afa1",
+ "files": 3,
+ "first": "2026-12-28T12:48:49.760Z",
+ "last": "2026-12-28T15:19:31.341Z",
+ "by_model": {
+  "claude-sonnet-5-6": {
+   "requests": 152,
+   "input": 364,
+   "output": 183005,
+   "cache_read": 34794982,
+   "cache_write_5m": 410898,
+   "cache_write_1h": 521049,
+   "cache_write_total": 931947
+  }
+ }
+}

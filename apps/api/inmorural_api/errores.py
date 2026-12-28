@@ -45,8 +45,19 @@ class Fallo(BaseModel):
     version_actual: int | None = None
 
 
+class Conflicto(HTTPException):
+    """409 que, si corresponde, informa la versión vigente."""
+
+    def __init__(self, version_actual: int | None = None) -> None:
+        super().__init__(409)
+        self.version_actual = version_actual
+
+
 def respuesta_de_fallo(
-    estado: int, campos: list[str] | None = None, cabeceras: dict[str, str] | None = None
+    estado: int,
+    campos: list[str] | None = None,
+    cabeceras: dict[str, str] | None = None,
+    version_actual: int | None = None,
 ) -> JSONResponse:
     if estado not in FALLOS:
         estado = 500 if estado >= 500 else 400
@@ -59,6 +70,7 @@ def respuesta_de_fallo(
         detail=detalle,
         trace_id=identificador_de_traza(),
         campos=campos,
+        version_actual=version_actual,
     )
     return JSONResponse(
         fallo.model_dump(exclude_none=True),
@@ -73,7 +85,8 @@ async def _http(_: Request, error: Exception) -> Response:
     if not isinstance(error, HTTPException):
         raise error
     cabeceras = dict(error.headers) if error.headers else None
-    return respuesta_de_fallo(error.status_code, cabeceras=cabeceras)
+    version = error.version_actual if isinstance(error, Conflicto) else None
+    return respuesta_de_fallo(error.status_code, cabeceras=cabeceras, version_actual=version)
 
 
 async def _validacion(_: Request, error: Exception) -> Response:

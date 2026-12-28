@@ -1,0 +1,61 @@
+/** Pedidos a la API desde el servidor. El token no sale de acá. */
+import { crearCliente } from "@inmorural/cliente";
+
+import type { Oferta, Revision } from "./ficha";
+
+export type Api = ReturnType<typeof conectar>;
+
+export function conectar(base: string, token: string, agenciaId: string, pedir?: typeof fetch) {
+  const autorizacion = `Bearer ${token}`;
+  return {
+    cliente: crearCliente(base),
+    agenciaId,
+    /** Opciones de cada pedido: el plazo se cuenta desde que se llama. */
+    opciones: () => ({
+      cache: "no-store" as const,
+      signal: AbortSignal.timeout(8000),
+      ...(pedir && { fetch: pedir }),
+    }),
+    autorizacion,
+  };
+}
+
+/** Todas las páginas: el filtro por nombre y tipo se hace en el navegador. */
+export async function todasLasOfertas(api: Api): Promise<Oferta[]> {
+  const ofertas: Oferta[] = [];
+  let cursor: string | undefined;
+  do {
+    const { data } = await api.cliente.GET("/agencias/{agenciaId}/ofertas", {
+      ...api.opciones(),
+      headers: { Authorization: api.autorizacion },
+      params: { path: { agenciaId: api.agenciaId }, query: { limite: 100, ...(cursor && { cursor }) } },
+    });
+    if (!data) throw new Error("La API no respondió la cartera");
+    ofertas.push(...data.items);
+    cursor = data.siguiente;
+  } while (cursor);
+  return ofertas;
+}
+
+/** La revisión que se edita o se muestra: la de trabajo o, si no hay, la publicada. */
+export async function revisionDe(api: Api, oferta: Oferta): Promise<Revision | undefined> {
+  const revisionId = oferta.revision_trabajo_id ?? oferta.revision_publica_id;
+  if (!revisionId) return undefined;
+  const { data } = await api.cliente.GET("/agencias/{agenciaId}/ofertas/{ofertaId}/revisiones/{revisionId}", {
+    ...api.opciones(),
+    headers: { Authorization: api.autorizacion },
+    params: { path: { agenciaId: api.agenciaId, ofertaId: oferta.id, revisionId } },
+  });
+  if (!data) throw new Error("La API no respondió la revisión");
+  return data;
+}
+
+export async function ofertaPorReferencia(api: Api, referencia: string): Promise<Oferta | undefined> {
+  const { data } = await api.cliente.GET("/agencias/{agenciaId}/ofertas", {
+    ...api.opciones(),
+    headers: { Authorization: api.autorizacion },
+    params: { path: { agenciaId: api.agenciaId }, query: { referencia, limite: 1 } },
+  });
+  if (!data) throw new Error("La API no respondió la oferta");
+  return data.items[0];
+}

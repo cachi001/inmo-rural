@@ -367,7 +367,8 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Backlog S6: B18, B20, B21, B03, B05 (111 h sin reestimar)
   - Pendiente: D01, D04
   - La cartera reemplaza la pantalla provisoria de `/panel/<inmobiliaria>`
-  - Solo se difunden campos y lotes (M10)
+  - Se difunden campos, lotes y casas (M10, revisado el 2026-12-28)
+  - Casas: superficie cubierta, y terreno aparte y opcional; precio total o «a consultar», nunca por hectárea
 - **Depende de**: C-04
 - **Entrega a otros**: Modelo de oferta y revisión con su versión. Frena a: C-08
 - **Governance**: ALTO
