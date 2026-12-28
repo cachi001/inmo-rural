@@ -2,10 +2,10 @@
 
 Mode: system-and-mockups
 Mobile: responsive
-Revision: 5
-Approval: approved (2026-12-27, by user)
+Revision: 6
+Approval: approved (2026-12-28, by user: pidió igualarlo a las maquetas y publicarlo)
 
-Revisión 5: `tokens.css` toma los colores de las maquetas de ingreso que el usuario aprobó el 2026-12-27 y el producto se llama InmoRural. Las capturas `previews/componentes-*.png` son anteriores.
+Revisión 6: `tokens.css`, `ui.css` y `components.html` toman los colores, la tipografía, las medidas y los componentes comunes de las maquetas de C-04. En `previews/` solo `componentes-*.png` es de esta revisión; las demás capturas son del diseño anterior y no sirven de referencia.
 
 Fuentes: [pantallas](../knowledge-base/12_pantallas_y_navegacion.md), [flujos](../knowledge-base/07_flujos_principales.md). Sin logo ni colores previos.
 
