@@ -33,6 +33,13 @@ def test_estado_segun_la_ultima_senal(estado: Path) -> None:
     assert not esta_listo()
 
 
+# En Windows SIGTERM mata el proceso sin avisar; la señal de corte pide un grupo propio.
+if sys.platform == "win32":
+    CORTE, OPCIONES = signal.CTRL_BREAK_EVENT, subprocess.CREATE_NEW_PROCESS_GROUP
+else:
+    CORTE, OPCIONES = signal.SIGTERM, 0
+
+
 def lanzar(tmp_path: Path) -> subprocess.Popen[str]:
     entorno = os.environ | {
         "INMORURAL_SECRETOS": str(tmp_path),
@@ -46,8 +53,7 @@ def lanzar(tmp_path: Path) -> subprocess.Popen[str]:
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
-        # En Windows, la señal de corte solo llega a un grupo de procesos propio.
-        creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if sys.platform == "win32" else 0,
+        creationflags=OPCIONES,
     )
 
 
@@ -58,8 +64,7 @@ def test_informa_la_base_caida_y_termina_al_pedirlo(estado: Path, tmp_path: Path
     while not estado.exists() and time.monotonic() < limite:
         time.sleep(0.05)
     assert estado.read_text(encoding="utf-8") == "sin_base"
-    # SIGTERM en Windows mata el proceso sin avisarle.
-    proceso.send_signal(signal.CTRL_BREAK_EVENT if sys.platform == "win32" else signal.SIGTERM)
+    proceso.send_signal(CORTE)
     salida, _ = proceso.communicate(timeout=10)
     assert proceso.returncode == 0
     assert "Base no disponible" in salida
