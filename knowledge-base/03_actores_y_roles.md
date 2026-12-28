@@ -12,7 +12,7 @@
 - No hay permisos heredados entre perfiles.
 - Cada acción comprueba agencia activa y vínculo activo. Una revocación rige en la solicitud siguiente.
 - R no puede quitar al último responsable.
-- Segundo factor obligatorio para P y R (M8).
+- Segundo factor para P y R (M8): **TBD** con datos reales. Hoy está apagado; la API ya sabe exigirlo a quien actúa como R. Ver [09](09_decisiones_y_supuestos.md) y [10](10_preguntas_abiertas.md).
 
 ## Rutas públicas
 

@@ -4,6 +4,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from firma import Firmante
 from inmorural_api.principal import app, origenes_permitidos
 from inmorural_comun.secretos import SecretoFaltante
 
@@ -50,13 +51,40 @@ def test_sin_secreto_no_arranca(
     assert '"secreto": "base_clave"' in capsys.readouterr().out
 
 
+def test_sin_clave_de_clerk_no_arranca(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (tmp_path / "base_clave").write_text("clave-de-prueba", encoding="utf-8")
+    monkeypatch.setenv("INMORURAL_BASE_USUARIO", "inmorural_api")
+    monkeypatch.setenv("INMORURAL_SECRETOS", str(tmp_path))
+    monkeypatch.setenv("INMORURAL_CLERK", str(tmp_path))
+    with pytest.raises(SecretoFaltante, match="clerk_emisor"), TestClient(app):
+        pass
+    assert '"secreto": "clerk_emisor"' in capsys.readouterr().out
+
+
+def test_sin_identidad_no_consulta_datos(cliente_sin_base: TestClient) -> None:
+    # La base es inalcanzable: cualquier consulta daría otra respuesta.
+    respuesta = cliente_sin_base.get("/api/v1/me")
+    assert respuesta.status_code == 401
+    assert respuesta.headers["www-authenticate"] == "Bearer"
+
+
+def test_con_identidad_y_sin_base_pide_esperar(
+    cliente_sin_base: TestClient, clerk: Firmante
+) -> None:
+    respuesta = cliente_sin_base.get("/api/v1/me", headers=clerk.cabeceras("user_ensayo"))
+    assert respuesta.status_code == 503
+    assert "psycopg" not in respuesta.text
+
+
 def test_no_publica_la_documentacion(cliente_sin_base: TestClient) -> None:
     for ruta in ("/docs", "/redoc", "/openapi.json"):
         assert cliente_sin_base.get(ruta).status_code == 404
 
 
 @pytest.mark.integracion
-def test_listo_con_la_base_real() -> None:
+def test_listo_con_la_base_real(clerk: Firmante) -> None:
     with TestClient(app) as cliente:
         respuesta = cliente.get("/salud/listo")
     esperado: dict[str, Any] = {"estado": "listo"}

@@ -1,0 +1,62 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { expect, test, vi } from "vitest";
+
+import { clavePublicable, origenDeClerk } from "../comun/clerk";
+import { politicaDeContenido } from "../comun/csp";
+import { esPrivada } from "../comun/rutas";
+import { consultarSesion } from "../ingreso/consultarSesion";
+import { Panel } from "../ingreso/Panel";
+
+const CLAVE = `pk_test_${Buffer.from("ejemplo.clerk.accounts.dev$").toString("base64")}`;
+const ACCESO = {
+  agencia_id: "a",
+  slug: "algarrobos",
+  nombre: "Los Algarrobos",
+  membresia_id: "m",
+  perfil: "responsable" as const,
+};
+
+const pedidoQueResponde = (cuerpo: unknown, status = 200) =>
+  vi.fn<typeof fetch>(async () => Response.json(cuerpo, { status }));
+
+test("solo las rutas privadas admiten la dirección de Clerk, sin estilos en línea", () => {
+  expect(["/ingresar", "/ingresar/factor-one", "/panel"].every(esPrivada)).toBe(true);
+  expect(["/", "/panelistas", "/p/panel"].some(esPrivada)).toBe(false);
+  const privada = politicaDeContenido("abc", origenDeClerk(CLAVE));
+  expect(privada).toContain("connect-src 'self' https://ejemplo.clerk.accounts.dev");
+  expect(privada).not.toContain("unsafe");
+  expect(privada).toContain("script-src 'self' 'nonce-abc' 'strict-dynamic';");
+  expect(politicaDeContenido("abc")).not.toContain("clerk");
+});
+
+test("sin clave publicable se detiene y dice cuál falta", () => {
+  expect(() => clavePublicable({ NODE_ENV: "test" })).toThrow("CLERK_PUBLISHABLE_KEY");
+});
+
+test("manda el token a la API y devuelve los accesos", async () => {
+  const pedido = pedidoQueResponde({ persona_id: "p", accesos: [ACCESO] });
+  const sesion = await consultarSesion("https://api.test", "token-de-prueba", pedido);
+  expect(sesion).toEqual({ tipo: "accesos", accesos: [ACCESO] });
+  const enviado = pedido.mock.calls[0]?.[0] as Request;
+  expect(enviado.headers.get("authorization")).toBe("Bearer token-de-prueba");
+});
+
+test("sin vínculos o con 403 no hay acceso, y un error no se toma como acceso", async () => {
+  for (const [cuerpo, status, tipo] of [
+    [{ persona_id: "p", accesos: [] }, 200, "sin-acceso"],
+    [{}, 403, "sin-acceso"],
+    [{}, 500, "falla"],
+  ] as const) {
+    const sesion = await consultarSesion("https://api.test", "t", pedidoQueResponde(cuerpo, status));
+    expect(sesion.tipo).toBe(tipo);
+  }
+});
+
+test("el panel lista cada inmobiliaria con su perfil y siempre deja salir", () => {
+  const html = renderToStaticMarkup(
+    <Panel sesion={{ tipo: "accesos", accesos: [ACCESO] }} salir={<button>Salir</button>} />,
+  );
+  expect(html).toContain('href="/panel/algarrobos"');
+  expect(html).toContain("Responsable");
+  expect(html).toContain("Salir");
+});

@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
 from ensayo import CrearBase, DosAgencias, abrir, sembrar
+from firma import Firmante
 from inmorural_api.db.grupos import Grupos
 from inmorural_api.db.migrar import migrar
 from inmorural_api.db.usuarios import API, MIGRACIONES, aplicar, leer_claves
@@ -25,8 +26,21 @@ def contrato() -> dict[str, Any]:
     return datos
 
 
+@pytest.fixture(scope="session")
+def firmante() -> Firmante:
+    return Firmante()
+
+
 @pytest.fixture
-def cliente_sin_base(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+def clerk(firmante: Firmante, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Firmante:
+    firmante.instalar(tmp_path, monkeypatch)
+    return firmante
+
+
+@pytest.fixture
+def cliente_sin_base(
+    clerk: Firmante, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[TestClient]:
     """La API en marcha con una base inalcanzable."""
     (tmp_path / "base_clave").write_text("clave-de-prueba", encoding="utf-8")
     monkeypatch.setenv("INMORURAL_SECRETOS", str(tmp_path))

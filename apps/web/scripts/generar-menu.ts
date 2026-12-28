@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 /** `raiz` es la carpeta de la web. */
 export function generarIndice(raiz: string): string {
   const modulos = readdirSync(raiz, { withFileTypes: true })
-    .filter((e) => e.isDirectory() && existsSync(join(raiz, e.name, "menu.ts")))
+    // `generado` queda afuera: el índice se llama igual y se importaría a sí mismo.
+    .filter((e) => e.isDirectory() && e.name !== "generado" && existsSync(join(raiz, e.name, "menu.ts")))
     .map((e) => e.name)
     .sort();
   const importaciones = modulos.map(

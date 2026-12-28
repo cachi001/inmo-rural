@@ -85,6 +85,10 @@ mapfile -t claves < <(leer_claves)
 igual "hay una clave distinta por usuario" "$(printf '%s\n' "${claves[@]}" | sort -u | grep -c .)" 4
 igual "la primera es la del superusuario" "${claves[0]}" "$clave"
 patrones=(); for k in "${claves[@]}"; do patrones+=(-e "$k"); done
+# Sin claves reales, el entorno usa las de ensayo: se buscan igual que las de la base.
+secreta_de_clerk=$(c exec -T web cat /run/secrets/clerk_clave_secreta)
+privada_de_ensayo=$(c run --rm --no-deps -T --entrypoint sh preparacion -c 'sed -n 5p /claves/clerk_ensayo/clerk_clave_privada' 2> /dev/null)
+patrones+=(-e "$secreta_de_clerk" -e "$privada_de_ensayo")
 buscar_clave() { # en los archivos, la configuración y el historial de una imagen
   docker run --rm --network none --user root --entrypoint grep "$1" -rlsF --exclude-dir=proc --exclude-dir=sys "${patrones[@]}" / || true
   (docker inspect "$1"; docker history --no-trunc "$1") | grep -F "${patrones[@]}" || true
@@ -98,6 +102,11 @@ ajenas() { # servicio, posición de su propia clave
 }
 igual "la API no tiene claves ajenas" "$(ajenas api 2)" ""
 igual "el trabajador no tiene claves ajenas" "$(ajenas worker 3)" ""
+igual "la web arranca con sus dos claves de Clerk" "$(c exec -T web sh -c 'tr "\0" "\n" < /proc/1/environ | grep -c "^CLERK_.*_KEY=."')" 2
+no_contiene "que no quedan en la configuración del contenedor" "$(docker inspect "$(c ps -q web)")" "$secreta_de_clerk"
+for servicio in api worker; do
+  igual "$servicio no tiene la clave secreta de Clerk" "$(c exec -T "$servicio" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys -e "$1" /' sh "$secreta_de_clerk" || true)" ""
+done
 c run --rm --no-deps preparacion > /dev/null 2>&1
 igual "repetir la preparación conserva las claves" "$(leer_claves)" "$(printf '%s\n' "${claves[@]}")"
 otra=$(docker run --rm --user root --entrypoint sh --tmpfs /claves/base --tmpfs /claves/entrada -e INMORURAL_NOMBRE=inmorural.localhost "inmorural-entrada:$version_a" -c 'preparar-claves > /dev/null && cat /claves/base/base_clave')
@@ -130,6 +139,52 @@ contiene "la búsqueda los encuentra en su imagen" "$(buscar_datos datos)" "jueg
 igual "ninguna imagen desplegada los incluye" "$(for i in "${imagenes[@]}"; do buscar_datos "$i" & done; wait)" ""
 rutas_de_muestra() { echo "$(codigo "$sitio/romero/lote") $(codigo "$sitio/romero/muestra")"; }
 igual "las rutas de muestra no existen" "$(rutas_de_muestra)" "404 404"
+
+echo "   Ingreso y permisos (${SECONDS} s)"
+origen="https://inmorural.localhost:$INMORURAL_PUERTO_HTTPS"
+# Firma como Clerk, con la clave de ensayo que solo existe en este entorno.
+firmar() { # sujeto [origen] [segundos de vigencia]
+  docker run --rm -i --network none --user root -v "${COMPOSE_PROJECT_NAME}_claves_clerk_ensayo:/ensayo:ro" \
+    "inmorural-api:$version_a" python - "$1" "${2:-$origen}" "${3:-300}" << 'PY'
+import sys
+import time
+
+import jwt
+
+sujeto, origen, vigencia = sys.argv[1], sys.argv[2], int(sys.argv[3])
+ahora = int(time.time())
+datos = {"iss": "https://identidad.ensayo.invalid", "sub": sujeto, "azp": origen}
+with open("/ensayo/clerk_clave_privada") as clave:
+    print(jwt.encode(datos | {"nbf": ahora - 600, "exp": ahora + vigencia}, clave.read(), algorithm="RS256"))
+PY
+}
+mi_sesion() { pedir -H "Authorization: Bearer $1" "$sitio/api/v1/me"; }
+estado_de_sesion() { codigo -H "Authorization: Bearer $1" "$sitio/api/v1/me"; }
+igual "sin sesión no hay datos" "$(codigo "$sitio/api/v1/me")" 401
+token=$(firmar operador-norte)
+sesion=$(mi_sesion "$token")
+contiene "una persona ve su agencia y su perfil" "$sesion" '"perfil":"operador"'
+contiene "en Norte" "$sesion" '"slug":"ensayo-norte"'
+no_contiene "y no la otra" "$sesion" 'ensayo-sur'
+sesion=$(mi_sesion "$(firmar persona-compartida)")
+contiene "quien está en dos agencias ve las dos" "$sesion" 'ensayo-norte'
+contiene "cada una con su perfil" "$sesion" 'ensayo-sur'
+igual "una identidad desconocida no tiene permiso" "$(estado_de_sesion "$(firmar nadie)")" 403
+igual "una sesión de otro sitio se rechaza" "$(estado_de_sesion "$(firmar operador-norte https://ajeno.example)")" 401
+igual "una sesión vencida se rechaza" "$(estado_de_sesion "$(firmar operador-norte "$origen" -60)")" 401
+contiene "se vincula un usuario de Clerk" "$(c run --rm -T datos python -m datos_sinteticos.vincular user_ensayoIntegral responsable-sur 2>&1)" "vinculado"
+vinculado=$(firmar user_ensayoIntegral)
+contiene "y entra como la persona inventada" "$(mi_sesion "$vinculado")" '"perfil":"responsable"'
+de_ese_usuario="persona_id = (SELECT id FROM persona WHERE sujeto = 'user_ensayoIntegral')"
+sql "UPDATE membresia SET estado = 'revocada' WHERE $de_ese_usuario" > /dev/null
+contiene "la baja rige en el pedido siguiente" "$(mi_sesion "$vinculado")" '"accesos":[]'
+sql "UPDATE membresia SET estado = 'activa' WHERE $de_ese_usuario" > /dev/null
+ingreso=$(pedir -D - -o /dev/null "$sitio/ingresar" | tr -d '\r')
+contiene "la pantalla de ingreso responde" "$ingreso" " 200"
+contiene "y solo ella admite a Clerk" "$ingreso" "https://identidad.ensayo.invalid"
+no_contiene "la portada no lo admite" "$(pedir -D - -o /dev/null "$sitio/")" "identidad.ensayo.invalid"
+no_contiene "el panel sin sesión no se muestra" "$(codigo "$sitio/panel")" 200
+no_contiene "los registros no guardan el token" "$(c logs 2>&1)" "$token"
 
 echo "6. Persistencia (${SECONDS} s)"
 sql "CREATE TABLE ensayo_persistencia (dato text); INSERT INTO ensayo_persistencia VALUES ('se conserva')"

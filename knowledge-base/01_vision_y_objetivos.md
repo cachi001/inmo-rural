@@ -16,7 +16,7 @@ Responder una consulta sobre un inmueble sin volver a juntar fotos y datos: desd
 ## Alcance del piloto
 
 - Entorno aislado, dos agencias de ensayo, once referencias y datos sintéticos o anonimizados.
-- Se difunden campo, casa y lote individual. Departamento y local quedan en registro privado.
+- Se difunden campo y lote individual. Casa, departamento y local quedan en registro privado (M10 en [11](11_cambios_sobre_r14s6.md)).
 - Alta manual, revisión y aprobación, catálogo con mapa, ficha con QR, respuesta preparada, reserva y cierre.
 - Más lo agregado en [11](11_cambios_sobre_r14s6.md).
 

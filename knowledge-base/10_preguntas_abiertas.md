@@ -13,6 +13,7 @@
 | Prioridad | Pregunta | Bloquea | Quién decide |
 |---|---|---|---|
 | Alta | D01 a D04: [decisiones pendientes](../Definitiva/09-Decisiones-pendientes.md) | R01–R04 | Romero y InmoRural |
+| Alta | ¿Segundo factor obligatorio para P y R con datos reales? **TBD**: depende de pagar el plan de Clerk | Datos reales | Equipo |
 | Alta | ¿Qué proveedor de VPS? | Despliegue, respaldos y costo | Equipo |
 | Alta | ¿Cuántas personas desarrollan? | Roadmap y equipo | Equipo |
 | Media | ¿Romero acepta compartir desde el teléfono? | M4 | Romero |

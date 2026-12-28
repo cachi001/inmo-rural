@@ -31,9 +31,10 @@ ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 WORKDIR /app
 COPY --from=compilacion /codigo/apps/web/.next/standalone ./
 COPY --from=compilacion /codigo/apps/web/.next/static apps/web/.next/static
+COPY --chmod=755 infra/imagenes/iniciar-web.sh /usr/local/bin/iniciar-web
 USER node
 EXPOSE 3000
 # Vida del proceso, no de la API: la web tiene que poder informar que la API está caída.
 HEALTHCHECK --interval=5s --timeout=4s --start-period=20s --retries=3 \
   CMD ["node", "-e", "require('node:net').connect(3000,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
-CMD ["node", "apps/web/server.js"]
+CMD ["iniciar-web"]

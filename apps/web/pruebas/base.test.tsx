@@ -34,7 +34,8 @@ test("el menú respeta el orden declarado y desempata por dirección", () => {
 
 test("el índice reúne los módulos que declaran menú", () => {
   const raiz = mkdtempSync(join(tmpdir(), "menu-"));
-  for (const modulo of ["ofertas", "cartera", "sin-menu"]) mkdirSync(join(raiz, modulo));
+  for (const modulo of ["ofertas", "cartera", "sin-menu", "generado"]) mkdirSync(join(raiz, modulo));
+  writeFileSync(join(raiz, "generado/menu.ts"), "");
   expect(generarIndice(raiz)).toContain("= [];");
   for (const modulo of ["ofertas", "cartera"]) {
     writeFileSync(join(raiz, modulo, "menu.ts"), "");

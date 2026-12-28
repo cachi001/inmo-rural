@@ -31,6 +31,10 @@ Todas las decisiones de esta tabla las aprobó el usuario el 26 de diciembre de 
 
 El 26 de diciembre de 2026 se pidió documentar: invitaciones por Clerk ([07](07_flujos_principales.md)), dispositivos, accesibilidad y no indexación ([12](12_pantallas_y_navegacion.md)), dominio, costos y objetivos de carga ([13](13_infraestructura_y_operacion.md)) y conservación de registros ([14](14_seguridad_y_datos_personales.md)). Se revisan al medir.
 
+## Segundo factor: apagado
+
+Emiliano, 2026-12-27. El ingreso es con correo y contraseña. El segundo factor no se activa en Clerk ni se exige en la API, porque no está decidido ni validado pagar el plan de Clerk que pide en producción. La API tiene el control hecho y probado, apagado por configuración (`INMORURAL_EXIGIR_SEGUNDO_FACTOR`). Deja en suspenso M8 y S01 en lo que toca al segundo factor; si será obligatorio con datos reales es **TBD** (ver [10](10_preguntas_abiertas.md)).
+
 ## D02 y D03 aprobadas
 
 Emiliano las aprobó el 2026-12-27.
