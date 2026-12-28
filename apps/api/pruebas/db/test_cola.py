@@ -590,14 +590,14 @@ def test_se_agrega_a_una_base_con_datos(
         assert migrar(motor, anterior) == "0002"
         with administrador.begin() as conexion:
             sembrar(conexion, perfil="responsable")
-        assert migrar(motor) == "0004"
+        assert migrar(motor) == "0005"
         # La versión anterior sigue aceptando la base, y repetir no cambia nada.
-        assert migrar(motor, anterior) == "0004"
+        assert migrar(motor, anterior) == "0005"
     with administrador.connect() as conexion:
         assert conexion.scalar(text("SELECT count(*) FROM oferta")) == 1
         assert conexion.scalar(text("SELECT count(*) FROM trabajo")) == 0
         # La migración convierte los perfiles que ya estaban cargados.
-        assert conexion.scalar(text("SELECT perfil FROM membresia")) == "dueno"
+        assert conexion.scalar(text("SELECT perfil FROM membresia")) == "encargado"
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor, motor.connect() as conexion:
         config = configuracion()
         config.attributes["conexion"] = conexion

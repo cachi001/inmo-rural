@@ -13,7 +13,7 @@ const ACCESO = {
   slug: "algarrobos",
   nombre: "Los Algarrobos",
   membresia_id: "m",
-  perfil: "dueno" as const,
+  perfil: "encargado" as const,
 };
 
 const pedidoQueResponde = (cuerpo: unknown, status = 200) =>
@@ -58,7 +58,7 @@ test("el panel lista cada inmobiliaria con su perfil y siempre deja salir", () =
     <Panel sesion={{ tipo: "accesos", accesos: [ACCESO], administra: false }} salir={<button>Salir</button>} />,
   );
   expect(html).toContain('href="/panel/algarrobos"');
-  expect(html).toContain("Dueño");
+  expect(html).toContain("Encargado");
   expect(html).toContain("Salir");
 });
 

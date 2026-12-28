@@ -107,7 +107,7 @@ def exigir(operacion: str) -> Callable[..., Acceso]:
             raise HTTPException(403)
         if (
             configuracion.exigir_segundo_factor
-            and perfil == "dueno"
+            and perfil == "encargado"
             and not identidad.segundo_factor
         ):
             raise HTTPException(403)

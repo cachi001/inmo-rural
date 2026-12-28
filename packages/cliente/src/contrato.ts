@@ -923,7 +923,7 @@ export interface components {
         /** @enum {string} */
         Operacion: "venta" | "alquiler";
         /** @enum {string} */
-        Perfil: "dueno" | "vendedor" | "colaborador";
+        Perfil: "encargado" | "vendedor" | "colaborador";
         /** @enum {string} */
         Disponibilidad: "disponible" | "reservada" | "vendida" | "alquilada";
         /** @enum {string} */

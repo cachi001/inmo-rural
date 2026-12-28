@@ -21,7 +21,7 @@ Fuentes: [pantallas](../knowledge-base/12_pantallas_y_navegacion.md), [flujos](.
 
 | Perfil | Entrada | Pestañas |
 |---|---|---|
-| Dueño | Cartera | Cartera, Por aprobar, Canales, Agencia |
+| Encargado | Cartera | Cartera, Por aprobar, Canales, Agencia |
 | Vendedor | Cartera | Cartera, Borradores, Canales |
 | Colaborador | Cartera | Cartera, Borradores |
 | Visitante | Catálogo | Sin pestañas |

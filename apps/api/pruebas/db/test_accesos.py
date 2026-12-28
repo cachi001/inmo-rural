@@ -106,7 +106,7 @@ def test_plataforma_da_de_alta_y_cambia_el_estado(administrador: Engine) -> None
             "INSERT INTO persona (id, emisor, sujeto, nombre)"
             " VALUES (:p, 'https://ensayo.invalid', CAST(:p AS text), 'Persona')",
             "INSERT INTO membresia (agencia_id, id, persona_id, perfil, estado, cambio_por)"
-            " VALUES (:a, :m, :p, 'dueno', 'activa', :p)",
+            " VALUES (:a, :m, :p, 'encargado', 'activa', :p)",
             "INSERT INTO comando (agencia_id, id, persona_id, clave, operacion, firma, estado)"
             " VALUES (:a, :c, :p, :c, 'alta', 'firma', 'pendiente')",
         ):
@@ -199,6 +199,6 @@ def test_plataforma_reutiliza_una_persona_registrada(
             "INSERT INTO agencia (id, slug, nombre, contacto, estado, zona_horaria)"
             " VALUES (:a, :slug, 'Alta', 'canal', 'activa', 'America/Argentina/Cordoba')",
             "INSERT INTO membresia (agencia_id, id, persona_id, perfil, estado, cambio_por)"
-            " VALUES (:a, :m, :p, 'dueno', 'activa', :p)",
+            " VALUES (:a, :m, :p, 'encargado', 'activa', :p)",
         ):
             conexion.execute(text(orden), valores)

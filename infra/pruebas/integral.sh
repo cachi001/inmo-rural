@@ -172,9 +172,9 @@ contiene "cada una con su perfil" "$sesion" 'ensayo-sur'
 igual "una identidad desconocida no tiene permiso" "$(estado_de_sesion "$(firmar nadie)")" 403
 igual "una sesión de otro sitio se rechaza" "$(estado_de_sesion "$(firmar vendedor-norte https://ajeno.example)")" 401
 igual "una sesión vencida se rechaza" "$(estado_de_sesion "$(firmar vendedor-norte "$origen" -60)")" 401
-contiene "se vincula un usuario de Clerk" "$(c run --rm -T datos python -m datos_sinteticos.vincular user_ensayoIntegral dueno-sur 2>&1)" "vinculado"
+contiene "se vincula un usuario de Clerk" "$(c run --rm -T datos python -m datos_sinteticos.vincular user_ensayoIntegral encargado-sur 2>&1)" "vinculado"
 vinculado=$(firmar user_ensayoIntegral)
-contiene "y entra como la persona inventada" "$(mi_sesion "$vinculado")" '"perfil":"dueno"'
+contiene "y entra como la persona inventada" "$(mi_sesion "$vinculado")" '"perfil":"encargado"'
 de_ese_usuario="persona_id = (SELECT id FROM persona WHERE sujeto = 'user_ensayoIntegral')"
 sql "UPDATE membresia SET estado = 'revocada' WHERE $de_ese_usuario" > /dev/null
 contiene "la baja rige en el pedido siguiente" "$(mi_sesion "$vinculado")" '"accesos":[]'
@@ -372,10 +372,10 @@ done
 # B agrega una migración. C y D parten de B y fallan, cada una en un punto distinto.
 version "inmorural-api:$version_b" << FIN
 FROM inmorural-api:$version_a
-COPY <<PY $paquete/db/migraciones/versions/v0005_ensayo.py
+COPY <<PY $paquete/db/migraciones/versions/v0006_ensayo.py
 from alembic import op
-revision = "0005"
-down_revision = "0004"
+revision = "0006"
+down_revision = "0005"
 def upgrade():
     op.execute("ALTER TABLE oferta ADD COLUMN ensayo text NOT NULL DEFAULT 'b'")
 PY
@@ -390,10 +390,10 @@ PY
 FIN
 version "inmorural-api:$version_d" << FIN
 FROM inmorural-api:$version_b
-COPY <<PY $paquete/db/migraciones/versions/v0006_rota.py
+COPY <<PY $paquete/db/migraciones/versions/v0007_rota.py
 from alembic import op
-revision = "0006"
-down_revision = "0005"
+revision = "0007"
+down_revision = "0006"
 def upgrade():
     op.execute("ALTER TABLE oferta DROP COLUMN no_existe")
 PY
@@ -430,7 +430,7 @@ pico=$(sort -n <&3 | tail -n 1)
 echo "  pico de conexiones durante la entrega, con la medición incluida: $pico"
 echo "  corte medido: $(awk 'NR == 1 { a = $1 } { b = $1 } END { print NR ? b - a + 1 : 0 }' <&4) s"
 contiene "versión B en marcha" "$(en_marcha api)" "inmorural-api:$version_b"
-igual "la base está en la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" 0005
+igual "la base está en la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" 0006
 igual "la versión B escribe y lee" "$(escribir_y_leer ENSAYO-B)" 4
 traza=$(pedir "$sitio/api/v1/entregada" | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 esperar_registro "la versión B envía sus registros" "$traza" "Pedido atendido"
@@ -438,13 +438,13 @@ sana=$(en_marcha api)
 rechazo=$(bash infra/entregar.sh "$version_c" 2>&1 && echo ENTREGADA || true)
 contiene "una API defectuosa se rechaza" "$rechazo" "una candidata no quedó lista"
 rechazo=$(bash infra/entregar.sh "$version_d" 2>&1 && echo ENTREGADA || true)
-contiene "una migración defectuosa se nombra" "$rechazo" "0006"
+contiene "una migración defectuosa se nombra" "$rechazo" "0007"
 contiene "y se rechaza" "$rechazo" "falló el paso migraciones"
 igual "la versión sana nunca dejó de atender" "$(en_marcha api) $(codigo "$sitio/salud/listo")" "$sana 200"
 igual "no quedan candidatas" "$(docker ps -q --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME" --filter label=com.docker.compose.oneoff=True)" ""
 bash infra/entregar.sh "$version_a" > /dev/null 2>&1 || falla "la versión A no volvió"
 for i in "${imagenes[@]}"; do contiene "versión A de vuelta en $i" "$(en_marcha "$i")" "inmorural-$i:$version_a"; done
-igual "la base conserva la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" 0005
+igual "la base conserva la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" 0006
 igual "la versión A escribe y lee con ese esquema" "$(escribir_y_leer ENSAYO-A2)" 5
 igual "los datos se conservan" "$(sql 'SELECT dato FROM ensayo_persistencia')" "se conserva"
 esperar "la web funciona tras volver atrás" "El servicio está funcionando" titulo_visible

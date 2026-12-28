@@ -19,6 +19,7 @@ Aprobados por el usuario el 26 de diciembre de 2026. **Donde difieran de `Defini
 | M13 | Perfiles de agencia dueño, vendedor y colaborador (asistente); reemplazan responsable, operador y soporte | [03](03_actores_y_roles.md), migración 0004 | Aprobado el 28 de diciembre de 2026 |
 | M14 | La cuenta de administración se crea sola al arrancar | [infra](../infra/README.md) | Aprobado el 28 de diciembre de 2026 |
 | M15 | Es un software para usar con inmobiliarias y datos reales: no depende de una autorización externa de piloto. Reemplaza lo que `Definitiva` diga sobre ensayo, autorización y aprobaciones de terceros | Todo el proyecto | Aprobado el 28 de diciembre de 2026 |
+| M16 | El perfil que administra la inmobiliaria se llama encargado, no dueño (corrige el nombre de M13) | [03](03_actores_y_roles.md), migración 0005 | Aprobado el 28 de diciembre de 2026 |
 
 ## M6 en detalle
 
