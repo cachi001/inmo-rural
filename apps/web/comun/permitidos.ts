@@ -1,4 +1,4 @@
-/** Únicos datos que pueden salir en registros y trazas. La misma lista está en `coevo_comun`. */
+/** Únicos datos que pueden salir en registros y trazas. La misma lista está en `inmorural_comun`. */
 const PERMITIDOS: ReadonlyMap<string, RegExp> = new Map([
   // La plantilla, por ejemplo /ofertas/[referencia]. Nunca la dirección pedida.
   ["http.route", /^\/[\w\-/{}[\]().]{0,199}$/],

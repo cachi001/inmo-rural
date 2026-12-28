@@ -27,7 +27,7 @@ Ninguna en `openspec/specs/`: las de C-01 a C-03 todavía no se archivaron.
 
 ## Impact
 
-- **Código:** `apps/api/coevo_api/trabajos/` y `apps/worker/coevo_worker/cola/`, zona de la ficha. También una migración nueva y los permisos del trabajador.
+- **Código:** `apps/api/inmorural_api/trabajos/` y `apps/worker/inmorural_worker/cola/`, zona de la ficha. También una migración nueva y los permisos del trabajador.
 - **Pruebas:** la integral simula una versión nueva con una migración `0002`. Al existir una `0002` real, hay que correr esa numeración.
 - **API:** el contrato no cambia. La cola es interna.
 - **Dependencias:** ninguna nueva.

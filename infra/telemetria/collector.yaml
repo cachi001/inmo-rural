@@ -1,5 +1,5 @@
 # Recibe registros y trazas, repite el filtro de datos y los reparte.
-# La lista de permitidos es la misma que `packages/comun/coevo_comun/telemetria.py`.
+# La lista de permitidos es la misma que `packages/comun/inmorural_comun/telemetria.py`.
 receivers:
   otlp:
     protocols:
@@ -14,12 +14,12 @@ processors:
     error_mode: propagate
     traces:
       span:
-        - 'not IsMatch(resource.attributes["service.name"], "^coevo-(api|trabajador|web)$")'
+        - 'not IsMatch(resource.attributes["service.name"], "^inmorural-(api|trabajador|web)$")'
       spanevent:
         - "true"
     logs:
       log_record:
-        - 'not IsMatch(resource.attributes["service.name"], "^coevo-(api|trabajador|web)$")'
+        - 'not IsMatch(resource.attributes["service.name"], "^inmorural-(api|trabajador|web)$")'
   transform/permitidos:
     error_mode: propagate
     trace_statements:

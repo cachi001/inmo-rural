@@ -5,10 +5,10 @@
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 version=${1:?Uso: bash infra/entregar.sh <version>}
-historial=${COEVO_HISTORIAL:-infra/entregas.log}
+historial=${INMORURAL_HISTORIAL:-infra/entregas.log}
 candidatas=()
 
-c() { COEVO_VERSION=$version docker compose -f infra/compose.yml "$@"; }
+c() { INMORURAL_VERSION=$version docker compose -f infra/compose.yml "$@"; }
 anotar() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $1 version=$version anterior=${anterior:-ninguna}" | tee -a "$historial"; }
 limpiar() { [ ${#candidatas[@]} -eq 0 ] || docker rm -f "${candidatas[@]}" > /dev/null; candidatas=(); }
 rechazar() { anotar "rechazada ($1)"; exit 1; }
@@ -17,7 +17,7 @@ trap limpiar EXIT
 actual=$(c ps -q api)
 anterior=$([ -z "$actual" ] || docker inspect -f '{{.Config.Image}}' "$actual" | sed 's/.*://')
 for i in api worker web entrada; do
-  docker image inspect "coevo-$i:$version" > /dev/null 2>&1 || rechazar "falta la imagen coevo-$i"
+  docker image inspect "inmorural-$i:$version" > /dev/null 2>&1 || rechazar "falta la imagen inmorural-$i"
 done
 
 # La versión en uso sigue atendiendo: las migraciones tienen que ser compatibles con ella.
@@ -27,7 +27,7 @@ for paso in usuarios migraciones; do
 done
 
 # Las candidatas corren sin nombre en la red: NGINX no puede enviarles pedidos.
-for servicio in api worker web; do candidatas+=("$(c run -d --no-deps -e COEVO_TRABAJADOR_SIN_TAREAS=1 "$servicio")"); done
+for servicio in api worker web; do candidatas+=("$(c run -d --no-deps -e INMORURAL_TRABAJADOR_SIN_TAREAS=1 "$servicio")"); done
 for id in "${candidatas[@]}"; do
   for _ in $(seq 60); do
     estado=$(docker inspect -f '{{.State.Status}} {{.State.Health.Status}}' "$id" 2> /dev/null || echo ausente)
@@ -47,6 +47,6 @@ if c up --wait --no-build --no-deps "${servicios[@]}" > /dev/null 2>&1; then
     echo "Aviso: la versión está en marcha, pero falló el reinicio de Collector, Jaeger o Loki" >&2
 else
   anotar "falló al reemplazar"
-  [ -n "$anterior" ] && COEVO_VERSION=$anterior docker compose -f infra/compose.yml up --wait --no-build --no-deps "${servicios[@]}"
+  [ -n "$anterior" ] && INMORURAL_VERSION=$anterior docker compose -f infra/compose.yml up --wait --no-build --no-deps "${servicios[@]}"
   exit 1
 fi

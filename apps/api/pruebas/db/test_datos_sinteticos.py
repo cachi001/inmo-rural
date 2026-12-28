@@ -1,13 +1,13 @@
 import pytest
 from sqlalchemy import text
 
-from coevo_api.db.grupos import Grupos
-from coevo_api.db.migrar import migrar
-from coevo_api.db.usuarios import API, MIGRACIONES
-from coevo_comun.base import crear_motor
 from datos_sinteticos.cargar import BaseConOtrosDatos, cargar
 from datos_sinteticos.juego import AGENCIAS, PERSONAS
 from ensayo import CrearBase, abrir, sembrar
+from inmorural_api.db.grupos import Grupos
+from inmorural_api.db.migrar import migrar
+from inmorural_api.db.usuarios import API, MIGRACIONES
+from inmorural_comun.base import crear_motor
 
 pytestmark = pytest.mark.integracion
 
@@ -36,7 +36,7 @@ def test_carga_repetible_y_separada(crear_base: CrearBase, claves: dict[str, str
 
 def test_no_carga_sobre_otra_agencia(crear_base: CrearBase, claves: dict[str, str]) -> None:
     base = crear_base()
-    administrador = crear_motor(usuario="coevo", base=base)
+    administrador = crear_motor(usuario="inmorural", base=base)
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor:
         migrar(motor)
         with administrador.begin() as conexion:

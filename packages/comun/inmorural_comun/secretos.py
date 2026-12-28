@@ -15,7 +15,7 @@ class SecretoFaltante(RuntimeError):
 
 
 def leer_secreto(nombre: str, directorio: Path | None = None) -> str:
-    directorio = directorio or Path(os.environ.get("COEVO_SECRETOS", DIRECTORIO_POR_DEFECTO))
+    directorio = directorio or Path(os.environ.get("INMORURAL_SECRETOS", DIRECTORIO_POR_DEFECTO))
     try:
         valor = (directorio / nombre).read_text(encoding="utf-8").strip()
     except OSError:

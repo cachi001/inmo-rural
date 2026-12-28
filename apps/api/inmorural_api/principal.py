@@ -1,4 +1,4 @@
-"""Punto de entrada: `uvicorn coevo_api.principal:app`."""
+"""Punto de entrada: `uvicorn inmorural_api.principal:app`."""
 
 import os
 from collections.abc import AsyncIterator
@@ -7,27 +7,27 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-import coevo_api
-from coevo_api import salud
-from coevo_api.db.grupos import Grupos
-from coevo_api.errores import instalar_errores
-from coevo_api.registro import registrar_modulos
-from coevo_api.telemetria import TrazarPedidos
-from coevo_comun.secretos import SecretoFaltante
-from coevo_comun.telemetria import iniciar, registro
+import inmorural_api
+from inmorural_api import salud
+from inmorural_api.db.grupos import Grupos
+from inmorural_api.errores import instalar_errores
+from inmorural_api.registro import registrar_modulos
+from inmorural_api.telemetria import TrazarPedidos
+from inmorural_comun.secretos import SecretoFaltante
+from inmorural_comun.telemetria import iniciar, registro
 
 
 def origenes_permitidos() -> list[str]:
     """Lista cerrada, separada por comas. Vacía por defecto: web y API comparten origen."""
-    origenes = [o.strip() for o in os.environ.get("COEVO_ORIGENES", "").split(",") if o.strip()]
+    origenes = [o.strip() for o in os.environ.get("INMORURAL_ORIGENES", "").split(",") if o.strip()]
     if "*" in origenes:
-        raise ValueError("COEVO_ORIGENES no admite «*»: declará cada origen")
+        raise ValueError("INMORURAL_ORIGENES no admite «*»: declará cada origen")
     return origenes
 
 
 @asynccontextmanager
 async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
-    telemetria = iniciar("coevo-api")
+    telemetria = iniciar("inmorural-api")
     try:
         try:
             app.state.grupos = Grupos.abrir()
@@ -42,7 +42,7 @@ async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="Coevo Inmobiliarias",
+    title="InmoRural",
     lifespan=ciclo_de_vida,
     docs_url=None,
     redoc_url=None,
@@ -58,4 +58,4 @@ app.add_middleware(
 # Se agrega último para quedar por fuera de los demás y abarcar todo el pedido.
 app.add_middleware(TrazarPedidos)
 app.include_router(salud.router)
-registrar_modulos(app, coevo_api)
+registrar_modulos(app, inmorural_api)

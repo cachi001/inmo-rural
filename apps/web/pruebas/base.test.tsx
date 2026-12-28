@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { crearCliente } from "@coevo/cliente";
+import { crearCliente } from "@inmorural/cliente";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 
@@ -60,10 +60,10 @@ test("la marca coincide con el sistema de diseño", () => {
 
 test("el cliente generado llama a la API versionada", async () => {
   const pedido = vi.fn<typeof fetch>(async () => Response.json({}));
-  await crearCliente("https://coevo.test").GET("/publico/{slug}/ofertas", {
+  await crearCliente("https://inmorural.test").GET("/publico/{slug}/ofertas", {
     params: { path: { slug: "demo" } },
     fetch: pedido,
   });
   const enviado = pedido.mock.calls[0]?.[0] as Request;
-  expect(enviado.url).toBe("https://coevo.test/api/v1/publico/demo/ofertas");
+  expect(enviado.url).toBe("https://inmorural.test/api/v1/publico/demo/ofertas");
 });

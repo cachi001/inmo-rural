@@ -4,8 +4,8 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from coevo_api.principal import app, origenes_permitidos
-from coevo_comun.secretos import SecretoFaltante
+from inmorural_api.principal import app, origenes_permitidos
+from inmorural_comun.secretos import SecretoFaltante
 
 
 def test_vivo_aunque_la_base_no_responda(cliente_sin_base: TestClient) -> None:
@@ -18,7 +18,7 @@ def test_no_listo_sin_revelar_detalles(cliente_sin_base: TestClient) -> None:
     respuesta = cliente_sin_base.get("/salud/listo")
     assert respuesta.status_code == 503
     assert respuesta.json()["code"] == "no_disponible"
-    for dato in ("127.0.0.1", "coevo@", "clave-de-prueba", "psycopg"):
+    for dato in ("127.0.0.1", "inmorural@", "clave-de-prueba", "psycopg"):
         assert dato not in respuesta.text
 
 
@@ -34,16 +34,16 @@ def test_origen_ajeno_sin_autorizacion(cliente_sin_base: TestClient) -> None:
 
 
 def test_no_admite_cualquier_origen(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("COEVO_ORIGENES", "https://a.example, *")
-    with pytest.raises(ValueError, match="COEVO_ORIGENES"):
+    monkeypatch.setenv("INMORURAL_ORIGENES", "https://a.example, *")
+    with pytest.raises(ValueError, match="INMORURAL_ORIGENES"):
         origenes_permitidos()
 
 
 def test_sin_secreto_no_arranca(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setenv("COEVO_BASE_USUARIO", "coevo_api")
-    monkeypatch.setenv("COEVO_SECRETOS", str(tmp_path))
+    monkeypatch.setenv("INMORURAL_BASE_USUARIO", "inmorural_api")
+    monkeypatch.setenv("INMORURAL_SECRETOS", str(tmp_path))
     with pytest.raises(SecretoFaltante, match="base_clave"), TestClient(app):
         pass
     # El texto del error no llega al registro: el nombre va como dato.

@@ -1,4 +1,4 @@
-# Coevo Inmobiliarias · Propuesta de observabilidad para el piloto R14-S6
+# InmoRural · Propuesta de observabilidad para el piloto R14-S6
 
 **Propuesta para decidir.** No cambia la especificación R14-S6 ni autoriza el piloto. Redactada el 26 de diciembre de 2026 a partir de lectura de código, configuración y guías de despliegue de la rama `main` de [MatyAlts/AI-Native-V5](https://github.com/MatyAlts/AI-Native-V5) (commit `9fe16ad2`, del mismo día). No se ejecutó ningún servicio ni se inspeccionó un servidor.
 
@@ -38,7 +38,7 @@ R14-S6 ya pide OpenTelemetry, Prometheus, Grafana y alertas (tareas B85, B91, B9
 
 ### Corregir
 
-| Observado en V5 | Efecto | Qué hacer en Coevo |
+| Observado en V5 | Efecto | Qué hacer en InmoRural |
 | --- | --- | --- |
 | Producción (EasyPanel) no tiene Collector, Prometheus ni Grafana; las métricas salen y no llegan a ningún lado. El compose de producción sólo declara Alertmanager, aunque su cabecera anuncia el resto | En producción no hay métricas, trazas ni alertas por métricas | Desplegar el circuito completo en el ensayo y probarlo antes de dar por cumplida B92 |
 | Los servicios escriben logs a la salida estándar y no hay agente que los envíe; el Collector espera logs por OTLP | Loki no recibe los logs de la aplicación | Agregar un agente (Grafana Alloy) o exportar logs por OTLP, y probar una búsqueda por `trace_id` |
@@ -85,8 +85,8 @@ Los nombres son propuestos. **Los umbrales no se fijan aquí:** salen de la [fic
 | --- | --- |
 | Entrega | Pedidos, errores y p50, p95 y p99 por ruta; 429 y 503 por agencia |
 | Base de datos | Conexiones, espera del pool, duración de consultas y cancelaciones |
-| Trabajos | `coevo_queue_depth`, `coevo_queue_oldest_seconds`, `coevo_job_attempts_total`, `coevo_job_lease_lost_total` |
-| Reglas y publicación | `coevo_rn08_info` (versión y lote), `coevo_rn08_errors_total`, revisiones bloqueadas por 422 |
+| Trabajos | `inmorural_queue_depth`, `inmorural_queue_oldest_seconds`, `inmorural_job_attempts_total`, `inmorural_job_lease_lost_total` |
+| Reglas y publicación | `inmorural_rn08_info` (versión y lote), `inmorural_rn08_errors_total`, revisiones bloqueadas por 422 |
 | Continuidad | Antigüedad del último respaldo y de la última restauración verificada, estado de la telemetría |
 
 | Alerta | Condición | Severidad | Primera acción |
@@ -106,7 +106,7 @@ Cada alerta debe tener responsable, suplente, canal y procedimiento. Sin ellos, 
 
 ## 6. Adaptación técnica
 
-La API y el trabajador de Coevo serán en **Python** (definido el 26 de diciembre de 2026; la sección de arquitectura de R14-S6 no lo fija). Los dos usan **structlog** para los logs en JSON, con `trace_id`, `span_id`, servicio y los atributos permitidos de la sección 4.
+La API y el trabajador de InmoRural serán en **Python** (definido el 26 de diciembre de 2026; la sección de arquitectura de R14-S6 no lo fija). Los dos usan **structlog** para los logs en JSON, con `trace_id`, `span_id`, servicio y los atributos permitidos de la sección 4.
 
 Se puede partir de `packages/observability` de V5, ajustando la lista de atributos y sumando el envío de logs a Loki, que allí no encontré. structlog escribe los logs, pero no los envía.
 
@@ -143,4 +143,4 @@ B85, B91 y B92 suman 78 horas ya presupuestadas, que también cubren trabajo aje
 | Alcance inicial | Circuito completo, o sólo Prometheus y Grafana | Completo en el ensayo: B85 pide correlacionar petición, SQL y trabajo |
 | Envío de logs | Agente Alloy, u OTLP desde la aplicación | Alloy, para no acoplar la aplicación a Loki |
 | Aviso de alertas | Correo, u otro canal | Un canal que la guardia atienda; validar correo antes de confiar en él |
-| Quién opera | Coevo o el titular del servicio | Definirlo antes de B92 |
+| Quién opera | InmoRural o el titular del servicio | Definirlo antes de B92 |

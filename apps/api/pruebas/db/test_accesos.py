@@ -8,8 +8,8 @@ import pytest
 from sqlalchemy import Connection, Engine, text
 from sqlalchemy.exc import DBAPIError
 
-from coevo_api.db.grupos import Grupos
 from ensayo import Agencia, DosAgencias
+from inmorural_api.db.grupos import Grupos
 
 pytestmark = pytest.mark.integracion
 
@@ -87,8 +87,10 @@ def test_resuelve_el_slug_solo_de_una_agencia_activa(
 def como_plataforma(administrador: Engine, agencia: UUID) -> Iterator[Connection]:
     """Plataforma todavía no inicia sesión: se toma su rol, con sus permisos y políticas."""
     with administrador.connect() as conexion, conexion.begin():
-        conexion.execute(text("SET LOCAL ROLE coevo_plataforma"))
-        conexion.execute(text("SELECT set_config('coevo.agencia', :a, true)"), {"a": str(agencia)})
+        conexion.execute(text("SET LOCAL ROLE inmorural_plataforma"))
+        conexion.execute(
+            text("SELECT set_config('inmorural.agencia', :a, true)"), {"a": str(agencia)}
+        )
         yield conexion
 
 

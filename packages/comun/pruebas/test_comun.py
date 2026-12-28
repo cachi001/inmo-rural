@@ -3,13 +3,13 @@ from pathlib import Path
 import pytest
 from sqlalchemy import text
 
-from coevo_comun.base import base_responde, crear_motor
-from coevo_comun.secretos import SecretoFaltante, leer_secreto
+from inmorural_comun.base import base_responde, crear_motor
+from inmorural_comun.secretos import SecretoFaltante, leer_secreto
 
 
 def test_lee_el_secreto_sin_saltos(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     (tmp_path / "base_clave").write_text("valor\n", encoding="utf-8")
-    monkeypatch.setenv("COEVO_SECRETOS", str(tmp_path))
+    monkeypatch.setenv("INMORURAL_SECRETOS", str(tmp_path))
     assert leer_secreto("base_clave") == "valor"
 
 
@@ -19,7 +19,7 @@ def test_nombra_el_secreto_faltante(
 ) -> None:
     if contenido is not None:
         (tmp_path / "base_clave").write_text(contenido, encoding="utf-8")
-    monkeypatch.setenv("COEVO_SECRETOS", str(tmp_path))
+    monkeypatch.setenv("INMORURAL_SECRETOS", str(tmp_path))
     with pytest.raises(SecretoFaltante, match="base_clave"):
         leer_secreto("base_clave")
 

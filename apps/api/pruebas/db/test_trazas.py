@@ -6,9 +6,9 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from coevo_api.db.grupos import Grupos
-from coevo_comun import telemetria
 from ensayo import DosAgencias
+from inmorural_api.db.grupos import Grupos
+from inmorural_comun import telemetria
 
 pytestmark = pytest.mark.integracion
 

@@ -30,30 +30,30 @@ RUN pytest -q -p no:cacheprovider
 
 # Sin `--reinstall-package`, la caché de uv puede dejar en la imagen una versión vieja de nuestro código.
 FROM construccion AS paquetes-api
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package coevo-api --no-install-workspace
-COPY apps/api/coevo_api apps/api/coevo_api
-COPY packages/comun/coevo_comun packages/comun/coevo_comun
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package coevo-api --no-editable \
-  --reinstall-package coevo-api --reinstall-package coevo-comun
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package inmorural-api --no-install-workspace
+COPY apps/api/inmorural_api apps/api/inmorural_api
+COPY packages/comun/inmorural_comun packages/comun/inmorural_comun
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package inmorural-api --no-editable \
+  --reinstall-package inmorural-api --reinstall-package inmorural-comun
 
 FROM construccion AS paquetes-worker
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package coevo-worker --no-install-workspace
-COPY apps/worker/coevo_worker apps/worker/coevo_worker
-COPY packages/comun/coevo_comun packages/comun/coevo_comun
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package coevo-worker --no-editable \
-  --reinstall-package coevo-worker --reinstall-package coevo-comun
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package inmorural-worker --no-install-workspace
+COPY apps/worker/inmorural_worker apps/worker/inmorural_worker
+COPY packages/comun/inmorural_comun packages/comun/inmorural_comun
+RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package inmorural-worker --no-editable \
+  --reinstall-package inmorural-worker --reinstall-package inmorural-comun
 
 FROM base AS ejecucion
-RUN useradd --system --uid 10001 --no-create-home coevo
+RUN useradd --system --uid 10001 --no-create-home inmorural
 ENV PATH=/venv/bin:$PATH
-USER coevo
+USER inmorural
 
 FROM ejecucion AS api
 COPY --from=paquetes-api /venv /venv
 EXPOSE 8000
 HEALTHCHECK --interval=5s --timeout=4s --start-period=20s --retries=3 \
   CMD ["python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/salud/listo', timeout=3)"]
-CMD ["uvicorn", "coevo_api.principal:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--no-server-header"]
+CMD ["uvicorn", "inmorural_api.principal:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--no-server-header"]
 
 # Solo para entornos de ensayo. No se despliega.
 FROM api AS datos
@@ -64,5 +64,5 @@ CMD ["python", "-m", "datos_sinteticos.cargar"]
 
 FROM ejecucion AS worker
 COPY --from=paquetes-worker /venv /venv
-HEALTHCHECK --interval=5s --timeout=4s --start-period=20s --retries=3 CMD ["python", "-m", "coevo_worker.estado"]
-CMD ["python", "-m", "coevo_worker"]
+HEALTHCHECK --interval=5s --timeout=4s --start-period=20s --retries=3 CMD ["python", "-m", "inmorural_worker.estado"]
+CMD ["python", "-m", "inmorural_worker"]

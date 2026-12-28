@@ -14,15 +14,16 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 from sqlalchemy import Connection, Engine, text
 from sqlalchemy.exc import DBAPIError
 
-import coevo_api.db
-from coevo_api.db.grupos import Grupos
-from coevo_api.db.migrar import configuracion, migrar
-from coevo_api.db.usuarios import MIGRACIONES, TRABAJADOR
-from coevo_api.trabajos import encolar
-from coevo_comun import telemetria
-from coevo_comun.base import Grupo, crear_motor
-from coevo_worker import __main__ as principal
-from coevo_worker.cola import (
+import inmorural_api.db
+from ensayo import Agencia, CrearBase, DosAgencias, abrir, sembrar
+from inmorural_api.db.grupos import Grupos
+from inmorural_api.db.migrar import configuracion, migrar
+from inmorural_api.db.usuarios import MIGRACIONES, TRABAJADOR
+from inmorural_api.trabajos import encolar
+from inmorural_comun import telemetria
+from inmorural_comun.base import Grupo, crear_motor
+from inmorural_worker import __main__ as principal
+from inmorural_worker.cola import (
     MAXIMO_DE_INTENTOS,
     SEGUNDOS_ANTES_DE_REINTENTAR,
     SEGUNDOS_POR_INTENTO,
@@ -32,7 +33,6 @@ from coevo_worker.cola import (
     atender_la_siguiente,
     tomar,
 )
-from ensayo import Agencia, CrearBase, DosAgencias, abrir, sembrar
 
 pytestmark = pytest.mark.integracion
 
@@ -54,7 +54,7 @@ def trabajadores(
         conexion.execute(
             text("CREATE POLICY p ON efecto WITH CHECK (agencia_id = agencia_actual())")
         )
-        conexion.execute(text("GRANT INSERT ON efecto TO coevo_trabajador"))
+        conexion.execute(text("GRANT INSERT ON efecto TO inmorural_trabajador"))
 
     def uno() -> Grupo:
         motor = crear_motor(usuario=TRABAJADOR, clave=claves[TRABAJADOR], base=base)
@@ -254,7 +254,7 @@ def test_el_que_espera_a_otro_tambien_la_pierde(
         with administrador.connect() as mirar:
             ocupados = text(
                 "SELECT count(*) FROM pg_stat_activity"
-                " WHERE usename = 'coevo_trabajador' AND wait_event_type = 'Lock'"
+                " WHERE usename = 'inmorural_trabajador' AND wait_event_type = 'Lock'"
             )
             while not mirar.scalar(ocupados):
                 assert not espera.done()
@@ -414,7 +414,7 @@ def test_sin_base_la_tarea_espera_su_vencimiento(
     a = agencias[0]
     id_ = pedir(grupos, a)
     trabajo = tomada(trabajador, a.id, id_)
-    monkeypatch.setenv("COEVO_BASE_PUERTO", "1")
+    monkeypatch.setenv("INMORURAL_BASE_PUERTO", "1")
     motor = crear_motor(usuario=TRABAJADOR, clave="x")
     sin_base = Grupo(motor, conexiones=1, cola=0, solo_lectura=False)
     atender(sin_base, trabajo, {"preparar_copia": Anotar()})
@@ -474,7 +474,7 @@ def test_la_busqueda_entrega_solo_dos_identificadores(
     assert proxima() == {"agencia": b.id, "trabajo": de_b}
 
 
-@pytest.mark.parametrize("rol", ["coevo_api", "coevo_plataforma"])
+@pytest.mark.parametrize("rol", ["inmorural_api", "inmorural_plataforma"])
 def test_solo_el_trabajador_busca_en_todas(rol: str, administrador: Engine) -> None:
     with pytest.raises(DBAPIError) as error, administrador.begin() as conexion:
         conexion.execute(text(f"SET LOCAL ROLE {rol}"))
@@ -530,7 +530,7 @@ def test_detenerse_con_una_tarea_en_curso_no_toma_otra(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("COEVO_WORKER_ESTADO", str(tmp_path / "estado"))
+    monkeypatch.setenv("INMORURAL_WORKER_ESTADO", str(tmp_path / "estado"))
     a, tarea, detener = agencias[0], Lenta(), Event()
     primera, segunda = pedir(grupos, a), pedir(grupos, a)
     motor = trabajadores[0].motor
@@ -566,7 +566,7 @@ def test_sin_tipos_registrados_no_toma_tareas(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("COEVO_WORKER_ESTADO", str(tmp_path / "estado"))
+    monkeypatch.setenv("INMORURAL_WORKER_ESTADO", str(tmp_path / "estado"))
     id_, detener = pedir(grupos, agencias[0]), Event()
     with ThreadPoolExecutor(1) as hilos:
         corriendo = hilos.submit(principal.ejecutar, trabajador.motor, detener, 0.05)
@@ -580,12 +580,12 @@ def test_se_agrega_a_una_base_con_datos(
     crear_base: CrearBase, claves: dict[str, str], tmp_path: Path
 ) -> None:
     base = crear_base()
-    propias = Path(coevo_api.db.__file__).parent / "migraciones/versions"
+    propias = Path(inmorural_api.db.__file__).parent / "migraciones/versions"
     for archivo in ("v0001_base.py", "v0002_accesos.py"):
         (tmp_path / archivo).write_bytes((propias / archivo).read_bytes())
     anterior = configuracion()
     anterior.set_main_option("version_locations", str(tmp_path))
-    administrador = crear_motor(usuario="coevo", base=base)
+    administrador = crear_motor(usuario="inmorural", base=base)
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor:
         assert migrar(motor, anterior) == "0002"
         with administrador.begin() as conexion:
@@ -604,6 +604,8 @@ def test_se_agrega_a_una_base_con_datos(
     with administrador.connect() as conexion:
         assert conexion.scalar(text("SELECT to_regclass('trabajo')")) is None
         assert conexion.scalar(text("SELECT count(*) FROM oferta")) == 1
-        permiso = text("SELECT has_column_privilege('coevo_trabajador', 'agencia', 'id', 'SELECT')")
+        permiso = text(
+            "SELECT has_column_privilege('inmorural_trabajador', 'agencia', 'id', 'SELECT')"
+        )
         assert conexion.scalar(permiso) is False
     administrador.dispose()

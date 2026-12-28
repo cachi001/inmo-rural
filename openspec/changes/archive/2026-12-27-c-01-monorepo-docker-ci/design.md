@@ -41,14 +41,14 @@ La API está en las dos redes. La web solo en `entrada`, así que no llega a la 
 ```text
 apps/web/<modulo>/              pantallas y menú de cada módulo
 apps/web/app/                   rutas de Next.js
-apps/api/coevo_api/<modulo>/    un paquete por módulo
-apps/worker/coevo_worker/       trabajador
+apps/api/inmorural_api/<modulo>/    un paquete por módulo
+apps/worker/inmorural_worker/       trabajador
 packages/cliente/               cliente generado
 packages/comun/                 secretos y conexión a la base, para API y trabajador
 infra/                          compose, NGINX, imágenes y scripts
 ```
 
-Las fichas nombran su zona como `apps/api/ofertas/`; en disco es `apps/api/coevo_api/ofertas/`. El nivel extra evita paquetes Python con nombres genéricos como `db` o `auth`, que chocan con otras bibliotecas. La zona de cada ficha se lee con esa equivalencia.
+Las fichas nombran su zona como `apps/api/ofertas/`; en disco es `apps/api/inmorural_api/ofertas/`. El nivel extra evita paquetes Python con nombres genéricos como `db` o `auth`, que chocan con otras bibliotecas. La zona de cada ficha se lee con esa equivalencia.
 
 ### 2. Dependencias: uv para Python y pnpm para la web
 
@@ -70,12 +70,12 @@ Genera tipos y agrega muy poco código. `openapi-typescript` 7.13 declara compat
 
 ### 6. Descubrimiento de módulos
 
-- **API:** al arrancar recorre `coevo_api/*/rutas.py` en orden alfabético e incorpora su `router`. Ante un error de carga o una operación repetida, no arranca.
+- **API:** al arrancar recorre `inmorural_api/*/rutas.py` en orden alfabético e incorpora su `router`. Ante un error de carga o una operación repetida, no arranca.
 - **Web:** las rutas ya son por carpeta en Next.js. Para el menú, un script previo a la compilación reúne los `menu.ts` de cada módulo en un índice que no se versiona.
 
 ### 7. Nombre local y puertos
 
-La dirección es `https://coevo.localhost:8443`, con 8080 para HTTP. Los puertos se pueden cambiar. No se usa `localhost` a secas porque HSTS rige para el nombre completo, sin distinguir puertos: obligaría a usar HTTPS en los demás proyectos locales de cada persona. El proyecto de Compose se llama `coevo`, no `infra`, para no mezclarse con otros.
+La dirección es `https://inmorural.localhost:8443`, con 8080 para HTTP. Los puertos se pueden cambiar. No se usa `localhost` a secas porque HSTS rige para el nombre completo, sin distinguir puertos: obligaría a usar HTTPS en los demás proyectos locales de cada persona. El proyecto de Compose se llama `inmorural`, no `infra`, para no mezclarse con otros.
 
 ### 8. Certificado, cabeceras y orígenes
 

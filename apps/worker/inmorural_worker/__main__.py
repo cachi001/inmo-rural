@@ -1,4 +1,4 @@
-"""Punto de entrada: `python -m coevo_worker`."""
+"""Punto de entrada: `python -m inmorural_worker`."""
 
 import os
 import signal
@@ -8,10 +8,10 @@ from threading import Event, Thread
 from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
-from coevo_comun.base import CupoAgotado, Grupo, base_responde, crear_motor
-from coevo_comun.telemetria import datos_del_error, iniciar, registro
-from coevo_worker.cola import Tareas, atender_la_siguiente
-from coevo_worker.estado import anotar
+from inmorural_comun.base import CupoAgotado, Grupo, base_responde, crear_motor
+from inmorural_comun.telemetria import datos_del_error, iniciar, registro
+from inmorural_worker.cola import Tareas, atender_la_siguiente
+from inmorural_worker.estado import anotar
 
 SEGUNDOS_ENTRE_CONTROLES = 5.0
 # Docker corta a los 10 s. Una tarea que no termine antes se retoma al vencer su plazo.
@@ -67,14 +67,17 @@ def ejecutar(
 
 
 def main() -> int:
-    telemetria = iniciar("coevo-trabajador")
+    telemetria = iniciar("inmorural-trabajador")
     detener = Event()
-    for senal in (signal.SIGTERM, signal.SIGINT):
+    senales = [signal.SIGTERM, signal.SIGINT]
+    if sys.platform == "win32":
+        senales.append(signal.SIGBREAK)  # La única que otro proceso puede enviar en Windows.
+    for senal in senales:
         signal.signal(senal, lambda *_: detener.set())
     motor = crear_motor()
     try:
         # La candidata de una entrega comprueba que arranca, sin tomar tareas reales.
-        sin_tareas = os.environ.get("COEVO_TRABAJADOR_SIN_TAREAS") == "1"
+        sin_tareas = os.environ.get("INMORURAL_TRABAJADOR_SIN_TAREAS") == "1"
         ejecutar(motor, detener, tareas={} if sin_tareas else TAREAS)
     except Exception as error:
         # Sin el detalle: puede llevar datos de la tarea. Docker lo vuelve a levantar.

@@ -10,9 +10,9 @@ Desde la raíz:
 docker compose -f infra/compose.yml up --build --wait
 ```
 
-Abrí <https://coevo.localhost:8443>. La primera vez el navegador avisa que no conoce el certificado: es el de tu equipo, creado en el arranque. Aceptalo para seguir.
+Abrí <https://inmorural.localhost:8443>. La primera vez el navegador avisa que no conoce el certificado: es el de tu equipo, creado en el arranque. Aceptalo para seguir.
 
-Si un antivirus como Kaspersky muestra su propia pantalla de «sitio no confiable», es por el mismo motivo. Podés continuar solo para `coevo.localhost`; no hace falta desactivarlo.
+Si un antivirus como Kaspersky muestra su propia pantalla de «sitio no confiable», es por el mismo motivo. Podés continuar solo para `inmorural.localhost`; no hace falta desactivarlo.
 
 | Para | Comando |
 |---|---|
@@ -24,7 +24,7 @@ Si un antivirus como Kaspersky muestra su propia pantalla de «sitio no confiabl
 La base no publica puertos. Para consultarla:
 
 ```powershell
-docker compose -f infra/compose.yml exec base psql -U coevo
+docker compose -f infra/compose.yml exec base psql -U inmorural
 ```
 
 ### Opciones
@@ -33,13 +33,13 @@ Se definen como variables de entorno antes de arrancar.
 
 | Variable | Por defecto | Para qué |
 |---|---|---|
-| `COEVO_PUERTO_HTTPS` | 8443 | Puerto del sitio |
-| `COEVO_PUERTO_HTTP` | 8080 | Puerto que redirige a HTTPS |
-| `COEVO_NOMBRE` | `coevo.localhost` | Nombre del sitio |
-| `COEVO_ORIGENES` | vacío | Otros orígenes que pueden llamar a la API, separados por comas |
-| `COEVO_VERSION` | `local` | Etiqueta de las imágenes |
-| `COEVO_PUERTO_JAEGER` | 16686 | Puerto de Jaeger, cuando se abre |
-| `COMPOSE_PROJECT_NAME` | `coevo` | Separa los datos de dos copias de trabajo |
+| `INMORURAL_PUERTO_HTTPS` | 8443 | Puerto del sitio |
+| `INMORURAL_PUERTO_HTTP` | 8080 | Puerto que redirige a HTTPS |
+| `INMORURAL_NOMBRE` | `inmorural.localhost` | Nombre del sitio |
+| `INMORURAL_ORIGENES` | vacío | Otros orígenes que pueden llamar a la API, separados por comas |
+| `INMORURAL_VERSION` | `local` | Etiqueta de las imágenes |
+| `INMORURAL_PUERTO_JAEGER` | 16686 | Puerto de Jaeger, cuando se abre |
+| `COMPOSE_PROJECT_NAME` | `inmorural` | Separa los datos de dos copias de trabajo |
 
 ## Datos sintéticos
 
@@ -59,24 +59,24 @@ El arranque crea los usuarios de la base y aplica las migraciones antes de inici
 
 | Usuario | Quién lo usa | Conexiones |
 |---|---|---|
-| `coevo` | Superusuario. Solo la preparación y la consulta manual | Lo que queda libre |
-| `coevo_migraciones` | Migraciones y datos sintéticos | 3 |
-| `coevo_api` | API | 18 |
-| `coevo_trabajador` | Trabajador | 2 |
+| `inmorural` | Superusuario. Solo la preparación y la consulta manual | Lo que queda libre |
+| `inmorural_migraciones` | Migraciones y datos sintéticos | 3 |
+| `inmorural_api` | API | 18 |
+| `inmorural_trabajador` | Trabajador | 2 |
 
 ### Antes de elegir agencia
 
 - Con `persona` y sin agencia, la transacción lee los vínculos activos propios, sus agencias activas y el registro de esa persona.
 - `agencia_por_slug(slug)` devuelve el identificador de una agencia activa, o nada.
 - `persona_por_identidad(emisor, sujeto)` devuelve el identificador de quien inició sesión. La usan la API y plataforma.
-- Plataforma tiene su rol, `coevo_plataforma`, que todavía no inicia sesión.
+- Plataforma tiene su rol, `inmorural_plataforma`, que todavía no inicia sesión.
 
 ### Consultar datos de una agencia
 
 La base solo muestra filas de la agencia fijada en la transacción. En la API se hace siempre así:
 
 ```python
-from coevo_api.db.grupos import Lectura
+from inmorural_api.db.grupos import Lectura
 
 
 @router.get("/agencias/{agenciaId}/ofertas", operation_id="E02_05")
@@ -88,11 +88,11 @@ def listar(agenciaId: UUID, lectura: Lectura) -> ...:
 
 `Lectura` no permite escribir; para eso está `Escritura`. Sin agencia, la consulta vuelve vacía y la escritura falla. **La base separa agencias, pero no decide permisos**: eso lo hace la API antes de abrir la transacción.
 
-El superusuario ve todo. Para comprobar el aislamiento, no uses `psql -U coevo`.
+El superusuario ve todo. Para comprobar el aislamiento, no uses `psql -U inmorural`.
 
 ### Agregar una migración
 
-1. Creá `apps/api/coevo_api/db/migraciones/versions/v0004_<tema>.py`, con `revision = "0004"` y `down_revision = "0003"`. Los números son correlativos.
+1. Creá `apps/api/inmorural_api/db/migraciones/versions/v0004_<tema>.py`, con `revision = "0004"` y `down_revision = "0003"`. Los números son correlativos.
 2. Toda tabla nueva lleva `agencia_id`, seguridad por fila activada y forzada, su política y sus permisos. Si falta la protección, las pruebas la nombran y fallan.
 3. Primero agregá y en una entrega posterior quitá: la versión anterior tiene que seguir funcionando.
 4. Para modificar datos existentes, recorré las agencias y fijá cada una. Sin agencia fijada, el cambio no alcanza ninguna fila y **no da error**.
@@ -110,33 +110,35 @@ El superusuario ve todo. Para comprobar el aislamiento, no uses `psql -U coevo`.
 
 La base admite 40, así que quedan 17 para administrar. Medido con los tres usuarios al máximo: 25 en uso y 15 libres, contando la medición. Durante un cambio de versión sin carga, el pico fue de 5.
 
-Hasta 10 pedidos esperan una conexión de cada grupo, durante 2 segundos como máximo. El resto recibe un 429. Los números están en `apps/api/coevo_api/db/grupos.py`, `usuarios.py` y `infra/compose.yml`; se cambian juntos.
+Hasta 10 pedidos esperan una conexión de cada grupo, durante 2 segundos como máximo. El resto recibe un 429. Los números están en `apps/api/inmorural_api/db/grupos.py`, `usuarios.py` y `infra/compose.yml`; se cambian juntos.
 
 ## Agregar un módulo
 
 | Parte | Qué crear | Qué pasa |
 |---|---|---|
-| API | `apps/api/coevo_api/<modulo>/__init__.py` y `rutas.py` con `router` | Se publica bajo `/api/v1` |
+| API | `apps/api/inmorural_api/<modulo>/__init__.py` y `rutas.py` con `router` | Se publica bajo `/api/v1` |
 | Menú | `apps/web/<modulo>/menu.ts` con `menu` | Aparece en el menú |
 | Pantallas | `apps/web/app/<ruta>/page.tsx` | Next.js la publica |
 
-Cada operación declara su `operation_id`, igual al del [contrato](../Definitiva/anexos/openapi.json). Si no figura ahí, la integración falla. La zona que una ficha nombra como `apps/api/ofertas/` es `apps/api/coevo_api/ofertas/`.
+Cada operación declara su `operation_id`, igual al del [contrato](../Definitiva/anexos/openapi.json). Si no figura ahí, la integración falla. La zona que una ficha nombra como `apps/api/ofertas/` es `apps/api/inmorural_api/ofertas/`.
 
 ## Tareas en segundo plano
 
-> El trabajador busca tareas solo cuando hay algún tipo registrado en `TAREAS` (`apps/worker/coevo_worker/__main__.py`). El primero llega en C-11.
+> El trabajador busca tareas solo cuando hay algún tipo registrado en `TAREAS` (`apps/worker/inmorural_worker/__main__.py`). El primero llega en C-11.
 
 La API agrega una tarea dentro de la transacción del cambio, así se guardan los dos o ninguno:
 
 ```python
-from coevo_api.trabajos import encolar
+from inmorural_api.trabajos import encolar
 
 with escritura.transaccion(agencia=agencia_id, persona=persona_id) as conexion:
     ...  # el cambio
-    encolar(conexion, agencia=agencia_id, comando=comando_id, tipo="preparar_copia", recurso=archivo_id)
+    encolar(
+        conexion, agencia=agencia_id, comando=comando_id, tipo="preparar_copia", recurso=archivo_id
+    )
 ```
 
-Cada tipo de tarea define dos pasos, según `Tarea` en `apps/worker/coevo_worker/cola/`:
+Cada tipo de tarea define dos pasos, según `Tarea` en `apps/worker/inmorural_worker/cola/`:
 
 - `preparar` hace lo lento, sin transacción. Puede correr más de una vez, así que cada intento escribe en un lugar propio.
 - `confirmar` guarda el resultado, en una transacción corta. Solo corre si el intento sigue vigente.
@@ -175,7 +177,7 @@ Las trazas se guardan 7 días y los registros 14. Si Collector, Jaeger o Loki fa
 ### Registrar algo
 
 ```python
-from coevo_comun.telemetria import registro, tramo
+from inmorural_comun.telemetria import registro, tramo
 
 registro.info("Oferta aprobada", agencia=agencia_id, comando=comando_id)
 
@@ -193,7 +195,7 @@ En la web es `registro.info("Oferta aprobada", { "http.route": ruta })`, desde `
 
 Tiene que servir para operar y no identificar a una persona. Se agrega, en el mismo cambio, en:
 
-1. `PERMITIDOS` de `packages/comun/coevo_comun/telemetria.py`, con el patrón que tiene que cumplir;
+1. `PERMITIDOS` de `packages/comun/inmorural_comun/telemetria.py`, con el patrón que tiene que cumplir;
 2. las dos listas de `infra/telemetria/collector.yaml`;
 3. `apps/web/comun/permitidos.ts`, si lo usa la web.
 
@@ -230,7 +232,7 @@ El primer arranque crea un certificado y una clave al azar por usuario de la bas
 
 ## Cambiar de versión y volver atrás
 
-Las imágenes se etiquetan con `COEVO_VERSION`; conviene usar el SHA del commit. Desde Git Bash:
+Las imágenes se etiquetan con `INMORURAL_VERSION`; conviene usar el SHA del commit. Desde Git Bash:
 
 ```bash
 bash infra/entregar.sh <version>

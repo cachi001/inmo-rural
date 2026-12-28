@@ -28,7 +28,7 @@ Decisiones D06, D10 · Revisiones S06, S08, N06, N11, H01
 
 ## RN03 · E08, E09
 
-**Manual · Romero y Coevo**
+**Manual · Romero y InmoRural**
 
 Definir custodios, titular, suplente, horario, escalamiento y plazos por canal. Contar una sola vez alta, cambios, asistencia y consulta por equipo. Registrar alta, abono y soporte por separado, sin inferir compromiso.
 
@@ -428,7 +428,7 @@ Decisiones D03, D12 · Revisiones N04, H08, A02, A04, A06, A09, F03, F04, F07
 
 ## RN43 · E09
 
-**Manual · Romero y Coevo**
+**Manual · Romero y InmoRural**
 
 Registrar por referencia y canal titular, suplente, plazo, momento y constancia. La baja local no acredita la externa. Sin responsable se bloquea el canal y sin comprobante se mantiene pendiente.
 
@@ -448,7 +448,7 @@ Decisiones D06, D17 · Revisiones —
 
 ## RN45 · E06, E09
 
-**Manual · Romero y Coevo**
+**Manual · Romero y InmoRural**
 
 Conciliar once referencias, fuente, fecha, estado, importes, fotos y derechos. Mantener oculta la de 188 ha mientras haya dudas. Probar retorno a planilla en dos canales sin reactivar bajas ni importar personas.
 

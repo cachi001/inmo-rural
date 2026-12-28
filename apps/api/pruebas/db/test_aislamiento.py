@@ -6,8 +6,8 @@ import pytest
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError, IntegrityError, ProgrammingError
 
-from coevo_api.db.grupos import Grupos
 from ensayo import DosAgencias
+from inmorural_api.db.grupos import Grupos
 
 pytestmark = pytest.mark.integracion
 
@@ -97,11 +97,11 @@ def test_no_escribe_en_otra_agencia(
 def test_la_conexion_reutilizada_no_conserva_nada(grupos: Grupos, agencias: DosAgencias) -> None:
     a, b = agencias
     ajustes = text(
-        "SELECT pg_backend_pid(), nullif(current_setting('coevo.agencia', true), ''),"
-        " nullif(current_setting('coevo.persona', true), '')"
+        "SELECT pg_backend_pid(), nullif(current_setting('inmorural.agencia', true), ''),"
+        " nullif(current_setting('inmorural.persona', true), '')"
     )
     with grupos.sonda.connect() as primera, primera.begin():
-        primera.execute(text("SELECT set_config('coevo.agencia', :a, true)"), {"a": str(a.id)})
+        primera.execute(text("SELECT set_config('inmorural.agencia', :a, true)"), {"a": str(a.id)})
         proceso = primera.scalar(text("SELECT pg_backend_pid()"))
     # Tras confirmar.
     with grupos.sonda.connect() as segunda:
@@ -146,16 +146,16 @@ def test_una_relacion_no_cruza_agencias(grupos: Grupos, agencias: DosAgencias) -
         "TRUNCATE oferta",
         "UPDATE agencia SET estado = 'suspendida'",
         "UPDATE persona SET nombre = 'x'",
-        "SET ROLE coevo_plataforma",
-        "SET ROLE coevo_funciones",
+        "SET ROLE inmorural_plataforma",
+        "SET ROLE inmorural_funciones",
         "ALTER TABLE oferta DISABLE ROW LEVEL SECURITY",
         "ALTER TABLE oferta NO FORCE ROW LEVEL SECURITY",
         "DROP POLICY oferta_de_agencia ON oferta",
         "CREATE TABLE intrusa (id int)",
         "CREATE TEMP TABLE intrusa (id int)",
-        "SET ROLE coevo_migraciones",
-        "SET ROLE coevo",
-        "ALTER ROLE coevo_api BYPASSRLS",
+        "SET ROLE inmorural_migraciones",
+        "SET ROLE inmorural",
+        "ALTER ROLE inmorural_api BYPASSRLS",
     ],
 )
 def test_la_api_no_tiene_privilegios_de_mas(
@@ -195,7 +195,7 @@ def test_usuarios_sin_privilegios(administrador: Engine) -> None:
     with administrador.connect() as conexion:
         privilegiados = conexion.scalars(
             text(
-                "SELECT rolname FROM pg_roles WHERE rolname LIKE 'coevo\\_%'"
+                "SELECT rolname FROM pg_roles WHERE rolname LIKE 'inmorural\\_%'"
                 " AND (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb OR rolreplication)"
             )
         )
@@ -204,7 +204,7 @@ def test_usuarios_sin_privilegios(administrador: Engine) -> None:
             text("SELECT DISTINCT tableowner FROM pg_tables WHERE tablename = ANY(:t)"),
             {"t": [*DE_AGENCIA, "persona"]},
         )
-        assert list(dueños) == ["coevo_migraciones"]
+        assert list(dueños) == ["inmorural_migraciones"]
 
 
 def test_toda_tabla_esta_protegida(administrador: Engine) -> None:

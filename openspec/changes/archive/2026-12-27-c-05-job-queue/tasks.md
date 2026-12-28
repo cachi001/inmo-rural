@@ -10,7 +10,7 @@ Propuesta aprobada por Alberto (`m1`) el 2026-12-26. La decisión 2 la aprobó E
 
 ## 2. Tomar y confirmar
 
-- [x] 2.1 Crear el usuario `coevo_funciones` y la función que busca en todas las agencias, y verificar que devuelve solo dos identificadores y que nadie más la usa
+- [x] 2.1 Crear el usuario `inmorural_funciones` y la función que busca en todas las agencias, y verificar que devuelve solo dos identificadores y que nadie más la usa
 - [x] 2.2 Tomar con número de intento y plazo, y verificar el doble reclamo con dos conexiones reales
 - [x] 2.3 Confirmar junto al efecto, y verificar el intento vencido, con y sin reemplazo, y la agencia suspendida
 

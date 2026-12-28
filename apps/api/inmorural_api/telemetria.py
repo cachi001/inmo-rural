@@ -5,8 +5,8 @@ from opentelemetry.trace import StatusCode
 from starlette.datastructures import Headers
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from coevo_api.registro import PREFIJO
-from coevo_comun.telemetria import permitidos, registro, tramo_de_pedido
+from inmorural_api.registro import PREFIJO
+from inmorural_comun.telemetria import permitidos, registro, tramo_de_pedido
 
 METODOS = {"GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
 

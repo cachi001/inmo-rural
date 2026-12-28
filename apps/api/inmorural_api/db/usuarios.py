@@ -1,4 +1,4 @@
-"""Crea o actualiza los usuarios de la base: `python -m coevo_api.db.usuarios`.
+"""Crea o actualiza los usuarios de la base: `python -m inmorural_api.db.usuarios`.
 
 Es el único paso que entra con el superusuario. Se puede repetir: también sirve
 para una base que ya existía y para aplicar claves nuevas.
@@ -9,18 +9,18 @@ from pathlib import Path
 
 from sqlalchemy import Connection, text
 
-from coevo_api.db.grupos import CONEXIONES_POR_REPLICA
-from coevo_comun.base import crear_motor
-from coevo_comun.secretos import leer_secreto
-from coevo_comun.telemetria import iniciar, registro
+from inmorural_api.db.grupos import CONEXIONES_POR_REPLICA
+from inmorural_comun.base import crear_motor
+from inmorural_comun.secretos import leer_secreto
+from inmorural_comun.telemetria import iniciar, registro
 
-MIGRACIONES = "coevo_migraciones"
-API = "coevo_api"
-TRABAJADOR = "coevo_trabajador"
+MIGRACIONES = "inmorural_migraciones"
+API = "inmorural_api"
+TRABAJADOR = "inmorural_trabajador"
 # No inician sesión. Plataforma la habilita la ficha que implemente sus operaciones.
-PLATAFORMA = "coevo_plataforma"
+PLATAFORMA = "inmorural_plataforma"
 # Dueño de las funciones que cruzan agencias.
-FUNCIONES = "coevo_funciones"
+FUNCIONES = "inmorural_funciones"
 
 # Durante un cambio de versión conviven dos réplicas.
 MAXIMO_DE_CONEXIONES = {MIGRACIONES: 3, API: 2 * CONEXIONES_POR_REPLICA, TRABAJADOR: 2}
@@ -30,7 +30,7 @@ SIN_PRIVILEGIOS = "NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS
 
 
 def leer_claves() -> dict[str, str]:
-    raiz = Path(os.environ.get("COEVO_CLAVES", "/run/claves"))
+    raiz = Path(os.environ.get("INMORURAL_CLAVES", "/run/claves"))
     return {u: leer_secreto("base_clave", raiz / carpeta) for u, carpeta in CARPETAS.items()}
 
 
@@ -69,7 +69,7 @@ def aplicar(conexion: Connection, claves: dict[str, str]) -> None:
 
 
 def main() -> None:
-    iniciar("coevo-usuarios")
+    iniciar("inmorural-usuarios")
     claves = leer_claves()
     motor = crear_motor()
     with motor.begin() as conexion:

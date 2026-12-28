@@ -1,4 +1,4 @@
-"""Aplica las migraciones pendientes: `python -m coevo_api.db.migrar`."""
+"""Aplica las migraciones pendientes: `python -m inmorural_api.db.migrar`."""
 
 import sys
 
@@ -8,8 +8,8 @@ from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from sqlalchemy import Connection, Engine, text
 
-from coevo_comun.base import crear_motor
-from coevo_comun.telemetria import datos_del_error, iniciar, registro
+from inmorural_comun.base import crear_motor
+from inmorural_comun.telemetria import datos_del_error, iniciar, registro
 
 # Número fijo y arbitrario: impide dos migraciones a la vez en la misma base.
 CANDADO = 20_261_226
@@ -26,7 +26,7 @@ class MigracionFallida(RuntimeError):
 
 def configuracion() -> Config:
     config = Config()
-    config.set_main_option("script_location", "coevo_api.db:migraciones")
+    config.set_main_option("script_location", "inmorural_api.db:migraciones")
     config.set_main_option("path_separator", "os")
     return config
 
@@ -78,7 +78,7 @@ def migrar(motor: Engine, config: Config | None = None) -> str:
 
 
 def main() -> int:
-    iniciar("coevo-migraciones")
+    iniciar("inmorural-migraciones")
     motor = crear_motor(limite_de_consulta=0, limite_de_bloqueo=ESPERA_DEL_CANDADO)
     try:
         registro.info("Base al día", migracion=migrar(motor))

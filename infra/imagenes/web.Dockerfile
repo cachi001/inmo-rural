@@ -18,13 +18,13 @@ COPY apps/web apps/web
 # Estilo, tipos, pruebas y cliente. `docker build --target controles` falla si algo no cumple.
 FROM codigo AS controles
 COPY Definitiva/anexos/openapi.json Definitiva/anexos/openapi.json
-RUN pnpm --filter @coevo/cliente controlar
-RUN pnpm --filter @coevo/web tipos
-RUN pnpm --filter @coevo/web estilo
-RUN pnpm --filter @coevo/web pruebas
+RUN pnpm --filter @inmorural/cliente controlar
+RUN pnpm --filter @inmorural/web tipos
+RUN pnpm --filter @inmorural/web estilo
+RUN pnpm --filter @inmorural/web pruebas
 
 FROM codigo AS compilacion
-RUN pnpm --filter @coevo/web build
+RUN pnpm --filter @inmorural/web build
 
 FROM base AS web
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000

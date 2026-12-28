@@ -3,8 +3,8 @@ import pino from "pino";
 
 import { permitidos } from "./permitidos";
 
-export const SERVICIO = "coevo-web";
-export const VERSION = process.env.COEVO_VERSION ?? "local";
+export const SERVICIO = "inmorural-web";
+export const VERSION = process.env.INMORURAL_VERSION ?? "local";
 
 const NIVELES = {
   info: SeverityNumber.INFO,

@@ -97,7 +97,7 @@ El envío es en segundo plano, con una cola de tamaño fijo: si se llena, se des
 
 Se probaron juntos en el entorno completo. Al implementar hubo dos cambios respecto de lo aprobado, los dos para usar menos:
 
-- **Sin `opentelemetry-instrumentation-fastapi`.** Era una versión beta y había que quitarle casi todo lo que anota. La reemplaza un módulo propio corto, `apps/api/coevo_api/telemetria.py`.
+- **Sin `opentelemetry-instrumentation-fastapi`.** Era una versión beta y había que quitarle casi todo lo que anota. La reemplaza un módulo propio corto, `apps/api/inmorural_api/telemetria.py`.
 - **Partes de `sdk-node`, no el paquete entero.** Este suma exportadores y métricas que no se usan. Se instalan directamente sus paquetes de trazas, registros y envío, del mismo proyecto.
 
 ### 7. Sin acceso desde afuera
