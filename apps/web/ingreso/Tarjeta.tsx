@@ -8,11 +8,13 @@ export function Tarjeta({
   titulo,
   bajada,
   pie,
+  volver = true,
   children,
 }: {
   titulo: string;
   bajada?: ReactNode;
   pie?: ReactNode;
+  volver?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -26,9 +28,11 @@ export function Tarjeta({
         </div>
         {pie && <div className={estilos.pie}>{pie}</div>}
       </div>
-      <a className={estilos.volver} href="/">
-        ← Volver al inicio
-      </a>
+      {volver && (
+        <a className={estilos.volver} href="/">
+          ← Volver al inicio
+        </a>
+      )}
     </main>
   );
 }

@@ -431,7 +431,7 @@ def test_una_direccion_ocupada_no_crea_la_cuenta(
 ) -> None:
     ocupada = plataforma.registrar(alta())["agencia"]["slug"]
     datos = alta(slug=ocupada)
-    plataforma.registrar(datos, estado=409)
+    assert plataforma.registrar(datos, estado=409)["campos"] == ["slug"]
     assert cuentas.buscar(datos["encargado"]["correo"]) is None
 
 

@@ -6,6 +6,7 @@
 .formulario{display:grid;gap:14px;margin-top:22px;text-align:left}
 .campo{display:grid;gap:5px;font-size:13px;font-weight:600}
 .campo input{width:100%;min-height:46px;padding:8px 12px;border:1px solid #b9c1ba;border-radius:8px;background:#fff;font:inherit;font-size:16px;font-weight:400}
+.aviso{margin:16px 0 0;padding:11px 14px;border-radius:8px;background:var(--ok-soft);color:var(--ok);font-size:14px;text-align:left}
 .error{margin:0;color:#b3261e;font-size:13px}
 .boton{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .boton:hover{background:var(--accent-ink)}

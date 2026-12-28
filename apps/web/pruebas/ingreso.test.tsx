@@ -20,8 +20,8 @@ const pedidoQueResponde = (cuerpo: unknown, status = 200) =>
   vi.fn<typeof fetch>(async () => Response.json(cuerpo, { status }));
 
 test("solo las rutas privadas admiten la dirección de Clerk, sin estilos en línea", () => {
-  expect(["/ingresar", "/ingresar/factor-one", "/panel"].every(esPrivada)).toBe(true);
-  expect(["/", "/panelistas", "/p/panel"].some(esPrivada)).toBe(false);
+  expect(["/ingresar", "/ingresar/factor-one", "/panel", "/administracion/registrar"].every(esPrivada)).toBe(true);
+  expect(["/", "/registrar", "/panelistas", "/p/panel"].some(esPrivada)).toBe(false);
   const privada = politicaDeContenido("abc", origenDeClerk(CLAVE));
   expect(privada).toContain("connect-src 'self' https://ejemplo.clerk.accounts.dev");
   expect(privada).not.toContain("unsafe");
@@ -36,7 +36,7 @@ test("sin clave publicable se detiene y dice cuál falta", () => {
 test("manda el token a la API y devuelve los accesos", async () => {
   const pedido = pedidoQueResponde({ persona_id: "p", es_administrador: false, accesos: [ACCESO] });
   const sesion = await consultarSesion("https://api.test", "token-de-prueba", pedido);
-  expect(sesion).toEqual({ tipo: "accesos", accesos: [ACCESO], administra: false });
+  expect(sesion).toEqual({ tipo: "accesos", accesos: [ACCESO], administra: false, persona: "p" });
   const enviado = pedido.mock.calls[0]?.[0] as Request;
   expect(enviado.headers.get("authorization")).toBe("Bearer token-de-prueba");
 });
@@ -55,7 +55,7 @@ test("sin vínculos o con 403 no hay acceso, y un error no se toma como acceso",
 
 test("el panel lista cada inmobiliaria con su perfil y siempre deja salir", () => {
   const html = renderToStaticMarkup(
-    <Panel sesion={{ tipo: "accesos", accesos: [ACCESO], administra: false }} salir={<button>Salir</button>} />,
+    <Panel sesion={{ tipo: "accesos", accesos: [ACCESO], administra: false, persona: "p" }} salir={<button>Salir</button>} />,
   );
   expect(html).toContain('href="/panel/algarrobos"');
   expect(html).toContain("Encargado");
@@ -64,8 +64,9 @@ test("el panel lista cada inmobiliaria con su perfil y siempre deja salir", () =
 
 test("la administración sin inmobiliarias ve su entrada y no un «sin acceso»", () => {
   const html = renderToStaticMarkup(
-    <Panel sesion={{ tipo: "accesos", accesos: [], administra: true }} salir={<button>Salir</button>} />,
+    <Panel sesion={{ tipo: "accesos", accesos: [], administra: true, persona: "p" }} salir={<button>Salir</button>} />,
   );
   expect(html).toContain("Administración de InmoRural");
+  expect(html).toContain('href="/administracion"');
   expect(html).toContain("Salir");
 });

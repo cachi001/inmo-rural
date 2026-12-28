@@ -33,6 +33,14 @@ FALLOS: dict[int, tuple[str, str, str]] = {
 }
 
 
+class Conflicto(HTTPException):
+    """409 que nombra qué campo choca. Solo cuando saberlo no revela datos ajenos."""
+
+    def __init__(self, *campos: str) -> None:
+        super().__init__(409)
+        self.campos = list(campos)
+
+
 class Fallo(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -74,7 +82,8 @@ async def _http(_: Request, error: Exception) -> Response:
     if not isinstance(error, HTTPException):
         raise error
     cabeceras = dict(error.headers) if error.headers else None
-    return respuesta_de_fallo(error.status_code, cabeceras=cabeceras)
+    campos = error.campos if isinstance(error, Conflicto) else None
+    return respuesta_de_fallo(error.status_code, campos=campos, cabeceras=cabeceras)
 
 
 async def _validacion(_: Request, error: Exception) -> Response:

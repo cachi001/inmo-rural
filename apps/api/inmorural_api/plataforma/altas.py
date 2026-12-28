@@ -26,6 +26,7 @@ from inmorural_api.auth.acceso_temporal import (
 from inmorural_api.auth.cuentas import Cuentas
 from inmorural_api.db import comandos
 from inmorural_api.db.comandos import Pedido
+from inmorural_api.errores import Conflicto
 from inmorural_api.plataforma import consultas
 from inmorural_api.plataforma.esquemas import (
     ZONA_HORARIA,
@@ -35,7 +36,8 @@ from inmorural_api.plataforma.esquemas import (
 )
 from inmorural_comun.base import Grupo
 
-OCUPADA = text("SELECT EXISTS (SELECT 1 FROM agencia WHERE id = :id OR slug = :slug)")
+OCUPADA = text("SELECT EXISTS (SELECT 1 FROM agencia WHERE slug = :slug)")
+EXISTE = text("SELECT EXISTS (SELECT 1 FROM agencia WHERE id = :id)")
 # `contacto` es de la versión anterior: obligatorio, y más corto que un correo.
 CREAR_AGENCIA = text(
     "INSERT INTO agencia (id, slug, nombre, contacto, estado, zona_horaria, provincia_id,"
@@ -97,9 +99,10 @@ def dar_alta(
             if comandos.previo(conexion, pedido) is not None:
                 return _alta(conexion, pedido.agencia, YA_ENTREGADA)
             datos = _datos(conexion, origen)
-            ocupada = {"id": pedido.agencia, "slug": datos["slug"]}
-            if conexion.scalar(OCUPADA, ocupada):
+            if conexion.scalar(EXISTE, {"id": pedido.agencia}):
                 raise HTTPException(409)
+            if conexion.scalar(OCUPADA, datos):
+                raise Conflicto("slug")
         cuenta = preparar_cuenta(
             cuentas,
             lectura,
@@ -109,8 +112,9 @@ def dar_alta(
             alta=pedido.clave,
         )
         with plataforma.transaccion(agencia=pedido.agencia, persona=pedido.persona) as conexion:
+            # La tomó otra alta mientras respondía Clerk.
             if conexion.execute(CREAR_AGENCIA, datos | {"id": pedido.agencia}).rowcount == 0:
-                raise HTTPException(409)
+                raise Conflicto("slug")
             encargado = registrar_persona(
                 conexion, cuenta, emisor=emisor, nombre=str(datos["encargado_nombre"])
             )

@@ -1,0 +1,135 @@
+"use client";
+
+import { useState } from "react";
+
+import { clases } from "../comun/clases";
+import estilos from "../comun/pantalla/pantalla.module.css";
+import { Cabecera, Estado } from "../comun/pantalla/Piezas";
+import { type Renglon, SITUACION, type Situacion } from "./tipos";
+
+const FILTROS: readonly Situacion[] = ["pendiente", "habilitada", "suspendida", "rechazada"];
+
+export function Inmobiliarias({ renglones }: { renglones: readonly Renglon[] }) {
+  const [filtro, setFiltro] = useState<Situacion>();
+  const cuantas = (situacion: Situacion) =>
+    renglones.filter((r) => r.situacion === situacion).length;
+  const pendientes = cuantas("pendiente");
+  const visibles = filtro ? renglones.filter((r) => r.situacion === filtro) : renglones;
+  const registrar = (
+    <a className={clases(estilos.boton, renglones.length > 0 && estilos.ancho)} href="/administracion/registrar">
+      + Registrar una inmobiliaria
+    </a>
+  );
+  const bajada =
+    pendientes === 0
+      ? "No hay solicitudes por responder"
+      : pendientes === 1
+        ? "1 solicitud espera tu aprobación"
+        : `${pendientes} solicitudes esperan tu aprobación`;
+
+  if (renglones.length === 0) {
+    return (
+      <>
+        <Cabecera titulo="Inmobiliarias" bajada={bajada} />
+        <div className={estilos.vacio}>
+          <b>Todavía no hay inmobiliarias</b>
+          <p className={estilos.tenue}>Cuando alguien envíe una solicitud, aparece acá.</p>
+          {registrar}
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Cabecera titulo="Inmobiliarias" bajada={bajada}>
+        {registrar}
+      </Cabecera>
+      <div className={estilos.filtros} role="group" aria-label="Filtrar por estado">
+        <button type="button" aria-pressed={!filtro} onClick={() => setFiltro(undefined)}>
+          Todas {renglones.length}
+        </button>
+        {FILTROS.map((situacion) => (
+          <button
+            key={situacion}
+            type="button"
+            aria-pressed={filtro === situacion}
+            onClick={() => setFiltro(situacion)}
+          >
+            {SITUACION[situacion].filtro} {cuantas(situacion)}
+          </button>
+        ))}
+      </div>
+      {visibles.length === 0 ? (
+        <div className={estilos.vacio}>
+          <p className={estilos.tenue}>No hay ninguna en este estado.</p>
+        </div>
+      ) : (
+        <table className={estilos.tabla}>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Localidad</th>
+              <th>Encargado</th>
+              <th>Estado</th>
+              <th aria-label="Acciones" />
+            </tr>
+          </thead>
+          <tbody>
+            {visibles.map((renglon) => (
+              <tr key={renglon.id}>
+                <td>
+                  <b>{renglon.nombre}</b>
+                </td>
+                <td>{renglon.lugar}</td>
+                <td>{renglon.encargado}</td>
+                <td>
+                  <Estado tono={SITUACION[renglon.situacion].tono}>
+                    {SITUACION[renglon.situacion].nombre}
+                  </Estado>
+                </td>
+                <td>
+                  <Acciones renglon={renglon} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  );
+}
+
+function Acciones({ renglon: { id, situacion } }: { renglon: Renglon }) {
+  const suave = clases(estilos.boton, estilos.suave);
+  const peligro = clases(estilos.boton, estilos.peligro);
+  const solicitud = situacion === "pendiente" || situacion === "rechazada";
+  const detalle = `/administracion/${solicitud ? "solicitudes" : "inmobiliarias"}/${id}`;
+  return (
+    <div className={estilos.fila}>
+      {situacion === "habilitada" && (
+        <a className={peligro} href={`${detalle}/suspender`}>
+          Suspender
+        </a>
+      )}
+      {situacion === "suspendida" && (
+        <a className={suave} href={detalle}>
+          Reactivar
+        </a>
+      )}
+      {solicitud && (
+        <a className={suave} href={detalle}>
+          {situacion === "pendiente" ? "Aprobar" : "Aprobar igual"}
+        </a>
+      )}
+      {situacion === "pendiente" && (
+        <a className={peligro} href={`${detalle}/rechazar`}>
+          Rechazar
+        </a>
+      )}
+      <a className={clases(estilos.boton, estilos.secundario)} href={detalle}>
+        Ver detalle
+      </a>
+    </div>
+  );
+}

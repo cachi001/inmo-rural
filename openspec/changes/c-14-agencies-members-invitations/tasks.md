@@ -46,9 +46,9 @@ Las maquetas y la propuesta se aprueban antes de empezar el grupo 3.
 
 ## 8. Web
 
-- [ ] 8.1 Pantallas de plataforma y solicitud pública; verificar con pruebas y contra la maqueta
-- [ ] 8.2 Pantallas de inmobiliaria y equipo, con la contraseña visible una sola vez; verificar que no quede en la dirección, el almacenamiento ni el historial del navegador
-- [ ] 8.3 Paso de cambio de contraseña y aviso de vencida; verificar que no se pueda saltear entrando directo a `/panel`
+- [x] 8.1 Pantallas de plataforma y solicitud pública; verificar con pruebas y contra la maqueta
+- [x] 8.2 Pantallas de inmobiliaria y equipo, con la contraseña visible una sola vez; verificar que no quede en la dirección, el almacenamiento ni el historial del navegador
+- [x] 8.3 Paso de cambio de contraseña y aviso de vencida; verificar que no se pueda saltear entrando directo a `/panel`
 
 ## 9. Integración
 

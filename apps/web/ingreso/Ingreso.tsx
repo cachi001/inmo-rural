@@ -12,7 +12,7 @@ type Paso = "correo" | "clave" | "verificar" | "recuperar" | "nueva";
 const NO_COINCIDE = "El correo o la contraseña no son correctos.";
 const CODIGO_MAL = "El código no es correcto o venció.";
 
-export function Ingreso() {
+export function Ingreso({ aviso }: { aviso?: string | undefined }) {
   const { signIn, fetchStatus } = useSignIn();
   const [paso, setPaso] = useState<Paso>("correo");
   const [correo, setCorreo] = useState("");
@@ -58,7 +58,8 @@ export function Ingreso() {
     atributos: { type: string; autoComplete: string; inputMode?: "numeric"; minLength?: number; defaultValue?: string },
     boton = "Continuar",
   ) => (
-    <form className={estilos.formulario} onSubmit={enviar(accion)} key={paso}>
+    // Con «post», un envío antes de que cargue la página no deja la contraseña en la dirección.
+    <form method="post" className={estilos.formulario} onSubmit={enviar(accion)} key={paso}>
       <label className={estilos.campo}>
         {etiqueta}
         <input name="dato" required autoFocus {...atributos} />
@@ -83,6 +84,11 @@ export function Ingreso() {
   if (paso === "correo") {
     return (
       <Tarjeta titulo="Ingresá a tu cuenta" bajada="Usá tu correo y tu contraseña" pie="Las cuentas las habilita InmoRural.">
+        {aviso && (
+          <p className={estilos.aviso} role="status">
+            {aviso}
+          </p>
+        )}
         {formulario(
           async (dato) => {
             setCorreo(dato.trim());
