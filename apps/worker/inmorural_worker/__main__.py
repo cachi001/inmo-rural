@@ -69,7 +69,10 @@ def ejecutar(
 def main() -> int:
     telemetria = iniciar("inmorural-trabajador")
     detener = Event()
-    for senal in (signal.SIGTERM, signal.SIGINT):
+    senales = [signal.SIGTERM, signal.SIGINT]
+    if sys.platform == "win32":
+        senales.append(signal.SIGBREAK)  # La única que otro proceso puede enviar en Windows.
+    for senal in senales:
         signal.signal(senal, lambda *_: detener.set())
     motor = crear_motor()
     try:

@@ -8,9 +8,10 @@ const carpeta = mkdtempSync(join(tmpdir(), "cliente-"));
 const nuevo = join(carpeta, "contrato.ts");
 const leer = (ruta) => readFileSync(ruta, "utf8").replaceAll("\r\n", "\n");
 try {
+  // Con node y no con node_modules/.bin, que en Windows no es ejecutable.
   execFileSync(
-    "node_modules/.bin/openapi-typescript",
-    ["../../Definitiva/anexos/openapi.json", "-o", nuevo],
+    process.execPath,
+    ["node_modules/openapi-typescript/bin/cli.js", "../../Definitiva/anexos/openapi.json", "-o", nuevo],
     { stdio: "pipe" },
   );
   if (leer(nuevo) !== leer("src/contrato.ts")) {
