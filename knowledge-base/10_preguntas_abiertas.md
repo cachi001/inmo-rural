@@ -12,7 +12,7 @@
 
 | Prioridad | Pregunta | Bloquea | Quién decide |
 |---|---|---|---|
-| Alta | D01 a D04: [decisiones pendientes](../Definitiva/09-Decisiones-pendientes.md) | R01–R04 | Equipo |
+| Alta | D01 a D04: [decisiones pendientes](../Definitiva/09-Decisiones-pendientes.md); de D04 ya se aprobaron los mínimos ([M17](11_cambios_sobre_r14s6.md)) | R01–R04 | Equipo |
 | Alta | ¿Qué proveedor de VPS? | Despliegue, respaldos y costo | Equipo |
 | Alta | ¿Cuántas personas desarrollan? | Roadmap y equipo | Equipo |
 | Media | ¿Qué hacer con señal débil, según la medición? | Diseño de la respuesta | Equipo |
