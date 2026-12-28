@@ -97,28 +97,28 @@ Cada ficha cuelga de su dependencia más profunda; `+` indica las demás.
 
 ```
 C-01 monorepo-docker-ci
+├── C-07 rn08-python
 └── C-02 data-schema-rls
     └── C-03 observability-base
         ├── C-04 auth-clerk-authz  (+ C-02)
         │   ├── C-06 offer-draft
-        │   │   └── C-07 rn08-python
-        │   │       └── C-08 review-and-approve  (+ C-05)
-        │   │           ├── C-09 first-copyable-answer
-        │   │           ├── C-10 location-privacy
-        │   │           │   └── C-11 private-photos  (+ C-05, C-09)
-        │   │           │       ├── C-13 hide-and-withdraw  (+ C-08, C-12)
-        │   │           │       │   └── C-16 public-card-and-qr  (+ C-09, C-10, C-11, C-12, C-14)
-        │   │           │       │       └── C-17 catalog-filters-and-map
-        │   │           │       │           └── C-18 limits-and-performance
-        │   │           │       │               └── C-19 response-complete  (+ C-09, C-12, C-13, C-17)
-        │   │           │       │                   ├── C-22 failures-alerts-load  (+ C-03, C-18, C-20)
-        │   │           │       │                   │   └── C-23 integral-recovery  (+ C-21)
-        │   │           │       │                   │       └── C-25 regression-and-candidate  (+ C-11, C-14, C-15, C-24)
-        │   │           │       │                   └── C-24 manual-channels-and-transition  (+ C-16, C-20, C-21)
-        │   │           │       ├── C-15 land-and-lots  (+ C-10)
-        │   │           │       └── C-20 task-recovery  (+ C-05)
-        │   │           │           └── C-21 backup-and-restore  (+ C-02, C-11, C-12)
-        │   │           └── C-12 reserve-and-close
+        │   │   └── C-08 review-and-approve  (+ C-05, C-07)
+        │   │       ├── C-09 first-copyable-answer
+        │   │       ├── C-10 location-privacy
+        │   │       │   └── C-11 private-photos  (+ C-05, C-09)
+        │   │       │       ├── C-13 hide-and-withdraw  (+ C-08, C-12)
+        │   │       │       │   └── C-16 public-card-and-qr  (+ C-09, C-10, C-11, C-12, C-14)
+        │   │       │       │       └── C-17 catalog-filters-and-map
+        │   │       │       │           └── C-18 limits-and-performance
+        │   │       │       │               └── C-19 response-complete  (+ C-09, C-12, C-13, C-17)
+        │   │       │       │                   ├── C-22 failures-alerts-load  (+ C-03, C-18, C-20)
+        │   │       │       │                   │   └── C-23 integral-recovery  (+ C-21)
+        │   │       │       │                   │       └── C-25 regression-and-candidate  (+ C-11, C-14, C-15, C-24)
+        │   │       │       │                   └── C-24 manual-channels-and-transition  (+ C-16, C-20, C-21)
+        │   │       │       ├── C-15 land-and-lots  (+ C-10)
+        │   │       │       └── C-20 task-recovery  (+ C-05)
+        │   │       │           └── C-21 backup-and-restore  (+ C-02, C-11, C-12)
+        │   │       └── C-12 reserve-and-close
         │   └── C-14 agencies-members-invitations
         └── C-05 job-queue  (+ C-02)
 ```
@@ -142,47 +142,45 @@ GATE 3: C-03 ✓
 GATE 4: C-04, C-05 ✓
   → C-06 offer-draft  [Agente A]
   → C-14 agencies-members-invitations  [Agente B]
+  → C-07 rn08-python  [Agente C]
 
-GATE 5: C-06, C-14 ✓
-  → C-07 rn08-python  [Agente A]
-
-GATE 6: C-07 ✓
+GATE 5: C-06, C-07 ✓
   → C-08 review-and-approve  [Agente A]
 
-GATE 7: C-08 ✓   ← FORK
+GATE 6: C-08 ✓   ← FORK
   → C-09 first-copyable-answer  [Agente A]
   → C-10 location-privacy  [Agente B]
   → C-12 reserve-and-close  [Agente C]
 
-GATE 8: C-09, C-10, C-12 ✓
+GATE 7: C-09, C-10, C-12 ✓
   → C-11 private-photos  [Agente A]
 
-GATE 9: C-11 ✓   ← FORK
+GATE 8: C-11 ✓   ← FORK
   → C-13 hide-and-withdraw  [Agente A]
   → C-15 land-and-lots  [Agente B]
   → C-20 task-recovery  [Agente C]
 
-GATE 10: C-13, C-15, C-20 ✓
+GATE 9: C-13, C-15, C-20 ✓
   → C-16 public-card-and-qr  [Agente A]
   → C-21 backup-and-restore  [Agente B]
 
-GATE 11: C-16, C-21 ✓
+GATE 10: C-16, C-21 ✓
   → C-17 catalog-filters-and-map  [Agente A]
 
-GATE 12: C-17 ✓
+GATE 11: C-17 ✓
   → C-18 limits-and-performance  [Agente A]
 
-GATE 13: C-18 ✓
+GATE 12: C-18 ✓
   → C-19 response-complete  [Agente A]
 
-GATE 14: C-19 ✓
+GATE 13: C-19 ✓
   → C-22 failures-alerts-load  [Agente A]
   → C-24 manual-channels-and-transition  [Agente B]
 
-GATE 15: C-22, C-24 ✓
+GATE 14: C-22, C-24 ✓
   → C-23 integral-recovery  [Agente A]
 
-GATE 16: C-23 ✓
+GATE 15: C-23 ✓
   → C-25 regression-and-candidate  [Agente A]
 
 ```
@@ -197,27 +195,26 @@ Cada fila arranca cuando están terminadas las tareas que necesita. Las tareas d
 | 2 | C-02 data-schema-rls |
 | 3 | C-03 observability-base |
 | 4 | C-04 auth-clerk-authz, C-05 job-queue |
-| 5 | C-06 offer-draft, C-14 agencies-members-invitations |
-| 6 | C-07 rn08-python |
-| 7 | C-08 review-and-approve |
-| 8 | C-09 first-copyable-answer, C-10 location-privacy, C-12 reserve-and-close |
-| 9 | C-11 private-photos |
-| 10 | C-13 hide-and-withdraw, C-15 land-and-lots, C-20 task-recovery |
-| 11 | C-16 public-card-and-qr, C-21 backup-and-restore |
-| 12 | C-17 catalog-filters-and-map |
-| 13 | C-18 limits-and-performance |
-| 14 | C-19 response-complete |
-| 15 | C-22 failures-alerts-load, C-24 manual-channels-and-transition |
-| 16 | C-23 integral-recovery |
-| 17 | C-25 regression-and-candidate |
+| 5 | C-06 offer-draft, C-07 rn08-python, C-14 agencies-members-invitations |
+| 6 | C-08 review-and-approve |
+| 7 | C-09 first-copyable-answer, C-10 location-privacy, C-12 reserve-and-close |
+| 8 | C-11 private-photos |
+| 9 | C-13 hide-and-withdraw, C-15 land-and-lots, C-20 task-recovery |
+| 10 | C-16 public-card-and-qr, C-21 backup-and-restore |
+| 11 | C-17 catalog-filters-and-map |
+| 12 | C-18 limits-and-performance |
+| 13 | C-19 response-complete |
+| 14 | C-22 failures-alerts-load, C-24 manual-channels-and-transition |
+| 15 | C-23 integral-recovery |
+| 16 | C-25 regression-and-candidate |
 
-### Camino crítico (17 changes — mínimo irreducible)
+### Camino crítico (16 changes — mínimo irreducible)
 
 ```
-C-01 → C-02 → C-03 → C-04 → C-06 → C-07 → C-08 → C-09 → C-11 → C-13 → C-16 → C-17 → C-18 → C-19 → C-22 → C-23 → C-25
+C-01 → C-02 → C-03 → C-04 → C-06 → C-08 → C-09 → C-11 → C-13 → C-16 → C-17 → C-18 → C-19 → C-22 → C-23 → C-25
 ```
 
-Hasta la primera respuesta copiable: `C-01 → C-02 → C-03 → C-04 → C-06 → C-07 → C-08 → C-09`.
+Hasta la primera respuesta copiable: `C-01 → C-02 → C-03 → C-04 → C-06 → C-08 → C-09`.
 
 ### Plan óptimo con 3 agentes
 
@@ -229,19 +226,18 @@ Orden sugerido según la prioridad; no refleja duraciones.
 | 2 | C-02 | — | — |
 | 3 | C-03 | — | — |
 | 4 | C-04 | C-05 | — |
-| 5 | C-06 | C-14 | — |
-| 6 | C-07 | — | — |
-| 7 | C-08 | — | — |
-| 8 | C-09 | C-10 | C-12 |
-| 9 | C-11 | — | — |
-| 10 | C-13 | C-15 | C-20 |
-| 11 | C-16 | C-21 | — |
-| 12 | C-17 | — | — |
-| 13 | C-18 | — | — |
-| 14 | C-19 | — | — |
-| 15 | C-22 | C-24 | — |
-| 16 | C-23 | — | — |
-| 17 | C-25 | — | — |
+| 5 | C-06 | C-14 | C-07 |
+| 6 | C-08 | — | — |
+| 7 | C-09 | C-10 | C-12 |
+| 8 | C-11 | — | — |
+| 9 | C-13 | C-15 | C-20 |
+| 10 | C-16 | C-21 | — |
+| 11 | C-17 | — | — |
+| 12 | C-18 | — | — |
+| 13 | C-19 | — | — |
+| 14 | C-22 | C-24 | — |
+| 15 | C-23 | — | — |
+| 16 | C-25 | — | — |
 
 ---
 
@@ -373,7 +369,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - La cartera reemplaza la pantalla provisoria de `/panel/<inmobiliaria>`
   - Solo se difunden campos y lotes (M10)
 - **Depende de**: C-04
-- **Entrega a otros**: Modelo de oferta y revisión con su versión. Frena a: C-07
+- **Entrega a otros**: Modelo de oferta y revisión con su versión. Frena a: C-08
 - **Governance**: ALTO
 - **Leer antes**:
   - `knowledge-base/06_funcionalidades.md`
@@ -395,7 +391,8 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Backlog S6: B77, B78 (38 h sin reestimar)
   - Pendiente: D04
   - Respecto de S6: B77 pide la fracción (B24): la función la recibe como dato de entrada; C-15 la conecta
-- **Depende de**: C-06
+- **Depende de**: C-01
+- **Cambio del 2026-12-28**: ya no depende de C-06; la función recibe las medidas como dato de entrada y C-08 la conecta
 - **Entrega a otros**: Función que devuelve decisión y faltantes. Frena a: C-08
 - **Governance**: ALTO
 - **Leer antes**:
@@ -418,7 +415,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Pendiente: D04, D05
   - Respecto de S6: De B28, la ubicación, la fracción y las fotos en la vista previa pasan a C-10, C-15 y C-11
   - Respecto de S6: B29 pide las referencias decididas (B01): se construye con datos sintéticos; las reales las define el equipo después
-- **Depende de**: C-05, C-07
+- **Depende de**: C-05, C-06, C-07
 - **Entrega a otros**: Revisión vigente y publicada que se puede consultar. Frena a: C-09, C-10, C-12, C-13
 - **Governance**: ALTO
 - **Leer antes**:

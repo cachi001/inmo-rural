@@ -25,31 +25,31 @@ Las fichas de una misma tanda **se pueden hacer a la vez**: no dependen entre s�
 | Tanda | Ficha | Qué se logra | Quién | Necesita |
 |---|---|---|---|---|
 | 1 | C-06 `offer-draft` | Se carga un borrador y se edita sin pisar cambios | Emiliano | nada: se puede empezar ya |
+| 1 | C-07 `rn08-python` | Los 18 casos dan lo mismo que ZEN | Matías | nada: se puede empezar ya |
 | 1 | C-14 `agencies-members-invitations` | Una persona invitada entra con su perfil | Gianfranco | nada: se puede empezar ya |
-| 2 | C-07 `rn08-python` | Los 18 casos dan lo mismo que ZEN | Matías | C-06 |
-| 3 | C-08 `review-and-approve` | R aprueba una revisión y queda publicada | Juan Cruz | C-07 |
-| 4 | C-09 `first-copyable-answer` | Se copia una respuesta vigente con su enlace | Juani | C-08 |
-| 4 | C-10 `location-privacy` | El punto privado no sale en ninguna respuesta pública | Matías | C-08 |
-| 4 | C-12 `reserve-and-close` | Una oferta reservada o cerrada deja de ofrecerse | Giuliano | C-08 |
-| 5 | C-11 `private-photos` | Las fotos autorizadas se ven y las revocadas no | Juani | C-09, C-10 |
-| 6 | C-13 `hide-and-withdraw` | Lo oculto o retirado no se ve | Giuliano | C-08, C-11, C-12 |
-| 6 | C-15 `land-and-lots` | No se publica sin confirmar la fracción | Juan Cruz | C-10, C-11 |
-| 6 | C-20 `task-recovery` | Un corte no repite efectos | Nesheen | C-11 |
-| 7 | C-16 `public-card-and-qr` | La ficha y el QR muestran solo lo vigente | Gianfranco | C-09, C-10, C-11, C-12, C-13, C-14 |
-| 7 | C-21 `backup-and-restore` | Una copia se restaura aislada y se mide | Juan Cruz | C-11, C-12, C-20 |
-| 8 | C-17 `catalog-filters-and-map` | El visitante filtra y ve lista y mapa | Matías | C-16 |
-| 9 | C-18 `limits-and-performance` | Se cumplen los objetivos de carga | Nesheen | C-17 |
-| 10 | C-19 `response-complete` | Un cambio desde otro teléfono bloquea la copia | Emiliano | C-09, C-12, C-13, C-17, C-18 |
-| 11 | C-22 `failures-alerts-load` | Las fallas avisan y se pasa a manual a tiempo | Juani | C-18, C-19, C-20 |
-| 11 | C-24 `manual-channels-and-transition` | Las bajas se hacen en dos canales y se puede volver atrás | Nesheen | C-16, C-19, C-20, C-21 |
-| 12 | C-23 `integral-recovery` | Se recupera todo junto sin republicar lo revocado | Gianfranco | C-21, C-22 |
-| 13 | C-25 `regression-and-candidate` | Una versión aceptada con toda su evidencia | Emiliano | C-11, C-14, C-15, C-23, C-24 |
+| 2 | C-08 `review-and-approve` | R aprueba una revisión y queda publicada | Juan Cruz | C-06, C-07 |
+| 3 | C-09 `first-copyable-answer` | Se copia una respuesta vigente con su enlace | Juani | C-08 |
+| 3 | C-10 `location-privacy` | El punto privado no sale en ninguna respuesta pública | Matías | C-08 |
+| 3 | C-12 `reserve-and-close` | Una oferta reservada o cerrada deja de ofrecerse | Giuliano | C-08 |
+| 4 | C-11 `private-photos` | Las fotos autorizadas se ven y las revocadas no | Juani | C-09, C-10 |
+| 5 | C-13 `hide-and-withdraw` | Lo oculto o retirado no se ve | Giuliano | C-08, C-11, C-12 |
+| 5 | C-15 `land-and-lots` | No se publica sin confirmar la fracción | Juan Cruz | C-10, C-11 |
+| 5 | C-20 `task-recovery` | Un corte no repite efectos | Nesheen | C-11 |
+| 6 | C-16 `public-card-and-qr` | La ficha y el QR muestran solo lo vigente | Gianfranco | C-09, C-10, C-11, C-12, C-13, C-14 |
+| 6 | C-21 `backup-and-restore` | Una copia se restaura aislada y se mide | Juan Cruz | C-11, C-12, C-20 |
+| 7 | C-17 `catalog-filters-and-map` | El visitante filtra y ve lista y mapa | Matías | C-16 |
+| 8 | C-18 `limits-and-performance` | Se cumplen los objetivos de carga | Nesheen | C-17 |
+| 9 | C-19 `response-complete` | Un cambio desde otro teléfono bloquea la copia | Emiliano | C-09, C-12, C-13, C-17, C-18 |
+| 10 | C-22 `failures-alerts-load` | Las fallas avisan y se pasa a manual a tiempo | Juani | C-18, C-19, C-20 |
+| 10 | C-24 `manual-channels-and-transition` | Las bajas se hacen en dos canales y se puede volver atrás | Nesheen | C-16, C-19, C-20, C-21 |
+| 11 | C-23 `integral-recovery` | Se recupera todo junto sin republicar lo revocado | Gianfranco | C-21, C-22 |
+| 12 | C-25 `regression-and-candidate` | Una versión aceptada con toda su evidencia | Emiliano | C-11, C-14, C-15, C-23, C-24 |
 
 ```mermaid
 flowchart LR
   C06["C-06 Emiliano"]
-  C14["C-14 Gianfranco"]
   C07["C-07 Matías"]
+  C14["C-14 Gianfranco"]
   C08["C-08 Juan Cruz"]
   C09["C-09 Juani"]
   C10["C-10 Matías"]
@@ -67,7 +67,7 @@ flowchart LR
   C24["C-24 Nesheen"]
   C23["C-23 Gianfranco"]
   C25["C-25 Emiliano"]
-  C06 --> C07
+  C06 --> C08
   C07 --> C08
   C08 --> C09
   C08 --> C10
@@ -98,8 +98,8 @@ flowchart LR
 
 ## Lo que conviene saber
 
-- Hay **13 tandas** y como mucho **3 fichas a la vez**: no todos van a estar programando al mismo tiempo.
-- La cadena más larga es C-06 → C-07 → C-08 → C-09 → C-11 → C-13 → C-16 → C-17 → C-18 → C-19 → C-22 → C-23 → C-25. Un atraso ahí atrasa todo.
+- Hay **12 tandas** y como mucho **3 fichas a la vez**: no todos van a estar programando al mismo tiempo.
+- La cadena más larga es C-06 → C-08 → C-09 → C-11 → C-13 → C-16 → C-17 → C-18 → C-19 → C-22 → C-23 → C-25. Un atraso ahí atrasa todo.
 - Mientras esperás: revisá pull requests de otros, prepará la maqueta de tu ficha y leé sus documentos. No empieces código de una ficha bloqueada.
 - C-06 y C-14 agregan migraciones a la vez: quien una segundo renumera la suya sobre la última.
 - C-14 actualiza primero el contrato, en un pull request propio (ya no hay invitación por correo).
