@@ -206,6 +206,12 @@ test("si fallan las solicitudes se ven igual las inmobiliarias", () => {
   expect(pagina).toContain("Los Algarrobos");
   expect(pagina).toContain("No pudimos cargar todas las solicitudes");
   expect(pagina).toContain("Hay más solicitudes");
+  // No afirma cantidades que no conoce.
+  expect(pagina).not.toContain("No hay solicitudes por responder");
+  expect(pagina).not.toMatch(/(Pendientes|Rechazadas|Todas) \d/);
+  expect(pagina).toMatch(/Habilitadas 1/);
+  const vacia = renderToStaticMarkup(<Inmobiliarias renglones={[]} faltan />);
+  expect(vacia).not.toContain("Todavía no hay inmobiliarias");
 });
 
 test("la lista de la plataforma no repite una solicitud aprobada", () => {

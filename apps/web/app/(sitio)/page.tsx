@@ -1,3 +1,4 @@
+import estilos from "../../comun/pantalla/pantalla.module.css";
 import { consultarEstado } from "../../inicio/consultarEstado";
 import { Estado } from "../../inicio/Estado";
 import { Reintentar } from "../../inicio/Reintentar";
@@ -8,7 +9,7 @@ export default async function Inicio() {
     <>
       <Estado estado={estado} accion={<Reintentar />} />
       <p>
-        ¿Tenés una inmobiliaria? <a href="/registrar">Registrala</a>
+        ¿Tenés una inmobiliaria? <a className={estilos.enlace} href="/registrar">Registrala</a>
       </p>
     </>
   );

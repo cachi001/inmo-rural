@@ -24,18 +24,22 @@ export function Inmobiliarias({
   const cuantas = (situacion: Situacion) =>
     renglones.filter((r) => r.situacion === situacion).length;
   const pendientes = cuantas("pendiente");
+  // Con solicitudes sin leer, un número sería falso.
+  const total = (cantidad: number, situacion?: Situacion) =>
+    (faltan || hayMas) && situacion !== "habilitada" && situacion !== "suspendida" ? "" : ` ${cantidad}`;
   const visibles = filtro ? renglones.filter((r) => r.situacion === filtro) : renglones;
   const registrar = (
     <a className={clases(estilos.boton, renglones.length > 0 && estilos.ancho)} href="/administracion/registrar">
       + Registrar una inmobiliaria
     </a>
   );
-  const bajada =
-    pendientes === 0
+  const bajada = faltan
+    ? ""
+    : pendientes === 0
       ? "No hay solicitudes por responder"
       : pendientes === 1
         ? "1 solicitud espera tu aprobación"
-        : `${pendientes} solicitudes esperan tu aprobación`;
+        : `${pendientes}${hayMas && pendientes >= 100 ? " o más" : ""} solicitudes esperan tu aprobación`;
 
   const avisos = (
     <>
@@ -51,11 +55,15 @@ export function Inmobiliarias({
   if (renglones.length === 0) {
     return (
       <>
-        <Cabecera titulo="Inmobiliarias" bajada={faltan ? "" : bajada} />
+        <Cabecera titulo="Inmobiliarias" bajada={bajada} />
         {avisos}
         <div className={estilos.vacio}>
-          <b>Todavía no hay inmobiliarias</b>
-          <p className={estilos.tenue}>Cuando alguien envíe una solicitud, aparece acá.</p>
+          {!faltan && (
+            <>
+              <b>Todavía no hay inmobiliarias</b>
+              <p className={estilos.tenue}>Cuando alguien envíe una solicitud, aparece acá.</p>
+            </>
+          )}
           {registrar}
         </div>
       </>
@@ -70,7 +78,7 @@ export function Inmobiliarias({
       {avisos}
       <div className={estilos.filtros} role="group" aria-label="Filtrar por estado">
         <button type="button" aria-pressed={!filtro} onClick={() => setFiltro(undefined)}>
-          Todas {renglones.length}
+          Todas{total(renglones.length)}
         </button>
         {FILTROS.map((situacion) => (
           <button
@@ -79,7 +87,8 @@ export function Inmobiliarias({
             aria-pressed={filtro === situacion}
             onClick={() => setFiltro(situacion)}
           >
-            {SITUACION[situacion].filtro} {cuantas(situacion)}
+            {SITUACION[situacion].filtro}
+            {total(cuantas(situacion), situacion)}
           </button>
         ))}
       </div>

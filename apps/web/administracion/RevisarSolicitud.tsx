@@ -151,7 +151,7 @@ export function RevisarSolicitud({ solicitud, lugar }: { solicitud: Solicitud; l
           Se crea la inmobiliaria y el acceso de {encargado.nombre}.
           {!rechazada && " La dirección es la que propuso: revisala."}
         </p>
-        <p className={estilos.tenue}>
+        <p className={clases(estilos.tenue, estilos.acciones)}>
           Nadie comprobó estos datos. Antes de pasarle la contraseña, confirmá por tu cuenta que el pedido
           es de esa persona.
         </p>
