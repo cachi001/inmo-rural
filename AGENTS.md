@@ -129,7 +129,7 @@ Proyecto de equipo: la configuración vive en `.active-stack/team.json`.
 
 ## Consumo de tokens
 
-Es obligatorio en todas las fichas, con cualquier cliente de IA, y nadie queda eximido.
+Es obligatorio en todas las fichas, con cualquier cliente de IA, y nadie queda eximido. Rige desde el 2026-12-28: lo anterior que quedó sin registrar no se recupera.
 
 1. Desde el primer bloque de trabajo, anotá la hora de inicio y de fin (UTC) de cada bloque.
 2. Tomá los tokens por modelo y categoría (entrada, salida y caché), incluidos revisiones, correcciones y subagentes. Cómo leerlos en cada cliente: `references/usage-accounting.md` de la skill `active-delivery`. En Claude Code, si la telemetría no estaba activa, se leen de la transcripción local de la sesión.
