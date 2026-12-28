@@ -1081,6 +1081,7 @@ export interface components {
             /** @description Identificador de la revisión de trabajo en el instante de lectura, si existe. E02_06 devuelve el ID vigente cuando hay borrador. El relevo devuelve su propio recibo. */
             revision_trabajo_id?: components["schemas"]["Id"];
             origen_id?: components["schemas"]["Id"];
+            readonly resumen?: components["schemas"]["ResumenOferta"];
         };
         Monto: {
             /** @enum {string} */
@@ -1100,6 +1101,17 @@ export interface components {
         };
         Precio: components["schemas"]["Monto"] | components["schemas"]["Consultar"];
         PrecioBorrador: components["schemas"]["Monto"] | components["schemas"]["Consultar"] | components["schemas"]["Pendiente"];
+        /** @description Lo mínimo para listar la cartera. estado, texto, medidas y precio salen de la revisión de trabajo o, si no hay, de la última. */
+        ResumenOferta: {
+            tipo: components["schemas"]["Tipo"];
+            /** @enum {string} */
+            estado?: "borrador" | "en_revision" | "aprobada" | "rechazada" | "sustituida" | "reemplazada";
+            titulo?: string;
+            zona?: string;
+            ofrecida_m2?: components["schemas"]["Area"];
+            cubierta_m2?: components["schemas"]["Area"];
+            precio?: components["schemas"]["PrecioBorrador"];
+        };
         Edicion: {
             titulo?: string;
             zona?: string;
@@ -1112,6 +1124,10 @@ export interface components {
             destacados?: string[];
             fotos?: components["schemas"]["Id"][];
             pendientes: components["schemas"]["Clave"][];
+            uso_actual?: string;
+            acceso?: string;
+            agua?: string;
+            mejoras?: string;
         };
         /** @description Reemplazada identifica un borrador relevado. Sustituida corresponde a una versión aprobada con sucesora aprobada. */
         Revision: {

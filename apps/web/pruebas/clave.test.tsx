@@ -200,6 +200,8 @@ function delNavegador(): Map<string, string> {
   const seguir = (ruta: string) => {
     if (vistos.has(ruta)) return;
     const texto = readFileSync(ruta, "utf8");
+    // Una acción de servidor no viaja: el navegador solo recibe la referencia.
+    if (texto.startsWith('"use server"')) return;
     vistos.set(ruta, texto);
     for (const [, tipo, destino] of texto.matchAll(/^(?:import|export|\}) ?(type )?[^;]*?from "(\.[^"]+)"/gms)) {
       if (tipo || !destino) continue;

@@ -33,14 +33,6 @@ FALLOS: dict[int, tuple[str, str, str]] = {
 }
 
 
-class Conflicto(HTTPException):
-    """409 que nombra qué campo choca. Solo cuando saberlo no revela datos ajenos."""
-
-    def __init__(self, *campos: str) -> None:
-        super().__init__(409)
-        self.campos = list(campos)
-
-
 class Fallo(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -54,8 +46,23 @@ class Fallo(BaseModel):
     version_actual: int | None = None
 
 
+class Conflicto(HTTPException):
+    """409 que informa la versión vigente o nombra el campo que choca.
+
+    El campo, solo cuando saberlo no revela datos ajenos.
+    """
+
+    def __init__(self, version_actual: int | None = None, campos: list[str] | None = None) -> None:
+        super().__init__(409)
+        self.version_actual = version_actual
+        self.campos = campos
+
+
 def respuesta_de_fallo(
-    estado: int, campos: list[str] | None = None, cabeceras: dict[str, str] | None = None
+    estado: int,
+    campos: list[str] | None = None,
+    cabeceras: dict[str, str] | None = None,
+    version_actual: int | None = None,
 ) -> JSONResponse:
     if estado not in FALLOS:
         estado = 500 if estado >= 500 else 400
@@ -68,6 +75,7 @@ def respuesta_de_fallo(
         detail=detalle,
         trace_id=identificador_de_traza(),
         campos=campos,
+        version_actual=version_actual,
     )
     return JSONResponse(
         fallo.model_dump(exclude_none=True),
@@ -82,8 +90,11 @@ async def _http(_: Request, error: Exception) -> Response:
     if not isinstance(error, HTTPException):
         raise error
     cabeceras = dict(error.headers) if error.headers else None
+    version = error.version_actual if isinstance(error, Conflicto) else None
     campos = error.campos if isinstance(error, Conflicto) else None
-    return respuesta_de_fallo(error.status_code, campos=campos, cabeceras=cabeceras)
+    return respuesta_de_fallo(
+        error.status_code, campos=campos, cabeceras=cabeceras, version_actual=version
+    )
 
 
 async def _validacion(_: Request, error: Exception) -> Response:

@@ -55,9 +55,9 @@ Las maquetas y la propuesta se aprueban antes de empezar el grupo 3.
 - [x] 9.1 Correr `controles.sh` y `integral.sh` completos; verificar que terminen sin errores. Aprobados sobre `ca08beb`: [ejecución en GitHub](https://github.com/cachi001/inmo-rural/actions/runs/52316555545)
 - [ ] 9.2 Confirmar en el navegador que «Olvidé mi contraseña» funciona con una cuenta creada por la API. Recorrido real con correos `+clerk_test`: solicitar, aprobar, entrar, cambiar contraseña, sumar un vendedor y revocarlo; verificar cada paso en el navegador
 - [x] 9.5 Crear una cuenta, completar el primer ingreso con una contraseña y después confirmar el correo como su dueño: ver si la contraseña anterior sigue entrando y anotar el resultado (pedido en la revisión del PR 26). Si sigue, quien dio el alta podría llegar a otra inmobiliaria. **Resultado: sigue.** Detalle en «Risks» de `design.md`
-- [ ] 9.6 Cerrar la falla de 9.5 y repetir la prueba con Clerk de desarrollo
+- [x] 9.6 Cerrar la falla de 9.5 y repetir la prueba con Clerk de desarrollo. Con el correo confirmado, «Generar otra contraseña» responde que no se puede (probado por el usuario el 2026-12-28)
 - [x] 9.3 Comparar cada pantalla con su maqueta en teléfono y escritorio; registrar el resultado en `design.md`
-- [ ] 9.4 Revisión de seguridad de la ficha; verificar que no queden hallazgos altos abiertos
+- [x] 9.4 Revisión de seguridad de la ficha; verificar que no queden hallazgos altos abiertos. Repetida el 2026-12-28: un hallazgo alto, corregido; uno bajo, anotado en «Risks» de `design.md`
 
 ## Workflow follow-up
 

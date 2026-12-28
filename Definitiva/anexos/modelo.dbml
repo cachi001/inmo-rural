@@ -178,6 +178,10 @@ Table revision {
   pendientes jsonb [not null, note: 'Lista de campos aún sin confirmar.']
   motivo text [null, note: 'Motivo privado obligatorio y significativo al reemplazar un borrador. Conservarlo en la revisión anterior.']
   creado_en timestamptz [not null, note: 'Instante de alta asignado por el servidor.']
+  uso_actual text [null, note: 'Hasta 200 caracteres (M19).']
+  acceso text [null, note: 'Hasta 200 caracteres (M19).']
+  agua text [null, note: 'Hasta 200 caracteres (M19).']
+  mejoras text [null, note: 'Hasta 200 caracteres (M19).']
   indexes {
     (agencia_id, id) [pk]
     (agencia_id, oferta_id, numero) [unique]

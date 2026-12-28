@@ -13,7 +13,7 @@ Aprobados por el usuario el 26 de diciembre de 2026. **Donde difieran de `Defini
 | M7 | Probar ZEN con su librería de Python | Al reincorporar ZEN | Pospuesto |
 | M8 | Seguridad P0 | S01, S03, S04, S06, S09 | Aprobado |
 | M9 | Observabilidad propuesta | B85, B92 y envío de logs | Aprobado |
-| M10 | Difundir solo campos y lotes; las casas pueden sumarse después | RN09 y visión | Aprobado el 27 de diciembre de 2026 |
+| M10 | Difundir campos, lotes y casas; departamento y local quedan en registro privado. Hasta el 28 de diciembre eran solo campos y lotes | RN09 y visión | Revisado y aprobado el 28 de diciembre de 2026 |
 | M11 | La plataforma registra cada inmobiliaria con su primer usuario; los usuarios entran con una contraseña temporal que cambian en el primer ingreso, sin invitación por correo. En ese primer ingreso confirman su correo con un código antes de elegir la contraseña (aprobado el 28 de diciembre de 2026) | Alta y equipo (C-14); reemplaza el envío de invitación de [07](07_flujos_principales.md) | Aprobado el 27 de diciembre de 2026 |
 | M12 | La inmobiliaria envía una solicitud de alta sin elegir contraseña; la plataforma la aprueba o la rechaza con motivo. Al aprobar se genera la contraseña temporal. Estados: pendiente, habilitada, suspendida y rechazada | Alta (C-14); necesita migración: las solicitudes van en su propia tabla y la agencia sigue con activa y suspendida; la pantalla muestra los cuatro estados (C-14, 2026-12-28). La plataforma también puede registrarla a mano (M11) | Aprobado el 27 de diciembre de 2026 |
 | M13 | Perfiles de agencia dueño, vendedor y colaborador (asistente); reemplazan responsable, operador y soporte | [03](03_actores_y_roles.md), migración 0004 | Aprobado el 28 de diciembre de 2026 |
@@ -22,6 +22,7 @@ Aprobados por el usuario el 26 de diciembre de 2026. **Donde difieran de `Defini
 | M16 | El perfil que administra la inmobiliaria se llama encargado, no dueño (corrige el nombre de M13) | [03](03_actores_y_roles.md), migración 0005 | Aprobado el 28 de diciembre de 2026 |
 | M17 | Mínimos para publicar: un campo exige hectáreas ofrecidas, una casa exige superficie cubierta y cada lote es una oferta con su fracción. Cierra D04-01, D04-03 y el mínimo de D04-02; el resto, en M18 | [RN08](05_reglas_de_negocio.md), C-07 | Aprobado el 28 de diciembre de 2026 |
 | M18 | Cierra el resto de D04: ver abajo | RN19, ubicación, fotos, filtros y revisión; C-06, C-08, C-10, C-11 y C-15 | Aprobado el 28 de diciembre de 2026 |
+| M19 | La edición suma uso actual, acceso, agua y mejoras, y cada oferta listada trae un resumen (tipo, nombre, zona, medida y precio), para mostrar las maquetas | Contrato de la API, migración 0006 | Aprobado el 28 de diciembre de 2026 |
 
 ## M18 en detalle
 

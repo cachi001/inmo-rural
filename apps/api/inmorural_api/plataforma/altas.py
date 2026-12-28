@@ -102,7 +102,7 @@ def dar_alta(
             if conexion.scalar(EXISTE, {"id": pedido.agencia}):
                 raise HTTPException(409)
             if conexion.scalar(OCUPADA, datos):
-                raise Conflicto("slug")
+                raise Conflicto(campos=["slug"])
         cuenta = preparar_cuenta(
             cuentas,
             lectura,
@@ -114,7 +114,7 @@ def dar_alta(
         with plataforma.transaccion(agencia=pedido.agencia, persona=pedido.persona) as conexion:
             # La tomó otra alta mientras respondía Clerk.
             if conexion.execute(CREAR_AGENCIA, datos | {"id": pedido.agencia}).rowcount == 0:
-                raise Conflicto("slug")
+                raise Conflicto(campos=["slug"])
             encargado = registrar_persona(
                 conexion, cuenta, emisor=emisor, nombre=str(datos["encargado_nombre"])
             )

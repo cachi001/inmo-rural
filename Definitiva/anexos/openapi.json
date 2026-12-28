@@ -6386,6 +6386,10 @@
           },
           "origen_id": {
             "$ref": "#/components/schemas/Id"
+          },
+          "resumen": {
+            "$ref": "#/components/schemas/ResumenOferta",
+            "readOnly": true
           }
         },
         "additionalProperties": false,
@@ -6484,6 +6488,49 @@
           }
         ]
       },
+      "ResumenOferta": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "$ref": "#/components/schemas/Tipo"
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "borrador",
+              "en_revision",
+              "aprobada",
+              "rechazada",
+              "sustituida",
+              "reemplazada"
+            ]
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "zona": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "ofrecida_m2": {
+            "$ref": "#/components/schemas/Area"
+          },
+          "cubierta_m2": {
+            "$ref": "#/components/schemas/Area"
+          },
+          "precio": {
+            "$ref": "#/components/schemas/PrecioBorrador"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "tipo"
+        ],
+        "description": "Lo mínimo para listar la cartera. estado, texto, medidas y precio salen de la revisión de trabajo o, si no hay, de la última."
+      },
       "Edicion": {
         "type": "object",
         "properties": {
@@ -6541,6 +6588,26 @@
             "items": {
               "$ref": "#/components/schemas/Clave"
             }
+          },
+          "uso_actual": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "acceso": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "agua": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "mejoras": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
           }
         },
         "additionalProperties": false,
