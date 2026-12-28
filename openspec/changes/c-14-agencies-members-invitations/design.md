@@ -126,12 +126,29 @@ NGINX limita `POST /api/v1/solicitudes` por dirección de origen: cinco seguidas
 
 - Design system revision: 6
 - Decision: yes (2026-12-28)
-- Mockups: [mockups/index.html](mockups/index.html), 29 pantallas y estados
+- Mockups: [mockups/index.html](mockups/index.html), 30 pantallas y estados
 - Approval: approved (2026-12-28, by user), igualadas a las maquetas de C-04
 - Preview: rendered (2026-12-28, `mockups/previews/`, 390x844 y 1440x900)
 - Referencia: [maquetas de C-04](../archive/2026-12-27-c-04-auth-clerk-authz/mockups/index.html). Se agrega solo lo que ellas no muestran: motivos, errores, vencimiento y cambios de perfil.
+- Visual verify: differences (2026-12-28), capturas en `mockups/verify/`, tomadas sobre `ca08beb`
 
-No se programa ninguna pantalla hasta que se aprueben.
+### Comparación con las maquetas (9.3)
+
+Se compararon a simple vista las 30 pantallas en teléfono y escritorio, con una API simulada y sin Clerk real. Sin fallas que frenen, desbordes ni errores de consola inesperados.
+
+| Nivel | Pantalla | Diferencia | Estado |
+|---|---|---|---|
+| Importante | Lista de administración, si fallan las solicitudes | Decía que no había ninguna y las contaba en cero | Corregida después de las capturas, con prueba |
+| Importante | `miembro-temporal` | No muestra cuándo vence la contraseña: `Miembro` no trae la fecha | Pendiente de decidir: requiere sumar el dato al contrato |
+| Menor | `solicitud`, `rechazada` | Suma el aviso de datos sin comprobar, por la revisión de seguridad | Se mantiene; se corrigió el espacio |
+| Menor | Portada | El enlace «Registrala» usaba el azul del navegador | Corregida después de las capturas |
+| Menor | `solicitud-ocupada` | «Datos» sigue visible arriba del error | Se mantiene |
+| Menor | `miembro-temporal` | Muestra el aviso de que quitar no se deshace, y «Cancelar» | Se mantiene |
+| Menor | `clave-error` | Conserva la ayuda «Mínimo 15 caracteres» | Se mantiene |
+| Menor | Equipo y cuenta | Perfiles y estados en masculino: el sistema no guarda el género | Se mantiene |
+| Menor | Formularios, primer ingreso y solicitud | Letra de 16 px en los campos y de 13 px en algunas bajadas; «Ingresar» de 40 px en `/registrar` | Se mantiene |
+
+No se capturaron la lista vacía con solicitudes sin cargar, el cambio de contraseña sin confirmar en `/ingresar` ni la pantalla general de error.
 
 ## Open Questions
 
