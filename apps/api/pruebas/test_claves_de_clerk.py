@@ -29,7 +29,7 @@ def publicadas(*firmantes: Firmante) -> bytes:
 
 
 def preparar(destino: Path) -> None:
-    for carpeta in ("api", "web", "ensayo"):
+    for carpeta in ("api", "gestion", "web", "ensayo"):
         (destino / carpeta).mkdir()
     (destino / "ensayo" / "clerk_clave_privada").write_text("de ensayo", encoding="utf-8")
 
@@ -67,6 +67,7 @@ def test_deja_cada_dato_en_su_volumen_sin_mostrarlo(
         "api/clerk_administrador": "user_admin",
         "web/clerk_clave_publicable": PUBLICABLE,
         "web/clerk_clave_secreta": SECRETA,
+        "gestion/clerk_clave_secreta": SECRETA,
     }
     salida = capsys.readouterr()
     assert PUBLICABLE not in salida.out + salida.err

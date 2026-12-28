@@ -13,11 +13,75 @@ export interface paths {
         };
         /**
          * Consultar mi perfil y las agencias activas
-         * @description El sujeto proviene de Clerk. Devuelve únicamente sus propios vínculos activos. En AC9, usar persona_id de la sesión para el expediente OP-D. La API deriva y controla el autor. Establecer ámbito por transacción al reutilizar conexiones y comprobar que no se conserva la agencia anterior.
+         * @description El sujeto proviene de Clerk. Devuelve únicamente sus propios vínculos activos. En AC9, usar persona_id de la sesión para el expediente OP-D. La API deriva y controla el autor. Establecer ámbito por transacción al reutilizar conexiones y comprobar que no se conserva la agencia anterior. Incluye clave_temporal si falta cambiarla; hasta entonces solo se admiten E01_01 y E01_20.
          */
         get: operations["E01_01"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/clave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Elegir la contraseña propia
+         * @description Solo con una contraseña temporal vigente: vencida da 403 y sin cambio pendiente da 409. Corta, filtrada o igual a la temporal da 422, y el cambio sigue pendiente. Cierra las otras sesiones. No se concilia: ante la duda se consulta /me.
+         */
+        put: operations["E01_20"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/solicitudes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar las solicitudes de alta
+         * @description Solo P. Contiene datos personales.
+         */
+        get: operations["E01_15"];
+        put?: never;
+        /**
+         * Pedir el alta de una inmobiliaria
+         * @description Pública. Queda pendiente y no crea inmobiliaria, cuenta ni permiso, ni reserva la dirección web propuesta. Con una pendiente del mismo correo responde igual y no crea otra. Límite por origen.
+         */
+        post: operations["E01_14"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/solicitudes/{solicitudId}/resolucion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Aprobar o rechazar una solicitud
+         * @description Solo P. Se aprueba una pendiente o una rechazada, y se rechaza solo una pendiente. Aprobar es definitivo: crea en una unidad la inmobiliaria activa y su encargado activo. 409 si el estado no lo admite o la dirección web está ocupada; 422 si el correo tiene una cuenta sin verificar. La contraseña temporal se devuelve una única vez; un reintento o la conciliación nunca la repiten.
+         */
+        post: operations["E01_16"];
         delete?: never;
         options?: never;
         head?: never;
@@ -31,11 +95,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Listar las inmobiliarias
+         * @description Solo P. Datos de contacto, encargado inicial y estado, sin equipo ni cartera.
+         */
+        get: operations["E01_17"];
         put?: never;
         /**
          * Alta asistida de inmobiliaria
-         * @description Alta asistida de una agencia de ensayo y su primer responsable verificado en una unidad. Conservar el identificador propuesto para conciliar. Aplicar cupos, plazos y trazas del servicio sin exponer información privada.
+         * @description Alta asistida de una inmobiliaria y su encargado en una unidad. Conservar el identificador propuesto para conciliar. 409 si la dirección web está ocupada; 422 si el correo tiene una cuenta sin verificar. La contraseña temporal se devuelve una única vez; un reintento o la conciliación nunca la repiten.
          */
         post: operations["E01_02"];
         delete?: never;
@@ -88,51 +156,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/agencias/{agenciaId}/invitaciones": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Revisar invitaciones
-         * @description Filtrar por agencia y estado. Aplicar cupos, plazos y trazas del servicio sin exponer información privada.
-         */
-        get: operations["E01_06"];
-        put?: never;
-        /**
-         * Invitar a una persona
-         * @description Alta pendiente con prueba de destinatario. El mecanismo de envío queda fuera del contrato de datos. Aplicar cupos, plazos y trazas del servicio sin exponer información privada.
-         */
-        post: operations["E01_07"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/agencias/{agenciaId}/invitaciones/{invitacionId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Consultar invitación
-         * @description Refrescar versión y comprobar vencimiento. Aplicar cupos, plazos y trazas del servicio sin exponer información privada.
-         */
-        get: operations["E01_08"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/agencias/{agenciaId}/invitaciones/{invitacionId}/cancelacion": {
+    "/agencias/{agenciaId}/clave-inicial": {
         parameters: {
             query?: never;
             header?: never;
@@ -142,30 +166,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Cancelar una invitación
-         * @description Exigir pendiente y sin vencer. Impedir uso posterior. Aplicar cupos, plazos y trazas del servicio sin exponer información privada.
+         * Reemplazar la contraseña temporal del encargado inicial
+         * @description Solo P, y mientras esa persona no haya elegido la suya; si no, 409. La anterior deja de servir. La contraseña temporal se devuelve una única vez; un reintento o la conciliación nunca la repiten.
          */
-        post: operations["E01_09"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/aceptaciones/{invitacionId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Aceptar una invitación propia
-         * @description Resolver agencia y correo verificado por comprobante de un uso. Sólo genera membresía pendiente. Aplicar cupos, plazos y trazas del servicio sin exponer información privada.
-         */
-        post: operations["E01_10"];
+        post: operations["E01_21"];
         delete?: never;
         options?: never;
         head?: never;
@@ -181,11 +185,15 @@ export interface paths {
         };
         /**
          * Listar integrantes de la agencia
-         * @description Para asignación sólo se devuelven miembros locales y sus identificadores. Aplicar cupos, plazos y trazas del servicio sin exponer información privada.
+         * @description Para asignación sólo se devuelven miembros locales y sus identificadores. Aplicar cupos, plazos y trazas del servicio sin exponer información privada. clave_temporal se devuelve solo a R.
          */
         get: operations["E01_11"];
         put?: never;
-        post?: never;
+        /**
+         * Sumar una persona al equipo
+         * @description Solo R. El vínculo queda activo. Una cuenta existente se vincula solo por correo verificado y sin cambiar su contraseña ni su nombre. 409 si ya está en el equipo; 422 si el correo está sin verificar. La contraseña temporal se devuelve una única vez; un reintento o la conciliación nunca la repiten.
+         */
+        post: operations["E01_18"];
         delete?: never;
         options?: never;
         head?: never;
@@ -206,6 +214,26 @@ export interface paths {
         get: operations["E01_12"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agencias/{agenciaId}/miembros/{miembroId}/clave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reemplazar la contraseña temporal de un integrante
+         * @description Solo R, si la emitió su inmobiliaria y la persona no eligió la suya; si no, 409. La anterior deja de servir. La contraseña temporal se devuelve una única vez; un reintento o la conciliación nunca la repiten.
+         */
+        post: operations["E01_19"];
         delete?: never;
         options?: never;
         head?: never;
@@ -877,7 +905,7 @@ export interface paths {
         };
         /**
          * Conciliar un resultado incierto
-         * @description Sólo autor autenticado y autorizado para el recurso original. Ausencia no prueba que falló la operación. Reintentar con la misma clave. En suspensión sólo P concilia sus comandos E01_02 y E01_03 de esa agencia, sin datos comerciales. En confirmado de E02_13 y E05_02 exigir ID, versión y código 200. En E04_04 confirmado exigir ID y versión de la preparación y código 201. En pendiente pueden faltar. Aceptar sólo el operationId exacto entre las 24 mutaciones HTTP. E02_12 confirmado exige ID de oferta, versión y 200. OP-P se concilia en privado, fuera de esta ruta. La conciliación consulta el registro durable del comando propio y conserva el resultado confirmado sin reevaluar políticas.
+         * @description Sólo autor autenticado y autorizado para el recurso original. Ausencia no prueba que falló la operación. Reintentar con la misma clave. En suspensión sólo P concilia sus comandos E01_02, E01_03, E01_16 y E01_21 de esa agencia, sin datos comerciales. En confirmado de E02_13 y E05_02 exigir ID, versión y código 200. En E04_04 confirmado exigir ID y versión de la preparación y código 201. En pendiente pueden faltar. Aceptar sólo el operationId exacto entre las 25 mutaciones conciliables. E02_12 confirmado exige ID de oferta, versión y 200. OP-P se concilia en privado, fuera de esta ruta. La conciliación consulta el registro durable del comando propio y conserva el resultado confirmado sin reevaluar políticas.
          */
         get: operations["ET_01"];
         put?: never;
@@ -943,31 +971,45 @@ export interface components {
             campos?: components["schemas"]["Clave"][];
             version_actual?: components["schemas"]["V"];
         };
+        /** @description Sin zona_horaria se usa America/Argentina/Buenos_Aires. */
         AltaAgencia: {
             id: components["schemas"]["Id"];
             slug: components["schemas"]["Slug"];
             nombre: string;
-            /** @description Canal institucional de prueba de la agencia. Sin contacto de comprador. */
-            contacto: string;
-            zona_horaria: string;
-            responsable_inicial: components["schemas"]["Id"];
+            whatsapp: components["schemas"]["Telefono"];
+            correo: components["schemas"]["Email"];
+            matricula?: components["schemas"]["Matricula"];
+            direccion?: components["schemas"]["Direccion"];
+            zona_horaria?: string;
+            provincia_id: components["schemas"]["ProvinciaId"];
+            localidad_id: components["schemas"]["LocalidadId"];
+            encargado: components["schemas"]["DatosEncargado"];
         };
+        /** @description Las inmobiliarias anteriores a C-14 pueden no tener provincia, localidad, WhatsApp o correo hasta que se editan. */
         Agencia: {
             id: components["schemas"]["Id"];
             slug: components["schemas"]["Slug"];
             nombre: string;
-            /** @description Canal institucional de prueba de la agencia. Sin contacto de comprador. */
-            contacto: string;
+            whatsapp?: components["schemas"]["Telefono"];
+            correo?: components["schemas"]["Email"];
+            matricula?: components["schemas"]["Matricula"];
+            direccion?: components["schemas"]["Direccion"];
             zona_horaria: string;
             /** @enum {string} */
             estado: "activa" | "suspendida";
             version: components["schemas"]["V"];
+            provincia_id?: components["schemas"]["ProvinciaId"];
+            localidad_id?: components["schemas"]["LocalidadId"];
         };
         CambiarAgencia: {
             nombre: string;
-            /** @description Canal institucional de prueba de la agencia. Sin contacto de comprador. */
-            contacto: string;
+            whatsapp: components["schemas"]["Telefono"];
+            correo: components["schemas"]["Email"];
+            matricula?: components["schemas"]["Matricula"];
+            direccion?: components["schemas"]["Direccion"];
             zona_horaria: string;
+            provincia_id: components["schemas"]["ProvinciaId"];
+            localidad_id: components["schemas"]["LocalidadId"];
         };
         MiAcceso: {
             agencia_id: components["schemas"]["Id"];
@@ -980,23 +1022,7 @@ export interface components {
             persona_id: components["schemas"]["Id"];
             es_administrador: boolean;
             accesos: components["schemas"]["MiAcceso"][];
-        };
-        Invitar: {
-            destino: components["schemas"]["Email"];
-            perfil: components["schemas"]["Perfil"];
-            vence_en: components["schemas"]["Fecha"];
-        };
-        Invitacion: {
-            destino: components["schemas"]["Email"];
-            perfil: components["schemas"]["Perfil"];
-            vence_en: components["schemas"]["Fecha"];
-            id: components["schemas"]["Id"];
-            /** @enum {string} */
-            estado: "pendiente" | "aceptada" | "cancelada" | "vencida";
-            version: components["schemas"]["V"];
-        };
-        Aceptar: {
-            comprobante: components["schemas"]["Clave"];
+            clave_temporal?: components["schemas"]["EstadoClaveTemporal"];
         };
         Miembro: {
             id: components["schemas"]["Id"];
@@ -1006,6 +1032,8 @@ export interface components {
             /** @enum {string} */
             estado: "pendiente" | "activa" | "suspendida" | "revocada";
             version: components["schemas"]["V"];
+            clave_temporal?: components["schemas"]["EstadoClaveTemporal"];
+            clave_vence_en?: components["schemas"]["Fecha"];
         };
         CambiarMiembro: {
             /** @enum {string} */
@@ -1344,10 +1372,6 @@ export interface components {
             items: components["schemas"]["Miembro"][];
             siguiente?: components["schemas"]["Clave"];
         };
-        PaginaInvitacion: {
-            items: components["schemas"]["Invitacion"][];
-            siguiente?: components["schemas"]["Clave"];
-        };
         PaginaBien: {
             items: components["schemas"]["Bien"][];
             siguiente?: components["schemas"]["Clave"];
@@ -1392,10 +1416,10 @@ export interface components {
             estado?: "preparada";
         };
         /**
-         * @description Identificador literal y completo de una mutación HTTP de este perfil. La conciliación de OP_P_ALTA y OP_P_BAJA es interna.
+         * @description Identificador literal y completo de una mutación HTTP de este perfil. La conciliación de OP_P_ALTA y OP_P_BAJA es interna. No incluye E01_14 ni E01_20, que no pertenecen a una agencia.
          * @enum {string}
          */
-        OperacionConciliable: "E01_02" | "E01_03" | "E01_05" | "E01_07" | "E01_09" | "E01_10" | "E01_13" | "E02_02" | "E02_04" | "E02_08" | "E02_10" | "E02_12" | "E02_13" | "E03_02" | "E03_03" | "E04_04" | "E04_06" | "E05_02" | "E05_03" | "E05_04" | "E05_07" | "E05_08" | "E07_01" | "E07_05";
+        OperacionConciliable: "E01_02" | "E01_03" | "E01_05" | "E01_13" | "E01_16" | "E01_18" | "E01_19" | "E01_21" | "E02_02" | "E02_04" | "E02_08" | "E02_10" | "E02_12" | "E02_13" | "E03_02" | "E03_03" | "E04_04" | "E04_06" | "E05_02" | "E05_03" | "E05_04" | "E05_07" | "E05_08" | "E07_01" | "E07_05";
         /** @description Texto de ficha significativo, idéntico en preparación, lectura vigente y habilitación. Validar también el contenido comercial. */
         TextoComercial: string;
         /** @description Resultado histórico inmutable. Comprobar en el dominio dos revisiones distintas, de esa oferta, consecutivas y vinculadas al comando. No proyectar datos posteriores. */
@@ -1410,6 +1434,124 @@ export interface components {
         };
         /** @description Sólo reemplazar_borrador devuelve ReciboRelevo. Enviar, aprobar y rechazar devuelven Oferta. El cliente coteja la acción original y la rama. */
         ResultadoRevision: components["schemas"]["Oferta"] | components["schemas"]["ReciboRelevo"];
+        /** @description Identificador de provincia de Georef. */
+        ProvinciaId: string;
+        /** @description Identificador de localidad de Georef. Tiene que pertenecer a la provincia indicada; si no, 400. */
+        LocalidadId: string;
+        Telefono: string;
+        /**
+         * @description Presente solo si la persona todavía no cambió su contraseña temporal.
+         * @enum {string}
+         */
+        EstadoClaveTemporal: "vigente" | "vencida";
+        /** @description Datos personales. Nunca en registros, métricas ni trazas. */
+        DatosEncargado: {
+            nombre: string;
+            correo: components["schemas"]["Email"];
+        };
+        /** @description clave_temporal lleva la contraseña y su vencimiento, y se devuelve una única vez. cuenta_existente: la persona entra con la contraseña que ya usa. ya_entregada: respuesta a un reintento, sin la contraseña. */
+        Acceso: {
+            /** @enum {string} */
+            tipo: "clave_temporal" | "cuenta_existente" | "ya_entregada";
+            /** Format: password */
+            clave?: string;
+            vence_en?: components["schemas"]["Fecha"];
+        } & unknown;
+        /** @description Lo que la plataforma ve de una inmobiliaria: datos de contacto y nombre del encargado inicial, sin equipo ni cartera. motivo está presente si está suspendida. acceso_inicial está presente si el encargado inicial no cambió su contraseña temporal. */
+        AgenciaAdministrada: {
+            id: components["schemas"]["Id"];
+            slug: components["schemas"]["Slug"];
+            nombre: string;
+            /** @enum {string} */
+            estado: "activa" | "suspendida";
+            version: components["schemas"]["V"];
+            acceso_inicial?: components["schemas"]["EstadoClaveTemporal"];
+            provincia_id?: components["schemas"]["ProvinciaId"];
+            localidad_id?: components["schemas"]["LocalidadId"];
+            whatsapp?: components["schemas"]["Telefono"];
+            correo?: components["schemas"]["Email"];
+            encargado?: string;
+            motivo?: components["schemas"]["Texto"];
+        };
+        PaginaAgenciaAdministrada: {
+            items: components["schemas"]["AgenciaAdministrada"][];
+            siguiente?: components["schemas"]["Clave"];
+        };
+        AltaRealizada: {
+            agencia: components["schemas"]["AgenciaAdministrada"];
+            acceso: components["schemas"]["Acceso"];
+        };
+        /** @description La dirección web es una propuesta: no se reserva y la plataforma la confirma al aprobar. */
+        SolicitarAlta: {
+            nombre: string;
+            provincia_id: components["schemas"]["ProvinciaId"];
+            localidad_id: components["schemas"]["LocalidadId"];
+            whatsapp: components["schemas"]["Telefono"];
+            correo: components["schemas"]["Email"];
+            matricula?: components["schemas"]["Matricula"];
+            slug: components["schemas"]["Slug"];
+            encargado: components["schemas"]["DatosEncargado"];
+        };
+        /** @description Igual para una solicitud nueva y para un correo que ya tenía una pendiente. */
+        SolicitudRecibida: {
+            /** @constant */
+            estado: "recibida";
+        };
+        Solicitud: {
+            id: components["schemas"]["Id"];
+            /** @enum {string} */
+            estado: "pendiente" | "aprobada" | "rechazada";
+            version: components["schemas"]["V"];
+            nombre: string;
+            provincia_id: components["schemas"]["ProvinciaId"];
+            localidad_id: components["schemas"]["LocalidadId"];
+            whatsapp: components["schemas"]["Telefono"];
+            correo: components["schemas"]["Email"];
+            matricula?: components["schemas"]["Matricula"];
+            slug: components["schemas"]["Slug"];
+            encargado: components["schemas"]["DatosEncargado"];
+            creada_en: components["schemas"]["Fecha"];
+            resuelta_en?: components["schemas"]["Fecha"];
+            resuelta_por?: string;
+            motivo?: components["schemas"]["Texto"];
+            agencia_id?: components["schemas"]["Id"];
+        } & (unknown & unknown & unknown);
+        PaginaSolicitud: {
+            items: components["schemas"]["Solicitud"][];
+            siguiente?: components["schemas"]["Clave"];
+        };
+        /** @description Aprobar exige identificador propuesto y dirección web. Rechazar exige motivo. */
+        ResolverSolicitud: {
+            /** @enum {string} */
+            decision: "aprobar" | "rechazar";
+            agencia_id?: components["schemas"]["Id"];
+            slug?: components["schemas"]["Slug"];
+            motivo?: components["schemas"]["Texto"];
+        } & unknown;
+        /** @description agencia y acceso, solo al aprobar. */
+        SolicitudResuelta: {
+            solicitud: components["schemas"]["Solicitud"];
+            agencia?: components["schemas"]["AgenciaAdministrada"];
+            acceso?: components["schemas"]["Acceso"];
+        };
+        SumarMiembro: {
+            nombre: string;
+            correo: components["schemas"]["Email"];
+            perfil: components["schemas"]["Perfil"];
+        };
+        MiembroSumado: {
+            miembro: components["schemas"]["Miembro"];
+            acceso: components["schemas"]["Acceso"];
+        };
+        /** @description Contraseña propia. No se registra ni se devuelve. */
+        CambiarClave: {
+            /** Format: password */
+            clave: string;
+        };
+        /** @description Matrícula del corredor. Opcional. */
+        Matricula: string;
+        /** @description Dirección de la oficina. Opcional. */
+        Direccion: string;
     };
     responses: {
         /** @description Formato, cabecera o parámetro ausente o inválido. */
@@ -1662,6 +1804,173 @@ export interface operations {
             503: components["responses"]["SIN_CONFIRMACION"];
         };
     };
+    E01_20: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CambiarClave"];
+            };
+        };
+        responses: {
+            /** @description Cambiada. */
+            204: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["FORMATO"];
+            401: components["responses"]["SESION"];
+            403: components["responses"]["PERMISO"];
+            409: components["responses"]["CONFLICTO"];
+            422: components["responses"]["REGLA"];
+            429: components["responses"]["LIMITE"];
+            503: components["responses"]["SIN_CONFIRMACION"];
+        };
+    };
+    E01_15: {
+        parameters: {
+            query?: {
+                /** @description estado */
+                estado?: "pendiente" | "aprobada" | "rechazada";
+                /** @description cursor */
+                cursor?: components["schemas"]["Clave"];
+                /** @description limite */
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado confirmado. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaSolicitud"];
+                };
+            };
+            400: components["responses"]["FORMATO"];
+            401: components["responses"]["SESION"];
+            403: components["responses"]["PERMISO"];
+            404: components["responses"]["NO_VISIBLE"];
+            429: components["responses"]["LIMITE"];
+            503: components["responses"]["SIN_CONFIRMACION"];
+        };
+    };
+    E01_14: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SolicitarAlta"];
+            };
+        };
+        responses: {
+            /** @description Recibido. */
+            202: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SolicitudRecibida"];
+                };
+            };
+            400: components["responses"]["FORMATO"];
+            429: components["responses"]["LIMITE"];
+            503: components["responses"]["SIN_CONFIRMACION"];
+        };
+    };
+    E01_16: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUID estable para todos los reintentos de este intento lógico. */
+                "Idempotency-Key": components["schemas"]["Id"];
+                /** @description Versión vigente de solicitud. Si difiere se rechaza con 409. */
+                "X-Version-Esperada": components["schemas"]["V"];
+            };
+            path: {
+                /** @description solicitudId */
+                solicitudId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolverSolicitud"];
+            };
+        };
+        responses: {
+            /** @description Resultado confirmado. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SolicitudResuelta"];
+                };
+            };
+            400: components["responses"]["FORMATO"];
+            401: components["responses"]["SESION"];
+            403: components["responses"]["PERMISO"];
+            404: components["responses"]["NO_VISIBLE"];
+            409: components["responses"]["CONFLICTO"];
+            422: components["responses"]["REGLA"];
+            429: components["responses"]["LIMITE"];
+            503: components["responses"]["SIN_CONFIRMACION"];
+        };
+    };
+    E01_17: {
+        parameters: {
+            query?: {
+                /** @description estado */
+                estado?: "activa" | "suspendida";
+                /** @description cursor */
+                cursor?: components["schemas"]["Clave"];
+                /** @description limite */
+                limite?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado confirmado. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaAgenciaAdministrada"];
+                };
+            };
+            400: components["responses"]["FORMATO"];
+            401: components["responses"]["SESION"];
+            403: components["responses"]["PERMISO"];
+            404: components["responses"]["NO_VISIBLE"];
+            429: components["responses"]["LIMITE"];
+            503: components["responses"]["SIN_CONFIRMACION"];
+        };
+    };
     E01_02: {
         parameters: {
             query?: never;
@@ -1685,7 +1994,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Agencia"];
+                    "application/json": components["schemas"]["AltaRealizada"];
                 };
             };
             400: components["responses"]["FORMATO"];
@@ -1824,17 +2133,13 @@ export interface operations {
             503: components["responses"]["SIN_CONFIRMACION"];
         };
     };
-    E01_06: {
+    E01_21: {
         parameters: {
-            query?: {
-                /** @description cursor */
-                cursor?: components["schemas"]["Clave"];
-                /** @description limite */
-                limite?: number;
-                /** @description estado */
-                estado?: "pendiente" | "aceptada" | "cancelada" | "vencida";
+            query?: never;
+            header: {
+                /** @description UUID estable para todos los reintentos de este intento lógico. */
+                "Idempotency-Key": components["schemas"]["Id"];
             };
-            header?: never;
             path: {
                 /** @description agenciaId */
                 agenciaId: components["schemas"]["Id"];
@@ -1850,175 +2155,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PaginaInvitacion"];
-                };
-            };
-            400: components["responses"]["FORMATO"];
-            401: components["responses"]["SESION"];
-            403: components["responses"]["PERMISO"];
-            404: components["responses"]["NO_VISIBLE"];
-            429: components["responses"]["LIMITE"];
-            503: components["responses"]["SIN_CONFIRMACION"];
-        };
-    };
-    E01_07: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description UUID estable para todos los reintentos de este intento lógico. */
-                "Idempotency-Key": components["schemas"]["Id"];
-            };
-            path: {
-                /** @description agenciaId */
-                agenciaId: components["schemas"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "destino": "prueba@example.invalid",
-                 *       "perfil": "vendedor",
-                 *       "vence_en": "2027-01-01T12:00:00Z"
-                 *     }
-                 */
-                "application/json": components["schemas"]["Invitar"];
-            };
-        };
-        responses: {
-            /** @description Creado. */
-            201: {
-                headers: {
-                    "Cache-Control"?: "no-store";
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "id": "00000000-0000-4000-8000-000000000005",
-                     *       "estado": "pendiente",
-                     *       "version": 1,
-                     *       "destino": "prueba@example.invalid",
-                     *       "perfil": "vendedor",
-                     *       "vence_en": "2027-01-01T12:00:00Z"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["Invitacion"];
-                };
-            };
-            400: components["responses"]["FORMATO"];
-            401: components["responses"]["SESION"];
-            403: components["responses"]["PERMISO"];
-            404: components["responses"]["NO_VISIBLE"];
-            409: components["responses"]["CONFLICTO"];
-            422: components["responses"]["REGLA"];
-            429: components["responses"]["LIMITE"];
-            503: components["responses"]["SIN_CONFIRMACION"];
-        };
-    };
-    E01_08: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description agenciaId */
-                agenciaId: components["schemas"]["Id"];
-                /** @description invitacionId */
-                invitacionId: components["schemas"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Resultado confirmado. */
-            200: {
-                headers: {
-                    "Cache-Control"?: "no-store";
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Invitacion"];
-                };
-            };
-            400: components["responses"]["FORMATO"];
-            401: components["responses"]["SESION"];
-            403: components["responses"]["PERMISO"];
-            404: components["responses"]["NO_VISIBLE"];
-            429: components["responses"]["LIMITE"];
-            503: components["responses"]["SIN_CONFIRMACION"];
-        };
-    };
-    E01_09: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description UUID estable para todos los reintentos de este intento lógico. */
-                "Idempotency-Key": components["schemas"]["Id"];
-                /** @description Versión vigente de invitacion. Si difiere se rechaza con 409. */
-                "X-Version-Esperada": components["schemas"]["V"];
-            };
-            path: {
-                /** @description agenciaId */
-                agenciaId: components["schemas"]["Id"];
-                /** @description invitacionId */
-                invitacionId: components["schemas"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Motivo"];
-            };
-        };
-        responses: {
-            /** @description Resultado confirmado. */
-            200: {
-                headers: {
-                    "Cache-Control"?: "no-store";
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Invitacion"];
-                };
-            };
-            400: components["responses"]["FORMATO"];
-            401: components["responses"]["SESION"];
-            403: components["responses"]["PERMISO"];
-            404: components["responses"]["NO_VISIBLE"];
-            409: components["responses"]["CONFLICTO"];
-            422: components["responses"]["REGLA"];
-            429: components["responses"]["LIMITE"];
-            503: components["responses"]["SIN_CONFIRMACION"];
-        };
-    };
-    E01_10: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description UUID estable para todos los reintentos de este intento lógico. */
-                "Idempotency-Key": components["schemas"]["Id"];
-            };
-            path: {
-                /** @description invitacionId */
-                invitacionId: components["schemas"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["Aceptar"];
-            };
-        };
-        responses: {
-            /** @description Creado. */
-            201: {
-                headers: {
-                    "Cache-Control"?: "no-store";
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Miembro"];
+                    "application/json": components["schemas"]["Acceso"];
                 };
             };
             400: components["responses"]["FORMATO"];
@@ -2066,6 +2203,45 @@ export interface operations {
             503: components["responses"]["SIN_CONFIRMACION"];
         };
     };
+    E01_18: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUID estable para todos los reintentos de este intento lógico. */
+                "Idempotency-Key": components["schemas"]["Id"];
+            };
+            path: {
+                /** @description agenciaId */
+                agenciaId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SumarMiembro"];
+            };
+        };
+        responses: {
+            /** @description Creado. */
+            201: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MiembroSumado"];
+                };
+            };
+            400: components["responses"]["FORMATO"];
+            401: components["responses"]["SESION"];
+            403: components["responses"]["PERMISO"];
+            404: components["responses"]["NO_VISIBLE"];
+            409: components["responses"]["CONFLICTO"];
+            422: components["responses"]["REGLA"];
+            429: components["responses"]["LIMITE"];
+            503: components["responses"]["SIN_CONFIRMACION"];
+        };
+    };
     E01_12: {
         parameters: {
             query?: never;
@@ -2094,6 +2270,43 @@ export interface operations {
             401: components["responses"]["SESION"];
             403: components["responses"]["PERMISO"];
             404: components["responses"]["NO_VISIBLE"];
+            429: components["responses"]["LIMITE"];
+            503: components["responses"]["SIN_CONFIRMACION"];
+        };
+    };
+    E01_19: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUID estable para todos los reintentos de este intento lógico. */
+                "Idempotency-Key": components["schemas"]["Id"];
+            };
+            path: {
+                /** @description agenciaId */
+                agenciaId: components["schemas"]["Id"];
+                /** @description miembroId */
+                miembroId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado confirmado. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Acceso"];
+                };
+            };
+            400: components["responses"]["FORMATO"];
+            401: components["responses"]["SESION"];
+            403: components["responses"]["PERMISO"];
+            404: components["responses"]["NO_VISIBLE"];
+            409: components["responses"]["CONFLICTO"];
+            422: components["responses"]["REGLA"];
             429: components["responses"]["LIMITE"];
             503: components["responses"]["SIN_CONFIRMACION"];
         };

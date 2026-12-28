@@ -1,19 +1,11 @@
 import type { ReactNode } from "react";
 
-import { Logotipo } from "../../comun/Logotipo";
-import { Menu } from "../../comun/Menu";
-import { entradas } from "../../generado/menu";
+import { Encabezado } from "../../comun/Encabezado";
 
 export default function Sitio({ children }: { children: ReactNode }) {
   return (
     <>
-      <header className="top">
-        <Logotipo />
-        <Menu entradas={entradas} />
-        <a className="ingresar" href="/ingresar">
-          Ingresar
-        </a>
-      </header>
+      <Encabezado />
       <main className="page">{children}</main>
     </>
   );

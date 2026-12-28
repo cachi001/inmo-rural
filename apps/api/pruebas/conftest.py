@@ -43,7 +43,10 @@ def cliente_sin_base(
 ) -> Iterator[TestClient]:
     """La API en marcha con una base inalcanzable."""
     (tmp_path / "base_clave").write_text("clave-de-prueba", encoding="utf-8")
+    (tmp_path / "plataforma").mkdir()
+    (tmp_path / "plataforma" / "base_clave").write_text("clave-de-prueba", encoding="utf-8")
     monkeypatch.setenv("INMORURAL_SECRETOS", str(tmp_path))
+    monkeypatch.setenv("INMORURAL_CLAVES", str(tmp_path))
     monkeypatch.setenv("INMORURAL_BASE_USUARIO", "inmorural_api")
     monkeypatch.setenv("INMORURAL_BASE_SERVIDOR", "127.0.0.1")
     monkeypatch.setenv("INMORURAL_BASE_PUERTO", "1")

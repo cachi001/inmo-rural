@@ -6,6 +6,7 @@
 .formulario{display:grid;gap:14px;margin-top:22px;text-align:left}
 .campo{display:grid;gap:5px;font-size:13px;font-weight:600}
 .campo input{width:100%;min-height:46px;padding:8px 12px;border:1px solid #b9c1ba;border-radius:8px;background:#fff;font:inherit;font-size:16px;font-weight:400}
+.aviso{margin:16px 0 0;padding:11px 14px;border-radius:8px;background:var(--ok-soft);color:var(--ok);font-size:14px;text-align:left}
 .error{margin:0;color:#b3261e;font-size:13px}
 .boton{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .boton:hover{background:var(--accent-ink)}
@@ -14,7 +15,7 @@
 .segundo:hover{background:#f4f6f3;border-color:var(--ink)}
 .pie{background:#f4f6f3;border-top:1px solid var(--line);padding:13px;font-size:14px}
 .enlace{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--accent-ink);cursor:pointer}
-.volver{justify-self:center;padding:8px 14px;border:1px solid #b9c1ba;border-radius:99px;background:#fff;color:var(--ink);font-size:13px}
+.volver{justify-self:center;padding:8px 14px;border:1px solid #b9c1ba;border-radius:99px;background:#fff;color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
 .volver:hover{border-color:var(--ink)}
 .elegir{display:block;margin-top:8px;padding:13px 16px;border:1px solid #b9c1ba;border-radius:10px;color:var(--ink);text-align:left}
 .elegir:hover{border-color:var(--ink);background:#f4f6f3}
@@ -22,3 +23,7 @@
 .lista{list-style:none;margin:22px 0 0;padding:0}
 .acciones{margin-top:22px}
 .auth :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.casilleros{display:flex;gap:8px;justify-content:center}
+.casilleros input{width:40px;min-height:46px;padding:0;border:1px solid #b9c1ba;border-radius:8px;background:#fff;font:inherit;font-size:16px;text-align:center}
+.oscuro{composes:boton;background:var(--ink);border-color:var(--ink)}
+.oscuro:hover{background:#000}

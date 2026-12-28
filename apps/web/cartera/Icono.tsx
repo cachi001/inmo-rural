@@ -3,6 +3,7 @@ import estilos from "./panel.module.css";
 const TRAZOS = {
   propiedades: ["M3 11 12 4l9 7", "M5 10v10h14V10", "M10 20v-6h4v6"],
   inmobiliaria: ["M4 4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17H4Z", "M15 9h5v12h-5M8 7h3M8 11h3M8 15h3"],
+  usuarios: ["M9 5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7Z", "M2.5 20a6.5 6.5 0 0 1 13 0", "M16 5.5a3.5 3.5 0 0 1 0 6.5M18 14a6.5 6.5 0 0 1 3.5 6"],
   perfil: ["M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8Z", "M4 21a8 8 0 0 1 16 0"],
   salir: ["M10 4H5v16h5M14 8l4 4-4 4M18 12H9"],
   foto: ["M4 7h4l2-3h4l2 3h4v13H4Z", "M12 10a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7Z"],

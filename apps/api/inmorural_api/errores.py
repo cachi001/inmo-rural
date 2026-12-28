@@ -9,6 +9,7 @@ from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
+from inmorural_api.auth.cuentas import CuentasNoDisponibles
 from inmorural_comun.base import CupoAgotado
 from inmorural_comun.telemetria import datos_del_error, identificador_de_traza, registro
 
@@ -46,11 +47,15 @@ class Fallo(BaseModel):
 
 
 class Conflicto(HTTPException):
-    """409 que, si corresponde, informa la versión vigente."""
+    """409 que informa la versión vigente o nombra el campo que choca.
 
-    def __init__(self, version_actual: int | None = None) -> None:
+    El campo, solo cuando saberlo no revela datos ajenos.
+    """
+
+    def __init__(self, version_actual: int | None = None, campos: list[str] | None = None) -> None:
         super().__init__(409)
         self.version_actual = version_actual
+        self.campos = campos
 
 
 def respuesta_de_fallo(
@@ -86,7 +91,10 @@ async def _http(_: Request, error: Exception) -> Response:
         raise error
     cabeceras = dict(error.headers) if error.headers else None
     version = error.version_actual if isinstance(error, Conflicto) else None
-    return respuesta_de_fallo(error.status_code, cabeceras=cabeceras, version_actual=version)
+    campos = error.campos if isinstance(error, Conflicto) else None
+    return respuesta_de_fallo(
+        error.status_code, campos=campos, cabeceras=cabeceras, version_actual=version
+    )
 
 
 async def _validacion(_: Request, error: Exception) -> Response:
@@ -107,6 +115,11 @@ async def _sin_base(_: Request, error: Exception) -> Response:
     return respuesta_de_fallo(503, cabeceras={"Retry-After": "1"})
 
 
+async def _sin_cuentas(_: Request, __: Exception) -> Response:
+    registro.error("El proveedor de identidad no respondió")
+    return respuesta_de_fallo(503, cabeceras={"Retry-After": "5"})
+
+
 async def _inesperado(request: Request, siguiente: RequestResponseEndpoint) -> Response:
     try:
         return await siguiente(request)
@@ -122,4 +135,5 @@ def instalar_errores(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, _validacion)
     app.add_exception_handler(CupoAgotado, _saturado)
     app.add_exception_handler(OperationalError, _sin_base)
+    app.add_exception_handler(CuentasNoDisponibles, _sin_cuentas)
     app.middleware("http")(_inesperado)

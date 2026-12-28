@@ -13,7 +13,6 @@ pytestmark = pytest.mark.integracion
 
 DE_AGENCIA = (
     "agencia",
-    "invitacion",
     "membresia",
     "inmueble",
     "oferta",
@@ -146,6 +145,9 @@ def test_una_relacion_no_cruza_agencias(grupos: Grupos, agencias: DosAgencias) -
         "TRUNCATE oferta",
         "UPDATE agencia SET estado = 'suspendida'",
         "UPDATE persona SET nombre = 'x'",
+        "SELECT * FROM invitacion",
+        "SELECT * FROM solicitud_alta",
+        "UPDATE solicitud_alta SET estado = 'aprobada'",
         "SET ROLE inmorural_plataforma",
         "SET ROLE inmorural_funciones",
         "ALTER TABLE oferta DISABLE ROW LEVEL SECURITY",

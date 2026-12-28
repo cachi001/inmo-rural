@@ -64,13 +64,14 @@ El arranque crea los usuarios de la base y aplica las migraciones antes de inici
 | `inmorural_migraciones` | Migraciones y datos sintéticos | 3 |
 | `inmorural_api` | API | 18 |
 | `inmorural_trabajador` | Trabajador | 2 |
+| `inmorural_plataforma` | API, solo en operaciones de administración | 2 |
 
 ### Antes de elegir agencia
 
 - Con `persona` y sin agencia, la transacción lee los vínculos activos propios, sus agencias activas y el registro de esa persona.
 - `agencia_por_slug(slug)` devuelve el identificador de una agencia activa, o nada.
 - `persona_por_identidad(emisor, sujeto)` devuelve el identificador de quien inició sesión. La usan la API y plataforma.
-- Plataforma tiene su rol, `inmorural_plataforma`, que todavía no inicia sesión.
+- `Plataforma` (en `db/grupos.py`) entra con `inmorural_plataforma`: ve las solicitudes y el contacto de cada inmobiliaria, no su equipo ni su cartera. Usalo solo después de `exigir_administrador`, y fijá `persona`: sin ella no ve ni sus propios comandos.
 
 ### Consultar datos de una agencia
 
@@ -105,11 +106,12 @@ El superusuario ve todo. Para comprobar el aislamiento, no uses `psql -U inmorur
 | API: lectura | 5 | 10 |
 | API: escritura | 3 | 6 |
 | API: control de estado | 1 | 2 |
+| API: administración | 1 | 2 |
 | Trabajador | 1 | 2 |
 | Migraciones | — | 3 |
-| **Total** | | **23** |
+| **Total** | | **25** |
 
-La base admite 40, así que quedan 17 para administrar. Medido con los tres usuarios al máximo: 25 en uso y 15 libres, contando la medición. Durante un cambio de versión sin carga, el pico fue de 5.
+La base admite 40, así que quedan 15 para administrar. Medido con los cuatro usuarios al máximo: 27 en uso y 13 libres, contando la medición. Durante un cambio de versión sin carga, el pico fue de 5.
 
 Hasta 10 pedidos esperan una conexión de cada grupo, durante 2 segundos como máximo. El resto recibe un 429. Los números están en `apps/api/inmorural_api/db/grupos.py`, `usuarios.py` y `infra/compose.yml`; se cambian juntos.
 
@@ -251,16 +253,25 @@ El script deriva la dirección de la instancia de la clave publicable, baja una 
 
 | Volumen | Contiene | Quién lo monta |
 |---|---|---|
+| `claves_clerk_gestion` | Clave secreta | API, solo en `auth/cuentas.py` |
 | `claves_clerk_web` | Clave publicable y secreta | Web |
 | `claves_clerk_api` | Emisor y clave pública | API y `datos` |
 | `claves_clerk_ensayo` | Clave privada de ensayo; se borra al cargar las reales | Solo la preparación |
 
-La API no llama a Clerk: valida cada sesión con la clave pública. Un servidor con datos reales tiene que tener cargadas las claves reales.
+La API valida cada sesión con la clave pública, sin llamar a Clerk. Solo lo llama para dar de alta a una persona o cambiar una contraseña. Con las claves de ensayo usa un reemplazo en memoria y lo avisa al arrancar. Un servidor con datos reales tiene que tener cargadas las claves reales.
 
 | Variable | Por defecto | Para qué |
 |---|---|---|
 | `INMORURAL_CLERK_ORIGENES` | la dirección del sitio | Desde qué sitios puede venir una sesión, separados por comas |
 | `INMORURAL_EXIGIR_SEGUNDO_FACTOR` | `no` | `si` exige segundo factor para actuar como encargado. Está apagado por decisión y se activa antes de cargar datos de personas reales |
+
+### Configuración de la instancia
+
+En el panel de Clerk, para desarrollo y para producción:
+
+- Ingreso con correo y contraseña. **Google y los demás ingresos externos, apagados.**
+- Contraseña de 15 caracteres como mínimo, con rechazo de las filtradas.
+- **Edición del correo restringida** para las personas («Restrict changes»). Sin eso, quien conoció una contraseña temporal podría dejar su propio correo en la cuenta de otro.
 
 ### Cuenta de administración
 

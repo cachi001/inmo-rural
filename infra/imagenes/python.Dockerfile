@@ -19,6 +19,7 @@ RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --all-packages --
 COPY apps/api apps/api
 COPY apps/worker apps/worker
 COPY packages/comun packages/comun
+COPY packages/georef/datos.json packages/georef/
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --all-packages
 ENV PATH=/venv/bin:$PATH
 COPY Definitiva/anexos Definitiva/anexos
@@ -34,6 +35,7 @@ FROM construccion AS paquetes-api
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package inmorural-api --no-install-workspace
 COPY apps/api/inmorural_api apps/api/inmorural_api
 COPY packages/comun/inmorural_comun packages/comun/inmorural_comun
+COPY packages/georef/datos.json packages/georef/
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev --package inmorural-api --no-editable \
   --reinstall-package inmorural-api --reinstall-package inmorural-comun
 

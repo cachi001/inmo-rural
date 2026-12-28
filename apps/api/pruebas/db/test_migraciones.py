@@ -47,11 +47,11 @@ def test_repetir_no_cambia_nada(crear_base: CrearBase, claves: dict[str, str]) -
     base = crear_base()
     administrador = crear_motor(usuario="inmorural", base=base)
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor:
-        assert migrar(motor) == "0006"
+        assert migrar(motor) == "0007"
         with administrador.begin() as conexion:
             sembrar(conexion)
             antes = (conexion.scalar(ESQUEMA), conexion.scalar(RECUENTO))
-        assert migrar(motor) == "0006"
+        assert migrar(motor) == "0007"
     with administrador.connect() as conexion:
         assert (conexion.scalar(ESQUEMA), conexion.scalar(RECUENTO)) == antes
     administrador.dispose()
@@ -95,8 +95,8 @@ def test_un_corte_no_deja_tablas_a_medias(crear_base: CrearBase, claves: dict[st
                 conexion.rollback()
                 time.sleep(0.1)
         assert tablas(administrador) in ([], ["alembic_version"])
-        assert migrar(motor) == "0006"
-    assert len(tablas(administrador)) == 12
+        assert migrar(motor) == "0007"
+    assert len(tablas(administrador)) == 14
     administrador.dispose()
 
 
@@ -108,7 +108,7 @@ def test_dos_a_la_vez(crear_base: CrearBase, claves: dict[str, str]) -> None:
             return migrar(motor)
 
     with ThreadPoolExecutor(2) as hilos:
-        assert list(hilos.map(una, range(2))) == ["0006", "0006"]
+        assert list(hilos.map(una, range(2))) == ["0007", "0007"]
 
 
 def test_una_defectuosa_se_nombra_y_no_deja_rastro(
@@ -116,7 +116,7 @@ def test_una_defectuosa_se_nombra_y_no_deja_rastro(
 ) -> None:
     base = crear_base()
     (tmp_path / "v0007_rota.py").write_text(
-        'from alembic import op\nrevision = "0007"\ndown_revision = "0006"\n'
+        'from alembic import op\nrevision = "0008"\ndown_revision = "0007"\n'
         'def upgrade():\n    op.execute("CREATE TABLE a_medias (id int)")\n'
         "    op.execute(\"SELECT 'dato-privado'::int\")\n",
         encoding="utf-8",
@@ -131,7 +131,7 @@ def test_una_defectuosa_se_nombra_y_no_deja_rastro(
         assert "22P02" in str(error.value)
         assert "dato-privado" not in str(error.value)
         assert "a_medias" not in tablas(motor)
-        assert migrar(motor) == "0006"
+        assert migrar(motor) == "0007"
 
 
 def test_una_version_anterior_acepta_la_base_adelantada(

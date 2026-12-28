@@ -6,6 +6,8 @@ En una operación de agencia:
 
 La ruta tiene que llevar `{agenciaId}`. Recién con el `Acceso` se abre la transacción
 de esa agencia. Nada se guarda entre pedidos: una baja rige en el siguiente.
+
+Con una contraseña temporal sin cambiar no se admite ninguna operación de este módulo.
 """
 
 from collections.abc import Callable
@@ -17,6 +19,7 @@ from fastapi import Depends, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import text
 
+from inmorural_api.auth.acceso_temporal import pendiente
 from inmorural_api.auth.configuracion import ConfiguracionClerk
 from inmorural_api.auth.matriz import DE_PLATAFORMA, PERMISOS, Perfil
 from inmorural_api.auth.token import Identidad, TokenInvalido, verificar
@@ -98,10 +101,13 @@ def exigir(operacion: str) -> Callable[..., Acceso]:
             vinculo = conexion.execute(
                 VINCULO, {"agencia": agenciaId, "persona": persona}
             ).one_or_none()
+            falta_cambiar_clave = pendiente(conexion, persona) is not None
         # Igual que si la agencia no existiera: no se revela cuáles hay.
         if vinculo is None:
             raise HTTPException(404)
         perfil: Perfil = vinculo.perfil
+        if falta_cambiar_clave:
+            raise HTTPException(403)
         permiso = admitidos.get(perfil)
         if vinculo.estado_de_agencia != "activa" or permiso is None:
             raise HTTPException(403)
@@ -129,7 +135,8 @@ def exigir_administrador(operacion: str) -> Callable[..., UUID]:
     ) -> UUID:
         with lectura.transaccion(persona=persona) as conexion:
             administra = conexion.scalar(ES_ADMINISTRADOR, {"persona": persona})
-        if not administra:
+            falta_cambiar_clave = pendiente(conexion, persona) is not None
+        if not administra or falta_cambiar_clave:
             raise HTTPException(403)
         if configuracion.exigir_segundo_factor and not identidad.segundo_factor:
             raise HTTPException(403)

@@ -25,6 +25,8 @@ TABLAS = (
     "comando",
     "actividad",
     "trabajo",
+    "solicitud_alta",
+    "acceso_temporal",
 )
 TIPOS = {"timestamptz": "timestamp with time zone"}
 
@@ -94,7 +96,7 @@ WHERE c.relname = ANY(:t) AND o.contype = 'f' AND o.confdeltype = 'r' AND o.conf
 
 def test_coincide_con_el_modelo(administrador: Engine) -> None:
     campos, claves, relaciones, parciales = modelo()
-    assert (len(campos), len(relaciones), len(parciales)) == (114, 23, 5)
+    assert (len(campos), len(relaciones), len(parciales)) == (144, 29, 6)
     t = {"t": list(TABLAS)}
     with administrador.connect() as conexion:
         assert {tuple(f) for f in conexion.execute(CAMPOS, t)} == campos

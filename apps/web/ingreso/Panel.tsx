@@ -1,27 +1,29 @@
 import type { ReactNode } from "react";
 
+import { PERFIL } from "../panel/perfiles";
 import type { Sesion } from "./consultarSesion";
 import estilos from "./ingreso.module.css";
 import { Tarjeta } from "./Tarjeta";
 
-/** Nombres que ve la persona para cada perfil del contrato. */
-const PERFIL = { encargado: "Encargado", vendedor: "Vendedor", colaborador: "Colaborador" } as const;
-
-export function Panel({ sesion, salir }: { sesion: Sesion; salir: ReactNode }) {
-  if (sesion.tipo === "accesos" && sesion.administra && sesion.accesos.length === 0) {
-    return (
-      <Tarjeta
-        titulo="Administración de InmoRural"
-        bajada="Las pantallas para aprobar inmobiliarias todavía no están."
-      >
-        <div className={estilos.acciones}>{salir}</div>
-      </Tarjeta>
-    );
-  }
+export function Panel({
+  sesion,
+  salir,
+}: {
+  sesion: Exclude<Sesion, { tipo: "clave-temporal" }>;
+  salir: ReactNode;
+}) {
   if (sesion.tipo === "accesos") {
     return (
       <Tarjeta titulo="¿Dónde querés entrar?">
         <ul className={estilos.lista}>
+          {sesion.administra && (
+            <li>
+              <a className={estilos.elegir} href="/administracion">
+                <b>Administración de InmoRural</b>
+                <span className={estilos.nota}>Plataforma</span>
+              </a>
+            </li>
+          )}
           {sesion.accesos.map((acceso) => (
             <li key={acceso.membresia_id}>
               <a className={estilos.elegir} href={`/panel/${acceso.slug}`}>

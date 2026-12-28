@@ -5,6 +5,7 @@ import { NOMBRE_DE_MARCA } from "../comun/marca";
 import type { Acceso } from "../ingreso/consultarSesion";
 import { Icono } from "./Icono";
 import estilos from "./panel.module.css";
+import { Seccion } from "./Secciones";
 
 const PERFIL = { encargado: "Encargado", vendedor: "Vendedor", colaborador: "Colaborador" } as const;
 
@@ -20,11 +21,25 @@ export function Marco({
   persona: string;
   children: ReactNode;
 }) {
-  const seccion = (
-    <a className={estilos.it} href={`/panel/${acceso.slug}`} aria-current="page">
-      <Icono nombre="propiedades" />
-      <span>Propiedades</span>
-    </a>
+  const base = `/panel/${acceso.slug}`;
+  const secciones = (
+    <>
+      <Seccion href={base}>
+        <Icono nombre="propiedades" />
+        <span>Propiedades</span>
+      </Seccion>
+      {/* La API rechaza la lista de usuarios para el colaborador. */}
+      {acceso.perfil !== "colaborador" && (
+        <Seccion href={`${base}/usuarios`} segmento="usuarios">
+          <Icono nombre="usuarios" />
+          <span>Usuarios</span>
+        </Seccion>
+      )}
+      <Seccion href={`${base}/inmobiliaria`} segmento="inmobiliaria">
+        <Icono nombre="inmobiliaria" />
+        <span>Mi inmobiliaria</span>
+      </Seccion>
+    </>
   );
   return (
     <div className={estilos.app}>
@@ -59,12 +74,12 @@ export function Marco({
             ))}
           </div>
         </details>
-        {seccion}
+        {secciones}
         <details className={estilos.navm} name="lado">
           <summary aria-label="Abrir el menú">
             <Icono nombre="menu" />
           </summary>
-          <div>{seccion}</div>
+          <div>{secciones}</div>
         </details>
         <details className={estilos.user} name="lado">
           <summary aria-label="Tu cuenta">

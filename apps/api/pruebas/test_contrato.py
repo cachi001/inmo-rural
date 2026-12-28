@@ -35,7 +35,7 @@ def test_detecta_una_operacion_no_declarada(contrato: dict[str, Any]) -> None:
 def test_los_casos_de_contrato_dan_lo_declarado(contrato: dict[str, Any]) -> None:
     ruta = RAIZ / "Definitiva/anexos/casos-contrato.json"
     casos = json.loads(ruta.read_text(encoding="utf-8"))
-    assert len(casos) == 176
+    assert len(casos) == 208
     distintos = [
         (indice, caso["esquema"], caso["motivo"])
         for indice, caso in enumerate(casos)

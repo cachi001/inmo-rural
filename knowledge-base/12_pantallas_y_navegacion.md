@@ -5,9 +5,11 @@ Derivada de los recorridos de [03 Módulos](../Definitiva/03-Modulos.md). Las pa
 | Pantalla | Quién | Operaciones | Sprint S6 |
 |---|---|---|---|
 | Ingreso y elección de agencia | R, O, C | E01_01 | R04 |
-| Aceptar invitación | U | E01_10 | R04 |
-| Equipo e invitaciones | R | E01_06–E01_13 | R04 |
-| Agencia: alta y estado | P | E01_02–E01_04 | R04 |
+| Pedir el alta | V | E01_14 | R04 |
+| Elegir la contraseña propia | U | E01_20 | R04 |
+| Equipo | R | E01_11–E01_13, E01_18, E01_19 | R04 |
+| Datos de la inmobiliaria | R | E01_04, E01_05 | R04 |
+| Inmobiliarias: solicitudes, alta y estado | P | E01_02–E01_04, E01_15–E01_17, E01_21 | R04 |
 | Cartera: inmuebles y ofertas | R, O, C | E02_01–E02_06 | R04 |
 | Editor de borrador | R, O, C | E02_08, E02_09 | R05 |
 | Ubicación y contorno | R, O, C | E03_01–E03_03 | R05 |

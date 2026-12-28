@@ -8,11 +8,16 @@ export function Tarjeta({
   titulo,
   bajada,
   pie,
+  volver = true,
+  salir,
   children,
 }: {
   titulo: string;
   bajada?: ReactNode;
   pie?: ReactNode;
+  volver?: boolean;
+  /** Con la sesión abierta, la salida es cerrarla: volver al inicio no la cierra. */
+  salir?: (() => void) | undefined;
   children: ReactNode;
 }) {
   return (
@@ -26,9 +31,16 @@ export function Tarjeta({
         </div>
         {pie && <div className={estilos.pie}>{pie}</div>}
       </div>
-      <a className={estilos.volver} href="/">
-        ← Volver al inicio
-      </a>
+      {salir && (
+        <button type="button" className={estilos.volver} onClick={salir}>
+          Cerrar sesión
+        </button>
+      )}
+      {volver && !salir && (
+        <a className={estilos.volver} href="/">
+          ← Volver al inicio
+        </a>
+      )}
     </main>
   );
 }

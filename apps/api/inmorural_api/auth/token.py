@@ -2,6 +2,7 @@
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
 import jwt
 
@@ -9,7 +10,7 @@ from inmorural_api.auth.configuracion import ConfiguracionClerk
 
 # Diferencia de reloj tolerada entre Clerk y el servidor.
 SEGUNDOS_DE_MARGEN = 5
-OBLIGATORIOS = ["exp", "nbf", "iss", "sub", "azp"]
+OBLIGATORIOS = ["exp", "nbf", "iat", "iss", "sub", "azp"]
 
 
 class TokenInvalido(Exception):
@@ -21,6 +22,8 @@ class Identidad:
     emisor: str
     sujeto: str
     segundo_factor: bool
+    # Un token sigue siendo válido hasta vencer, aunque Clerk ya haya cerrado la sesión.
+    emitido_en: datetime
 
 
 def _verifico_segundo_factor(datos: Mapping[str, object]) -> bool:
@@ -51,4 +54,9 @@ def verificar(token: str, configuracion: ConfiguracionClerk) -> Identidad:
     # Clerk marca así una sesión a la que le falta un paso para quedar iniciada.
     if datos.get("sts") == "pending":
         raise TokenInvalido
-    return Identidad(configuracion.emisor, sujeto, _verifico_segundo_factor(datos))
+    return Identidad(
+        configuracion.emisor,
+        sujeto,
+        _verifico_segundo_factor(datos),
+        datetime.fromtimestamp(datos["iat"], UTC),
+    )

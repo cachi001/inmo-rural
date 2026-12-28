@@ -544,25 +544,22 @@ Orden sugerido según la prioridad; no refleja duraciones.
 ## FASE 3 — Entrega 3 — Agencias, equipo y lotes
 
 ### [C-14] `agencies-members-invitations`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` terminada
 - **Responsable**: m2
-- **Resultado**: Una persona invitada entra con su perfil
+- **Resultado**: Una persona dada de alta entra con su perfil
 - **Zona**: apps/api/agencias/, apps/web/agencias/
 - **Scope**:
   - Alta asistida y suspensión de agencia; identidad de la agencia
-  - Invitación por correo con Clerk, aceptación y activación por R
-  - Pantallas: agencia, equipo, ingreso y aceptar invitación
-  - Tests: último responsable, suspensión y comprobante de un uso
-  - Operaciones de la API: E01_02, E01_03, E01_04, E01_05, E01_06, E01_07, E01_08, E01_09, E01_10, E01_11, E01_12, E01_13
+  - Solicitud de alta, equipo y contraseña temporal (M11 y M12)
+  - Pantallas: solicitud, inmobiliarias, datos de la inmobiliaria, equipo y primer ingreso
+  - Tests: último encargado, suspensión y contraseña temporal
+  - Operaciones de la API: E01_02 a E01_05 y E01_11 a E01_21
   - Backlog S6: B14 (20 h sin reestimar)
-  - Pendiente: cómo viaja el comprobante
 - **Cambios aprobados el 2026-12-27** (mandan sobre el Scope; ver [11](knowledge-base/11_cambios_sobre_r14s6.md)):
   - M12: la inmobiliaria envía una solicitud de alta sin elegir contraseña; la plataforma la aprueba o la rechaza con motivo. Estados: pendiente, habilitada, suspendida y rechazada. Necesita migración
   - M13, M14 y M16 ya están hechos: perfiles encargado, vendedor y colaborador, y cuenta de administración creada al arrancar
   - M11: los usuarios entran con una contraseña temporal que cambian en el primer ingreso. No hay invitación por correo
   - Provincia y localidad se eligen de listas del conjunto de datos de Argentina (Georef)
-- **Por definir antes de empezar**:
-  - Actualizar el contrato: las operaciones de invitación ya no corresponden
 - **Depende de**: C-04
 - **Entrega a otros**: Alta real de agencias y miembros (reemplaza la semilla). Frena a: C-16, C-25
 - **Governance**: CRITICO

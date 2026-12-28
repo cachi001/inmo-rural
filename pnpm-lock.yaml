@@ -193,6 +193,9 @@ importers:
       '@inmorural/cliente':
         specifier: workspace:*
         version: link:../../packages/cliente
+      '@inmorural/georef':
+        specifier: workspace:*
+        version: link:../../packages/georef
       '@opentelemetry/api':
         specifier: 1.10.0
         version: 1.10.0
@@ -264,6 +267,8 @@ importers:
       typescript:
         specifier: 5.9.3
         version: 5.9.3
+
+  packages/georef: {}
 
 packages:
 

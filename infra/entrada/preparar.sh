@@ -5,15 +5,15 @@ umask 077
 entrada=/claves/entrada
 
 umask 022
-mkdir -p /almacenes/trazas /claves/base /claves/migraciones /claves/api /claves/trabajador "$entrada" \
-  /claves/clerk_api /claves/clerk_web /claves/clerk_ensayo
+mkdir -p /almacenes/trazas /claves/base /claves/migraciones /claves/api /claves/trabajador /claves/plataforma "$entrada" \
+  /claves/clerk_api /claves/clerk_gestion /claves/clerk_web /claves/clerk_ensayo
 umask 077
 chmod 755 /claves/*
 # Jaeger no usa root y su imagen no trae esta carpeta.
 chown 10001:10001 /almacenes/trazas
 
 # Una clave por usuario de la base. Cada volumen se monta solo en el servicio que la usa.
-for usuario in base migraciones api trabajador; do
+for usuario in base migraciones api trabajador plataforma; do
   carpeta=/claves/$usuario
   if [ -s "$carpeta/base_clave" ]; then
     echo "Clave de $usuario: se conserva"
@@ -48,6 +48,13 @@ else
   chmod 444 "$emisor" "$publica" "$publicable" "$secreta"
   chmod 400 "$privada"
   echo "Claves de Clerk: creadas las de ensayo"
+fi
+# La API usa la misma clave secreta que la web, desde su propio volumen.
+gestion=/claves/clerk_gestion/clerk_clave_secreta
+if ! cmp -s "$secreta" "$gestion"; then
+  cp "$secreta" "$gestion.nueva"
+  chmod 444 "$gestion.nueva"
+  mv "$gestion.nueva" "$gestion"
 fi
 
 if [ -s "$entrada/certificado.pem" ] && [ -s "$entrada/certificado.clave" ] &&

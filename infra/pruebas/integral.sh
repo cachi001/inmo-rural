@@ -79,10 +79,10 @@ contiene "error con el formato del contrato" "$(pedir "$sitio/api/v1/no-existe")
 
 echo "4. Secretos (${SECONDS} s)"
 # shellcheck disable=SC2016 # la variable es del contenedor
-leer_claves() { c run --rm --no-deps -T --entrypoint sh preparacion -c 'for u in base migraciones api trabajador; do cat /claves/$u/base_clave; done'; }
+leer_claves() { c run --rm --no-deps -T --entrypoint sh preparacion -c 'for u in base migraciones api trabajador plataforma; do cat /claves/$u/base_clave; done'; }
 clave=$(c exec -T base cat /run/secrets/base_clave)
 mapfile -t claves < <(leer_claves)
-igual "hay una clave distinta por usuario" "$(printf '%s\n' "${claves[@]}" | sort -u | grep -c .)" 4
+igual "hay una clave distinta por usuario" "$(printf '%s\n' "${claves[@]}" | sort -u | grep -c .)" 5
 igual "la primera es la del superusuario" "${claves[0]}" "$clave"
 patrones=(); for k in "${claves[@]}"; do patrones+=(-e "$k"); done
 # Sin claves reales, el entorno usa las de ensayo: se buscan igual que las de la base.
@@ -96,17 +96,18 @@ buscar_clave() { # en los archivos, la configuración y el historial de una imag
 hallazgos=$(for i in "${imagenes[@]}"; do buscar_clave "inmorural-$i:$version_a" & done; wait)
 igual "ninguna imagen contiene una clave" "$hallazgos" ""
 igual "los registros no contienen claves" "$(c logs 2>&1 | grep -cF "${patrones[@]}" || true)" 0
-ajenas() { # servicio, posición de su propia clave
-  local otras=() n; for n in 0 1 2 3; do [ "$n" = "$2" ] || otras+=(-e "${claves[$n]}"); done
-  c exec -T "$1" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys "$@" /; tr "\0" "\n" < /proc/1/environ | grep -F "$@"' sh "${otras[@]}" || true
+ajenas() { # servicio, posiciones de sus propias claves
+  local servicio=$1 otras=() n; shift
+  for n in 0 1 2 3 4; do [[ " $* " = *" $n "* ]] || otras+=(-e "${claves[$n]}"); done
+  c exec -T "$servicio" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys "$@" /; tr "\0" "\n" < /proc/1/environ | grep -F "$@"' sh "${otras[@]}" || true
 }
-igual "la API no tiene claves ajenas" "$(ajenas api 2)" ""
+igual "la API no tiene claves ajenas" "$(ajenas api 2 4)" ""
 igual "el trabajador no tiene claves ajenas" "$(ajenas worker 3)" ""
 igual "la web arranca con sus dos claves de Clerk" "$(c exec -T web sh -c 'tr "\0" "\n" < /proc/1/environ | grep -c "^CLERK_.*_KEY=."')" 2
 no_contiene "que no quedan en la configuración del contenedor" "$(docker inspect "$(c ps -q web)")" "$secreta_de_clerk"
-for servicio in api worker; do
-  igual "$servicio no tiene la clave secreta de Clerk" "$(c exec -T "$servicio" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys -e "$1" /' sh "$secreta_de_clerk" || true)" ""
-done
+donde_esta() { c exec -T "$1" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys -e "$1" /' sh "$secreta_de_clerk" || true; }
+igual "el trabajador no tiene la clave secreta de Clerk" "$(donde_esta worker)" ""
+igual "la API la tiene solo en su volumen" "$(donde_esta api)" /run/clerk-gestion/clerk_clave_secreta
 c run --rm --no-deps preparacion > /dev/null 2>&1
 igual "repetir la preparación conserva las claves" "$(leer_claves)" "$(printf '%s\n' "${claves[@]}")"
 otra=$(docker run --rm --user root --entrypoint sh --tmpfs /claves/base --tmpfs /claves/entrada -e INMORURAL_NOMBRE=inmorural.localhost "inmorural-entrada:$version_a" -c 'preparar-claves > /dev/null && cat /claves/base/base_clave')
@@ -128,6 +129,7 @@ c stop worker > /dev/null 2>&1
 docker run --rm --network "${COMPOSE_PROJECT_NAME}_datos" -e INMORURAL_BASE_USUARIO=inmorural \
   -v "${COMPOSE_PROJECT_NAME}_claves_base:/run/secrets:ro" -v "${COMPOSE_PROJECT_NAME}_claves_migraciones:/run/claves/migraciones:ro" \
   -v "${COMPOSE_PROJECT_NAME}_claves_api:/run/claves/api:ro" -v "${COMPOSE_PROJECT_NAME}_claves_trabajador:/run/claves/trabajador:ro" \
+  -v "${COMPOSE_PROJECT_NAME}_claves_plataforma:/run/claves/plataforma:ro" \
   inmorural-pruebas pytest -q -m integracion -p no:cacheprovider
 c up --wait --no-deps worker > /dev/null 2>&1
 
@@ -155,7 +157,7 @@ sujeto, origen, vigencia = sys.argv[1], sys.argv[2], int(sys.argv[3])
 ahora = int(time.time())
 datos = {"iss": "https://identidad.ensayo.invalid", "sub": sujeto, "azp": origen}
 with open("/ensayo/clerk_clave_privada") as clave:
-    print(jwt.encode(datos | {"nbf": ahora - 600, "exp": ahora + vigencia}, clave.read(), algorithm="RS256"))
+    print(jwt.encode(datos | {"iat": ahora - 600, "nbf": ahora - 600, "exp": ahora + vigencia}, clave.read(), algorithm="RS256"))
 PY
 }
 mi_sesion() { pedir -H "Authorization: Bearer $1" "$sitio/api/v1/me"; }
