@@ -5703,7 +5703,7 @@
       "Perfil": {
         "type": "string",
         "enum": [
-          "dueno",
+          "encargado",
           "vendedor",
           "colaborador"
         ]

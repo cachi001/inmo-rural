@@ -1,4 +1,4 @@
-"""Dueño y vendedor son las columnas R y O del anexo; colaborador, la lista del cambio M13."""
+"""Encargado y vendedor son las columnas R y O del anexo; colaborador, la lista del cambio M13."""
 
 import csv
 from pathlib import Path
@@ -32,7 +32,7 @@ def del_anexo(columna: str) -> dict[str, str]:
     return {f["ID"]: VALORES[f[columna]] for f in filas if f[columna] != "No"}
 
 
-@pytest.mark.parametrize(("perfil", "columna"), [("dueno", "R"), ("vendedor", "O")])
+@pytest.mark.parametrize(("perfil", "columna"), [("encargado", "R"), ("vendedor", "O")])
 def test_coincide_con_el_anexo(perfil: str, columna: str) -> None:
     propias = {op: p[perfil] for op, p in PERMISOS.items() if perfil in p}
     assert propias == del_anexo(columna)

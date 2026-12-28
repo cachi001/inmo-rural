@@ -5,7 +5,7 @@ import estilos from "./ingreso.module.css";
 import { Tarjeta } from "./Tarjeta";
 
 /** Nombres que ve la persona para cada perfil del contrato. */
-const PERFIL = { dueno: "Dueño", vendedor: "Vendedor", colaborador: "Colaborador" } as const;
+const PERFIL = { encargado: "Encargado", vendedor: "Vendedor", colaborador: "Colaborador" } as const;
 
 export function Panel({ sesion, salir }: { sesion: Sesion; salir: ReactNode }) {
   if (sesion.tipo === "accesos" && sesion.administra && sesion.accesos.length === 0) {
@@ -41,7 +41,7 @@ export function Panel({ sesion, salir }: { sesion: Sesion; salir: ReactNode }) {
       titulo={sinAcceso ? "Todavía no tenés acceso" : "No pudimos comprobar tu acceso"}
       bajada={
         sinAcceso
-          ? "Pedile al dueño de tu inmobiliaria que habilite tu cuenta."
+          ? "Pedile al encargado de tu inmobiliaria que habilite tu cuenta."
           : "Hasta confirmarlo no se muestra ningún dato."
       }
     >

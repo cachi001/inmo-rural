@@ -23,7 +23,7 @@ from inmorural_api.errores import instalar_errores
 
 pytestmark = pytest.mark.integracion
 
-PERFILES = ("dueno", "vendedor", "colaborador")
+PERFILES = ("encargado", "vendedor", "colaborador")
 
 
 def ruta_protegida(app: FastAPI, operacion: str) -> None:
@@ -103,13 +103,13 @@ class Equipo:
 
 @pytest.fixture
 def equipo(administrador: Engine, agencias: DosAgencias) -> Equipo:
-    """En A, una persona por perfil. El colaborador de A es además dueño en B."""
+    """En A, una persona por perfil. El colaborador de A es además encargado en B."""
     a, b = agencias
-    personas = {"dueno": a.persona}
+    personas = {"encargado": a.persona}
     for perfil in ("vendedor", "colaborador"):
         personas[perfil] = persona_nueva(administrador)
         vincular(administrador, a, personas[perfil], perfil)
-    vincular(administrador, b, personas["colaborador"], "dueno")
+    vincular(administrador, b, personas["colaborador"], "encargado")
     return Equipo(a, b, personas)
 
 
@@ -139,8 +139,8 @@ def test_matriz_con_dos_agencias(
         # Sin vínculo en B no existe; con vínculo, vale el perfil de B y no el de A.
         if perfil != "colaborador":
             assert ajena.status_code == 404
-        elif "dueno" in PERMISOS[operacion]:
-            assert ajena.json()["perfil"] == "dueno"
+        elif "encargado" in PERMISOS[operacion]:
+            assert ajena.json()["perfil"] == "encargado"
         else:
             assert ajena.status_code == 403
 
@@ -166,7 +166,7 @@ def test_un_vinculo_que_no_esta_activo_no_sirve(
     administrador: Engine,
 ) -> None:
     persona = persona_nueva(administrador)
-    vincular(administrador, equipo.a, persona, "dueno", estado)
+    vincular(administrador, equipo.a, persona, "encargado", estado)
     ruta = f"/agencias/{equipo.a.id}/E02_05"
     assert pedir(cliente, firmante, persona, ruta).status_code == 404
     assert pedir(cliente, firmante, persona, "/api/v1/me").json()["accesos"] == []
@@ -208,15 +208,15 @@ def test_segundo_factor_apagado_y_encendido(
     app: FastAPI, cliente: TestClient, firmante: Firmante, equipo: Equipo
 ) -> None:
     ruta = f"/agencias/{equipo.a.id}/E02_05"
-    dueno, vendedor = equipo.personas["dueno"], equipo.personas["vendedor"]
-    assert pedir(cliente, firmante, dueno, ruta).status_code == 200
+    encargado, vendedor = equipo.personas["encargado"], equipo.personas["vendedor"]
+    assert pedir(cliente, firmante, encargado, ruta).status_code == 200
     app.state.clerk = firmante.configuracion(exigir_segundo_factor=True)
-    assert pedir(cliente, firmante, dueno, ruta).status_code == 403
-    assert pedir(cliente, firmante, dueno, ruta, fva=[5, -1]).status_code == 403
-    assert pedir(cliente, firmante, dueno, ruta, fva=[5, 5]).status_code == 200
-    # Solo se exige para actuar como dueño.
+    assert pedir(cliente, firmante, encargado, ruta).status_code == 403
+    assert pedir(cliente, firmante, encargado, ruta, fva=[5, -1]).status_code == 403
+    assert pedir(cliente, firmante, encargado, ruta, fva=[5, 5]).status_code == 200
+    # Solo se exige para actuar como encargado.
     assert pedir(cliente, firmante, vendedor, ruta).status_code == 200
-    assert pedir(cliente, firmante, dueno, "/api/v1/me").status_code == 200
+    assert pedir(cliente, firmante, encargado, "/api/v1/me").status_code == 200
 
 
 def test_mi_sesion_cumple_el_contrato(
@@ -229,7 +229,7 @@ def test_mi_sesion_cumple_el_contrato(
     assert respuesta.json()["persona_id"] == str(equipo.personas["colaborador"])
     assert {(a["agencia_id"], a["perfil"]) for a in respuesta.json()["accesos"]} == {
         (str(equipo.a.id), "colaborador"),
-        (str(equipo.b.id), "dueno"),
+        (str(equipo.b.id), "encargado"),
     }
 
 
@@ -257,7 +257,7 @@ def test_identidad_desconocida_no_crea_nada(
 def test_un_token_invalido_da_401_en_cualquier_ruta(
     cambios: dict[str, object], cliente: TestClient, firmante: Firmante, equipo: Equipo
 ) -> None:
-    persona = equipo.personas["dueno"]
+    persona = equipo.personas["encargado"]
     for ruta in ("/api/v1/me", f"/agencias/{equipo.a.id}/E02_05"):
         respuesta = pedir(cliente, firmante, persona, ruta, **cambios)
         assert respuesta.status_code == 401
@@ -279,12 +279,12 @@ def test_la_cuenta_de_administracion(
     assert cliente.get(ruta, headers=cabeceras).status_code == 404
 
 
-def test_un_dueno_no_administra_la_plataforma(
+def test_un_encargado_no_administra_la_plataforma(
     cliente: TestClient, firmante: Firmante, equipo: Equipo
 ) -> None:
-    dueno = equipo.personas["dueno"]
-    assert pedir(cliente, firmante, dueno, "/plataforma").status_code == 403
-    assert pedir(cliente, firmante, dueno, "/api/v1/me").json()["es_administrador"] is False
+    encargado = equipo.personas["encargado"]
+    assert pedir(cliente, firmante, encargado, "/plataforma").status_code == 403
+    assert pedir(cliente, firmante, encargado, "/api/v1/me").json()["es_administrador"] is False
 
 
 def test_la_api_no_puede_darse_la_administracion(grupos: Grupos, equipo: Equipo) -> None:
