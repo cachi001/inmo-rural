@@ -1,0 +1,24 @@
+.auth{min-height:100dvh;display:grid;grid-template-columns:minmax(0,400px);justify-content:center;align-content:center;gap:14px;padding:24px 16px;background:#f4f6f3}
+.tarjeta{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgb(0 0 0/.08);overflow:hidden;text-align:center}
+.cuerpo{padding:30px 24px}
+.cuerpo h1{font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin:16px 0 4px}
+.nota{margin:0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.formulario{display:grid;gap:14px;margin-top:22px;text-align:left}
+.campo{display:grid;gap:5px;font-size:13px;font-weight:600}
+.campo input{width:100%;min-height:46px;padding:8px 12px;border:1px solid #b9c1ba;border-radius:8px;background:#fff;font:inherit;font-size:16px;font-weight:400}
+.error{margin:0;color:#b3261e;font-size:13px}
+.boton{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.boton:hover{background:var(--accent-ink)}
+.boton:disabled{opacity:.6;cursor:wait}
+.segundo{composes:boton;background:#fff;border-color:#b9c1ba;color:var(--ink);margin-top:8px}
+.segundo:hover{background:#f4f6f3;border-color:var(--ink)}
+.pie{background:#f4f6f3;border-top:1px solid var(--line);padding:13px;font-size:14px}
+.enlace{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--accent-ink);cursor:pointer}
+.volver{justify-self:center;padding:8px 14px;border:1px solid #b9c1ba;border-radius:99px;background:#fff;color:var(--ink);font-size:13px}
+.volver:hover{border-color:var(--ink)}
+.elegir{display:block;margin-top:8px;padding:13px 16px;border:1px solid #b9c1ba;border-radius:10px;color:var(--ink);text-align:left}
+.elegir:hover{border-color:var(--ink);background:#f4f6f3}
+.elegir b,.elegir span{display:block}
+.lista{list-style:none;margin:22px 0 0;padding:0}
+.acciones{margin-top:22px}
+.auth :focus-visible{outline:2px solid var(--accent);outline-offset:2px}

@@ -11,6 +11,7 @@
     "pruebas": "vitest run"
   },
   "dependencies": {
+    "@clerk/nextjs": "7.15.3",
     "@inmorural/cliente": "workspace:*",
     "@opentelemetry/api": "1.10.0",
     "@opentelemetry/context-async-hooks": "3.2.0",
