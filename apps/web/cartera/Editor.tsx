@@ -16,6 +16,7 @@ import {
   TIPOS,
   TIPOS_DEL_FORMULARIO,
 } from "./ficha";
+import { Icono } from "./Icono";
 import type { Creado, Resultado } from "./guardado";
 import { leerImporte, leerSuperficie, mostrarImporte, mostrarSuperficie, totalPorHectarea } from "./lectura";
 import estilos from "./panel.module.css";
@@ -32,6 +33,13 @@ const MODOS = [
 const BASES = [
   ["total", "Precio total"],
   ["ha", "Por hectárea"],
+] as const;
+
+const SECCIONES = [
+  ["Datos", "datos"],
+  ["Ubicación", "lugar"],
+  ["Fotos", "foto"],
+  ["Revisión", "tilde"],
 ] as const;
 
 export function Editor({
@@ -145,6 +153,7 @@ export function Editor({
         />
         {error && (
           <p className={estilos.err} id={`${campo}-error`} role="alert">
+            <Icono nombre="alerta" />
             {error}
           </p>
         )}
@@ -205,7 +214,7 @@ export function Editor({
         className={estilos.back}
         href={nueva ? `/panel/${slug}` : `/panel/${slug}/propiedad/${inicial.referencia.toLowerCase()}`}
       >
-        ← Volver a {nueva ? "Propiedades" : nombre}
+        <Icono nombre="volver" /> Volver a {nueva ? "Propiedades" : nombre}
       </Link>
       <div className={estilos.head}>
         <div>
@@ -215,20 +224,33 @@ export function Editor({
         <div className={estilos.row}>
           {!conflicto && (
             <button type="submit" className={estilos.btn} disabled={guardando}>
-              Guardar borrador
+              <Icono nombre="guardar" /> Guardar borrador
             </button>
           )}
         </div>
       </div>
+      <nav className={estilos.pasos} aria-label="Secciones de la propiedad">
+        {SECCIONES.map(([nombre, icono], i) => (
+          <span key={nombre} {...(i === 0 ? { "aria-current": "step" as const } : { "aria-disabled": true })}>
+            <Icono nombre={icono} />
+            {nombre}
+            {i > 0 && <small>Pronto</small>}
+          </span>
+        ))}
+      </nav>
       {fallo && (
-        <div className={estilos.alerta} role="alert">
-          <h2>No se guardó</h2>
+        <div className={`${estilos.alerta} ${estilos.falla}`} role="alert">
+          <h2>
+            <Icono nombre="alerta" /> No se guardó
+          </h2>
           <p>{fallo}</p>
         </div>
       )}
       {conflicto && (
         <div className={`${estilos.alerta} ${estilos.aviso}`} role="alert">
-          <h2>Otra persona guardó cambios mientras editabas</h2>
+          <h2>
+            <Icono nombre="alerta" /> Otra persona guardó cambios mientras editabas
+          </h2>
           <p>Lo que escribiste sigue acá. Compará antes de guardar.</p>
           <table className={estilos.tabla}>
             <thead>
@@ -249,7 +271,9 @@ export function Editor({
             </tbody>
           </table>
           <details className={estilos.acciones}>
-            <summary className={estilos.btn}>Elegir qué guardar ▾</summary>
+            <summary className={estilos.btn}>
+              <Icono nombre="guardar" /> Elegir qué guardar <Icono nombre="abajo" />
+            </summary>
             <div className={estilos.desp}>
               <button
                 type="button"
@@ -260,7 +284,9 @@ export function Editor({
                   enviar({ id: conflicto.ofertaId, version: conflicto.version }, conflicto.extras);
                 }}
               >
-                <b>Guardar lo mío</b>
+                <b>
+                  <Icono nombre="tilde" /> Guardar lo mío
+                </b>
                 <small>Reemplaza lo que guardó la otra persona</small>
               </button>
               <button
@@ -273,7 +299,9 @@ export function Editor({
                   setConflicto(undefined);
                 }}
               >
-                <b>Quedarme con lo guardado</b>
+                <b>
+                  <Icono nombre="deshacer" /> Quedarme con lo guardado
+                </b>
                 <small>Descarta mis cambios</small>
               </button>
             </div>
@@ -282,6 +310,9 @@ export function Editor({
       )}
       <div className={estilos.cols}>
         <div className={estilos.box}>
+          <h2>
+            <Icono nombre="datos" /> Datos
+          </h2>
           <div className={estilos.grid2}>
             {texto("nombre", "Nombre", { maxLength: 80 })}
             {texto("referencia", "Referencia", { maxLength: 40, disabled: !!destino || !!creado })}
@@ -344,7 +375,9 @@ export function Editor({
           </div>
         </div>
         <div className={estilos.box}>
-          <h2>Precio</h2>
+          <h2>
+            <Icono nombre="precio" /> Precio
+          </h2>
           {opciones("modo", MODOS, campos.modo, (modo) => poner("modo", modo))}
           {campos.modo === "informado" ? (
             <>

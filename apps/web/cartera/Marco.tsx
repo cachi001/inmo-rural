@@ -61,7 +61,9 @@ export function Marco({
         </details>
         {seccion}
         <details className={estilos.navm} name="lado">
-          <summary aria-label="Abrir el menú">☰</summary>
+          <summary aria-label="Abrir el menú">
+            <Icono nombre="menu" />
+          </summary>
           <div>{seccion}</div>
         </details>
         <details className={estilos.user} name="lado">

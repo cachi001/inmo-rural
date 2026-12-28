@@ -59,22 +59,14 @@ const css2=document.createElement('style');css2.textContent=`
  .alerta td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
 }`;document.head.append(css2);
 const css3=document.createElement('style');css3.textContent=`
-/* Revisión 3: sin pasos, sin tarjetas blancas y sin rosa. */
+/* Revisión 3: sin pasos y sin rosa; las tarjetas blancas se quedan. */
 .steps{display:none!important}
-.main .box{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important}
-.main .box+.box{margin-top:24px;padding-top:24px!important;border-top:1px solid var(--line2)!important}
-.main .cols>.box+*,.main .cols>*+.box{border-left:1px solid var(--line2)!important;padding-left:24px!important}
 .alerta{background:#fff!important;border:1px solid var(--line2)!important;border-radius:12px}
 .alerta h2{color:var(--ink)!important;display:flex;gap:10px;align-items:flex-start}
 .alerta h2::before{content:"!";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#ffb545;color:#2b1a00;font-size:13px}
 .alerta p{color:var(--muted)!important}
 .alerta table{border:0!important;border-radius:0!important}.alerta th{background:transparent!important;color:var(--muted)}
-@media(min-width:900px){.main .cols>*{margin-top:0!important;padding-top:0!important;border-top:0!important}}
 @media(max-width:899px){
- .main .cols>*{border-left:0!important;padding-left:0!important}
- .main .cols>*+*{margin-top:24px;padding-top:24px!important;border-top:1px solid var(--line2)!important}
- main table:not(.alerta table) tbody tr[data-ir]{background:transparent!important;border:0!important;border-bottom:1px solid var(--line2)!important;border-radius:0!important;padding:14px 0!important;margin:0}
- tr[data-ir] .sinfoto{background:#e4e9e3}
  .alerta tr{border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;padding:12px 0!important;margin:0!important;background:transparent!important}
 }`;document.head.append(css3);
 const fila=p=>`<tr data-ir="propiedad/${p.ref}"><td style="width:90px">${sinFoto}</td><td><b>${p.nombre}</b><div class="muted small">${p.ref} · ${p.paraje}</div></td><td>${p.sup}</td><td>${p.precio}</td><td>${chip}</td><td><div class="fila-acc"><a class="btn sec sm" href="#propiedad/${p.ref}">Ver detalle</a></div></td></tr>`;

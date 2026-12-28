@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import type { Estado, Fila } from "./ficha";
+import { Icono } from "./Icono";
 import estilos from "./panel.module.css";
 
 const PESTANAS: readonly (readonly [string, Estado | undefined])[] = [
@@ -46,7 +47,7 @@ export function Cartera({ slug, filas }: { slug: string; filas: readonly Fila[] 
   const [estado, setEstado] = useState<Estado>();
   const nueva = (
     <Link className={estilos.btn} href={`/panel/${slug}/nueva`}>
-      + Nueva propiedad
+      <Icono nombre="mas" /> Nueva propiedad
     </Link>
   );
   const visibles = filtrar(filas, { texto, tipo, estado });
@@ -61,6 +62,9 @@ export function Cartera({ slug, filas }: { slug: string; filas: readonly Fila[] 
       </div>
       {filas.length === 0 ? (
         <div className={estilos.empty}>
+          <p className={estilos.grande}>
+            <Icono nombre="propiedades" />
+          </p>
           <h3>Todavía no cargaste propiedades</h3>
           <p className={estilos.muted}>Se guardan como borrador y nadie las ve hasta que se aprueben.</p>
           <p className={estilos.conAire}>{nueva}</p>
@@ -118,17 +122,25 @@ export function Cartera({ slug, filas }: { slug: string; filas: readonly Fila[] 
                     }}
                   >
                     <td className={estilos.foto}>
-                      <div className={estilos.sinfoto} role="img" aria-label="Sin fotos" />
+                      <div className={estilos.sinfoto} role="img" aria-label="Sin fotos">
+                        <Icono nombre="propiedades" />
+                      </div>
                     </td>
                     <td>
                       <Link href={destino}>
                         <b>{f.nombre}</b>
                       </Link>
                       <div className={`${estilos.muted} ${estilos.small}`}>
+                        <Icono nombre="lugar" />
                         {[f.referencia.toUpperCase(), f.paraje].filter(Boolean).join(" · ")}
                       </div>
                     </td>
-                    <td>{f.superficie}</td>
+                    <td>
+                      <span className={estilos.dato}>
+                        <Icono nombre="superficie" />
+                        {f.superficie}
+                      </span>
+                    </td>
                     <td>{f.precio}</td>
                     <td>
                       <span className={`${estilos.st} ${estilos[f.estado.tono]}`}>
