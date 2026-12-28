@@ -34,7 +34,7 @@ Las maquetas y la propuesta se aprueban antes de empezar el grupo 3.
 
 ## 6. Alta de inmobiliarias
 
-- [ ] 6.1 Copia de Georef con fuente, fecha y licencia; verificar que cada localidad tenga provincia y que una combinación inválida dé 400
+- [x] 6.1 Copia de Georef con fuente, fecha y licencia; verificar que cada localidad tenga provincia y que una combinación inválida dé 400
 - [ ] 6.2 Solicitud pública y límite en NGINX; verificar repetición de correo, 429 y que no se cree ninguna cuenta
 - [ ] 6.3 Resolución y alta manual en tres pasos; verificar cortes después de cada paso, reintento, dos resoluciones a la vez y dirección ocupada
 - [ ] 6.4 Lista, suspensión, reactivación y edición; verificar 409, 422 y efecto en el pedido siguiente

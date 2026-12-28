@@ -12,5 +12,9 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["inmorural_api"]
 
+# La copia de Georef vive una sola vez en el repositorio y entra acá al construir el paquete.
+[tool.hatch.build.targets.wheel.force-include]
+"../../packages/georef/datos.json" = "inmorural_api/agencias/georef.json"
+
 [tool.uv.sources]
 inmorural-comun = { workspace = true }
