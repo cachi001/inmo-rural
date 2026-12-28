@@ -22,6 +22,10 @@ export function PasoDeClave() {
   const [recienConfirmado, setRecienConfirmado] = useState(false);
   const pedido = useRef(false);
   const correo = user?.primaryEmailAddress;
+  const salir = () => {
+    const ir = () => window.location.assign("/ingresar");
+    signOut(ir).then(ir, ir);
+  };
   const falta = isLoaded && !recienConfirmado && !correoConfirmado(correo?.verification);
 
   const enviar = useCallback(async () => {
@@ -46,6 +50,7 @@ export function PasoDeClave() {
     return (
       <ConfirmarCorreo
         enviar={enviar}
+        salir={salir}
         confirmar={async (code) => {
           try {
             const confirmado = await correo?.attemptVerification({ code });
@@ -61,6 +66,7 @@ export function PasoDeClave() {
   }
   return (
     <ElegirClave
+      salir={salir}
       alSalir={(motivo) => {
         const ir = () => window.location.assign(`/ingresar?clave=${motivo}`);
         // La API ya cerró todas las sesiones: Clerk puede rechazar este cierre o no hacer nada.
@@ -76,7 +82,9 @@ type Errores = { clave?: string; repetida?: string };
 export function ElegirClave({
   alSalir,
   alMirar,
+  salir,
 }: {
+  salir?: () => void;
   alSalir: (motivo: MotivoDeIngreso) => void;
   alMirar: () => void;
 }) {
@@ -130,6 +138,7 @@ export function ElegirClave({
       titulo="Elegí tu contraseña"
       bajada="Entraste con una contraseña temporal. Cambiala para seguir."
       volver={false}
+      salir={salir}
     >
       {/* Con «post», un envío antes de que cargue la página no deja la contraseña en la dirección. */}
       <form

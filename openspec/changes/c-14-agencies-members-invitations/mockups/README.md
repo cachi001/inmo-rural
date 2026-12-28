@@ -14,3 +14,5 @@ Abrí [index.html](index.html) y usá el botón «Pantallas». No necesita inter
 Fondo del panel, acciones en un icono y menú del celular (pedido del 2026-12-28), con buscador, filtros y menú de acciones: Approval: approved (2026-12-28, by user).
 
 Lista a todo el ancho, detalle en dos columnas y «Agregar persona» en una ventana emergente (pedido del 2026-12-28; `equipo`, `equipo-agregar`, `equipo-creado`): Approval: approved (2026-12-28, by user).
+
+«Cerrar sesión» bajo la tarjeta en el código y en la contraseña nueva (pedido del 2026-12-28): Approval: approved (2026-12-28, by user).

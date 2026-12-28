@@ -32,6 +32,10 @@ Con una contraseña temporal pendiente, la persona MUST NOT poder hacer nada má
 - **WHEN** elige una contraseña propia que cumple las reglas
 - **THEN** la temporal deja de servir, se cierran sus otras sesiones y puede operar
 
+#### Scenario: Salida a mitad del primer ingreso
+- **WHEN** la persona todavía no eligió su contraseña y quiere irse
+- **THEN** las pantallas del código y de la contraseña nueva le ofrecen cerrar la sesión
+
 #### Scenario: Correo sin confirmar
 - **WHEN** intenta elegir la contraseña sin haber confirmado su correo con el código que le llegó
 - **THEN** responde 403, la temporal sigue siendo la vigente y la web le pide el código

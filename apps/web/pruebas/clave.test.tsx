@@ -227,3 +227,10 @@ test("al navegador no llegan la lista de localidades, los registros ni la teleme
 test("ninguna pantalla usa estilos en línea, que la política de contenido bloquea", () => {
   expect(FUENTES.filter((ruta) => /\sstyle=/.test(readFileSync(ruta, "utf8")))).toEqual([]);
 });
+
+test("del primer ingreso se sale cerrando la sesión", () => {
+  const html = conApi(
+    <ElegirClave salir={() => undefined} alSalir={() => undefined} alMirar={() => undefined} />,
+  );
+  expect(html).toContain("Cerrar sesión");
+});

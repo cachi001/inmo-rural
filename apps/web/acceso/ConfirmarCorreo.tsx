@@ -14,9 +14,11 @@ const CASILLEROS = [0, 1, 2, 3, 4, 5] as const;
 export function ConfirmarCorreo({
   enviar,
   confirmar,
+  salir,
 }: {
   enviar: () => Promise<boolean>;
   confirmar: (codigo: string) => Promise<boolean>;
+  salir: () => void;
 }) {
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -69,6 +71,7 @@ export function ConfirmarCorreo({
     <Tarjeta
       titulo="Revisá tu correo"
       bajada="Te mandamos un código de 6 dígitos"
+      salir={salir}
       pie={
         <button type="button" className={estilos.enlace} onClick={() => void reenviar()}>
           Reenviar el código

@@ -144,6 +144,7 @@ Cambios pedidos y aprobados por el usuario el 2026-12-28, que mandan sobre las m
 - Buscador, filtros sin cantidades y acciones de cada fila en un menú (no estaban en la ficha).
 - La lista usa todo el ancho; el detalle va en dos columnas en computadora.
 - «Agregar persona» y su contraseña temporal van en una ventana emergente, con la explicación del perfil elegido en lugar de la lista de los tres.
+- El código y la contraseña nueva tienen «Cerrar sesión»: sin eso no se podía salir a mitad del primer ingreso.
 
 ### Comparación con las maquetas (9.3)
 
