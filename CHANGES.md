@@ -352,7 +352,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 ## FASE 1 — Entrega 1 — Cargar, aprobar y copiar
 
 ### [C-06] `offer-draft`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` terminada
 - **Responsable**: m1
 - **Resultado**: Se carga un borrador y se edita sin pisar cambios
 - **Zona**: apps/api/ofertas/, apps/web/cartera/

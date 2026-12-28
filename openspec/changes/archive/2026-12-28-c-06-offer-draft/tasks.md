@@ -16,7 +16,7 @@
 - [x] 3.4 Alta y editor de datos con conflicto de versión
 
 ## 4. Verificación y cierre
-- [ ] 4.1 `controles.sh` (python, web, secretos) e `integral.sh`
+- [x] 4.1 `controles.sh` (python, web, secretos) e `integral.sh`. En GitHub pasaron los cuatro controles de la PR 27, incluida la prueba completa
 - [x] 4.2 Recorrido en el navegador y comparación con la maqueta a 390 y 1440
-- [ ] 4.3 Revisión de seguridad del cambio
-- [ ] 4.4 Handoff `knowledge-base/entrega/C-06.md`, consumo de tokens y `CHANGES.md`
+- [x] 4.3 Revisión de seguridad del cambio: API y web, y revisión aprobada de la PR 27
+- [x] 4.4 Handoff `knowledge-base/entrega/C-06.md`, consumo de tokens y `CHANGES.md`
