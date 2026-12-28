@@ -431,7 +431,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 - **Estado**: `[ ]` pendiente
 - **Responsable**: m5
 - **Resultado**: Se copia una respuesta vigente con su enlace
-- **Zona**: apps/api/publico/, apps/api/respuesta/, apps/web/publico/, apps/web/respuesta/
+- **Zona**: apps/api/inmorural_api/publico/, apps/api/inmorural_api/respuesta/, apps/web/publico/, apps/web/respuesta/
 - **Scope**:
   - Respuesta mínima con E04_02, E04_04 y E04_06: ficha por referencia, texto y enlace
   - Revalidar vigencia antes de copiar; sin destinatario ni canal
