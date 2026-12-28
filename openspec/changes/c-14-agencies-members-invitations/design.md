@@ -139,7 +139,7 @@ Se compararon a simple vista las 30 pantallas en teléfono y escritorio, con una
 | Nivel | Pantalla | Diferencia | Estado |
 |---|---|---|---|
 | Importante | Lista de administración, si fallan las solicitudes | Decía que no había ninguna y las contaba en cero | Corregida después de las capturas, con prueba |
-| Importante | `miembro-temporal` | No muestra cuándo vence la contraseña: `Miembro` no trae la fecha | Pendiente de decidir: requiere sumar el dato al contrato |
+| Importante | `miembro-temporal` | No mostraba cuándo vence la contraseña | Corregida después de las capturas: `Miembro` suma `clave_vence_en`, que solo ve el encargado |
 | Menor | `solicitud`, `rechazada` | Suma el aviso de datos sin comprobar, por la revisión de seguridad | Se mantiene; se corrigió el espacio |
 | Menor | Portada | El enlace «Registrala» usaba el azul del navegador | Corregida después de las capturas |
 | Menor | `solicitud-ocupada` | «Datos» sigue visible arriba del error | Se mantiene |
