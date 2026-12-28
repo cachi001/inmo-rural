@@ -59,6 +59,29 @@ El autor actualiza la misma rama y pide otra revisión del nuevo SHA.
 
 ---
 
+## Etapas y pases a `main`
+
+Cada etapa termina en algo que se puede probar. Ninguna ficha depende de otra de una etapa posterior.
+
+| Etapa | Fichas | Qué se puede probar al cerrarla |
+|---|---|---|
+| 1. Base (terminada) | C-01 a C-05 | Ingresar y elegir inmobiliaria |
+| 2. Primera respuesta | C-06, C-07, C-08, C-09, C-14 | Sumar usuarios, cargar una oferta, aprobarla y copiar la respuesta a una consulta |
+| 3. Propiedad completa | C-10, C-11, C-12, C-13, C-15, C-20 | Ubicación, fotos, reservas, ventas, lotes y tareas que se recuperan |
+| 4. Público | C-16, C-17, C-18, C-21 | Ficha pública con QR, catálogo con mapa y respaldos |
+| 5. Cierre | C-19, C-22, C-23, C-24, C-25 | Canales, alertas, recuperación y versión final del piloto |
+
+De `develop` a `main` se pasa al cerrar una etapa, por pull request, cuando:
+
+1. Todas sus fichas están unidas a `develop` y sus cambios archivados.
+2. Los controles de GitHub y `infra/pruebas/integral.sh` pasan.
+3. La persona responsable del repositorio probó la aplicación.
+4. Esa persona autoriza la unión.
+
+Un arreglo urgente de algo que falla en `main` puede pasar antes, también por pull request y con su autorización.
+
+---
+
 ## Árbol de dependencias
 
 Cada ficha cuelga de su dependencia más profunda; `+` indica las demás.
