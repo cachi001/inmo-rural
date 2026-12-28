@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { Logotipo } from "../Logotipo";
+import { Cruz, Rayas } from "./Iconos";
 import estilos from "./pantalla.module.css";
 
 export type Seccion = { texto: string; href: string; actual: boolean };
@@ -23,23 +24,46 @@ export function Marco({
   cuenta: ReactNode;
   children: ReactNode;
 }) {
+  const donde = (
+    <div className={estilos.donde}>
+      <small>{ambito}</small>
+      <b>{lugar}</b>
+    </div>
+  );
+  const enlaces = secciones.map(({ texto, href, actual }) => (
+    <a key={href} href={href} aria-current={actual ? "page" : undefined}>
+      {texto}
+    </a>
+  ));
   return (
     <div className={`${estilos.pantalla} ${estilos.app}`}>
       <aside className={estilos.lado}>
         <div className={estilos.marca}>
           <Logotipo />
         </div>
-        <div className={estilos.donde}>
-          <small>{ambito}</small>
-          <b>{lugar}</b>
-        </div>
-        <nav aria-label="Panel">
-          {secciones.map(({ texto, href, actual }) => (
-            <a key={href} href={href} aria-current={actual ? "page" : undefined}>
-              {texto}
-            </a>
-          ))}
-        </nav>
+        {donde}
+        <nav aria-label="Panel">{enlaces}</nav>
+        {/* En el teléfono, lo mismo va en un menú que se abre desde arriba. */}
+        <details className={estilos.menu}>
+          <summary aria-label="Menú">
+            <Rayas />
+            <Cruz />
+          </summary>
+          <div className={estilos.hoja}>
+            <div className={estilos.cajon}>
+              <div className={estilos.encabezado}>
+                <Logotipo />
+              </div>
+              {donde}
+              <nav aria-label="Menú">{enlaces}</nav>
+              <footer>
+                <b>{quien}</b>
+                <small>{perfil}</small>
+                {cuenta}
+              </footer>
+            </div>
+          </div>
+        </details>
         <details className={estilos.quien}>
           <summary>
             {quien}

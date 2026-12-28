@@ -3,6 +3,10 @@
 import { useState } from "react";
 
 import { clases } from "../comun/clases";
+import { contiene } from "../comun/parecido";
+import { MenuDeAcciones } from "../comun/pantalla/Acciones";
+import { Buscador } from "../comun/pantalla/Buscador";
+import { Lista } from "../comun/pantalla/Campos";
 import estilos from "../comun/pantalla/pantalla.module.css";
 import { Aviso, Cabecera, Estado } from "../comun/pantalla/Piezas";
 import { type Renglon, SITUACION, type Situacion } from "./tipos";
@@ -21,13 +25,20 @@ export function Inmobiliarias({
   hayMas?: boolean;
 }) {
   const [filtro, setFiltro] = useState<Situacion>();
-  const cuantas = (situacion: Situacion) =>
-    renglones.filter((r) => r.situacion === situacion).length;
-  const pendientes = cuantas("pendiente");
-  // Con solicitudes sin leer, un número sería falso.
-  const total = (cantidad: number, situacion?: Situacion) =>
-    (faltan || hayMas) && situacion !== "habilitada" && situacion !== "suspendida" ? "" : ` ${cantidad}`;
-  const visibles = filtro ? renglones.filter((r) => r.situacion === filtro) : renglones;
+  const [busqueda, setBusqueda] = useState("");
+  const [provincia, setProvincia] = useState("");
+  const [porNombre, setPorNombre] = useState(false);
+  const pendientes = renglones.filter((r) => r.situacion === "pendiente").length;
+  // El lugar es «Localidad, Provincia»: solo se ofrecen las provincias que están en la lista.
+  const provinciaDe = (r: Renglon) => r.lugar.split(", ").at(-1) ?? "";
+  const provincias = [...new Set(renglones.map(provinciaDe).filter(Boolean))].sort();
+  const elegidos = renglones.filter(
+    (r) =>
+      (!filtro || r.situacion === filtro) &&
+      (!provincia || provinciaDe(r) === provincia) &&
+      contiene(busqueda, r.nombre, r.encargado),
+  );
+  const visibles = porNombre ? elegidos.toSorted((a, b) => a.nombre.localeCompare(b.nombre, "es")) : elegidos;
   const registrar = (
     <a className={clases(estilos.boton, renglones.length > 0 && estilos.ancho)} href="/administracion/registrar">
       + Registrar una inmobiliaria
@@ -76,9 +87,21 @@ export function Inmobiliarias({
         {registrar}
       </Cabecera>
       {avisos}
+      <Buscador texto="Buscar inmobiliaria" valor={busqueda} alEscribir={setBusqueda}>
+        <Lista etiqueta="Provincia" value={provincia} onChange={(e) => setProvincia(e.target.value)}>
+          <option value="">Todas las provincias</option>
+          {provincias.map((nombre) => (
+            <option key={nombre}>{nombre}</option>
+          ))}
+        </Lista>
+        <Lista etiqueta="Ordenar por" value={porNombre ? "nombre" : "estado"} onChange={(e) => setPorNombre(e.target.value === "nombre")}>
+          <option value="estado">Estado</option>
+          <option value="nombre">Nombre</option>
+        </Lista>
+      </Buscador>
       <div className={estilos.filtros} role="group" aria-label="Filtrar por estado">
         <button type="button" aria-pressed={!filtro} onClick={() => setFiltro(undefined)}>
-          Todas{total(renglones.length)}
+          Todas
         </button>
         {FILTROS.map((situacion) => (
           <button
@@ -88,13 +111,12 @@ export function Inmobiliarias({
             onClick={() => setFiltro(situacion)}
           >
             {SITUACION[situacion].filtro}
-            {total(cuantas(situacion), situacion)}
           </button>
         ))}
       </div>
       {visibles.length === 0 ? (
         <div className={estilos.vacio}>
-          <p className={estilos.tenue}>No hay ninguna en este estado.</p>
+          <p className={estilos.tenue}>No hay ninguna con esa búsqueda o esos filtros.</p>
         </div>
       ) : (
         <table className={estilos.tabla}>
@@ -132,13 +154,16 @@ export function Inmobiliarias({
   );
 }
 
-function Acciones({ renglon: { id, situacion } }: { renglon: Renglon }) {
+function Acciones({ renglon: { id, nombre, situacion } }: { renglon: Renglon }) {
   const suave = clases(estilos.boton, estilos.suave);
   const peligro = clases(estilos.boton, estilos.peligro);
   const solicitud = situacion === "pendiente" || situacion === "rechazada";
   const detalle = `/administracion/${solicitud ? "solicitudes" : "inmobiliarias"}/${id}`;
   return (
-    <div className={estilos.fila}>
+    <MenuDeAcciones de={nombre}>
+      <a className={clases(estilos.boton, estilos.secundario)} href={detalle}>
+        Ver detalle
+      </a>
       {situacion === "habilitada" && (
         <a className={peligro} href={`${detalle}/suspender`}>
           Suspender
@@ -159,9 +184,6 @@ function Acciones({ renglon: { id, situacion } }: { renglon: Renglon }) {
           Rechazar
         </a>
       )}
-      <a className={clases(estilos.boton, estilos.secundario)} href={detalle}>
-        Ver detalle
-      </a>
-    </div>
+    </MenuDeAcciones>
   );
 }

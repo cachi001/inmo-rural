@@ -10,3 +10,5 @@ Abrí [index.html](index.html) y usá el botón «Pantallas». No necesita inter
 - **Lo que se agrega:** el motivo al rechazar, suspender o quitar; confirmar la dirección web al aprobar; errores; contraseña vencida; reemplazo de una contraseña perdida; y WhatsApp, matrícula y dirección en «Mi inmobiliaria».
 - **Provisorio (TBD):** el logo y la dirección `inmorural.example`.
 - El menú muestra solo lo que entrega C-14. Personas, correos, inmobiliarias y contraseñas son inventados.
+
+Fondo del panel, acciones en un icono y menú del celular (pedido del 2026-12-28), con buscador, filtros y menú de acciones: Approval: approved (2026-12-28, by user).

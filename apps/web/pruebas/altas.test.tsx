@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 
+import { contiene } from "../comun/parecido";
 import { aprobar, direccionOcupada, rechazar } from "../administracion/resolver";
 import { armarRenglones, type Solicitud } from "../administracion/tipos";
 import { armarAlta, armarCambio, armarSolicitud } from "../alta/datos";
@@ -208,8 +209,9 @@ test("si fallan las solicitudes se ven igual las inmobiliarias", () => {
   expect(pagina).toContain("Hay más solicitudes");
   // No afirma cantidades que no conoce.
   expect(pagina).not.toContain("No hay solicitudes por responder");
-  expect(pagina).not.toMatch(/(Pendientes|Rechazadas|Todas) \d/);
-  expect(pagina).toMatch(/Habilitadas 1/);
+  // Los filtros no llevan números: con muchas inmobiliarias no entrarían.
+  expect(pagina).not.toMatch(/(Pendientes|Habilitadas|Rechazadas|Todas) \d/);
+  expect(pagina).toContain('aria-label="Acciones de Los Algarrobos"');
   const vacia = renderToStaticMarkup(<Inmobiliarias renglones={[]} faltan />);
   expect(vacia).not.toContain("Todavía no hay inmobiliarias");
 });
@@ -239,4 +241,11 @@ test("cada estado ofrece solo los cambios que admite el contrato", () => {
   expect(encargadosActivos([miembro, { ...miembro, estado: "suspendida" }])).toBe(1);
   expect(nombreCorto("Lucía Ferreyra")).toBe("Lucía F.");
   expect(diaYHora("2026-12-27T21:40:00Z")).toBe("27 de diciembre, 18:40");
+});
+
+test("el buscador no distingue mayúsculas ni tildes", () => {
+  expect(contiene("  lucia ", "Los Algarrobos", "Lucía Ferreyra")).toBe(true);
+  expect(contiene("ALGARR", "Los Algarrobos")).toBe(true);
+  expect(contiene("", "Los Algarrobos")).toBe(true);
+  expect(contiene("sierra", "Los Algarrobos", "")).toBe(false);
 });

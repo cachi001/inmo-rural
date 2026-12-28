@@ -9,6 +9,9 @@ import { CAMPOS_DE_PERSONA, CamposDePersona } from "../alta/CamposDeAlta";
 import { armarMiembro } from "../alta/datos";
 import { useApi } from "../comun/api";
 import { clases } from "../comun/clases";
+import { contiene } from "../comun/parecido";
+import { MenuDeAcciones } from "../comun/pantalla/Acciones";
+import { Buscador } from "../comun/pantalla/Buscador";
 import { Lista } from "../comun/pantalla/Campos";
 import estilos from "../comun/pantalla/pantalla.module.css";
 import { Aviso, Cabecera, Estado, type Tono, Volver } from "../comun/pantalla/Piezas";
@@ -68,7 +71,7 @@ export function Equipo({
     );
   }
 
-  const tabla = <Tabla miembros={miembros} listado={listado} administra={administra} />;
+  const tabla = <Directorio miembros={miembros} listado={listado} administra={administra} />;
   return (
     <>
       <Cabecera titulo="Usuarios" bajada={`Inmobiliaria ${agencia.nombre}`} />
@@ -90,7 +93,10 @@ export function Equipo({
   );
 }
 
-function Tabla({
+const ESTADOS = ["Activo", "Acceso pendiente", "Suspendido"] as const;
+
+/** La tabla con su buscador y sus filtros. */
+function Directorio({
   miembros,
   listado,
   administra,
@@ -99,7 +105,55 @@ function Tabla({
   listado: string;
   administra: boolean;
 }) {
-  const encargados = encargadosActivos(miembros);
+  const [busqueda, setBusqueda] = useState("");
+  const [perfil, setPerfil] = useState("");
+  const [estado, setEstado] = useState("");
+  const visibles = miembros.filter(
+    (m) =>
+      (!perfil || m.perfil === perfil) &&
+      (!estado || estadoDeMiembro(m)[1] === estado) &&
+      contiene(busqueda, m.nombre),
+  );
+  return (
+    <div>
+      <Buscador texto="Buscar por nombre" valor={busqueda} alEscribir={setBusqueda}>
+        <Lista etiqueta="Perfil" value={perfil} onChange={(e) => setPerfil(e.target.value)}>
+          <option value="">Todos los perfiles</option>
+          {PERFILES.map((p) => (
+            <option key={p} value={p}>
+              {PERFIL[p]}
+            </option>
+          ))}
+        </Lista>
+        <Lista etiqueta="Estado" value={estado} onChange={(e) => setEstado(e.target.value)}>
+          <option value="">Todos los estados</option>
+          {ESTADOS.map((e) => (
+            <option key={e}>{e}</option>
+          ))}
+        </Lista>
+      </Buscador>
+      <Tabla
+        miembros={visibles}
+        encargados={encargadosActivos(miembros)}
+        listado={listado}
+        administra={administra}
+      />
+    </div>
+  );
+}
+
+function Tabla({
+  miembros,
+  encargados,
+  listado,
+  administra,
+}: {
+  miembros: readonly Miembro[];
+  /** Los de todo el equipo, no solo los que se ven. */
+  encargados: number;
+  listado: string;
+  administra: boolean;
+}) {
   return (
     <table className={estilos.tabla}>
       <thead>
@@ -133,12 +187,12 @@ function Tabla({
                     {unico ? (
                       <span className={estilos.tenue}>Único encargado</span>
                     ) : (
-                      <div className={estilos.fila}>
-                        <Accion miembro={miembro} detalle={detalle} />
+                      <MenuDeAcciones de={miembro.nombre}>
                         <a className={clases(estilos.boton, estilos.secundario)} href={detalle}>
                           Ver detalle
                         </a>
-                      </div>
+                        <Accion miembro={miembro} detalle={detalle} />
+                      </MenuDeAcciones>
                     )}
                   </td>
                 )}
