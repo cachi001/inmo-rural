@@ -1,14 +1,17 @@
-"""La sesión propia (E01_01)."""
+"""La sesión propia (E01_01) y el cambio de la contraseña temporal (E01_20)."""
 
 from uuid import UUID
 
-from fastapi import APIRouter, Response
-from pydantic import BaseModel, ConfigDict, Field
+from fastapi import APIRouter, HTTPException, Response
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import text
 
-from inmorural_api.auth.dependencias import ES_ADMINISTRADOR, Persona
+from inmorural_api.auth.acceso_temporal import CuentasDeLaApi, pendiente
+from inmorural_api.auth.cuentas import ClaveNoAdmitida
+from inmorural_api.auth.dependencias import ES_ADMINISTRADOR, IdentidadVerificada, Persona
 from inmorural_api.auth.matriz import Perfil
-from inmorural_api.db.grupos import Lectura
+from inmorural_api.db.grupos import Escritura, Lectura
+from inmorural_api.tipos import EstadoClaveTemporal, Modelo
 
 router = APIRouter(tags=["E01"])
 
@@ -19,6 +22,8 @@ ACCESOS = text(
     " WHERE m.persona_id = :persona AND m.estado = 'activa' AND a.estado = 'activa'"
     " ORDER BY a.nombre, a.id"
 )
+
+QUITAR = text("DELETE FROM acceso_temporal WHERE persona_id = :persona AND vence_en = :vence")
 
 
 class MiAcceso(BaseModel):
@@ -37,13 +42,57 @@ class Sesion(BaseModel):
     persona_id: UUID
     es_administrador: bool
     accesos: list[MiAcceso]
+    # Ausente si no hay nada que cambiar.
+    clave_temporal: EstadoClaveTemporal | None = None
 
 
-@router.get("/me", operation_id="E01_01")
+class CambiarClave(Modelo):
+    # `SecretStr`: no aparece si el pedido termina en un registro o en un error.
+    clave: SecretStr = Field(min_length=15, max_length=72)
+
+
+@router.get("/me", operation_id="E01_01", response_model_exclude_none=True)
 def mi_sesion(persona: Persona, lectura: Lectura, response: Response) -> Sesion:
     with lectura.transaccion(persona=persona) as conexion:
         filas = conexion.execute(ACCESOS, {"persona": persona}).mappings().all()
         administra = bool(conexion.scalar(ES_ADMINISTRADOR, {"persona": persona}))
+        clave_temporal = pendiente(conexion, persona)
     response.headers["Cache-Control"] = "no-store"
     accesos = [MiAcceso.model_validate(dict(f)) for f in filas]
-    return Sesion(persona_id=persona, es_administrador=administra, accesos=accesos)
+    return Sesion(
+        persona_id=persona,
+        es_administrador=administra,
+        accesos=accesos,
+        clave_temporal=clave_temporal.estado if clave_temporal else None,
+    )
+
+
+@router.put("/me/clave", operation_id="E01_20", status_code=204)
+def elegir_clave(
+    pedido: CambiarClave,
+    identidad: IdentidadVerificada,
+    persona: Persona,
+    lectura: Lectura,
+    escritura: Escritura,
+    cuentas: CuentasDeLaApi,
+    response: Response,
+) -> None:
+    response.headers["Cache-Control"] = "no-store"
+    with lectura.transaccion(persona=persona) as conexion:
+        actual = pendiente(conexion, persona)
+    if actual is None:
+        raise HTTPException(409)
+    if actual.estado == "vencida":
+        raise HTTPException(403)
+    clave = pedido.clave.get_secret_value()
+    if cuentas.es_la_actual(identidad.sujeto, clave):
+        raise HTTPException(422)
+    try:
+        cuentas.cambiar_clave(identidad.sujeto, clave)
+    except ClaveNoAdmitida:
+        raise HTTPException(422) from None
+    # Solo quita la emisión que se leyó: si en el medio le generaron otra, sigue pendiente.
+    with escritura.transaccion(persona=persona) as conexion:
+        quitadas = conexion.execute(QUITAR, {"persona": persona, "vence": actual.vence_en}).rowcount
+    if quitadas == 0:
+        raise HTTPException(409)

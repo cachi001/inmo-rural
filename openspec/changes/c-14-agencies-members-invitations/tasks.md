@@ -28,8 +28,8 @@ Las maquetas y la propuesta se aprueban antes de empezar el grupo 3.
 
 ## 5. Contraseña temporal
 
-- [ ] 5.1 Emisión, vencimiento y rechazo en `exigir` y `exigir_administrador`; verificar con la matriz completa que nada privado pase con el cambio pendiente
-- [ ] 5.2 `PUT /me/clave` y `clave_temporal` en `/me`; verificar cambio, contraseña no admitida, vencida y falla de Clerk
+- [x] 5.1 Emisión, vencimiento y rechazo en `exigir` y `exigir_administrador`; verificar con la matriz completa que nada privado pase con el cambio pendiente
+- [x] 5.2 `PUT /me/clave` y `clave_temporal` en `/me`; verificar cambio, contraseña no admitida, vencida y falla de Clerk
 - [ ] 5.3 Reemplazo por encargado y por plataforma; verificar los 409 de contraseña propia y de otra agencia. Resolver el caso de quien tiene un acceso vencido de una agencia que ya la revocó y se suma a otra: hoy ninguna podría reemplazarlo
 
 ## 6. Alta de inmobiliarias
