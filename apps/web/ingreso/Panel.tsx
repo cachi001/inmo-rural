@@ -5,9 +5,19 @@ import estilos from "./ingreso.module.css";
 import { Tarjeta } from "./Tarjeta";
 
 /** Nombres que ve la persona para cada perfil del contrato. */
-const PERFIL = { responsable: "Responsable", operador: "Operador", soporte: "Soporte" } as const;
+const PERFIL = { dueno: "Dueño", vendedor: "Vendedor", colaborador: "Colaborador" } as const;
 
 export function Panel({ sesion, salir }: { sesion: Sesion; salir: ReactNode }) {
+  if (sesion.tipo === "accesos" && sesion.administra && sesion.accesos.length === 0) {
+    return (
+      <Tarjeta
+        titulo="Administración de InmoRural"
+        bajada="Las pantallas para aprobar inmobiliarias todavía no están."
+      >
+        <div className={estilos.acciones}>{salir}</div>
+      </Tarjeta>
+    );
+  }
   if (sesion.tipo === "accesos") {
     return (
       <Tarjeta titulo="¿Dónde querés entrar?">
@@ -31,7 +41,7 @@ export function Panel({ sesion, salir }: { sesion: Sesion; salir: ReactNode }) {
       titulo={sinAcceso ? "Todavía no tenés acceso" : "No pudimos comprobar tu acceso"}
       bajada={
         sinAcceso
-          ? "Pedile al responsable de tu inmobiliaria que habilite tu cuenta."
+          ? "Pedile al dueño de tu inmobiliaria que habilite tu cuenta."
           : "Hasta confirmarlo no se muestra ningún dato."
       }
     >
