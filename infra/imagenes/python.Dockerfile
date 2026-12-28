@@ -23,6 +23,7 @@ COPY packages/georef/datos.json packages/georef/
 RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --all-packages
 ENV PATH=/venv/bin:$PATH
 COPY Definitiva/anexos Definitiva/anexos
+COPY Definitiva/laboratorio-zen/vigente-S6 Definitiva/laboratorio-zen/vigente-S6
 
 FROM dependencias-controles AS controles
 RUN ruff check . && ruff format --check .

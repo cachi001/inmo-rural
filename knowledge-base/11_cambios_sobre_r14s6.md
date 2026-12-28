@@ -20,6 +20,19 @@ Aprobados por el usuario el 26 de diciembre de 2026. **Donde difieran de `Defini
 | M14 | La cuenta de administración se crea sola al arrancar | [infra](../infra/README.md) | Aprobado el 28 de diciembre de 2026 |
 | M15 | Es un software para usar con inmobiliarias y datos reales: no depende de una autorización externa de piloto. Reemplaza lo que `Definitiva` diga sobre ensayo, autorización y aprobaciones de terceros | Todo el proyecto | Aprobado el 28 de diciembre de 2026 |
 | M16 | El perfil que administra la inmobiliaria se llama encargado, no dueño (corrige el nombre de M13) | [03](03_actores_y_roles.md), migración 0005 | Aprobado el 28 de diciembre de 2026 |
+| M17 | Mínimos para publicar: un campo exige hectáreas ofrecidas, una casa exige superficie cubierta y cada lote es una oferta con su fracción. Cierra D04-01, D04-03 y el mínimo de D04-02; el resto, en M18 | [RN08](05_reglas_de_negocio.md), C-07 | Aprobado el 28 de diciembre de 2026 |
+| M18 | Cierra el resto de D04: ver abajo | RN19, ubicación, fotos, filtros y revisión; C-06, C-08, C-10, C-11 y C-15 | Aprobado el 28 de diciembre de 2026 |
+
+## M18 en detalle
+
+| Punto | Queda así |
+|---|---|
+| Casas (D04-02) | El terreno es un dato aparte y opcional. La casa se publica con precio total o «a consultar», nunca por hectárea |
+| Precio (D04-04) | Un precio confirmado, con moneda y base, o «a consultar» elegido a propósito. Un precio vacío no vale como «a consultar» |
+| Filtros (D04-05) | «Desde» y «hasta» incluyen el valor escrito, sin redondear. El mapa y la lista muestran lo mismo |
+| Ubicación (D04-06) | El visitante ve una ubicación aproximada. La exacta necesita permiso del propietario, que registra el encargado y se puede retirar. Mostrar el punto exacto no incluye indicar cómo llegar |
+| Fotos (D04-07) | Se puede publicar solo con texto. Si se revoca la portada, la foto deja de verse y la publicación sigue |
+| Quién aprueba (D04-08) | El encargado aprueba cada versión. Mientras revisa un cambio, el enlace muestra la última aprobada; si hay un riesgo, se corta |
 
 ## M6 en detalle
 

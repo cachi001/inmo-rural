@@ -12,7 +12,7 @@
 
 | Prioridad | Pregunta | Bloquea | Quién decide |
 |---|---|---|---|
-| Alta | D01 a D04: [decisiones pendientes](../Definitiva/09-Decisiones-pendientes.md) | R01–R04 | Equipo |
+| Alta | D01 a D03: [decisiones pendientes](../Definitiva/09-Decisiones-pendientes.md). D04 ya está aprobada ([M17 y M18](11_cambios_sobre_r14s6.md)) | R01–R04 | Equipo |
 | Alta | ¿Qué proveedor de VPS? | Despliegue, respaldos y costo | Equipo |
 | Alta | ¿Cuántas personas desarrollan? | Roadmap y equipo | Equipo |
 | Media | ¿Qué hacer con señal débil, según la medición? | Diseño de la respuesta | Equipo |
@@ -26,7 +26,7 @@
 
 | Riesgo | Efecto | Mitigación |
 |---|---|---|
-| Once decisiones sin ratificar | Se construye sobre hipótesis | Cerrar D01–D04 antes de lo que dependa de ellas |
+| Decisiones sin ratificar | Se construye sobre hipótesis | Cerrar D01–D03 antes de lo que dependa de ellas |
 | Mejoras sin horas estimadas | El plan de 1.514 h queda corto | Reestimar en el roadmap |
 | Primera prueba con usuarios tardía | Se descubre tarde que no sirve | M1 y M2 |
 | Señal débil en el campo | No se puede responder | Medir en R01 (M3) |
