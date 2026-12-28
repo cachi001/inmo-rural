@@ -134,7 +134,7 @@ test("una propiedad devuelta se corrige desde la revisión devuelta, no desde lo
   );
   const revision = await revisionDe(api, { ...OFERTA, revision_publica_id: "otra" });
   expect(revision?.id).toBe(REVISION);
-  expect(pedidos[0]?.url).toContain("/publicaciones?limite=1");
+  expect(pedidos[0]?.url).toContain("/publicaciones?limite=25");
   expect(pedidos[1]?.url).toContain(`/revisiones/${REVISION}`);
   expect(estadoDe(OFERTA).texto).toBe("Devuelta");
 });
@@ -222,4 +222,46 @@ test("«Por aprobar» lleva a cada revisión y avisa si falta el permiso", () =>
   expect(html).toContain("Falta el permiso");
   expect(html).toContain("Martín Ojeda · 28 de diciembre, 10:42");
   expect(renderToStaticMarkup(<PorAprobar slug="x" filas={[]} />)).toContain("No hay nada para aprobar");
+});
+
+test("revisión del PR: un 502 o 504 no promete que no se hizo", () => {
+  expect(respuestaDe(502)).toMatchObject({ tipo: "error", repetible: true });
+  expect(respuestaDe(504)).toMatchObject({ tipo: "error", repetible: true });
+  expect(respuestaDe(503)).toEqual({ tipo: "sin_servicio" });
+});
+
+test("revisión del PR: sin historial no se abre otra revisión, y ocultar no tapa la devolución", async () => {
+  const caida = falsa(Response.json({}, { status: 500 }));
+  await expect(revisionDe(caida.api, { ...OFERTA, revision_publica_id: "otra" })).rejects.toThrow();
+  const evento = (accion: string, version: number) => ({
+    revision_id: REVISION,
+    accion,
+    actor_id: "m1",
+    fecha: "2026-12-28T14:20:00Z",
+    version_resultado: version,
+  });
+  const { api, pedidos } = falsa(
+    Response.json({ items: [evento("ocultar", 6)], siguiente: "6" }),
+    Response.json({ items: [evento("rechazar", 5)] }),
+    Response.json({ id: REVISION, estado: "rechazada", contenido: { pendientes: [] } }),
+  );
+  expect((await revisionDe(api, { ...OFERTA, revision_publica_id: "otra" }))?.id).toBe(REVISION);
+  expect(pedidos[1]?.url).toContain("cursor=6");
+});
+
+test("revisión del PR: con «No autoriza» no se envía y hay un solo aviso", () => {
+  const bloqueada = { ...PERMISO, decision: "bloqueada" as const };
+  const vendedor = ver({ perfil: "vendedor", revision: { id: REVISION, estado: "borrador", autorizacion: bloqueada } });
+  expect(boton(vendedor, "Enviar a revisión")).toContain("disabled");
+  expect(vendedor).toContain("El propietario no autorizó");
+  expect(vendedor).not.toContain("Falta el permiso del propietario</b>");
+  const encargada = ver({ revision: { id: REVISION, estado: "en_revision", autorizacion: bloqueada } });
+  expect(encargada).toContain("No se puede aprobar. Devolvela con el motivo.");
+  expect(encargada).not.toContain("Se envió sin permiso");
+});
+
+test("revisión del PR: la devuelta explica cómo dar el permiso y la oculta no dice «Publicada»", () => {
+  expect(ver({ revision: { id: REVISION, estado: "rechazada" } })).toContain("corregí los datos y guardá el borrador");
+  const oculta = ver({ oferta: { ...base.oferta, oculta: true }, revision: { id: REVISION, estado: "aprobada" } });
+  expect(oculta).toContain("Aprobada, pero oculta");
 });

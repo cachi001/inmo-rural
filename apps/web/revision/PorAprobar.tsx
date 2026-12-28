@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { type Api, revisionDe, todasLasOfertas } from "../cartera/api";
-import { estadoDe } from "../cartera/ficha";
 import p from "../cartera/panel.module.css";
 import { diaYHora } from "../comun/fechas";
 import { historial, nombres } from "./api";
@@ -21,11 +20,12 @@ type Pendiente = {
 /** Lo enviado a revisión, lo más nuevo primero. */
 export async function pendientes(api: Api): Promise<Pendiente[]> {
   const [ofertas, conocidos] = await Promise.all([todasLasOfertas(api), nombres(api)]);
-  const enviadas = ofertas.filter((o) => estadoDe(o).grupo === "en_revision");
+  // Por la revisión y no por el estado comercial: una reservada también se aprueba.
+  const enviadas = ofertas.filter((o) => o.resumen?.estado === "en_revision");
   const filas = await Promise.all(
     enviadas.map(async (o): Promise<Pendiente> => {
-      const [revision, eventos] = await Promise.all([revisionDe(api, o), historial(api, o.id, 1)]);
-      const envio = eventos[0]?.accion === "enviar" ? eventos[0] : undefined;
+      const [revision, eventos] = await Promise.all([revisionDe(api, o), historial(api, o.id, 25)]);
+      const envio = eventos.find((e) => e.accion === "enviar");
       return {
         referencia: o.referencia,
         nombre: o.resumen?.titulo ?? "Sin nombre",

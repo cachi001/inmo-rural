@@ -36,7 +36,9 @@ export function Detalle({
 }) {
   const contenido = revision?.contenido;
   const estado = estadoDe(oferta);
-  const editable = estado.grupo !== "en_revision" && estado.grupo !== "vendida" && estado.texto !== "Retirada";
+  // La revisión enviada se mira en la revisión y no en el estado comercial: una reservada también puede estar enviada.
+  const enviada = revision?.estado === "en_revision" || estado.grupo === "en_revision";
+  const editable = !enviada && estado.grupo !== "vendida" && estado.texto !== "Retirada";
   const base = `/panel/${slug}/propiedad/${oferta.referencia}`;
   // Una sola acción va en un botón; dos, en un desplegable.
   const revisar = revision && revision.estado !== "aprobada";

@@ -17,7 +17,7 @@ import e from "./revision.module.css";
 export type Props = {
   slug: string;
   perfil: Acceso["perfil"];
-  oferta: { id: string; version: number; referencia: string };
+  oferta: { id: string; version: number; referencia: string; oculta?: boolean };
   revision: { id: string; estado: string; autorizacion?: Permiso };
   titulo: string;
   subtitulo: string;
@@ -285,14 +285,22 @@ export function Revision(props: Props) {
   const faltan = faltantes === undefined || faltantes.length > 0;
   const permiso = revision.autorizacion;
   const autorizada = permiso?.decision === "autorizada";
+  const bloqueada = permiso?.decision === "bloqueada";
   const editar = `/panel/${slug}/propiedad/${oferta.referencia}/editar`;
 
   /** Repite la clave mientras el pedido no se resolvió; si cambia lo que se manda, usa otra. */
   const enviar = async (cuerpo: unknown, pedir: (clave: string) => Promise<Respuesta>): Promise<Respuesta> => {
     intentos.current ??= crearIntentos();
     setOcupado(true);
-    const r = await pedir(intentos.current.para(cuerpo).clave);
-    setOcupado(false);
+    let r: Respuesta;
+    try {
+      r = await pedir(intentos.current.para(cuerpo).clave);
+    } catch {
+      // Un corte de red: no se sabe si llegó, así que se reintenta con la misma clave.
+      r = { tipo: "error", mensaje: "No pudimos confirmar el cambio. Reintentá: no se va a repetir.", repetible: true };
+    } finally {
+      setOcupado(false);
+    }
     const pendiente = r.tipo === "sin_servicio" || (r.tipo === "error" && r.repetible);
     if (!pendiente) intentos.current.cerrar();
     return r;
@@ -320,7 +328,7 @@ export function Revision(props: Props) {
       return;
     }
     if (accion === "aprobar") {
-      router.push(`/panel/${slug}/propiedad/${oferta.referencia}?aviso=publicada`);
+      router.push(`/panel/${slug}/propiedad/${oferta.referencia}?aviso=${oferta.oculta ? "aprobada" : "publicada"}`);
       return;
     }
     terminar(LISTO[accion] ?? "Listo");
@@ -372,7 +380,7 @@ export function Revision(props: Props) {
           },
           {
             texto: "Devolver",
-            detalle: autorizada ? "Vuelve a borrador con tu motivo" : "Vuelve a borrador: ahí das el permiso",
+            detalle: autorizada || bloqueada ? "Vuelve a borrador con tu motivo" : "Vuelve a borrador; el permiso se da al corregirla",
             apagada: ocupado,
             hacer: () => {
               setRespuesta(undefined);
@@ -391,8 +399,12 @@ export function Revision(props: Props) {
         opciones={[
           {
             texto: "Enviar a revisión",
-            detalle: faltan ? "Completá lo que falta" : "Después la aprobás vos",
-            apagada: faltan || ocupado,
+            detalle: bloqueada
+              ? "El propietario no autorizó"
+              : faltan
+                ? "Completá lo que falta"
+                : "Después la aprobás vos",
+            apagada: faltan || bloqueada || ocupado,
             hacer: () => void decidir("enviar"),
           },
           {
@@ -412,8 +424,8 @@ export function Revision(props: Props) {
       <button
         type="button"
         className={p.btn}
-        disabled={faltan || ocupado}
-        title={faltan ? "Completá lo que falta" : undefined}
+        disabled={faltan || bloqueada || ocupado}
+        title={bloqueada ? "El propietario no autorizó" : faltan ? "Completá lo que falta" : undefined}
         onClick={() => void decidir("enviar")}
       >
         {ocupado ? "Enviando…" : "Enviar a revisión"}
@@ -443,7 +455,7 @@ export function Revision(props: Props) {
   } else if (respuesta?.tipo === "sin_servicio" || faltantes === undefined) {
     avisos.push(
       <Aviso key="servicio" titulo="No pudimos comprobar los datos">
-        <p>No se guardó nada. Esperá unos segundos y volvé a intentar.</p>
+        <p>Esperá unos segundos y volvé a intentar. Si el cambio ya se había hecho, no se repite.</p>
       </Aviso>,
     );
   } else if (respuesta?.tipo === "error" && !hoja) {
@@ -464,7 +476,7 @@ export function Revision(props: Props) {
         </p>
       </Aviso>,
     );
-  } else if (revision.estado === "borrador" && participa && !encargado && !autorizada) {
+  } else if (revision.estado === "borrador" && participa && !encargado && !permiso) {
     avisos.push(
       <Aviso key="permiso" titulo="Falta el permiso del propietario">
         <p>
@@ -477,15 +489,28 @@ export function Revision(props: Props) {
   if (revision.estado === "borrador" && permiso?.decision === "bloqueada") {
     avisos.push(
       <Aviso key="bloqueada" titulo="El propietario no autorizó">
-        <p>Esta revisión no se puede publicar. Para volver a pedir el permiso, tomá el borrador.</p>
+        <p>
+          {encargado
+            ? "Esta revisión no se puede enviar ni publicar. Para volver a pedir el permiso, tomá el borrador."
+            : "Esta revisión no se puede enviar ni publicar. Si el propietario cambia de idea, avisale a la encargada."}
+        </p>
       </Aviso>,
     );
   }
   if (revision.estado === "en_revision" && encargado && !autorizada) {
     avisos.push(
-      <Aviso key="sin-permiso" titulo="Falta el permiso del propietario">
-        <p>Se envió sin permiso, y ya no se puede agregar. Devolvela y dalo en el borrador; después se vuelve a enviar.</p>
-      </Aviso>,
+      bloqueada ? (
+        <Aviso key="sin-permiso" titulo="El propietario no autorizó">
+          <p>No se puede aprobar. Devolvela con el motivo.</p>
+        </Aviso>
+      ) : (
+        <Aviso key="sin-permiso" titulo="Falta el permiso del propietario">
+          <p>
+            Se envió sin permiso, y ya no se puede agregar. Devolvela: cuando se corrijan los datos y se guarde el
+            borrador, ahí se da el permiso y se vuelve a enviar.
+          </p>
+        </Aviso>
+      ),
     );
   }
   if (revision.estado === "en_revision" && !encargado) {
@@ -499,12 +524,13 @@ export function Revision(props: Props) {
     avisos.push(
       <Aviso key="devuelta" titulo={`La devolvió ${props.devolucion?.quien ?? "la encargada"}`}>
         {props.devolucion?.motivo && <p>«{props.devolucion.motivo}»</p>}
+        <p>Para darle el permiso o enviarla otra vez, corregí los datos y guardá el borrador.</p>
       </Aviso>,
     );
   }
   if (revision.estado === "aprobada") {
     avisos.push(
-      <Aviso key="publicada" titulo="Publicada" tono="bien">
+      <Aviso key="publicada" titulo={oferta.oculta ? "Aprobada, pero oculta" : "Publicada"} tono="bien">
         <p>Si se edita, lo publicado no cambia hasta que se apruebe la versión nueva.</p>
       </Aviso>,
     );

@@ -108,7 +108,11 @@ const MOTIVOS_422: Record<string, string> = {
 export function respuestaDe(estado: number, campos: readonly string[] = []): Respuesta {
   if (estado >= 200 && estado < 300) return { tipo: "hecho" };
   if (estado === 409) return { tipo: "conflicto" };
-  if (estado === 503 || estado >= 500) return { tipo: "sin_servicio" };
+  // 503 es la regla RN08 sin responder; otro 5xx (502, 504) no asegura que no se haya hecho.
+  if (estado === 503) return { tipo: "sin_servicio" };
+  if (estado >= 500) {
+    return { tipo: "error", mensaje: "No pudimos confirmar el cambio. Reintentá: no se va a repetir.", repetible: true };
+  }
   if (estado === 400) return { tipo: "error", mensaje: "Hay un dato vacío o inválido. Revisalo." };
   if (estado === 401) {
     return { tipo: "error", mensaje: "Tu sesión venció. Volvé a ingresar en otra pestaña y reintentá.", repetible: true };
@@ -124,7 +128,7 @@ export function respuestaDe(estado: number, campos: readonly string[] = []): Res
     if (campos.length > 0) return { tipo: "error", mensaje: `Faltan datos: completá ${queCompletar(campos)}.` };
     return { tipo: "error", mensaje: "La propiedad no admite este cambio." };
   }
-  return { tipo: "sin_servicio" };
+  return { tipo: "error", mensaje: "No pudimos confirmar el cambio. Reintentá: no se va a repetir.", repetible: true };
 }
 
 const ARGENTINA = "-03:00";

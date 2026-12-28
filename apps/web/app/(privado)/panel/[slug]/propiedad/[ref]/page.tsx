@@ -16,7 +16,8 @@ export default async function PaginaDePropiedad({
   const propiedad = await exigirPropiedad(slug, ref);
   const { oferta, revision } = propiedad;
   // Solo se muestra un aviso conocido: el texto no sale de la dirección.
-  const aviso = (await searchParams).aviso === "publicada" ? "Publicada" : undefined;
+  const pedido = (await searchParams).aviso;
+  const aviso = pedido === "publicada" ? "Publicada" : pedido === "aprobada" ? "Aprobada; sigue oculta" : undefined;
   const editorial = revision ? await publicacion(api, oferta.id) : undefined;
   return (
     <Detalle

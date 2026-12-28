@@ -34,7 +34,12 @@ export default async function PaginaDeRevision({ params }: { params: Promise<{ s
     <Revision
       slug={slug}
       perfil={acceso.perfil}
-      oferta={{ id: oferta.id, version: oferta.version, referencia: oferta.referencia }}
+      oferta={{
+        id: oferta.id,
+        version: oferta.version,
+        referencia: oferta.referencia,
+        oculta: oferta.visibilidad === "oculta",
+      }}
       revision={{
         id: revision.id,
         estado: revision.estado,
