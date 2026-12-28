@@ -9,6 +9,7 @@ from starlette.exceptions import HTTPException
 from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
+from inmorural_api.auth.cuentas import CuentasNoDisponibles
 from inmorural_comun.base import CupoAgotado
 from inmorural_comun.telemetria import datos_del_error, identificador_de_traza, registro
 
@@ -94,6 +95,11 @@ async def _sin_base(_: Request, error: Exception) -> Response:
     return respuesta_de_fallo(503, cabeceras={"Retry-After": "1"})
 
 
+async def _sin_cuentas(_: Request, __: Exception) -> Response:
+    registro.error("El proveedor de identidad no respondió")
+    return respuesta_de_fallo(503, cabeceras={"Retry-After": "5"})
+
+
 async def _inesperado(request: Request, siguiente: RequestResponseEndpoint) -> Response:
     try:
         return await siguiente(request)
@@ -109,4 +115,5 @@ def instalar_errores(app: FastAPI) -> None:
     app.add_exception_handler(RequestValidationError, _validacion)
     app.add_exception_handler(CupoAgotado, _saturado)
     app.add_exception_handler(OperationalError, _sin_base)
+    app.add_exception_handler(CuentasNoDisponibles, _sin_cuentas)
     app.middleware("http")(_inesperado)

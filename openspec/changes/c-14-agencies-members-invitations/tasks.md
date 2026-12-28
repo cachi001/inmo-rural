@@ -5,32 +5,32 @@ Las maquetas y la propuesta se aprueban antes de empezar el grupo 3.
 ## 1. Maquetas
 
 - [x] 1.1 Maquetar las pantallas de plataforma, equipo, solicitud y contraseña con la revisión 6 del diseño, a partir de las de C-04; verificar con capturas a 390x844 y 1440x900
-- [ ] 1.2 Registrar en `design.md` la aprobación del usuario; verificar que diga `Approval: approved` con fecha
+- [x] 1.2 Registrar en `design.md` la aprobación del usuario; verificar que diga `Approval: approved` con fecha
 
 ## 2. Contrato (pull request propio)
 
-- [ ] 2.1 Actualizar `openapi.json` con la tabla de la decisión 9; verificar que `test_contrato.py` pase
-- [ ] 2.2 Actualizar `permisos.csv`, `matriz.py` y la cantidad de mutaciones de `ET_01`; verificar que `test_matriz.py` pase
-- [ ] 2.3 Agregar casos válidos e inválidos de los esquemas nuevos y ajustar la cuenta en la prueba y en el delta de `contrato-api`; verificar que todos den lo declarado
-- [ ] 2.4 Regenerar el cliente; verificar que la integración no encuentre diferencias
-- [ ] 2.5 Poner al día los documentos 07, 11 y 12 y la ficha C-14; verificar que no describan invitaciones por correo
+- [x] 2.1 Actualizar `openapi.json` con la tabla de la decisión 9; verificar que `test_contrato.py` pase
+- [x] 2.2 Actualizar `permisos.csv`, `matriz.py` y la cantidad de mutaciones de `ET_01`; verificar que `test_matriz.py` pase
+- [x] 2.3 Agregar casos válidos e inválidos de los esquemas nuevos y ajustar la cuenta en la prueba y en el delta de `contrato-api`; verificar que todos den lo declarado
+- [x] 2.4 Regenerar el cliente; verificar que la integración no encuentre diferencias
+- [x] 2.5 Poner al día los documentos 07, 11 y 12 y la ficha C-14; verificar que no describan invitaciones por correo
 
 ## 3. Base
 
-- [ ] 3.1 Migración con `solicitud_alta`, `acceso_temporal`, provincia y localidad, y actualizar `modelo.dbml` y la especificación `modelo-base`; verificar con `test_modelo.py` y con ida y vuelta de la migración
-- [ ] 3.2 Permisos y seguridad por fila de las tablas nuevas, con dos agencias; verificar que la API no lea solicitudes y que una agencia no vea accesos temporales de otra
-- [ ] 3.3 Usuario de plataforma con clave y conexión propias, y presupuesto en `infra/README.md`; verificar que no lea ofertas ni equipo
+- [x] 3.1 Migración con `solicitud_alta`, `acceso_temporal`, provincia y localidad, y actualizar `modelo.dbml` y la especificación `modelo-base`; verificar con `test_modelo.py` y con ida y vuelta de la migración
+- [x] 3.2 Permisos y seguridad por fila de las tablas nuevas, con dos agencias; verificar que la API no lea solicitudes y que una agencia no vea accesos temporales de otra
+- [x] 3.3 Usuario de plataforma con clave y conexión propias, y presupuesto en `infra/README.md`; verificar que no lea ofertas ni equipo
 
 ## 4. Clerk desde la API
 
-- [ ] 4.1 Entregar la clave secreta a la API en un volumen propio; verificar que sin ella no arranque y que no aparezca en imágenes ni registros. `integral.sh` hoy exige que la API no la tenga: cambiar ese control por «solo web y API la tienen, y el trabajador no»
-- [ ] 4.2 Módulo con las cinco acciones y su reemplazo para ensayo; verificar plazos, errores, correo sin verificar y ausencia de datos en registros, sin red
+- [x] 4.1 Entregar la clave secreta a la API en un volumen propio; verificar que sin ella no arranque y que no aparezca en imágenes ni registros. `integral.sh` hoy exige que la API no la tenga: cambiar ese control por «solo web y API la tienen, y el trabajador no»
+- [x] 4.2 Módulo con las cuatro acciones y su reemplazo para ensayo; verificar plazos, errores, correo sin verificar y ausencia de datos en registros, sin red
 
 ## 5. Contraseña temporal
 
 - [ ] 5.1 Emisión, vencimiento y rechazo en `exigir` y `exigir_administrador`; verificar con la matriz completa que nada privado pase con el cambio pendiente
 - [ ] 5.2 `PUT /me/clave` y `clave_temporal` en `/me`; verificar cambio, contraseña no admitida, vencida y falla de Clerk
-- [ ] 5.3 Reemplazo por encargado y por plataforma; verificar los 409 de contraseña propia y de otra agencia
+- [ ] 5.3 Reemplazo por encargado y por plataforma; verificar los 409 de contraseña propia y de otra agencia. Resolver el caso de quien tiene un acceso vencido de una agencia que ya la revocó y se suma a otra: hoy ninguna podría reemplazarlo
 
 ## 6. Alta de inmobiliarias
 
@@ -53,7 +53,7 @@ Las maquetas y la propuesta se aprueban antes de empezar el grupo 3.
 ## 9. Integración
 
 - [ ] 9.1 Correr `controles.sh` y `integral.sh` completos; verificar que terminen sin errores
-- [ ] 9.2 Recorrido real con Clerk de desarrollo y correos `+clerk_test`: solicitar, aprobar, entrar, cambiar contraseña, sumar un vendedor y revocarlo; verificar cada paso en el navegador
+- [ ] 9.2 Confirmar con Clerk de desarrollo que una cuenta con correo reservado puede ingresar, y que confirmar un código lo verifica. Recorrido real con correos `+clerk_test`: solicitar, aprobar, entrar, cambiar contraseña, sumar un vendedor y revocarlo; verificar cada paso en el navegador
 - [ ] 9.3 Comparar cada pantalla con su maqueta en teléfono y escritorio; registrar el resultado en `design.md`
 - [ ] 9.4 Revisión de seguridad de la ficha; verificar que no queden hallazgos altos abiertos
 

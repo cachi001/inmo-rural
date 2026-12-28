@@ -33,10 +33,10 @@ Una tabla `acceso_temporal` tiene una fila por persona con la contraseña sin ca
 La contraseña nueva pasa por la API, así que ese campo se declara secreto y se prueba que no aparezca en errores, registros ni trazas. Quien use «Olvidé mi contraseña» antes del cambio entra igual, pero tiene que elegirla otra vez.
 
 ### 3. Quien ya tiene cuenta se vincula por correo verificado (aprobada el 2026-12-28)
-Se busca la cuenta en Clerk por correo exacto y se acepta solo si está verificado. Sin esa condición, alguien podría registrar un correo ajeno y recibir el acceso de otra persona. No se tocan su contraseña ni su nombre. El encargado se entera de que el correo ya tenía cuenta: es inevitable, porque no recibe contraseña.
+Se busca la cuenta en Clerk por correo exacto y se acepta solo si lo verificó la propia persona. **Uno creado por la API no cuenta como verificado:** Clerk lo marcaría así por defecto, y un encargado podría crear la cuenta de otra persona, elegir la contraseña y heredar el acceso cuando otra inmobiliaria sume ese correo. Por eso las cuentas se crean con el correo reservado, y queda verificado cuando la persona confirma un código, por ejemplo con «Olvidé mi contraseña». Sin esa condición, alguien podría registrar un correo ajeno y recibir el acceso de otra persona. No se tocan su contraseña ni su nombre. El encargado se entera de que el correo ya tenía cuenta: es inevitable, porque no recibe contraseña.
 
 ### 4. La API recibe la clave secreta de Clerk (aprobada el 2026-12-28)
-Hace falta para crear usuarios y cambiar contraseñas. Va en un volumen propio, montado solo en la API, y se lee al arrancar como los demás secretos. Un único módulo la usa y expone cinco acciones: buscar por correo, crear, poner contraseña, comprobar si una contraseña es la actual y leer la marca de alta. La forma exacta de cada llamada se confirma con la documentación de Clerk al hacer la tarea 4.2. No admite rutas ni parámetros libres.
+Hace falta para crear usuarios y cambiar contraseñas. Va en un volumen propio, montado solo en la API, y se lee al arrancar como los demás secretos. Un único módulo (`auth/cuentas.py`) la usa y expone cuatro acciones: buscar por correo, crear, cambiar la contraseña y comprobar si una contraseña es la actual. Las llamadas se confirmaron con la especificación publicada por Clerk (2026-11-18). No admite rutas ni parámetros libres.
 
 Se usa la biblioteca estándar, como en `cargar_claves.py`, con plazo corto y sin seguir redirecciones. Sin claves reales, el entorno de ensayo usa un reemplazo local y la API lo indica al arrancar.
 
@@ -58,6 +58,8 @@ Si falla el paso 3 queda una cuenta sin permisos. El reintento la reconoce por l
 
 ### 7. Plataforma con su propio usuario de base
 `inmorural_plataforma` pasa a iniciar sesión, con clave propia y una conexión por réplica. Gana leer los datos de contacto de las agencias, y leer y resolver solicitudes. Sigue sin ver cartera ni equipo: el nombre del encargado inicial sale de la solicitud. R14-S6 limitaba a P a identificador, estado y versión; las maquetas de C-04 muestran además localidad, encargado y contacto, y m2 lo aprobó el 2026-12-28.
+
+De los comandos ve solo los propios. Para reactivar, una función responde si la agencia tiene un encargado activo, sin mostrar el equipo.
 
 La API gana agregar personas y solicitudes, y nada sobre leer solicitudes.
 
@@ -111,7 +113,7 @@ NGINX limita `POST /api/v1/solicitudes` por dirección de origen: cinco por hora
 - Design system revision: 6
 - Decision: yes (2026-12-28)
 - Mockups: [mockups/index.html](mockups/index.html), 29 pantallas y estados
-- Approval: pending. La primera versión se aprobó el 2026-12-28; el mismo día m2 pidió igualarla a las maquetas de C-04, que son las definitivas. Falta su revisión del resultado.
+- Approval: approved (2026-12-28, by user), igualadas a las maquetas de C-04
 - Preview: rendered (2026-12-28, `mockups/previews/`, 390x844 y 1440x900)
 - Referencia: [maquetas de C-04](../archive/2026-12-27-c-04-auth-clerk-authz/mockups/index.html). Se agrega solo lo que ellas no muestran: motivos, errores, vencimiento y cambios de perfil.
 

@@ -1,11 +1,9 @@
 """Lecturas antes de elegir agencia, permisos de plataforma y quién ve a cada persona."""
 
-from collections.abc import Iterator
-from contextlib import contextmanager
 from uuid import UUID, uuid4
 
 import pytest
-from sqlalchemy import Connection, Engine, text
+from sqlalchemy import Engine, text
 from sqlalchemy.exc import DBAPIError
 
 from ensayo import Agencia, DosAgencias
@@ -84,22 +82,11 @@ def test_resuelve_el_slug_solo_de_una_agencia_activa(
         assert list(conexion.scalars(AGENCIAS)) == []
 
 
-@contextmanager
-def como_plataforma(administrador: Engine, agencia: UUID) -> Iterator[Connection]:
-    """Plataforma todavía no inicia sesión: se toma su rol, con sus permisos y políticas."""
-    with administrador.connect() as conexion, conexion.begin():
-        conexion.execute(text("SET LOCAL ROLE inmorural_plataforma"))
-        conexion.execute(
-            text("SELECT set_config('inmorural.agencia', :a, true)"), {"a": str(agencia)}
-        )
-        yield conexion
-
-
-def test_plataforma_da_de_alta_y_cambia_el_estado(administrador: Engine) -> None:
-    agencia = uuid4()
-    valores: dict[str, object] = {"a": agencia, "p": uuid4(), "m": uuid4(), "c": uuid4()}
+def test_plataforma_da_de_alta_y_cambia_el_estado(grupos: Grupos) -> None:
+    agencia, persona = uuid4(), uuid4()
+    valores: dict[str, object] = {"a": agencia, "p": persona, "m": uuid4(), "c": uuid4()}
     valores["slug"] = f"alta-{uuid4().hex[:12]}"
-    with como_plataforma(administrador, agencia) as conexion:
+    with grupos.plataforma.transaccion(agencia=agencia, persona=persona) as conexion:
         for orden in (
             "INSERT INTO agencia (id, slug, nombre, contacto, estado, zona_horaria)"
             " VALUES (:a, :slug, 'Alta', 'canal', 'activa', 'America/Argentina/Cordoba')",
@@ -111,7 +98,7 @@ def test_plataforma_da_de_alta_y_cambia_el_estado(administrador: Engine) -> None
             " VALUES (:a, :c, :p, :c, 'alta', 'firma', 'pendiente')",
         ):
             conexion.execute(text(orden), valores)
-    with como_plataforma(administrador, agencia) as conexion:
+    with grupos.plataforma.transaccion(agencia=agencia, persona=persona) as conexion:
         cambio = conexion.execute(
             text(
                 "UPDATE agencia SET estado = 'suspendida', motivo_estado = 'ensayo',"
@@ -120,7 +107,9 @@ def test_plataforma_da_de_alta_y_cambia_el_estado(administrador: Engine) -> None
             valores,
         )
         assert cambio.rowcount == 1
-        estado = conexion.execute(text("SELECT estado, version FROM agencia")).one()
+        estado = conexion.execute(
+            text("SELECT estado, version FROM agencia WHERE id = :a"), valores
+        ).one()
         assert tuple(estado) == ("suspendida", 2)
 
 
@@ -131,18 +120,24 @@ def test_plataforma_da_de_alta_y_cambia_el_estado(administrador: Engine) -> None
         "SELECT * FROM oferta",
         "SELECT * FROM revision",
         "SELECT * FROM membresia",
-        "SELECT nombre FROM agencia",
+        "SELECT contacto FROM agencia",
+        "SELECT matricula FROM agencia",
+        "SELECT emitida_por FROM acceso_temporal",
+        "SELECT * FROM actividad",
+        "SELECT * FROM administrador",
+        "DELETE FROM solicitud_alta",
+        "DELETE FROM acceso_temporal",
         "SELECT nombre FROM persona",
         "UPDATE agencia SET nombre = 'x'",
         "DELETE FROM agencia",
     ],
 )
-def test_plataforma_no_lee_la_cartera(
-    orden: str, agencias: DosAgencias, administrador: Engine
+def test_plataforma_no_lee_equipo_ni_cartera(
+    orden: str, grupos: Grupos, agencias: DosAgencias
 ) -> None:
     with (
         pytest.raises(DBAPIError) as error,
-        como_plataforma(administrador, agencias[0].id) as conexion,
+        grupos.plataforma.transaccion(agencia=agencias[0].id) as conexion,
     ):
         conexion.execute(text(orden))
     assert codigo(error.value) == SIN_PERMISO
@@ -185,14 +180,12 @@ def test_la_api_encuentra_a_quien_inicio_sesion(grupos: Grupos, agencias: DosAge
         assert list(conexion.scalars(PERSONAS)) == []
 
 
-def test_plataforma_reutiliza_una_persona_registrada(
-    agencias: DosAgencias, administrador: Engine
-) -> None:
+def test_plataforma_reutiliza_una_persona_registrada(agencias: DosAgencias, grupos: Grupos) -> None:
     conocida = agencias[0].persona
     agencia = uuid4()
     valores: dict[str, object] = {"a": agencia, "m": uuid4()}
     valores["slug"] = f"alta-{uuid4().hex[:12]}"
-    with como_plataforma(administrador, agencia) as conexion:
+    with grupos.plataforma.transaccion(agencia=agencia) as conexion:
         valores["p"] = conexion.scalar(POR_IDENTIDAD, identidad(conocida))
         assert valores["p"] == conocida
         for orden in (

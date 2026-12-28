@@ -21,6 +21,10 @@ El encargado SHALL poder sumar a una persona con nombre, correo y perfil. El ví
 - **WHEN** el correo figura sin verificar en una cuenta existente
 - **THEN** responde 422 y no la vincula
 
+#### Scenario: Correo que nadie confirmó
+- **WHEN** la cuenta la creó otra inmobiliaria y la persona nunca confirmó el correo
+- **THEN** se lo trata como sin verificar
+
 #### Scenario: Persona que ya está en el equipo
 - **WHEN** ya tiene un vínculo no revocado en esa inmobiliaria
 - **THEN** responde 409 y no cambia nada

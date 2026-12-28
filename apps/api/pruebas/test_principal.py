@@ -51,16 +51,25 @@ def test_sin_secreto_no_arranca(
     assert '"secreto": "base_clave"' in capsys.readouterr().out
 
 
-def test_sin_clave_de_clerk_no_arranca(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+@pytest.mark.parametrize("falta", ["clerk_emisor", "clerk_clave_secreta"])
+def test_sin_una_clave_de_clerk_no_arranca(
+    falta: str,
+    firmante: Firmante,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
-    (tmp_path / "base_clave").write_text("clave-de-prueba", encoding="utf-8")
+    firmante.instalar(tmp_path, monkeypatch)
+    (tmp_path / falta).unlink()
+    (tmp_path / "plataforma").mkdir()
+    for clave in ("base_clave", "plataforma/base_clave"):
+        (tmp_path / clave).write_text("clave-de-prueba", encoding="utf-8")
     monkeypatch.setenv("INMORURAL_BASE_USUARIO", "inmorural_api")
     monkeypatch.setenv("INMORURAL_SECRETOS", str(tmp_path))
-    monkeypatch.setenv("INMORURAL_CLERK", str(tmp_path))
-    with pytest.raises(SecretoFaltante, match="clerk_emisor"), TestClient(app):
+    monkeypatch.setenv("INMORURAL_CLAVES", str(tmp_path))
+    with pytest.raises(SecretoFaltante, match=falta), TestClient(app):
         pass
-    assert '"secreto": "clerk_emisor"' in capsys.readouterr().out
+    assert f'"secreto": "{falta}"' in capsys.readouterr().out
 
 
 def test_sin_identidad_no_consulta_datos(cliente_sin_base: TestClient) -> None:

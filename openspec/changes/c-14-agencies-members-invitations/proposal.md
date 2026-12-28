@@ -28,6 +28,7 @@ Fuera de alcance: segundo factor (sigue apagado), avisos por correo o WhatsApp, 
 ### Modified Capabilities
 - `aislamiento-agencias`: qué puede leer y escribir la plataforma, con las solicitudes y los datos de contacto de cada inmobiliaria.
 - `ingreso-con-clerk`: la sesión propia informa la contraseña temporal pendiente.
+- `modelo-base`: cantidad de tablas, campos y relaciones.
 - `contrato-api`: cantidad de casos de contrato.
 
 ## Impact

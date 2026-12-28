@@ -1,6 +1,6 @@
 # Maquetas de C-14
 
-Approval: pending. La primera versión se aprobó el 2026-12-28; esta la iguala a C-04 a pedido del usuario.
+Approval: approved (2026-12-28, by user), igualadas a C-04
 Design system revision: 6
 
 Abrí [index.html](index.html) y usá el botón «Pantallas». No necesita internet. Las capturas están en [previews/](previews/), en teléfono (390x844) y escritorio (1440x900).

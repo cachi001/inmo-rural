@@ -9,6 +9,24 @@ La base SHALL permitir a la API agregar solicitudes de alta y MUST NOT permitirl
 - **WHEN** el usuario de la API consulta las solicitudes, con o sin agencia fijada
 - **THEN** la base lo rechaza
 
+### Requirement: Accesos temporales por agencia
+La base SHALL mostrar a una agencia solo los accesos temporales que emitió, y a cada persona solo el suyo. Una agencia MUST NOT emitirlos para quien no tiene vínculo con ella.
+
+#### Scenario: Persona ajena
+- **WHEN** una agencia emite un acceso para alguien que no es de su equipo
+- **THEN** la base lo rechaza
+
+#### Scenario: Acceso vencido
+- **WHEN** la persona intenta quitar su acceso después del vencimiento
+- **THEN** la base no lo quita
+
+### Requirement: Comandos de plataforma
+El usuario de plataforma MUST ver solo los comandos de la persona que administra.
+
+#### Scenario: Comando de una inmobiliaria
+- **WHEN** consulta los comandos de una agencia
+- **THEN** no recibe los de su equipo
+
 ## MODIFIED Requirements
 
 ### Requirement: Plataforma sin acceso a la cartera

@@ -1,10 +1,10 @@
 # Modelo de datos
 
-20 tablas del esquema de base, más `administrador` (M14). Diccionario en [05 Datos](../Definitiva/05-Datos.md) y esquema en [modelo.dbml](../Definitiva/anexos/modelo.dbml).
+22 tablas del esquema de base, más `administrador` (M14). Diccionario en [05 Datos](../Definitiva/05-Datos.md) y esquema en [modelo.dbml](../Definitiva/anexos/modelo.dbml).
 
 | Dominio | Tablas |
 |---|---|
-| Agencias y acceso | agencia, persona, invitacion, membresia, administrador |
+| Agencias y acceso | agencia, persona, solicitud_alta, acceso_temporal, membresia, administrador (invitacion, sin uso) |
 | Inventario | inmueble, oferta, revision, autorizacion, publicacion |
 | Ubicación | ubicacion, permiso_precision |
 | Respuesta | preparacion |
