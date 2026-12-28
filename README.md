@@ -18,7 +18,7 @@ El objetivo es un software que funcione con inmobiliarias y datos reales. Para p
 
 ## Levantar el proyecto
 
-Hace falta Docker con Compose.
+Hace falta Docker con Compose. **No hay variables de entorno que configurar**: todo tiene valores por defecto. Lo único que se carga a mano son las dos claves de Clerk, y solo para poder ingresar.
 
 ```bash
 docker compose -f infra/compose.yml up --build --wait
@@ -51,8 +51,8 @@ bash infra/pruebas/integral.sh
 
 ## Cómo se trabaja
 
-- [CHANGES.md](CHANGES.md) tiene las 25 fichas, sus dependencias y las cinco etapas.
-- [Quién hace qué](knowledge-base/entrega/asignaciones.md): el reparto de las fichas que faltan entre las seis personas del equipo.
+- [CHANGES.md](CHANGES.md) tiene las 26 fichas, sus dependencias y las cinco etapas.
+- [Quién hace qué](knowledge-base/entrega/asignaciones.md): el reparto de las fichas que faltan entre las siete personas del equipo. Al clonar, preguntale a tu asistente «soy <tu nombre>, ¿qué tengo que hacer?».
 - Una rama y un worktree por ficha, desde `develop`. Los pull request van contra `develop`.
 - A `main` solo pasa lo probado, al cerrar una etapa y con autorización del responsable del repositorio.
 - Las reglas completas están en [AGENTS.md](AGENTS.md).

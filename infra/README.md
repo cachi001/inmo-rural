@@ -29,7 +29,7 @@ docker compose -f infra/compose.yml exec base psql -U inmorural
 
 ### Opciones
 
-Se definen como variables de entorno antes de arrancar.
+**No hace falta definir ninguna.** Para levantar el proyecto alcanza con el comando de arriba. Estas son para casos puntuales, como un puerto que ya está ocupado.
 
 | Variable | Por defecto | Para qué |
 |---|---|---|
@@ -270,10 +270,10 @@ No tiene contraseña de fábrica: la primera vez se elige desde «Olvidé mi con
 Un usuario de Clerk no ve nada hasta que se lo vincula. Con los [datos sintéticos](#datos-sintéticos) cargados, copiá su identificador (`user_...`) del panel de Clerk:
 
 ```bash
-docker compose -f infra/compose.yml run --rm --build datos python -m datos_sinteticos.vincular user_XXXX dueno-norte
+docker compose -f infra/compose.yml run --rm --build datos python -m datos_sinteticos.vincular user_XXXX encargado-norte
 ```
 
-Personas inventadas: `dueno-norte`, `vendedor-norte`, `colaborador-norte`, `dueno-sur` y `persona-compartida`, que está en las dos agencias. Volver a vincular el mismo usuario lo mueve. Para las cuentas de prueba usá correos con `+clerk_test`, que no envían nada.
+Personas inventadas: `encargado-norte`, `vendedor-norte`, `colaborador-norte`, `encargado-sur` y `persona-compartida`, que está en las dos agencias. Volver a vincular el mismo usuario lo mueve. Para las cuentas de prueba usá correos con `+clerk_test`, que no envían nada.
 
 ## Permisos en la API
 

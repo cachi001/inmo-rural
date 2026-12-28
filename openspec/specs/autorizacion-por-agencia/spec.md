@@ -36,7 +36,7 @@ La web MUST NOT ser la que decide un permiso.
 - **THEN** rigen las mismas comprobaciones
 
 ### Requirement: Perfiles de la inmobiliaria
-Cada vínculo MUST tener uno de los perfiles dueño, vendedor o colaborador, y sus permisos MUST valer solo en esa agencia.
+Cada vínculo MUST tener uno de los perfiles encargado, vendedor o colaborador, y sus permisos MUST valer solo en esa agencia.
 
 #### Scenario: Colaborador carga y consulta
 - **WHEN** un colaborador pide las propiedades con sus precios o carga un borrador
@@ -47,8 +47,8 @@ Cada vínculo MUST tener uno de los perfiles dueño, vendedor o colaborador, y s
 - **THEN** responde 403
 
 #### Scenario: Vínculos anteriores
-- **WHEN** se migra una base con perfiles responsable, operador o soporte
-- **THEN** quedan como dueño, vendedor y colaborador
+- **WHEN** se migra una base con perfiles responsable o dueño, operador o soporte
+- **THEN** quedan como encargado, vendedor y colaborador
 
 ### Requirement: Cuenta de administración
 El arranque MUST dejar registrada una cuenta de administración de la plataforma, sin acceso a la cartera de ninguna agencia.

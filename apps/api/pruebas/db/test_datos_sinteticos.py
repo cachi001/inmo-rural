@@ -56,7 +56,7 @@ def test_vincula_un_usuario_de_clerk_con_una_persona_inventada(
     base, emisor = crear_base(), "https://clerk.ensayo.invalid"
     buscar = text("SELECT persona_por_identidad(:emisor, 'user_abc123')")
     operador, responsable = (
-        identificador("persona", clave) for clave in ("vendedor-norte", "dueno-sur")
+        identificador("persona", clave) for clave in ("vendedor-norte", "encargado-sur")
     )
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor:
         migrar(motor)
@@ -64,7 +64,7 @@ def test_vincula_un_usuario_de_clerk_con_una_persona_inventada(
             vincular(motor, emisor=emisor, usuario="user_abc123", persona="vendedor-norte")
         cargar(motor)
         grupos = Grupos.abrir(usuario=API, clave=claves[API], base=base)
-        for persona, esperada in (("vendedor-norte", operador), ("dueno-sur", responsable)):
+        for persona, esperada in (("vendedor-norte", operador), ("encargado-sur", responsable)):
             vincular(motor, emisor=emisor, usuario="user_abc123", persona=persona)
             with grupos.lectura.transaccion() as conexion:
                 assert conexion.scalar(buscar, {"emisor": emisor}) == esperada
