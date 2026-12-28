@@ -6159,6 +6159,9 @@
           },
           "clave_temporal": {
             "$ref": "#/components/schemas/EstadoClaveTemporal"
+          },
+          "clave_vence_en": {
+            "$ref": "#/components/schemas/Fecha"
           }
         },
         "additionalProperties": false,

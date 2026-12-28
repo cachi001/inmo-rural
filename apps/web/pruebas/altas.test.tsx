@@ -12,7 +12,7 @@ import { buscarEnPaginas, leerPrimeras, leerTodo } from "../comun/paginas";
 import { Inmobiliarias } from "../administracion/Inmobiliarias";
 import { crearApi, falloDe, type Resultado } from "../comun/resultado";
 import { controlar, erroresDeCampos, errorDeMotivo, leerFormulario } from "../comun/validar";
-import { accionesPosibles } from "../panel/Integrante";
+import { accionesPosibles, textoDeClave } from "../panel/Integrante";
 import { encargadosActivos, type Miembro, nombreCorto } from "../panel/perfiles";
 
 const FORMULARIO = {
@@ -231,6 +231,9 @@ test("cada estado ofrece solo los cambios que admite el contrato", () => {
   const miembro: Miembro = { id: "m", persona_id: "p", nombre: "Ana Zalazar", perfil: "encargado", estado: "activa", version: 1 };
   expect(accionesPosibles(miembro)).toEqual(["perfil", "suspender", "revocar"]);
   expect(accionesPosibles({ ...miembro, clave_temporal: "vigente" })[0]).toBe("revocar");
+  const vence = { ...miembro, clave_vence_en: "2027-01-04T15:00:00Z" };
+  expect(textoDeClave({ ...vence, clave_temporal: "vigente" })).toContain("Vence el 4 de enero.");
+  expect(textoDeClave({ ...vence, clave_temporal: "vencida" })).toBe("Venció sin que la cambie.");
   expect(accionesPosibles({ ...miembro, estado: "suspendida" })).toEqual(["activar", "revocar"]);
   expect(accionesPosibles({ ...miembro, estado: "revocada" })).toEqual([]);
   expect(encargadosActivos([miembro, { ...miembro, estado: "suspendida" }])).toBe(1);

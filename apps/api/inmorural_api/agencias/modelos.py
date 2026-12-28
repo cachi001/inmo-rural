@@ -1,5 +1,6 @@
 """Lo que se recibe y se devuelve de una inmobiliaria y de su equipo."""
 
+from datetime import datetime
 from typing import Literal
 from uuid import UUID
 
@@ -67,6 +68,7 @@ class Miembro(Modelo):
     version: int
     # Solo la ve el encargado, y solo si falta cambiarla.
     clave_temporal: EstadoClaveTemporal | None = None
+    clave_vence_en: datetime | None = None
 
 
 class PaginaMiembro(Modelo):

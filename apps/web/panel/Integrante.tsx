@@ -14,8 +14,14 @@ import { useFocoEnError } from "../comun/pantalla/useFoco";
 import { textoDeFallo } from "../comun/resultado";
 import { useEnvio } from "../comun/useEnvio";
 import { errorDeMotivo } from "../comun/validar";
+import { dia } from "../comun/fechas";
 import { estadoDeMiembro } from "./Equipo";
 import { type Miembro, PERFIL, type Perfil } from "./perfiles";
+
+export function textoDeClave({ clave_temporal, clave_vence_en }: Miembro): string {
+  if (clave_temporal === "vencida") return "Venció sin que la cambie.";
+  return `Todavía no la cambió.${clave_vence_en ? ` Vence el ${dia(clave_vence_en)}.` : ""}`;
+}
 
 export type Accion = components["schemas"]["CambiarMiembro"]["accion"];
 
@@ -165,8 +171,7 @@ function OtraClave({
     <section className={estilos.caja}>
       <h2>Contraseña temporal</h2>
       <p className={estilos.tenue}>
-        {miembro.clave_temporal === "vencida" ? "Venció sin que la cambie." : "Todavía no la cambió."} Si
-        la perdió, generá otra: la anterior deja de servir.
+        {textoDeClave(miembro)} Si la perdió, generá otra: la anterior deja de servir.
       </p>
       {fallo && (
         <div className={estilos.acciones}>

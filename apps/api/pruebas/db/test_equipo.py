@@ -4,6 +4,7 @@ import json
 from collections.abc import Callable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, replace
+from datetime import UTC, datetime, timedelta
 from itertools import islice
 from threading import Barrier, Event
 from time import monotonic, sleep, time
@@ -510,15 +511,18 @@ def test_la_clave_pendiente_solo_la_ve_el_encargado_que_la_emitio(
         return hallado
 
     vendedor = integrar(a, "vendedor").persona
-    assert en_lista(a.persona)["clave_temporal"] == "vigente"
-    assert "clave_temporal" not in en_lista(vendedor)
+    visto = en_lista(a.persona)
+    assert visto["clave_temporal"] == "vigente"
+    falta = datetime.fromisoformat(visto["clave_vence_en"]) - datetime.now(UTC)
+    assert timedelta(days=6, hours=23) < falta <= timedelta(days=7, minutes=1)
+    assert not {"clave_temporal", "clave_vence_en"} & en_lista(vendedor).keys()
     ejecutar(
         administrador,
         "UPDATE acceso_temporal SET vence_en = now() WHERE persona_id = :p",
         p=persona,
     )
     assert en_lista(a.persona)["clave_temporal"] == "vencida"
-    assert "clave_temporal" not in api.ver(b, en_b)
+    assert not {"clave_temporal", "clave_vence_en"} & api.ver(b, en_b).keys()
 
 
 # Sumar

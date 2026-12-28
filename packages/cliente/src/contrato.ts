@@ -1033,6 +1033,7 @@ export interface components {
             estado: "pendiente" | "activa" | "suspendida" | "revocada";
             version: components["schemas"]["V"];
             clave_temporal?: components["schemas"]["EstadoClaveTemporal"];
+            clave_vence_en?: components["schemas"]["Fecha"];
         };
         CambiarMiembro: {
             /** @enum {string} */

@@ -26,7 +26,7 @@ TRANSICIONES: dict[Accion, tuple[frozenset[str], EstadoDeMiembro]] = {
 _MIEMBROS = (
     "SELECT m.id, m.persona_id, p.nombre, m.perfil, m.estado, m.version,"
     " CASE WHEN t.vence_en > now() THEN 'vigente' WHEN t.vence_en IS NOT NULL THEN 'vencida' END"
-    " AS clave_temporal"
+    " AS clave_temporal, t.vence_en AS clave_vence_en"
     " FROM membresia m JOIN persona p ON p.id = m.persona_id"
     " LEFT JOIN acceso_temporal t ON t.persona_id = m.persona_id"
     " AND t.agencia_id = m.agencia_id AND :ve_claves"
