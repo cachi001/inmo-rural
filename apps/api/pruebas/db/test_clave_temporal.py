@@ -172,6 +172,18 @@ def test_al_elegir_la_temporal_deja_de_servir(
     assert elegir(cliente, firmante, persona, "otra frase larga y propia") == 409
 
 
+def test_sin_confirmar_el_correo_no_se_elige(
+    cliente: TestClient, firmante: Firmante, persona: Persona, cuentas: CuentasDeEnsayo
+) -> None:
+    """Quien dio el alta conoce la temporal, pero no recibe el código."""
+    cuentas.sin_confirmar.add(persona.sujeto)
+    assert elegir(cliente, firmante, persona) == 403
+    assert cuentas.es_la_actual(persona.sujeto, persona.clave)
+    assert sesion(cliente, firmante, persona)["clave_temporal"] == "vigente"
+    cuentas.sin_confirmar.clear()
+    assert elegir(cliente, firmante, persona) == 204
+
+
 def test_no_se_puede_repetir_la_temporal(
     cliente: TestClient, firmante: Firmante, persona: Persona
 ) -> None:

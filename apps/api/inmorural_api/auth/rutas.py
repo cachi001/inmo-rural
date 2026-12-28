@@ -91,6 +91,10 @@ def elegir_clave(
         # reemplazada, y no puede elegir la definitiva.
         if identidad.emitido_en < actual.emitida_en:
             raise HTTPException(401, headers={"WWW-Authenticate": "Bearer"})
+        # Quien dio el alta conoce la contraseña temporal, pero no recibe el correo: sin esto
+        # podría completar el primer ingreso y quedarse con la cuenta.
+        if not cuentas.correo_confirmado(identidad.sujeto):
+            raise HTTPException(403)
         if cuentas.es_la_actual(identidad.sujeto, clave):
             raise HTTPException(422)
         try:

@@ -221,6 +221,30 @@ def test_reconoce_otros_medios_de_ingreso(
     assert clerk.recibidos[0][:2] == ("GET", "/v1/users/user_2abc")
 
 
+@pytest.mark.parametrize(
+    ("estado", "estrategia", "principal", "confirmado"),
+    [
+        ("verified", "email_code", "idn_1", True),
+        ("unverified", "email_code", "idn_1", False),
+        # Cargado por la API: no prueba que la persona reciba ese correo.
+        ("verified", "admin", "idn_1", False),
+        ("verified", "email_code", "idn_7", False),
+    ],
+)
+def test_reconoce_el_correo_confirmado(
+    estado: str,
+    estrategia: str,
+    principal: str,
+    confirmado: bool,
+    clerk: Imitacion,
+    cuentas: CuentasDeClerk,
+) -> None:
+    clerk.datos = usuario(estado=estado, estrategia=estrategia) | {
+        "primary_email_address_id": principal
+    }
+    assert cuentas.correo_confirmado("user_2abc") is confirmado
+
+
 def test_distingue_el_correo_principal(clerk: Imitacion, cuentas: CuentasDeClerk) -> None:
     clerk.datos = [usuario()]
     propio = cuentas.buscar(CORREO)
@@ -237,6 +261,7 @@ ACCIONES: dict[str, Callable[[CuentasDeClerk], object]] = {
     "cambiar_clave": lambda c: c.cambiar_clave("user_2abc", CLAVE),
     "es_la_actual": lambda c: c.es_la_actual("user_2abc", CLAVE),
     "tiene_otros_medios": lambda c: c.tiene_otros_medios("user_2abc"),
+    "correo_confirmado": lambda c: c.correo_confirmado("user_2abc"),
 }
 
 
@@ -250,7 +275,7 @@ def test_una_falla_de_clerk_no_se_toma_por_respuesta(
         ACCIONES[accion](cuentas)
 
 
-@pytest.mark.parametrize("accion", ["buscar", "crear", "tiene_otros_medios"])
+@pytest.mark.parametrize("accion", ["buscar", "crear", "tiene_otros_medios", "correo_confirmado"])
 @pytest.mark.parametrize("datos", [b"<html>", None, 3, {"otra": 1}])
 def test_una_respuesta_rara_no_se_toma_por_buena(
     accion: str, datos: object, clerk: Imitacion, cuentas: CuentasDeClerk

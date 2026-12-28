@@ -2,6 +2,7 @@
 
 Approval: approved (2026-12-28, by user), igualadas a C-04
 Design system revision: 6
+Paso del código por correo (`clave-codigo`, `clave-codigo-error`): Approval: approved (2026-12-28, by user), igual a la pantalla `codigo` de C-04
 
 Abrí [index.html](index.html) y usá el botón «Pantallas». No necesita internet. Las capturas están en [previews/](previews/), en teléfono (390x844) y escritorio (1440x900).
 

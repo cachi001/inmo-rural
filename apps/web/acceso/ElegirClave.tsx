@@ -1,7 +1,7 @@
 "use client";
 
-import { useClerk } from "@clerk/nextjs";
-import { type FormEvent, type ReactNode, useRef, useState } from "react";
+import { useClerk, useUser } from "@clerk/nextjs";
+import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 
 import { useApi } from "../comun/api";
 import { clases } from "../comun/clases";
@@ -12,10 +12,53 @@ import { useFocoEnError } from "../comun/pantalla/useFoco";
 import type { MotivoDeIngreso } from "../ingreso/avisos";
 import { Tarjeta } from "../ingreso/Tarjeta";
 import { cambiarClave, errorDeClave } from "./cambiarClave";
+import { ConfirmarCorreo } from "./ConfirmarCorreo";
+import { correoConfirmado } from "./correoConfirmado";
 
 /** El cambio obligatorio del primer ingreso, conectado con la sesión de Clerk. */
 export function PasoDeClave() {
   const { signOut } = useClerk();
+  const { isLoaded, user } = useUser();
+  const [recienConfirmado, setRecienConfirmado] = useState(false);
+  const pedido = useRef(false);
+  const correo = user?.primaryEmailAddress;
+  const falta = isLoaded && !recienConfirmado && !correoConfirmado(correo?.verification);
+
+  const enviar = useCallback(async () => {
+    if (!correo) return false;
+    try {
+      await correo.prepareVerification({ strategy: "email_code" });
+      return true;
+    } catch {
+      return false;
+    }
+  }, [correo]);
+
+  // Un solo envío al llegar: la pantalla ya dice que el código salió.
+  useEffect(() => {
+    if (!falta || !correo || pedido.current) return;
+    pedido.current = true;
+    void enviar();
+  }, [falta, correo, enviar]);
+
+  if (!isLoaded) return null;
+  if (falta) {
+    return (
+      <ConfirmarCorreo
+        enviar={enviar}
+        confirmar={async (code) => {
+          try {
+            const confirmado = await correo?.attemptVerification({ code });
+            if (!correoConfirmado(confirmado?.verification)) return false;
+          } catch {
+            return false;
+          }
+          setRecienConfirmado(true);
+          return true;
+        }}
+      />
+    );
+  }
   return (
     <ElegirClave
       alSalir={(motivo) => {

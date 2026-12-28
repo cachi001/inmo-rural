@@ -23,3 +23,7 @@
 .lista{list-style:none;margin:22px 0 0;padding:0}
 .acciones{margin-top:22px}
 .auth :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.casilleros{display:flex;gap:8px;justify-content:center}
+.casilleros input{width:40px;min-height:46px;padding:0;border:1px solid #b9c1ba;border-radius:8px;background:#fff;font:inherit;font-size:16px;text-align:center}
+.oscuro{composes:boton;background:var(--ink);border-color:var(--ink)}
+.oscuro:hover{background:#000}

@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";
 
 import { cambiarClave, errorDeClave } from "../acceso/cambiarClave";
+import { correoConfirmado } from "../acceso/correoConfirmado";
 import { ElegirClave } from "../acceso/ElegirClave";
 import { Entrega } from "../acceso/Entrega";
 import { alDejarLaPagina, YA_ENTREGADA } from "../acceso/olvidar";
@@ -16,6 +17,10 @@ import { avisoDeIngreso } from "../ingreso/avisos";
 const CLAVE = "Hq7m-Xw3R-tK9f-Np4d-Vc6y";
 const ACCESO = { tipo: "clave_temporal", clave: CLAVE, vence_en: "2027-01-04T15:00:00Z" } as const;
 
+const correo = vi.hoisted(() => ({
+  verificacion: { status: "verified", strategy: "email_code" } as { status: string; strategy: string },
+}));
+
 vi.mock("@clerk/nextjs/server", () => ({
   auth: Object.assign(async () => ({ userId: "u" }), {
     protect: async () => ({ getToken: async () => "token-de-prueba" }),
@@ -25,6 +30,7 @@ vi.mock("@clerk/nextjs", () => ({
   useAuth: () => ({ getToken: async () => "token-de-prueba" }),
   useClerk: () => ({ signOut: async () => undefined }),
   useSignIn: () => ({ signIn: {}, fetchStatus: "idle" }),
+  useUser: () => ({ isLoaded: true, user: { primaryEmailAddress: { verification: correo.verificacion } } }),
   SignOutButton: ({ children }: { children: ReactNode }) => children,
 }));
 vi.mock("next/navigation", () => ({
@@ -98,6 +104,23 @@ test("el panel muestra el cambio, o el aviso de vencida, y nada de la inmobiliar
   expect(aviso).toContain("Tu contraseña temporal venció");
   expect(aviso).toContain("Cerrar sesión");
   expect(aviso).not.toContain("<form");
+});
+
+test("sin confirmar el correo se pide el código antes de elegir la contraseña", async () => {
+  correo.verificacion = { status: "unverified", strategy: "email_code" };
+  try {
+    const vigente = await abrir("app/(privado)/panel/page.tsx", { ...TEMPORAL, clave_temporal: "vigente" });
+    const html = conApi(await vigente.abierta);
+    expect(html).toContain("Revisá tu correo");
+    expect(html.match(/aria-label="Dígito /g)).toHaveLength(6);
+    expect(html).not.toContain('type="password"');
+  } finally {
+    correo.verificacion = { status: "verified", strategy: "email_code" };
+  }
+  expect(correoConfirmado({ status: "verified", strategy: "email_code" })).toBe(true);
+  // Cargado por la API: no prueba que la persona reciba ese correo.
+  expect(correoConfirmado({ status: "verified", strategy: "admin" })).toBe(false);
+  expect(correoConfirmado(null)).toBe(false);
 });
 
 test("los campos de contraseña usan el autocompletado de una nueva y nunca van en la dirección", () => {

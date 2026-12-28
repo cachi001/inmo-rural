@@ -1,6 +1,6 @@
 """Cuentas en Clerk: el único lugar que usa su clave secreta.
 
-Con esa clave se puede tomar cualquier cuenta. Por eso este módulo ofrece cinco acciones
+Con esa clave se puede tomar cualquier cuenta. Por eso este módulo ofrece seis acciones
 cerradas y ninguna forma de pedir otra cosa. Los errores no llevan texto de Clerk: puede
 repetir el correo o la contraseña.
 """
@@ -81,6 +81,9 @@ class Cuentas(Protocol):
 
     def tiene_otros_medios(self, sujeto: str) -> bool:
         """Indica si se puede ingresar con algo más que su único correo y su contraseña."""
+
+    def correo_confirmado(self, sujeto: str) -> bool:
+        """Indica si la persona confirmó su correo principal con un código que le llegó ahí."""
 
 
 class _SinRedireccion(urllib.request.HTTPRedirectHandler):
@@ -180,6 +183,24 @@ class CuentasDeClerk:
             raise CuentasNoDisponibles
         return len(correos) != 1 or any(usuario.get(medio) for medio in OTROS_MEDIOS)
 
+    def correo_confirmado(self, sujeto: str) -> bool:
+        respuesta = self._pedir("ver_correo", "GET", _ruta(sujeto))
+        respuesta.exigir_exito()
+        usuario = respuesta.datos
+        if not isinstance(usuario, Mapping):
+            raise CuentasNoDisponibles
+        correos = usuario.get("email_addresses")
+        principal = usuario.get("primary_email_address_id")
+        if not isinstance(correos, list):
+            raise CuentasNoDisponibles
+        return any(
+            isinstance(dato, Mapping)
+            and principal is not None
+            and dato.get("id") == principal
+            and _verificado(dato)
+            for dato in correos
+        )
+
     def _pedir(
         self, accion: str, metodo: str, ruta: str, cuerpo: Mapping[str, object] | None = None
     ) -> _Respuesta:
@@ -258,6 +279,8 @@ class CuentasDeEnsayo:
     def __init__(self) -> None:
         self._cuentas: dict[str, tuple[Cuenta, str]] = {}
         self._turno = Lock()
+        # Las pruebas anotan acá a quien todavía no confirmó su correo.
+        self.sin_confirmar: set[str] = set()
 
     def buscar(self, correo: str) -> Cuenta | None:
         hallada = self._cuentas.get(correo.casefold())
@@ -282,6 +305,10 @@ class CuentasDeEnsayo:
     def tiene_otros_medios(self, sujeto: str) -> bool:
         self._de(sujeto)
         return False
+
+    def correo_confirmado(self, sujeto: str) -> bool:
+        self._de(sujeto)
+        return sujeto not in self.sin_confirmar
 
     def _de(self, sujeto: str) -> tuple[str, Cuenta]:
         for correo, (cuenta, _) in self._cuentas.items():
