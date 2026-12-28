@@ -55,7 +55,7 @@ Las maquetas y la propuesta se aprueban antes de empezar el grupo 3.
 - [ ] 9.1 Correr `controles.sh` y `integral.sh` completos; verificar que terminen sin errores
 - [ ] 9.2 Confirmar en el navegador que «Olvidé mi contraseña» funciona con una cuenta creada por la API. Recorrido real con correos `+clerk_test`: solicitar, aprobar, entrar, cambiar contraseña, sumar un vendedor y revocarlo; verificar cada paso en el navegador
 - [ ] 9.3 Comparar cada pantalla con su maqueta en teléfono y escritorio; registrar el resultado en `design.md`
-- [ ] 9.4 Revisión de seguridad de la ficha; verificar que no queden hallazgos altos abiertos
+- [x] 9.4 Revisión de seguridad de la ficha; verificar que no queden hallazgos altos abiertos
 
 ## Workflow follow-up
 

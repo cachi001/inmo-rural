@@ -6,12 +6,13 @@ from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import text
 
-from inmorural_api.auth.acceso_temporal import CuentasDeLaApi, pendiente
+from inmorural_api.auth.acceso_temporal import CuentasDeLaApi, pendiente, turno
 from inmorural_api.auth.cuentas import ClaveNoAdmitida
 from inmorural_api.auth.dependencias import ES_ADMINISTRADOR, IdentidadVerificada, Persona
 from inmorural_api.auth.matriz import Perfil
 from inmorural_api.db.grupos import Escritura, Lectura
-from inmorural_api.tipos import EstadoClaveTemporal, Modelo
+from inmorural_api.tipos import Entrada, EstadoClaveTemporal
+from inmorural_comun.telemetria import registro
 
 router = APIRouter(tags=["E01"])
 
@@ -46,7 +47,7 @@ class Sesion(BaseModel):
     clave_temporal: EstadoClaveTemporal | None = None
 
 
-class CambiarClave(Modelo):
+class CambiarClave(Entrada):
     # `SecretStr`: no aparece si el pedido termina en un registro o en un error.
     clave: SecretStr = Field(min_length=15, max_length=72)
 
@@ -78,21 +79,31 @@ def elegir_clave(
     response: Response,
 ) -> None:
     response.headers["Cache-Control"] = "no-store"
-    with lectura.transaccion(persona=persona) as conexion:
-        actual = pendiente(conexion, persona)
-    if actual is None:
-        raise HTTPException(409)
-    if actual.estado == "vencida":
-        raise HTTPException(403)
     clave = pedido.clave.get_secret_value()
-    if cuentas.es_la_actual(identidad.sujeto, clave):
-        raise HTTPException(422)
-    try:
-        cuentas.cambiar_clave(identidad.sujeto, clave)
-    except ClaveNoAdmitida:
-        raise HTTPException(422) from None
-    # Solo quita la emisión que se leyó: si en el medio le generaron otra, sigue pendiente.
-    with escritura.transaccion(persona=persona) as conexion:
-        quitadas = conexion.execute(QUITAR, {"persona": persona, "vence": actual.vence_en}).rowcount
-    if quitadas == 0:
-        raise HTTPException(409)
+    with turno():
+        with lectura.transaccion(persona=persona) as conexion:
+            actual = pendiente(conexion, persona)
+        if actual is None:
+            raise HTTPException(409)
+        if actual.estado == "vencida":
+            raise HTTPException(403)
+        # Un token anterior es de una sesión que ya se cerró: la abrió quien conocía la contraseña
+        # reemplazada, y no puede elegir la definitiva.
+        if identidad.emitido_en < actual.emitida_en:
+            raise HTTPException(401, headers={"WWW-Authenticate": "Bearer"})
+        if cuentas.es_la_actual(identidad.sujeto, clave):
+            raise HTTPException(422)
+        try:
+            cuentas.cambiar_clave(identidad.sujeto, clave)
+        except ClaveNoAdmitida:
+            raise HTTPException(422) from None
+        # Después del cambio, que cierra las sesiones: ya nadie puede agregar nada. Un correo o un
+        # dispositivo de más le dejaría una entrada a quien conocía la contraseña temporal.
+        if cuentas.tiene_otros_medios(identidad.sujeto):
+            registro.warning("Primer ingreso con otros medios en la cuenta")
+            raise HTTPException(422)
+        # Solo quita la emisión que se leyó: otra réplica pudo reemplazarla.
+        with escritura.transaccion(persona=persona) as conexion:
+            datos = {"persona": persona, "vence": actual.vence_en}
+            if conexion.execute(QUITAR, datos).rowcount == 0:
+                raise HTTPException(409)

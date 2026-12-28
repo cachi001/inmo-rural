@@ -276,6 +276,9 @@ def reemplazar_clave(
         )
         # Después de Clerk: si falla, repetir el pedido genera otra en vez de darla por entregada.
         with escritura.transaccion(agencia=acceso.agencia, persona=acceso.persona) as conexion:
+            # Si dejó de ser encargado en el medio, no recibe la contraseña.
+            equipo.tomar_agencia(conexion, acceso)
+            equipo.exigir_a_cargo(conexion, acceso)
             comandos.confirmar(
                 conexion,
                 pedido,

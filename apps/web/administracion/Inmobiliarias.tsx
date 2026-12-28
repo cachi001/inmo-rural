@@ -4,12 +4,22 @@ import { useState } from "react";
 
 import { clases } from "../comun/clases";
 import estilos from "../comun/pantalla/pantalla.module.css";
-import { Cabecera, Estado } from "../comun/pantalla/Piezas";
+import { Aviso, Cabecera, Estado } from "../comun/pantalla/Piezas";
 import { type Renglon, SITUACION, type Situacion } from "./tipos";
 
 const FILTROS: readonly Situacion[] = ["pendiente", "habilitada", "suspendida", "rechazada"];
 
-export function Inmobiliarias({ renglones }: { renglones: readonly Renglon[] }) {
+export function Inmobiliarias({
+  renglones,
+  faltan = false,
+  hayMas = false,
+}: {
+  renglones: readonly Renglon[];
+  /** No se pudieron leer las solicitudes. */
+  faltan?: boolean;
+  /** Se ven solo las más nuevas de cada estado. */
+  hayMas?: boolean;
+}) {
   const [filtro, setFiltro] = useState<Situacion>();
   const cuantas = (situacion: Situacion) =>
     renglones.filter((r) => r.situacion === situacion).length;
@@ -27,10 +37,22 @@ export function Inmobiliarias({ renglones }: { renglones: readonly Renglon[] }) 
         ? "1 solicitud espera tu aprobación"
         : `${pendientes} solicitudes esperan tu aprobación`;
 
+  const avisos = (
+    <>
+      {faltan && (
+        <Aviso tipo="mal">No pudimos cargar todas las solicitudes. Volvé a cargar la página en un momento.</Aviso>
+      )}
+      {hayMas && (
+        <Aviso tipo="atencion">Hay más solicitudes: se ven las 100 más nuevas de cada estado.</Aviso>
+      )}
+    </>
+  );
+
   if (renglones.length === 0) {
     return (
       <>
-        <Cabecera titulo="Inmobiliarias" bajada={bajada} />
+        <Cabecera titulo="Inmobiliarias" bajada={faltan ? "" : bajada} />
+        {avisos}
         <div className={estilos.vacio}>
           <b>Todavía no hay inmobiliarias</b>
           <p className={estilos.tenue}>Cuando alguien envíe una solicitud, aparece acá.</p>
@@ -45,6 +67,7 @@ export function Inmobiliarias({ renglones }: { renglones: readonly Renglon[] }) 
       <Cabecera titulo="Inmobiliarias" bajada={bajada}>
         {registrar}
       </Cabecera>
+      {avisos}
       <div className={estilos.filtros} role="group" aria-label="Filtrar por estado">
         <button type="button" aria-pressed={!filtro} onClick={() => setFiltro(undefined)}>
           Todas {renglones.length}

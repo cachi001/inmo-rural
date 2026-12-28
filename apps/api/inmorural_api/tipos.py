@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
 
 LETRAS = "A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ"
 
@@ -27,3 +27,13 @@ class Modelo(BaseModel):
     """Rechaza campos no declarados, a la entrada y a la salida."""
 
     model_config = ConfigDict(extra="forbid")
+
+
+class Entrada(Modelo):
+    @field_validator("*", mode="before")
+    @classmethod
+    def _sin_nulos(cls, valor: object) -> object:
+        """Un dato opcional se omite. La base no guarda el carácter nulo."""
+        if valor is None or (isinstance(valor, str) and "\0" in valor):
+            raise ValueError("no se admite")
+        return valor

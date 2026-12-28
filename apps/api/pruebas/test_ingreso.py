@@ -39,6 +39,7 @@ def test_token_vigente_identifica_a_la_persona(firmante: Firmante) -> None:
         {"azp": ["https://sitio.ensayo.invalid"]},
         {"exp": None},
         {"nbf": None},
+        {"iat": None},
         {"iss": None},
         {"sub": None},
         {"sub": ""},

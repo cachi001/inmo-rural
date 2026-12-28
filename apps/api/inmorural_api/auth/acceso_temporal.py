@@ -9,8 +9,8 @@ import string
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from datetime import datetime
-from threading import Lock
+from datetime import datetime, timedelta
+from threading import BoundedSemaphore, Lock
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
@@ -20,13 +20,15 @@ from sqlalchemy import Connection, text
 
 from inmorural_api.auth.cuentas import CorreoEnUso, Cuentas, CuentasNoDisponibles
 from inmorural_api.tipos import EstadoClaveTemporal, Modelo
-from inmorural_comun.base import Grupo
+from inmorural_comun.base import CupoAgotado, Grupo
 
 DIAS_DE_VIGENCIA = 7
 GRUPOS, LARGO_DE_GRUPO = 5, 4
 # Sin los que se confunden al dictarla o copiarla a mano: 0 O o 1 l I.
 SIMBOLOS = "".join(c for c in string.ascii_letters + string.digits if c not in "0Oo1lI")
 SEGUNDOS_DE_TURNO = 15
+# Quien espera ocupa un hilo de la API: sin un tope, muchas altas frenarían todo lo demás.
+PEDIDOS_EN_TURNO = 4
 
 PENDIENTE = text(
     "SELECT CASE WHEN vence_en > now() THEN 'vigente' ELSE 'vencida' END AS estado, vence_en"
@@ -53,6 +55,7 @@ CREAR_PERSONA = text(
 )
 
 _turno = Lock()
+_lugares = BoundedSemaphore(PEDIDOS_EN_TURNO)
 
 
 class Acceso(Modelo):
@@ -98,6 +101,12 @@ class Pendiente:
     # También identifica la emisión: cada reemplazo lo cambia.
     vence_en: datetime
 
+    @property
+    def emitida_en(self) -> datetime:
+        """Al segundo, como las fechas de un token."""
+        emitida = self.vence_en - timedelta(days=DIAS_DE_VIGENCIA)
+        return emitida.replace(microsecond=0)
+
 
 def pendiente(conexion: Connection, persona: UUID) -> Pendiente | None:
     """Necesita la persona fijada en la transacción."""
@@ -107,17 +116,22 @@ def pendiente(conexion: Connection, persona: UUID) -> Pendiente | None:
 
 @contextmanager
 def turno() -> Iterator[None]:
-    """Un alta o un reemplazo por vez, desde que se busca el comando hasta que se confirma.
+    """Un alta, un reemplazo o un cambio por vez, de principio a fin.
 
-    Dos a la vez para el mismo correo se pisarían la contraseña. Quien espera todavía no tomó
+    Dos a la vez para la misma cuenta se pisarían la contraseña. Quien espera todavía no tomó
     ninguna conexión. Vale para esta réplica: entre dos, el choque termina en 409 y se repite.
     """
-    if not _turno.acquire(timeout=SEGUNDOS_DE_TURNO):
-        raise CuentasNoDisponibles
+    if not _lugares.acquire(blocking=False):
+        raise CupoAgotado
     try:
-        yield
+        if not _turno.acquire(timeout=SEGUNDOS_DE_TURNO):
+            raise CuentasNoDisponibles
+        try:
+            yield
+        finally:
+            _turno.release()
     finally:
-        _turno.release()
+        _lugares.release()
 
 
 def preparar_cuenta(
@@ -146,8 +160,10 @@ def preparar_cuenta(
     if cortada or situacion == "libre":
         cuentas.cambiar_clave(cuenta.sujeto, clave)
         return CuentaLista(cuenta.sujeto, clave, retomada=situacion == "libre")
-    # A quien ya estuvo en esta inmobiliaria se lo reconoce sin que confirme el correo.
-    if situacion is None and (cuenta.correo_verificado or ya_estuvo):
+    # A quien ya estuvo en esta inmobiliaria se lo reconoce sin que confirme el correo, pero solo
+    # por el suyo: pudo agregar a su cuenta el de quien se está sumando.
+    conocida = ya_estuvo and cuenta.correo_principal
+    if situacion is None and (cuenta.correo_verificado or conocida):
         return CuentaLista(cuenta.sujeto)
     raise HTTPException(422)
 

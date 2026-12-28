@@ -8,15 +8,27 @@ import { exigirSesion } from "../../../panel/exigirSesion";
 
 export default async function PaginaDeAdministracion() {
   const { api } = await exigirSesion();
-  const [agencias, solicitudes] = await Promise.all([leerAgencias(api), leerSolicitudes(api)]);
-  const fallida = agencias.bien ? solicitudes : agencias;
+  const [agencias, pendientes, rechazadas] = await Promise.all([
+    leerAgencias(api),
+    leerSolicitudes(api, "pendiente"),
+    leerSolicitudes(api, "rechazada"),
+  ]);
+  if (!agencias.bien) {
+    return (
+      <MarcoDeAdministracion>
+        <Falla fallo={agencias.fallo} href="/administracion" />
+      </MarcoDeAdministracion>
+    );
+  }
+  const solicitudes = [pendientes, rechazadas].flatMap((r) => (r.bien ? r.datos.items : []));
   return (
     <MarcoDeAdministracion>
-      {agencias.bien && solicitudes.bien ? (
-        <Inmobiliarias renglones={armarRenglones(agencias.datos, solicitudes.datos, nombreDeLugar)} />
-      ) : (
-        !fallida.bien && <Falla fallo={fallida.fallo} href="/administracion" />
-      )}
+      <Inmobiliarias
+        renglones={armarRenglones(agencias.datos, solicitudes, nombreDeLugar)}
+        // Un problema con las solicitudes no impide administrar las inmobiliarias.
+        faltan={!pendientes.bien || !rechazadas.bien}
+        hayMas={[pendientes, rechazadas].some((r) => r.bien && r.datos.hayMas)}
+      />
     </MarcoDeAdministracion>
   );
 }

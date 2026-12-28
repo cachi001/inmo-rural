@@ -2,9 +2,11 @@
 
 import json
 from collections.abc import Callable, Iterator
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, replace
-from threading import Barrier
+from itertools import islice
+from threading import Barrier, Event
+from time import monotonic, sleep, time
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -20,6 +22,7 @@ from firma import EMISOR, Firmante
 from inmorural_api.agencias import equipo as modulo_equipo
 from inmorural_api.agencias import rutas
 from inmorural_api.auth import rutas as rutas_de_sesion
+from inmorural_api.auth.acceso_temporal import PEDIDOS_EN_TURNO
 from inmorural_api.auth.cuentas import Cuenta, CuentasDeEnsayo, CuentasNoDisponibles
 from inmorural_api.db.grupos import Grupos
 from inmorural_api.errores import instalar_errores
@@ -53,6 +56,11 @@ class Cuentas(CuentasDeEnsayo):
         cuenta = Cuenta(sujeto or f"user_{uuid4().hex}", verificado, None)
         self._cuentas[correo] = (cuenta, PROPIA)
         return cuenta.sujeto
+
+    def agregado(self, correo: str) -> None:
+        """La persona lo sumó a su cuenta, además del suyo, sin confirmarlo."""
+        cuenta, clave = self._cuentas[correo]
+        self._cuentas[correo] = (replace(cuenta, correo_principal=False), clave)
 
     def verificar(self, correo: str) -> None:
         cuenta, clave = self._cuentas[correo]
@@ -1165,3 +1173,149 @@ def test_la_clave_y_los_datos_personales_no_quedan_en_ningun_lado(
         for tabla in ("persona", "membresia", "acceso_temporal", "comando", "actividad"):
             filas = conexion.execute(text(f"SELECT t::text FROM {tabla} t")).scalars()  # noqa: S608
             assert not [f for f in filas if any(clave in f for clave in claves)]
+
+
+# Ataques de la revisión de seguridad de C-14
+
+
+def elegir(api: Api, cabeceras: dict[str, str], clave: str) -> int:
+    pedido = {"clave": clave}
+    respuesta = api.cliente.put("/api/v1/me/clave", json=pedido, headers=cabeceras)
+    return respuesta.status_code
+
+
+def sumar_y_quitar(api: Api, a: Agencia, cuentas: Cuentas) -> tuple[str, str]:
+    """La inmobiliaria `a` conoce la contraseña de alguien que ya no está en ella."""
+    correo = correo_nuevo()
+    sumado = api.valido(api.sumar(a, correo), "MiembroSumado", 201)
+    api.valido(api.cambiar(a, sumado["miembro"]["id"], "revocar"), "Miembro")
+    cuenta = cuentas.buscar(correo)
+    assert cuenta is not None
+    return correo, cuenta.sujeto
+
+
+def test_una_sesion_anterior_al_alta_no_elige_la_clave(
+    api: Api, agencias: DosAgencias, cuentas: Cuentas
+) -> None:
+    a, b = agencias
+    correo, sujeto = sumar_y_quitar(api, a, cuentas)
+    # Quien la conocía ingresó antes. Clerk cierra la sesión, pero el token dura hasta vencer.
+    viejo = api.firmante.cabeceras(sujeto, iat=int(time()) - 20)
+    clave = api.valido(api.sumar(b, correo), "MiembroSumado", 201)["acceso"]["clave"]
+    assert elegir(api, viejo, "la elige quien no debe") == 401
+    assert cuentas.es_la_actual(sujeto, clave)
+    ruta = f"/api/v1/agencias/{b.id}/miembros"
+    assert api.cliente.get(ruta, headers=viejo).status_code == 403
+    # La persona, con la que recibió, sí puede.
+    assert elegir(api, api.firmante.cabeceras(sujeto), PROPIA) == 204
+
+
+def test_un_cambio_en_curso_no_se_mete_en_otra_alta(
+    api: Api, agencias: DosAgencias, cuentas: Cuentas, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Mientras Clerk atiende el alta de `b`, quien conocía la anterior manda su cambio."""
+    a, b = agencias
+    correo, sujeto = sumar_y_quitar(api, a, cuentas)
+    viejo = api.firmante.cabeceras(sujeto, iat=int(time()) - 20)
+    original = cuentas.cambiar_clave
+    intentos: list[Future[int]] = []
+
+    with ThreadPoolExecutor(1) as hilos:
+
+        def cruzar(quien: str, clave: str) -> None:
+            if not intentos:
+                intentos.append(hilos.submit(elegir, api, viejo, "la elige quien no debe"))
+                sleep(0.5)
+            original(quien, clave)
+
+        monkeypatch.setattr(cuentas, "cambiar_clave", cruzar)
+        clave = api.valido(api.sumar(b, correo), "MiembroSumado", 201)["acceso"]["clave"]
+        assert intentos[0].result(timeout=20) == 401
+    assert cuentas.es_la_actual(sujeto, clave)
+
+
+def test_no_se_termina_el_ingreso_si_dejaron_otra_entrada(
+    api: Api, agencias: DosAgencias, cuentas: Cuentas, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    a, _ = agencias
+    correo = correo_nuevo()
+    api.valido(api.sumar(a, correo), "MiembroSumado", 201)
+    cuenta = cuentas.buscar(correo)
+    assert cuenta is not None
+    cabeceras = api.firmante.cabeceras(cuenta.sujeto)
+    with monkeypatch.context() as agregado:
+        agregado.setattr(cuentas, "tiene_otros_medios", lambda _: True)
+        assert elegir(api, cabeceras, PROPIA) == 422
+    assert api.cliente.get("/api/v1/me", headers=cabeceras).json()["clave_temporal"] == "vigente"
+
+
+def test_quien_salio_no_vuelve_con_el_correo_de_otro(
+    api: Api, agencias: DosAgencias, cuentas: Cuentas, integrar: Integrar
+) -> None:
+    a, _ = agencias
+    salio, correo = integrar(a, "vendedor", "revocada"), correo_nuevo()
+    cuentas.existente(correo, verificado=False, sujeto=str(salio.persona))
+    cuentas.agregado(correo)
+    assert api.sumar(a, correo, perfil="encargado").status_code == 422
+    ruta = f"/agencias/{a.id}/miembros"
+    assert api.pedir("GET", ruta, salio.persona).status_code == 404
+
+
+def test_quien_dejo_de_ser_encargado_no_recibe_la_clave(
+    api: Api,
+    agencias: DosAgencias,
+    cuentas: Cuentas,
+    integrar: Integrar,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    a, _ = agencias
+    otro = integrar(a, "encargado")
+    miembro = api.valido(api.sumar(a, correo_nuevo()), "MiembroSumado", 201)["miembro"]["id"]
+    original = cuentas.cambiar_clave
+
+    def quitar(sujeto: str, clave: str) -> None:
+        api.valido(api.cambiar(a, otro.membresia, "revocar"), "Miembro")
+        original(sujeto, clave)
+
+    monkeypatch.setattr(cuentas, "cambiar_clave", quitar)
+    respuesta = api.otra_clave(a, miembro, quien=otro.persona)
+    assert respuesta.status_code == 403
+    assert "clave_temporal" not in respuesta.text
+
+
+def test_el_caracter_nulo_se_rechaza_antes_de_llegar_a_clerk(
+    api: Api, agencias: DosAgencias, cuentas: Cuentas
+) -> None:
+    a, _ = agencias
+    assert api.sumar(a, correo_nuevo(), nombre="Nadia\0").status_code == 400
+    assert cuentas.pedidos == []
+    datos = DATOS | {"nombre": "Campos\0"}
+    ruta = f"/agencias/{a.id}"
+    assert api.pedir("PUT", ruta, a.persona, json=datos, version=1).status_code == 400
+
+
+def test_muchas_altas_a_la_vez_no_ocupan_toda_la_api(
+    api: Api, agencias: DosAgencias, cuentas: Cuentas, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    a, b = agencias
+    original, seguir = cuentas.buscar, Event()
+
+    def lenta(correo: str) -> Cuenta | None:
+        seguir.wait(timeout=10)
+        return original(correo)
+
+    monkeypatch.setattr(cuentas, "buscar", lenta)
+    with ThreadPoolExecutor(12) as hilos:
+        altas = [hilos.submit(api.sumar, a, correo_nuevo()) for _ in range(12)]
+        # Las que no entran se rechazan en el momento, sin esperar a Clerk.
+        rechazadas = _primeras(altas, 12 - PEDIDOS_EN_TURNO)
+        assert set(rechazadas) == {429}
+        inicio = monotonic()
+        assert api.pedir("GET", f"/agencias/{b.id}", b.persona).status_code == 200
+        assert monotonic() - inicio < 2
+        seguir.set()
+        assert sorted(f.result().status_code for f in altas) == [201] * 4 + [429] * 8
+
+
+def _primeras(altas: list[Future[Response]], cuantas: int) -> list[int]:
+    return [f.result().status_code for f in islice(as_completed(altas, timeout=8), cuantas)]

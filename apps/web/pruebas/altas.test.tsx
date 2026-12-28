@@ -8,7 +8,8 @@ import { enviarSolicitud } from "../alta/enviarSolicitud";
 import { Solicitud as PantallaDeSolicitud } from "../alta/Solicitud";
 import { diaYHora } from "../comun/fechas";
 import { crearIntentos, intentar } from "../comun/intento";
-import { leerTodo } from "../comun/paginas";
+import { buscarEnPaginas, leerPrimeras, leerTodo } from "../comun/paginas";
+import { Inmobiliarias } from "../administracion/Inmobiliarias";
 import { crearApi, falloDe, type Resultado } from "../comun/resultado";
 import { controlar, erroresDeCampos, errorDeMotivo, leerFormulario } from "../comun/validar";
 import { accionesPosibles } from "../panel/Integrante";
@@ -183,6 +184,28 @@ test("una lista larga se junta entera, y si falla una página falla toda", async
     cursor ? { bien: false, fallo: falloDe(503) } : { bien: true, datos: { items: [1], siguiente: "b" } },
   );
   expect(cortada.bien).toBe(false);
+});
+
+test("miles de solicitudes no dejan sin panel a la administración", async () => {
+  // Cualquiera puede enviarlas: la lista nunca se termina.
+  const pedir = vi.fn(async ({ cursor }: { cursor?: string }) => {
+    const n = Number(cursor ?? 0);
+    return { bien: true as const, datos: { items: [n], siguiente: String(n + 1) } };
+  });
+  expect(await leerPrimeras<number>(pedir)).toEqual({ bien: true, datos: { items: [0], hayMas: true } });
+  expect(pedir).toHaveBeenCalledTimes(1);
+  // Una vieja se encuentra igual, sin tope de páginas.
+  expect(await buscarEnPaginas<number>(pedir, (n) => n === 80)).toEqual({ bien: true, datos: 80 });
+  const repetida = async () => ({ bien: true as const, datos: { items: [1], siguiente: "igual" } });
+  expect(await buscarEnPaginas<number>(repetida, (n) => n === 2)).toEqual({ bien: true, datos: undefined });
+});
+
+test("si fallan las solicitudes se ven igual las inmobiliarias", () => {
+  const renglon = { id: "a", nombre: "Los Algarrobos", lugar: "", encargado: "", situacion: "habilitada" } as const;
+  const pagina = renderToStaticMarkup(<Inmobiliarias renglones={[renglon]} faltan hayMas />);
+  expect(pagina).toContain("Los Algarrobos");
+  expect(pagina).toContain("No pudimos cargar todas las solicitudes");
+  expect(pagina).toContain("Hay más solicitudes");
 });
 
 test("la lista de la plataforma no repite una solicitud aprobada", () => {

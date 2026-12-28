@@ -4,12 +4,13 @@ from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field, field_validator
+from pydantic import Field
 
 from inmorural_api.auth.acceso_temporal import Acceso
 from inmorural_api.tipos import (
     Correo,
     Direccion,
+    Entrada,
     EstadoClaveTemporal,
     EstadoDeAgencia,
     LocalidadId,
@@ -25,16 +26,6 @@ from inmorural_api.tipos import (
 EstadoDeSolicitud = Literal["pendiente", "aprobada", "rechazada"]
 Cursor = Annotated[str, Field(min_length=1, max_length=150)]
 ZONA_HORARIA = "America/Argentina/Buenos_Aires"
-
-
-class Entrada(Modelo):
-    @field_validator("*", mode="before")
-    @classmethod
-    def _sin_nulos(cls, valor: object) -> object:
-        """Un dato opcional se omite. La base no guarda el carácter nulo."""
-        if valor is None or (isinstance(valor, str) and "\0" in valor):
-            raise ValueError("no se admite")
-        return valor
 
 
 class DatosEncargado(Entrada):

@@ -265,6 +265,14 @@ La API valida cada sesión con la clave pública, sin llamar a Clerk. Solo lo ll
 | `INMORURAL_CLERK_ORIGENES` | la dirección del sitio | Desde qué sitios puede venir una sesión, separados por comas |
 | `INMORURAL_EXIGIR_SEGUNDO_FACTOR` | `no` | `si` exige segundo factor para actuar como encargado. Está apagado por decisión y se activa antes de cargar datos de personas reales |
 
+### Configuración de la instancia
+
+En el panel de Clerk, para desarrollo y para producción:
+
+- Ingreso con correo y contraseña. **Google y los demás ingresos externos, apagados.**
+- Contraseña de 15 caracteres como mínimo, con rechazo de las filtradas.
+- **Edición del correo restringida** para las personas («Restrict changes»). Sin eso, quien conoció una contraseña temporal podría dejar su propio correo en la cuenta de otro.
+
 ### Cuenta de administración
 
 Se crea sola: al cargar las claves queda el usuario en Clerk y cada arranque lo registra como administrador. El correo es `admin+clerk_test@example.com`, de prueba: Clerk no envía nada y el código es siempre `424242`. Para usar uno real, agregá al archivo de claves `INMORURAL_ADMIN_CORREO=...` y volvé a cargarlas.

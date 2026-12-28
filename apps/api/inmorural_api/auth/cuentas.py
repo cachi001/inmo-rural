@@ -1,6 +1,6 @@
 """Cuentas en Clerk: el único lugar que usa su clave secreta.
 
-Con esa clave se puede tomar cualquier cuenta. Por eso este módulo ofrece cuatro acciones
+Con esa clave se puede tomar cualquier cuenta. Por eso este módulo ofrece cinco acciones
 cerradas y ninguna forma de pedir otra cosa. Los errores no llevan texto de Clerk: puede
 repetir el correo o la contraseña.
 """
@@ -30,6 +30,16 @@ FORMA_DE_CLAVE = re.compile(r"sk_(test|live)_[A-Za-z0-9]+")
 SEGUNDOS_DE_ESPERA = 5
 MAXIMO_DE_RESPUESTA = 1_000_000
 CORREO_EN_USO = frozenset({"form_identifier_exists", "email_address_exists"})
+OTROS_MEDIOS = (
+    "phone_numbers",
+    "web3_wallets",
+    "passkeys",
+    "external_accounts",
+    "saml_accounts",
+    "enterprise_accounts",
+    "totp_enabled",
+    "backup_code_enabled",
+)
 # Dato privado de la cuenta: qué alta la creó. Permite reconocerla si el alta se cortó.
 MARCA = "inmorural_alta"
 
@@ -52,6 +62,8 @@ class Cuenta:
     # Solo si lo confirmó la propia persona. Uno cargado por la API no prueba de quién es.
     correo_verificado: bool
     alta: UUID | None
+    # Cualquiera puede agregar a su cuenta un correo ajeno sin confirmar.
+    correo_principal: bool = True
 
 
 class Cuentas(Protocol):
@@ -66,6 +78,9 @@ class Cuentas(Protocol):
 
     def es_la_actual(self, sujeto: str, clave: str) -> bool:
         """Indica si esa es la contraseña vigente."""
+
+    def tiene_otros_medios(self, sujeto: str) -> bool:
+        """Indica si se puede ingresar con algo más que su único correo y su contraseña."""
 
 
 class _SinRedireccion(urllib.request.HTTPRedirectHandler):
@@ -114,7 +129,7 @@ class CuentasDeClerk:
             raise CuentasNoDisponibles
         halladas = [c for u in usuarios if (c := _cuenta(u, correo)) is not None]
         # Un correo sin verificar puede figurar en más de una cuenta.
-        return max(halladas, key=lambda c: c.correo_verificado, default=None)
+        return max(halladas, key=lambda c: (c.correo_verificado, c.correo_principal), default=None)
 
     def crear(self, *, correo: str, clave: str, alta: UUID) -> str:
         respuesta = self._pedir(
@@ -153,6 +168,17 @@ class CuentasDeClerk:
             return False
         respuesta.exigir_exito()
         return True
+
+    def tiene_otros_medios(self, sujeto: str) -> bool:
+        respuesta = self._pedir("ver", "GET", _ruta(sujeto))
+        respuesta.exigir_exito()
+        usuario = respuesta.datos
+        if not isinstance(usuario, Mapping):
+            raise CuentasNoDisponibles
+        correos = usuario.get("email_addresses")
+        if not isinstance(correos, list):
+            raise CuentasNoDisponibles
+        return len(correos) != 1 or any(usuario.get(medio) for medio in OTROS_MEDIOS)
 
     def _pedir(
         self, accion: str, metodo: str, ruta: str, cuerpo: Mapping[str, object] | None = None
@@ -203,7 +229,10 @@ def _cuenta(usuario: object, correo: str) -> Cuenta | None:
         ):
             privados = usuario.get("private_metadata")
             marca = privados.get(MARCA) if isinstance(privados, Mapping) else None
-            return Cuenta(usuario["id"], _verificado(dato), _uuid(marca))
+            principal = dato.get("id") is not None and dato["id"] == usuario.get(
+                "primary_email_address_id"
+            )
+            return Cuenta(usuario["id"], _verificado(dato), _uuid(marca), principal)
     return None
 
 
@@ -249,6 +278,10 @@ class CuentasDeEnsayo:
 
     def es_la_actual(self, sujeto: str, clave: str) -> bool:
         return self._cuentas[self._de(sujeto)[0]][1] == clave
+
+    def tiene_otros_medios(self, sujeto: str) -> bool:
+        self._de(sujeto)
+        return False
 
     def _de(self, sujeto: str) -> tuple[str, Cuenta]:
         for correo, (cuenta, _) in self._cuentas.items():

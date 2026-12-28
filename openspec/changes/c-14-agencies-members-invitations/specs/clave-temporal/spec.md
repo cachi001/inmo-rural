@@ -32,6 +32,14 @@ Con una contraseña temporal pendiente, la persona MUST NOT poder hacer nada má
 - **WHEN** elige una contraseña propia que cumple las reglas
 - **THEN** la temporal deja de servir, se cierran sus otras sesiones y puede operar
 
+#### Scenario: Sesión anterior a la contraseña vigente
+- **WHEN** alguien que ingresó con una contraseña temporal ya reemplazada intenta elegir la definitiva
+- **THEN** responde 401 y el cambio sigue pendiente
+
+#### Scenario: Otra entrada en la cuenta
+- **WHEN** la cuenta tiene otro correo, un dispositivo o un ingreso externo además de la contraseña
+- **THEN** responde 422 y el cambio sigue pendiente
+
 #### Scenario: Contraseña no admitida
 - **WHEN** la nueva es corta, conocida por filtraciones o igual a la temporal
 - **THEN** responde 422 y el cambio sigue pendiente

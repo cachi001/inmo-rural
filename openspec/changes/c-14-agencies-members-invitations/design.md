@@ -44,7 +44,7 @@ Tres casos más, resueltos al cruzar altas y equipo (2026-12-28):
 - **Vuelve a la misma inmobiliaria con su propia contraseña:** se lo reconoce aunque no haya confirmado el correo.
 
 ### 4. La API recibe la clave secreta de Clerk (aprobada el 2026-12-28)
-Hace falta para crear usuarios y cambiar contraseñas. Va en un volumen propio, montado solo en la API, y se lee al arrancar como los demás secretos. Un único módulo (`auth/cuentas.py`) la usa y expone cuatro acciones: buscar por correo, crear, cambiar la contraseña y comprobar si una contraseña es la actual. Las llamadas se confirmaron con la especificación publicada por Clerk (2026-11-18). No admite rutas ni parámetros libres.
+Hace falta para crear usuarios y cambiar contraseñas. Va en un volumen propio, montado solo en la API, y se lee al arrancar como los demás secretos. Un único módulo (`auth/cuentas.py`) la usa y expone cinco acciones: buscar por correo, crear, cambiar la contraseña, comprobar si una contraseña es la actual y ver si la cuenta tiene otros medios de ingreso. Las llamadas se confirmaron con la especificación publicada por Clerk (2026-11-18). No admite rutas ni parámetros libres.
 
 Se usa la biblioteca estándar, como en `cargar_claves.py`, con plazo corto y sin seguir redirecciones. Sin claves reales, el entorno de ensayo usa un reemplazo local y la API lo indica al arrancar.
 
@@ -105,9 +105,13 @@ NGINX limita `POST /api/v1/solicitudes` por dirección de origen: cinco seguidas
 
 - **[La clave secreta de Clerk en la API permite tomar cualquier cuenta]** → volumen propio, un solo módulo con acciones cerradas y prueba de que no aparece en imágenes ni registros.
 - **[Quien da el alta conoce la contraseña temporal]** → no sirve para operar, vence y se cierran las otras sesiones al cambiarla. Queda una ventana: esa persona podría entrar primero y elegir la contraseña. Clerk puede pedir además un código por correo en un equipo nuevo; no se cuenta con eso como control.
+- **[Quien dio el alta conserva una sesión abierta]** → al elegir la contraseña se rechaza un token emitido antes que la temporal vigente. Queda una ventana: si la persona termina su ingreso antes de que venza ese token (un minuto), todavía sirve hasta vencer.
+- **[Quien dio el alta deja otra entrada en la cuenta]** (un correo, un dispositivo o Google) → el primer ingreso no se completa si la cuenta tiene algo más que su correo y su contraseña. Hay que limpiarla desde el panel de Clerk.
+- **[Muchas altas a la vez]** → se atienden de a una y esperan hasta cuatro; el resto recibe 429, para no ocupar la API de las demás inmobiliarias.
+- **[Solicitud con el correo de otra persona]** → la pantalla de aprobación avisa que los datos no están comprobados. Una segunda solicitud con el mismo correo no se guarda ni se le informa a la plataforma.
 - **[Clerk caído]** → no hay altas ni cambios de contraseña; lo demás sigue.
 - **[Varias personas detrás de una misma dirección]** → comparten el límite de solicitudes; el valor se ajusta al medir. Al desplegar hay que comprobar que NGINX vea la dirección real y no la de un intermediario.
-- **[Ingreso con Google habilitado en Clerk]** → verificaría un correo sin cambiar la contraseña que conoce quien dio el alta. Tiene que estar apagado.
+- **[Configuración de Clerk]** → requisitos en cada instancia: Google y demás ingresos externos apagados, y la edición del correo restringida para las personas. La API lo controla en el primer ingreso, pero no después.
 - **[Dos altas del mismo correo en réplicas distintas]** → solo durante un cambio de versión. Una termina en 409 y se repite.
 - **[Datos personales en solicitudes]** → visibles solo para la plataforma. Su plazo de borrado depende de S13.
 

@@ -1,15 +1,14 @@
 """Lo que se recibe y se devuelve de una inmobiliaria y de su equipo."""
 
-from typing import Annotated, Literal
+from typing import Literal
 from uuid import UUID
-
-from pydantic import BeforeValidator
 
 from inmorural_api.auth.acceso_temporal import Acceso
 from inmorural_api.auth.matriz import Perfil
 from inmorural_api.tipos import (
     Correo,
     Direccion,
+    Entrada,
     EstadoClaveTemporal,
     EstadoDeAgencia,
     LocalidadId,
@@ -23,16 +22,6 @@ from inmorural_api.tipos import (
 
 Accion = Literal["activar", "suspender", "revocar", "perfil"]
 EstadoDeMiembro = Literal["pendiente", "activa", "suspendida", "revocada"]
-
-
-def _sin_nulo(valor: object) -> object:
-    if valor is None:
-        raise ValueError("Un dato opcional se omite")
-    return valor
-
-
-# El contrato admite que falte, no que venga nulo.
-SinNulo = BeforeValidator(_sin_nulo)
 
 
 class Agencia(Modelo):
@@ -57,7 +46,7 @@ class EstadoPlataforma(Modelo):
     version: int
 
 
-class CambiarAgencia(Modelo):
+class CambiarAgencia(Entrada):
     nombre: Nombre
     whatsapp: Telefono
     correo: Correo
@@ -65,8 +54,8 @@ class CambiarAgencia(Modelo):
     provincia_id: ProvinciaId
     localidad_id: LocalidadId
     # Si faltan, se borra lo que había.
-    matricula: Annotated[Matricula | None, SinNulo] = None
-    direccion: Annotated[Direccion | None, SinNulo] = None
+    matricula: Matricula | None = None
+    direccion: Direccion | None = None
 
 
 class Miembro(Modelo):
@@ -85,7 +74,7 @@ class PaginaMiembro(Modelo):
     siguiente: str | None = None
 
 
-class SumarMiembro(Modelo):
+class SumarMiembro(Entrada):
     nombre: Nombre
     correo: Correo
     perfil: Perfil
@@ -96,8 +85,8 @@ class MiembroSumado(Modelo):
     acceso: Acceso
 
 
-class CambiarMiembro(Modelo):
+class CambiarMiembro(Entrada):
     accion: Accion
     # Va solo, y siempre, con la acción «perfil».
-    perfil: Annotated[Perfil | None, SinNulo] = None
+    perfil: Perfil | None = None
     motivo: Texto

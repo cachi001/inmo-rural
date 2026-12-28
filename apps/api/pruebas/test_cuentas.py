@@ -81,13 +81,17 @@ def cuentas(clerk: Imitacion) -> CuentasDeClerk:
     return CuentasDeClerk(SECRETA, clerk.direccion, espera=1)
 
 
+OTRO = {"id": "idn_2", "email_address": "otro@example.com", "verification": None}
+
+
 def usuario(
     correo: str = CORREO, estado: str = "verified", estrategia: str = "email_code", **mas: object
 ) -> dict[str, object]:
     verificacion = {"status": estado, "strategy": estrategia}
     return {
         "id": "user_2abc",
-        "email_addresses": [{"email_address": correo, "verification": verificacion}],
+        "primary_email_address_id": "idn_1",
+        "email_addresses": [{"id": "idn_1", "email_address": correo, "verification": verificacion}],
         "private_metadata": {},
     } | mas
 
@@ -196,11 +200,43 @@ def test_comprueba_la_clave_vigente(
     assert clerk.recibidos[0][1] == "/v1/users/user_2abc/verify_password"
 
 
+@pytest.mark.parametrize(
+    ("cambios", "otros"),
+    [
+        ({}, False),
+        ({"totp_enabled": False, "passkeys": [], "external_accounts": []}, False),
+        ({"email_addresses": [OTRO, OTRO]}, True),
+        ({"email_addresses": []}, True),
+        ({"external_accounts": [{"provider": "oauth_google"}]}, True),
+        ({"passkeys": [{"id": "idn_9"}]}, True),
+        ({"phone_numbers": [{"id": "idn_9"}]}, True),
+        ({"totp_enabled": True}, True),
+    ],
+)
+def test_reconoce_otros_medios_de_ingreso(
+    cambios: dict[str, object], otros: bool, clerk: Imitacion, cuentas: CuentasDeClerk
+) -> None:
+    clerk.datos = usuario() | cambios
+    assert cuentas.tiene_otros_medios("user_2abc") is otros
+    assert clerk.recibidos[0][:2] == ("GET", "/v1/users/user_2abc")
+
+
+def test_distingue_el_correo_principal(clerk: Imitacion, cuentas: CuentasDeClerk) -> None:
+    clerk.datos = [usuario()]
+    propio = cuentas.buscar(CORREO)
+    clerk.datos = [usuario(primary_email_address_id="idn_7")]
+    agregado = cuentas.buscar(CORREO)
+    assert propio is not None
+    assert agregado is not None
+    assert (propio.correo_principal, agregado.correo_principal) == (True, False)
+
+
 ACCIONES: dict[str, Callable[[CuentasDeClerk], object]] = {
     "buscar": lambda c: c.buscar(CORREO),
     "crear": lambda c: c.crear(correo=CORREO, clave=CLAVE, alta=uuid4()),
     "cambiar_clave": lambda c: c.cambiar_clave("user_2abc", CLAVE),
     "es_la_actual": lambda c: c.es_la_actual("user_2abc", CLAVE),
+    "tiene_otros_medios": lambda c: c.tiene_otros_medios("user_2abc"),
 }
 
 
@@ -214,7 +250,7 @@ def test_una_falla_de_clerk_no_se_toma_por_respuesta(
         ACCIONES[accion](cuentas)
 
 
-@pytest.mark.parametrize("accion", ["buscar", "crear"])
+@pytest.mark.parametrize("accion", ["buscar", "crear", "tiene_otros_medios"])
 @pytest.mark.parametrize("datos", [b"<html>", None, 3, {"otra": 1}])
 def test_una_respuesta_rara_no_se_toma_por_buena(
     accion: str, datos: object, clerk: Imitacion, cuentas: CuentasDeClerk
