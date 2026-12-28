@@ -110,3 +110,17 @@ def test_si_algo_falta_no_cambia_nada_ni_muestra_valores(
 )
 def test_el_correo_de_administracion_tiene_uno_de_ensayo(linea: str, correo: str) -> None:
     assert cargar_claves.correo_de_administracion(f"{ARCHIVO}{linea}\n") == correo
+
+
+@pytest.mark.parametrize(
+    ("de_quien", "elegido"),
+    [("admin+clerk_test@example.com", "user_ya"), ("otra@ejemplo.invalid", "user_nuevo")],
+)
+def test_solo_reutiliza_la_cuenta_de_ese_correo(
+    de_quien: str, elegido: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    hallado = {"id": "user_ya", "email_addresses": [{"email_address": de_quien}]}
+    respuestas = iter([[hallado], {"id": "user_nuevo"}])
+    monkeypatch.setattr(cargar_claves, "_pedir", lambda _: next(respuestas))
+    correo = "admin+clerk_test@example.com"
+    assert cargar_claves.asegurar_administrador(SECRETA, correo) == elegido

@@ -69,8 +69,10 @@ def asegurar_administrador(secreta: str, correo: str) -> str:
     }
     consulta = f"{API_DE_CLERK}?{urllib.parse.urlencode({'email_address': correo})}"
     halladas = _pedir(urllib.request.Request(consulta, headers=cabeceras))  # noqa: S310
-    if isinstance(halladas, list) and halladas:
-        return str(halladas[0]["id"])
+    # Se comprueba el correo: la administración no se le da a quien no sea.
+    for usuario in halladas if isinstance(halladas, list) else []:
+        if correo in {e["email_address"] for e in usuario["email_addresses"]}:
+            return str(usuario["id"])
     cuerpo = json.dumps({"email_address": [correo], "skip_password_requirement": True})
     nueva = _pedir(urllib.request.Request(API_DE_CLERK, data=cuerpo.encode(), headers=cabeceras))
     if not isinstance(nueva, dict):
