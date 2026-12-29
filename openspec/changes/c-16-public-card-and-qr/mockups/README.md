@@ -1,6 +1,6 @@
 # Maquetas de C-16
 
-Approval: approved (2026-12-29, by user)
+Approval: approved (2026-12-29, by user), incluida la sección «Destacados» de `ficha` y `sin-mapa`
 Design system revision: 7
 
 Abrí [index.html](index.html) y usá el botón «Pantallas». No necesita internet. Las capturas están en [previews/](previews/), en teléfono (390x844) y escritorio (1440x900).

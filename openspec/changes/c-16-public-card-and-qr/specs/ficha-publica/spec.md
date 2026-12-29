@@ -6,7 +6,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Ficha por agencia y referencia
-El sistema SHALL mostrar, sin sesión, la ficha de una oferta publicada y disponible de una agencia activa en `/<agencia>/<referencia>`: agencia, estado, título, zona, precio con su unidad, medidas, características informadas, ubicación pública y contacto, todavía sin fotos. La respuesta MUST llevar `Cache-Control: no-store`.
+El sistema SHALL mostrar, sin sesión, la ficha de una oferta publicada y disponible de una agencia activa en `/<agencia>/<referencia>`: agencia, estado, título, zona, precio con su unidad, medidas, características y destacados informados, ubicación pública y contacto, todavía sin fotos. La respuesta MUST llevar `Cache-Control: no-store`.
 
 #### Scenario: Oferta publicada
 - **WHEN** alguien abre el enlace de una oferta publicada y disponible
@@ -52,8 +52,12 @@ La ficha SHALL ofrecer el contacto de la inmobiliaria con la referencia incluida
 - **WHEN** la inmobiliaria tiene WhatsApp y el visitante toca «Consultar»
 - **THEN** se abre WhatsApp con un mensaje que nombra la propiedad y su referencia
 
-#### Scenario: Sin WhatsApp
-- **WHEN** la inmobiliaria solo tiene correo
+#### Scenario: Número con 0, 15 o 54
+- **WHEN** el WhatsApp se cargó como `(0261) 15-555 0110` o `54 9 261 555 0110`
+- **THEN** se abre el mismo celular argentino que con `261 555 0110`
+
+#### Scenario: Sin WhatsApp que sirva
+- **WHEN** la inmobiliaria solo tiene correo, o su WhatsApp no es un número reconocible
 - **THEN** se abre un correo con la referencia en el asunto
 
 #### Scenario: Inmobiliaria anterior sin esos datos
