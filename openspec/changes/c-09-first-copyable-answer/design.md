@@ -22,17 +22,19 @@ No hay columna de texto: el texto sale siempre igual de la revisión guardada, q
 
 ```
 <título> (ref. <referencia>), en <zona>.
-<superficie> · <precio>.
+<En venta | En alquiler>, disponible · <superficie> · <precio>.
 Fotos y ubicación: <url>
 ```
 
-La `url` es la misma que la vista previa de C-08: `INMORURAL_SITIO/<agencia>/<referencia>`.
+La operación y el estado van en el texto porque `Definitiva/02-Reglas-de-negocio.md` los exige: sin ellos, un alquiler se lee como venta. La `url` es la misma que la vista previa de C-08: `INMORURAL_SITIO/<agencia>/<referencia>`.
 
 ### 4. Copiar y cancelar
 E04_06 toma la preparación con `FOR UPDATE`, compara `X-Version-Esperada`, revalida con la regla 2 y pasa a `habilitada` o `cancelada` sumando 1 a la versión. Una caducada da 409 sin contenido, también repitiendo la clave. Misma clave y misma intención sobre una habilitada todavía vigente devuelve la misma habilitación.
 
 ### 5. Lectura pública
 Una función `SECURITY DEFINER` (como `agencia_por_slug`) devuelve solo lo que la ficha necesita, de una agencia activa, por slug y referencia: visibilidad, disponibilidad y datos de la revisión publicada. No expone otras columnas. Borrador u oculta: 404; retirada: 410 neutro; reservada, vendida o alquilada: `Antecedente`; total fuera de rango: 404.
+
+La ficha pública lee con un grupo de conexiones propio (`publica`, 2 por réplica): un pico de visitas sin sesión no deja sin lecturas al panel.
 
 ### 6. Canal de la ficha
 `contacto` sale de `agencia.contacto`. D03-01 (canal de ensayo) sigue pendiente; el piloto usa datos sintéticos.

@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Preparar una respuesta
-El encargado y el vendedor SHALL poder preparar el texto de una oferta publicada y disponible enviando solo la oferta y su `version_comercial`. El texto MUST tener título, referencia, zona, superficie, precio y el enlace de la ficha, sin saludo ni destinatario. La preparación vence a los 30 minutos.
+El encargado y el vendedor SHALL poder preparar el texto de una oferta publicada y disponible enviando solo la oferta y su `version_comercial`. El texto MUST tener título, referencia, zona, operación, estado, superficie, precio y el enlace de la ficha, sin saludo ni destinatario. La preparación vence a los 30 minutos.
 
 #### Scenario: Preparar
 - **WHEN** se prepara con la versión comercial vigente
@@ -66,6 +66,14 @@ La web SHALL ofrecer las ofertas publicadas y disponibles, mostrar el texto prep
 #### Scenario: Copiar desde la pantalla
 - **WHEN** se elige una oferta y se toca «Copiar respuesta»
 - **THEN** se copia al portapapeles el texto que devolvió la API y se ve «Copiado ✓»
+
+#### Scenario: La propiedad dejó de ofrecerse
+- **WHEN** se vuelve a preparar una propiedad que ya no está publicada y disponible
+- **THEN** la pantalla lo avisa y no pasa a otra propiedad por su cuenta
+
+#### Scenario: La oferta cambió antes de preparar
+- **WHEN** la API responde 409 al preparar
+- **THEN** la pantalla ofrece «Preparar de nuevo», que vuelve a leer la cartera
 
 #### Scenario: La oferta cambió
 - **WHEN** la API responde 409 al copiar

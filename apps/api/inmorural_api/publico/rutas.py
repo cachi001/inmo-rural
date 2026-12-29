@@ -10,7 +10,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Path, Response
 from sqlalchemy import text
 
-from inmorural_api.db.grupos import Lectura
+from inmorural_api.db.grupos import LecturaPublica
 from inmorural_api.ofertas.modelos import Slug
 from inmorural_api.publico.modelos import Antecedente, VistaPublica
 from inmorural_api.revision import faltantes
@@ -38,7 +38,7 @@ AVISOS = {
 def ficha_publica(
     slug: Annotated[Slug, Path()],
     referencia: Annotated[Slug, Path()],
-    lectura: Lectura,
+    lectura: LecturaPublica,
 ) -> VistaPublica:
     with lectura.transaccion() as conexion:
         fila = conexion.execute(FICHA, {"slug": slug, "referencia": referencia}).one_or_none()

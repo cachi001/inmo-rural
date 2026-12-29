@@ -6,7 +6,7 @@ Con C-08 una oferta queda aprobada y publicada, pero nadie puede usarla todavía
 
 ## What Changes
 
-- Base: migración `0009` con la tabla `preparacion` (`Definitiva/05-Datos.md`), con seguridad por fila, y una función acotada para la lectura pública por agencia y referencia.
+- Base: migración `0010` con la tabla `preparacion` (`Definitiva/05-Datos.md`), con seguridad por fila, y una función acotada para la lectura pública por agencia y referencia.
 - API: E04_02 (ficha pública por referencia), E04_04 (preparar), E04_05 (recuperar la propia) y E04_06 (copiar o cancelar), según `Definitiva/anexos/openapi.json`.
 - Web: ficha pública mínima en `/<agencia>/<referencia>` (sin fotos ni mapa) y pantalla «Responder consultas» según las maquetas de C-04.
 

@@ -11,6 +11,10 @@ El sistema SHALL mostrar, sin sesión, la ficha de una oferta publicada y dispon
 - **WHEN** la API responde 5xx o 429, o no responde a tiempo
 - **THEN** la página responde 503 con un aviso neutro y `no-store`, nunca 500 ni 404
 
+#### Scenario: Pico de visitas
+- **WHEN** las visitas sin sesión agotan el cupo de lectura pública
+- **THEN** el exceso recibe 429 en la API y el panel sigue leyendo
+
 #### Scenario: Total fuera de rango
 - **WHEN** el total redondeado supera 9999999999999999.99
 - **THEN** la respuesta es 404 y no se entrega la ficha
@@ -20,7 +24,7 @@ La lectura pública MUST pasar por una función acotada de la base que devuelve 
 
 #### Scenario: Borrador, oculta o inexistente
 - **WHEN** la oferta es borrador u oculta, o la agencia o la referencia no existen o la agencia no está activa
-- **THEN** la respuesta es 404 y la web muestra «no encontrada»
+- **THEN** la respuesta es 404 y la web muestra «No encontramos esta página», en español y sin decir el motivo
 
 #### Scenario: Otra agencia
 - **WHEN** se pide la referencia de una agencia bajo el nombre de otra

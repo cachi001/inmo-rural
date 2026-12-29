@@ -1,12 +1,22 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 
 import { conectar } from "../cartera/api";
 import { type Ficha, leerFicha } from "../publico/api";
 import { superficieDe, vistaDe } from "../publico/datos";
 import { AvisoDeRetiro, FichaPublica } from "../publico/Ficha";
+import NoEncontrada from "../app/(sitio)/not-found";
+import PaginaDeRespuesta from "../app/(privado)/panel/[slug]/respuesta/page";
 import { copiar, preparar } from "../respuesta/api";
-import { alCopiar, alPreparar, CAMBIO, vigenteHasta } from "../respuesta/datos";
+import { alCopiar, alPreparar, vigenteHasta } from "../respuesta/datos";
+import { copiarAlTocar } from "../respuesta/portapapeles";
+
+const { ofertas } = vi.hoisted(() => ({ ofertas: vi.fn<() => Promise<unknown[]>>() }));
+vi.mock("../cartera/acceso", () => ({ exigirAcceso: async () => ({ acceso: { perfil: "vendedor" }, api: {} }) }));
+vi.mock("../cartera/api", async (original) => ({ ...(await original<object>()), todasLasOfertas: ofertas }));
+vi.mock("../respuesta/acciones", () => ({ prepararRespuesta: vi.fn(), copiarRespuesta: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined, replace: () => undefined }) }));
+afterEach(() => vi.unstubAllGlobals());
 
 const URL_FICHA = "https://inmorural.localhost/ensayo-1/la-014";
 const TEXTO = `Campo La Aurora (ref. la-014), en Pergamino.\n36,1 ha · USD 7.800 por ha.\nFotos y ubicación: ${URL_FICHA}`;
@@ -104,9 +114,74 @@ test("solo con 200 y texto se copia; un 409 avisa que cambió y no copia", () =>
 test("preparar: 201 trae el texto; 409 pide preparar de nuevo y 422 dice que no está disponible", () => {
   const preparada = { id: PREPARACION, version: 1, texto: TEXTO, url: URL_FICHA, vence_en: "2026-12-28T18:40:00Z" };
   expect(alPreparar(201, preparada)).toEqual({ tipo: "preparada", preparacion: preparada });
-  expect(alPreparar(409, undefined)).toEqual({ tipo: "error", mensaje: CAMBIO });
+  expect(alPreparar(409, undefined)).toEqual({ tipo: "cambio" });
   expect(alPreparar(422, undefined)).toEqual({ tipo: "error", mensaje: "Esta propiedad no está publicada y disponible." });
   expect(alPreparar(403, undefined)).toEqual({ tipo: "error", mensaje: "Tu perfil no puede preparar respuestas." });
+});
+
+const disponible = (referencia: string) => ({
+  id: referencia,
+  referencia,
+  visibilidad: "publicada",
+  disponibilidad: "disponible",
+  version_comercial: 2,
+  resumen: { titulo: `Campo ${referencia}` },
+});
+const pagina = async (ref?: string) =>
+  renderToStaticMarkup(
+    await PaginaDeRespuesta({
+      params: Promise.resolve({ slug: "ensayo-1" }),
+      searchParams: Promise.resolve(ref === undefined ? {} : { ref }),
+    }),
+  );
+
+test("si la propiedad pedida ya no se ofrece, avisa y no pasa a otra", async () => {
+  ofertas.mockResolvedValue([disponible("la-001"), { ...disponible("la-014"), disponibilidad: "reservada" }]);
+  const html = await pagina("la-014");
+  expect(html).toContain("Esa propiedad ya no está disponible");
+  expect(html).not.toContain("Copiar respuesta");
+  expect(await pagina()).toContain("Copiar respuesta");
+  expect(await pagina("LA-001")).toContain("Copiar respuesta");
+});
+
+test("una ficha que no se muestra lleva el aviso en español", () => {
+  expect(renderToStaticMarkup(<NoEncontrada />)).toContain("No encontramos esta página");
+});
+
+/** Un portapapeles que, como el del navegador, espera el contenido prometido. */
+function portapapeles() {
+  const copiados: string[] = [];
+  const write = vi.fn(async (items: { datos: { "text/plain": Promise<Blob> } }[]) => {
+    for (const { datos } of items) copiados.push(await (await datos["text/plain"]).text());
+  });
+  vi.stubGlobal("ClipboardItem", class { constructor(readonly datos: Record<string, Promise<Blob>>) {} });
+  vi.stubGlobal("navigator", { clipboard: { write } });
+  return { copiados, write };
+}
+
+test("la copia empieza en el toque, antes de que responda la API", async () => {
+  const { copiados, write } = portapapeles();
+  const { promise, resolve } = Promise.withResolvers<ReturnType<typeof alCopiar>>();
+  const copiado = copiarAlTocar(promise);
+  expect(write).toHaveBeenCalledOnce();
+  expect(copiados).toEqual([]);
+  resolve({ tipo: "copiar", texto: TEXTO, version: 2 });
+  expect(await copiado).toBe(true);
+  expect(copiados).toEqual([TEXTO]);
+});
+
+test("si la API no habilita la copia, no se escribe nada", async () => {
+  const { copiados } = portapapeles();
+  expect(await copiarAlTocar(Promise.resolve({ tipo: "cambio" }))).toBe(false);
+  expect(copiados).toEqual([]);
+});
+
+test("sin ClipboardItem se copia el texto cuando llega", async () => {
+  const writeText = vi.fn(async () => undefined);
+  vi.stubGlobal("ClipboardItem", undefined);
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  expect(await copiarAlTocar(Promise.resolve({ tipo: "copiar", texto: TEXTO, version: 2 }))).toBe(true);
+  expect(writeText).toHaveBeenCalledWith(TEXTO);
 });
 
 test("la vigencia se muestra en hora argentina", () => {

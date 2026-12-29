@@ -8,6 +8,7 @@ import { crearIntentos } from "../comun/intento";
 import { Aviso, Estado } from "../revision/Partes";
 import { copiarRespuesta, prepararRespuesta } from "./acciones";
 import { CAMBIO, type Preparada, vigenteHasta } from "./datos";
+import { copiarAlTocar } from "./portapapeles";
 import e from "./respuesta.module.css";
 
 export type Elegible = { id: string; referencia: string; titulo: string; version_comercial: number };
@@ -42,8 +43,13 @@ export function Responder({ slug, ofertas, inicial }: { slug: string; ofertas: r
       setFalla(undefined);
       return setPaso("lista");
     }
-    if (!r.repetible) preparaciones.current.cerrar();
+    if (r.tipo === "cambio" || !r.repetible) preparaciones.current.cerrar();
     setPreparacion(undefined);
+    if (r.tipo === "cambio") {
+      // La página tiene una versión vieja: «Preparar de nuevo» la vuelve a leer.
+      setFalla(undefined);
+      return setPaso("cambio");
+    }
     setFalla({ mensaje: r.mensaje, ...(r.repetible && { repetir: () => void preparar(referencia) }) });
     setPaso("falla");
   }
@@ -64,7 +70,9 @@ export function Responder({ slug, ofertas, inicial }: { slug: string; ofertas: r
     if (!preparacion) return;
     setOcupado(true);
     const { clave } = copias.current.para({ id: preparacion.id, version: preparacion.version });
-    const r = await copiarRespuesta(slug, preparacion.id, preparacion.version, clave);
+    const pedido = copiarRespuesta(slug, preparacion.id, preparacion.version, clave);
+    const copiado = copiarAlTocar(pedido);
+    const r = await pedido;
     setOcupado(false);
     if (r.tipo !== "error" || !r.repetible) copias.current.cerrar();
     if (r.tipo === "cambio") {
@@ -77,12 +85,11 @@ export function Responder({ slug, ofertas, inicial }: { slug: string; ofertas: r
       setFalla({ mensaje: r.mensaje, ...(r.repetible && { repetir: () => void copiar() }) });
       return;
     }
-    try {
-      await navigator.clipboard.writeText(r.texto);
+    if (await copiado) {
       setPreparacion({ ...preparacion, texto: r.texto, version: r.version });
       setFalla(undefined);
       setPaso("copiada");
-    } catch {
+    } else {
       setPreparacion({ ...preparacion, version: r.version });
       setFalla({ mensaje: "El navegador no dejó copiar. Seleccioná el texto y copialo a mano." });
     }

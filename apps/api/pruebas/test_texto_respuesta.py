@@ -12,6 +12,7 @@ def campo(**cambios: object) -> Publicado:
         "titulo": "Campo La Aurora",
         "referencia": "la-014",
         "zona": "Pergamino",
+        "operacion": "venta",
         "tipo": "campo",
         "precio_tipo": "informado",
         "importe": Decimal("7800.00"),
@@ -26,9 +27,15 @@ def campo(**cambios: object) -> Publicado:
 def test_formato_fijo_sin_saludo() -> None:
     assert armar(campo(), URL) == (
         "Campo La Aurora (ref. la-014), en Pergamino.\n"
-        "36,1 ha · USD 7.800 por ha.\n"
+        "En venta, disponible · 36,1 ha · USD 7.800 por ha.\n"
         f"Fotos y ubicación: {URL}"
     )
+
+
+def test_un_alquiler_no_se_lee_como_venta() -> None:
+    alquiler = armar(campo(operacion="alquiler", base="total", importe=Decimal("900000")), URL)
+    assert "En alquiler, disponible · 36,1 ha · USD 900.000." in alquiler
+    assert "venta" not in alquiler
 
 
 def test_precio_total_y_a_consultar() -> None:

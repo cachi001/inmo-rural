@@ -42,7 +42,7 @@ VIGENCIA = "30 minutes"
 
 # Lo publicado de la oferta, para decidir si se puede preparar y armar el texto.
 OFERTA = text(
-    "SELECT o.referencia, o.visibilidad, o.disponibilidad, o.version_comercial,"
+    "SELECT o.referencia, o.operacion, o.visibilidad, o.disponibilidad, o.version_comercial,"
     " o.revision_publica_id, i.tipo, a.slug AS agencia_slug, r.titulo, r.zona, r.precio_tipo,"
     " r.importe, r.moneda, r.base, r.ofrecida_m2, r.cubierta_m2, r.pendientes"
     " FROM oferta o JOIN inmueble i ON i.agencia_id = o.agencia_id AND i.id = o.inmueble_id"
@@ -55,8 +55,8 @@ OFERTA = text(
 # La preparación propia y lo que hace falta para revalidarla. `vigente` compara con lo que la
 # oferta tiene publicado ahora; el texto sale de la revisión guardada en la preparación.
 PREPARACION = """
-SELECT p.id, p.version, p.estado, p.vence_en, p.version_oferta, o.referencia, i.tipo,
-  a.slug AS agencia_slug, r.titulo, r.zona, r.precio_tipo, r.importe, r.moneda, r.base,
+SELECT p.id, p.version, p.estado, p.vence_en, p.version_oferta, o.referencia, o.operacion,
+  i.tipo, a.slug AS agencia_slug, r.titulo, r.zona, r.precio_tipo, r.importe, r.moneda, r.base,
   r.ofrecida_m2, r.cubierta_m2, r.pendientes,
   p.vence_en > now() AND o.visibilidad = 'publicada' AND o.disponibilidad = 'disponible'
     AND o.version_comercial = p.version_oferta AND o.revision_publica_id = p.revision_id
@@ -79,6 +79,7 @@ def _texto(fila: Row[Any]) -> str:
         titulo=fila.titulo,
         referencia=fila.referencia,
         zona=fila.zona,
+        operacion=fila.operacion,
         tipo=fila.tipo,
         precio_tipo=fila.precio_tipo,
         importe=fila.importe,

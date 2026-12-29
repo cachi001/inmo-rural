@@ -22,7 +22,8 @@ export default async function PaginaDeRespuesta({ params, searchParams }: Props)
             version_comercial: o.version_comercial,
           }));
   const pedida = typeof ref === "string" ? ref.toLowerCase() : undefined;
-  const inicial = ofertas.find((o) => o.referencia === pedida) ?? ofertas[0];
+  // Si se pidió una que ya no se ofrece, se avisa: pasar a otra haría copiar la propiedad equivocada.
+  const inicial = pedida === undefined ? ofertas[0] : ofertas.find((o) => o.referencia === pedida);
   return (
     <>
       <div className={p.head}>
@@ -44,6 +45,16 @@ export default async function PaginaDeRespuesta({ params, searchParams }: Props)
           ofertas={ofertas}
           inicial={inicial.referencia}
         />
+      ) : ofertas.length > 0 ? (
+        <div className={p.empty}>
+          <h3>Esa propiedad ya no está disponible</h3>
+          <p className={p.muted}>No está publicada o cambió su disponibilidad, así que no se puede responder.</p>
+          <p className={p.conAire}>
+            <a className={p.btn} href={`/panel/${slug}/respuesta`}>
+              Elegir otra propiedad
+            </a>
+          </p>
+        </div>
       ) : (
         <div className={p.empty}>
           <h3>No hay propiedades publicadas</h3>

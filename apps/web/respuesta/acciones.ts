@@ -22,7 +22,8 @@ async function ejecutar<T>(slug: string, ids: readonly string[], hacer: (api: Ap
     const token = await getToken();
     const sesion = token ? await consultarSesion(baseDeLaApi(), token) : undefined;
     if (!token || sesion?.tipo !== "accesos") {
-      return { tipo: "error", mensaje: "No pudimos comprobar tu acceso. Volvé a ingresar en otra pestaña y reintentá." };
+      const mensaje = "No pudimos comprobar tu acceso. Volvé a ingresar en otra pestaña y reintentá.";
+      return { tipo: "error", mensaje, repetible: true };
     }
     const acceso = sesion.accesos.find((a) => a.slug === slug);
     if (!acceso) return { tipo: "error", mensaje: "No tenés acceso a esta inmobiliaria." };

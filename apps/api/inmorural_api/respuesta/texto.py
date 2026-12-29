@@ -9,6 +9,8 @@ from decimal import Decimal
 
 from inmorural_api.revision.faltantes import M2_POR_HA
 
+OPERACIONES = {"venta": "En venta", "alquiler": "En alquiler"}
+
 
 @dataclass(frozen=True)
 class Publicado:
@@ -17,6 +19,7 @@ class Publicado:
     titulo: str
     referencia: str
     zona: str
+    operacion: str
     tipo: str
     precio_tipo: str
     importe: Decimal | None
@@ -53,8 +56,10 @@ def precio(datos: Publicado) -> str:
 
 
 def armar(datos: Publicado, url: str) -> str:
-    """Tres líneas: qué es y dónde, superficie y precio, y el enlace a la ficha."""
-    partes = [p for p in (superficie(datos), precio(datos)) if p]
+    """Tres líneas: qué es y dónde, cómo se ofrece, y el enlace a la ficha."""
+    # Solo se prepara y se copia una oferta disponible: el estado no puede ser otro.
+    oferta = f"{OPERACIONES[datos.operacion]}, disponible"
+    partes = [p for p in (oferta, superficie(datos), precio(datos)) if p]
     # Título, zona y referencia tienen tope: el texto queda muy por debajo de 2.000 caracteres.
     return (
         f"{datos.titulo} (ref. {datos.referencia}), en {datos.zona}.\n"

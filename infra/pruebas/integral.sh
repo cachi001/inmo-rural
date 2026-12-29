@@ -141,6 +141,8 @@ contiene "la búsqueda los encuentra en su imagen" "$(buscar_datos datos)" "jueg
 igual "ninguna imagen desplegada los incluye" "$(for i in "${imagenes[@]}"; do buscar_datos "$i" & done; wait)" ""
 rutas_de_muestra() { echo "$(codigo "$sitio/ensayo/lote") $(codigo "$sitio/ensayo/muestra")"; }
 igual "las rutas de muestra no existen" "$(rutas_de_muestra)" "404 404"
+contiene "una ficha inexistente avisa en español" "$(pedir "$sitio/ensayo/lote")" "No encontramos esta página"
+igual "el enlace de las fichas apunta a este sitio" "$(c exec -T api python -c 'from inmorural_api.revision.rutas import sitio; print(sitio())')" "https://inmorural.localhost:$INMORURAL_PUERTO_HTTPS"
 
 echo "   Ingreso y permisos (${SECONDS} s)"
 origen="https://inmorural.localhost:$INMORURAL_PUERTO_HTTPS"

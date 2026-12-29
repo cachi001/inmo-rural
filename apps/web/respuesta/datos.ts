@@ -4,6 +4,7 @@ export type Preparada = { id: string; version: number; texto: string; url: strin
 
 export type AlPreparar =
   | { tipo: "preparada"; preparacion: Preparada }
+  | { tipo: "cambio" }
   | { tipo: "error"; mensaje: string; repetible?: true };
 
 export type AlCopiar =
@@ -30,7 +31,7 @@ function falla(estado: number): { tipo: "error"; mensaje: string; repetible?: tr
 export function alPreparar(estado: number, cuerpo: Preparada | undefined): AlPreparar {
   if (estado === 201 && cuerpo) return { tipo: "preparada", preparacion: cuerpo };
   // La versión comercial cambió desde que se cargó la página.
-  if (estado === 409) return { tipo: "error", mensaje: CAMBIO };
+  if (estado === 409) return { tipo: "cambio" };
   return falla(estado);
 }
 

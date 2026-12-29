@@ -92,6 +92,16 @@ export function AvisoDeAntecedente({ antecedente }: { antecedente: Antecedente }
   );
 }
 
+/** No se distingue oculta de inexistente: decirlo revelaría lo que la inmobiliaria no muestra. */
+export function AvisoNoEncontrada() {
+  return (
+    <section className={e.aviso}>
+      <h1>No encontramos esta página</h1>
+      <p className={e.muted}>Puede que la propiedad ya no esté publicada. Consultá a la inmobiliaria.</p>
+    </section>
+  );
+}
+
 /** Retirada: un aviso neutro, sin nada de la oferta. */
 export function AvisoDeRetiro() {
   return (

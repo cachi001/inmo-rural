@@ -6,13 +6,18 @@ from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
 import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 from sqlalchemy import Connection, Engine, text
 from sqlalchemy.exc import OperationalError
 
+import inmorural_api
 from ensayo import DosAgencias
 from inmorural_api.db import grupos as g
 from inmorural_api.db.grupos import Grupos
 from inmorural_api.db.usuarios import MAXIMO_DE_CONEXIONES
+from inmorural_api.errores import instalar_errores
+from inmorural_api.registro import registrar_modulos
 from inmorural_comun.base import CupoAgotado, base_responde, crear_motor
 
 pytestmark = pytest.mark.integracion
@@ -66,6 +71,26 @@ def test_agotar_la_lectura_no_frena_la_escritura(propios: Grupos, agencias: DosA
     assert escritura < 0.5
     with propios.lectura.transaccion(agencia=a.id) as conexion:
         assert conexion.scalar(text("SELECT version FROM oferta")) == 2
+
+
+def test_agotar_la_ficha_publica_no_frena_al_panel(propios: Grupos, agencias: DosAgencias) -> None:
+    aplicacion = FastAPI()
+    instalar_errores(aplicacion)
+    registrar_modulos(aplicacion, inmorural_api)
+    aplicacion.state.grupos = propios
+    cliente = TestClient(aplicacion)
+    ruta = "/api/v1/publico/no-existe/ofertas/campo-1"
+    lugares = g.CONEXIONES_PUBLICAS + g.PEDIDOS_EN_ESPERA
+    tomados = [propios.publica._lugares.acquire(blocking=False) for _ in range(lugares)]
+    try:
+        assert all(tomados)
+        assert cliente.get(ruta).status_code == 429
+        with propios.lectura.transaccion(agencia=agencias[0].id) as conexion:
+            assert conexion.scalar(text("SELECT count(*) FROM oferta")) == 1
+    finally:
+        for _ in range(sum(tomados)):
+            propios.publica._lugares.release()
+    assert cliente.get(ruta).status_code == 404
 
 
 def test_queda_lugar_para_administrar(

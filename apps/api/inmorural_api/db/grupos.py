@@ -20,7 +20,11 @@ USUARIO_DE_PLATAFORMA = "inmorural_plataforma"
 CONEXIONES_DE_LECTURA = 5
 CONEXIONES_DE_ESCRITURA = 3
 CONEXIONES_DE_SONDA = 1
-CONEXIONES_POR_REPLICA = CONEXIONES_DE_LECTURA + CONEXIONES_DE_ESCRITURA + CONEXIONES_DE_SONDA
+# Lo que se lee sin sesión. Aparte: un pico de visitas no puede dejar sin lecturas al panel.
+CONEXIONES_PUBLICAS = 2
+CONEXIONES_POR_REPLICA = (
+    CONEXIONES_DE_LECTURA + CONEXIONES_DE_ESCRITURA + CONEXIONES_DE_SONDA + CONEXIONES_PUBLICAS
+)
 PEDIDOS_EN_ESPERA = 10
 # Con otro usuario de la base, así que no entran en el máximo del de la API.
 CONEXIONES_DE_PLATAFORMA = 1
@@ -36,6 +40,7 @@ def clave_de(carpeta: str) -> str:
 class Grupos:
     lectura: Grupo
     escritura: Grupo
+    publica: Grupo
     # Alta y estado de inmobiliarias. Ve su contacto, no su equipo ni su cartera.
     plataforma: Grupo
     # Aparte, para que un pico de consultas no haga parecer caída a la API.
@@ -61,6 +66,12 @@ class Grupos:
                 cola=PEDIDOS_EN_ESPERA,
                 solo_lectura=False,
             ),
+            publica=Grupo(
+                motor(CONEXIONES_PUBLICAS),
+                conexiones=CONEXIONES_PUBLICAS,
+                cola=PEDIDOS_EN_ESPERA,
+                solo_lectura=True,
+            ),
             plataforma=Grupo(
                 crear_motor(
                     conexiones=CONEXIONES_DE_PLATAFORMA,
@@ -79,6 +90,7 @@ class Grupos:
         for motor in (
             self.lectura.motor,
             self.escritura.motor,
+            self.publica.motor,
             self.plataforma.motor,
             self.sonda,
         ):
@@ -98,6 +110,10 @@ def _escritura(request: Request) -> Grupo:
     return _grupos(request).escritura
 
 
+def _publica(request: Request) -> Grupo:
+    return _grupos(request).publica
+
+
 def _plataforma(request: Request) -> Grupo:
     return _grupos(request).plataforma
 
@@ -108,6 +124,7 @@ def _sonda(request: Request) -> Engine:
 
 Lectura = Annotated[Grupo, Depends(_lectura)]
 Escritura = Annotated[Grupo, Depends(_escritura)]
+LecturaPublica = Annotated[Grupo, Depends(_publica)]
 # Solo después de `exigir_administrador`: este usuario ve a todas las inmobiliarias.
 Plataforma = Annotated[Grupo, Depends(_plataforma)]
 Sonda = Annotated[Engine, Depends(_sonda)]
