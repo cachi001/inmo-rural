@@ -3,7 +3,25 @@ import type { Antecedente, Ficha } from "./api";
 import { AVISO_RETIRADA, vistaDe } from "./datos";
 import e from "./publico.module.css";
 
-/** La ficha mínima: título, zona, superficie, precio y contacto. Sin fotos ni mapa. */
+/** Las fotos en orden, con la portada primero. Las sirve la API, que revalida cada una al pedirla. */
+function Galeria({ titulo, imagenes }: { titulo: string; imagenes: readonly string[] }) {
+  if (imagenes.length === 0) return null;
+  return (
+    <section className={e.galeria} aria-label="Fotos">
+      {imagenes.map((src, i) => (
+        <img
+          key={src}
+          src={src}
+          alt={i === 0 ? `${titulo}, portada` : `${titulo}, foto ${i + 1} de ${imagenes.length}`}
+          className={i === 0 ? e.portada : undefined}
+          loading={i === 0 ? "eager" : "lazy"}
+        />
+      ))}
+    </section>
+  );
+}
+
+/** La ficha: fotos, título, zona, superficie, precio y contacto. Sin mapa. */
 export function FichaPublica({ ficha }: { ficha: Ficha }) {
   const vista = vistaDe(ficha);
   const caracteristicas: [string, string][] = [
@@ -22,6 +40,7 @@ export function FichaPublica({ ficha }: { ficha: Ficha }) {
           </p>
         </div>
       </div>
+      <Galeria titulo={ficha.titulo} imagenes={ficha.imagenes} />
       <div className={e.two}>
         <div>
           {ficha.descripcion && (
