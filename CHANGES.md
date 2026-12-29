@@ -652,7 +652,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/entrega/C-12.md`
 
 ### [C-17] `catalog-filters-and-map`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m3
 - **Resultado**: El visitante filtra y ve lista y mapa
 - **Zona**: apps/api/inmorural_api/catalogo/, apps/web/catalogo/, apps/web/comun/csp.ts
