@@ -18,6 +18,7 @@ from sqlalchemy.exc import DBAPIError, OperationalError
 from inmorural_api.auth.dependencias import Acceso, exigir
 from inmorural_api.db.grupos import Escritura, Lectura
 from inmorural_api.errores import Conflicto, ReglaIncumplida
+from inmorural_api.fotos import asociar
 from inmorural_api.fotos.modelos import Archivo, PaginaArchivo, PermisoArchivo
 from inmorural_api.ofertas.comandos import Hecho, Intencion, ejecutar, firma
 from inmorural_api.ofertas.modelos import VERSION_MAXIMA
@@ -298,6 +299,8 @@ def _permitir(
     conexion: Connection, acceso: Acceso, archivo: UUID, esperada: int, pedido: PermisoArchivo
 ) -> Hecho:
     datos = {"agencia": acceso.agencia, "id": archivo, "actor": acceso.membresia}
+    # Primero la oferta y después el archivo, como al guardar el borrador.
+    asociar.tomar_oferta(conexion, acceso.agencia, archivo)
     # La fila queda tomada: el trabajador, que también la toma, confirma antes o ve la revocación.
     fila = conexion.execute(TOMAR, datos).one_or_none()
     if fila is None:
@@ -308,6 +311,8 @@ def _permitir(
         conexion.execute(AUTORIZAR, datos | {"evidencia": pedido.evidencia})
     else:
         conexion.execute(REVOCAR, datos)
+        # En la misma operación: sale de todas las revisiones y caduca lo preparado.
+        asociar.sacar_revocada(conexion, acceso.agencia, archivo)
     return Hecho(archivo, esperada + 1)
 
 

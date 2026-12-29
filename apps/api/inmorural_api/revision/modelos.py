@@ -25,7 +25,7 @@ URL = Annotated[str, StringConstraints(pattern=r"^https://")]
 
 
 class Ficha(Modelo):
-    """Cómo se vería la oferta publicada. Sin fotos: llegan con C-11."""
+    """Cómo se vería la oferta publicada, con sus fotos en orden y la portada primero."""
 
     referencia: str
     agencia: str
