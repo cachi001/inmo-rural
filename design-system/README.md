@@ -2,8 +2,10 @@
 
 Mode: system-and-mockups
 Mobile: responsive
-Revision: 6
+Revision: 7
 Approval: approved (2026-12-28, by user: pidió igualarlo a las maquetas y publicarlo)
+
+Revisión 7 (C-12): vendida y alquilada tienen su propio color (`--done`, verde muy oscuro con letra blanca) y dejan de compartirlo con reservada, pedido y aprobado por Giuliano Espejo con la maqueta de C-12 el 2026-12-28. No cambia ninguna otra pantalla.
 
 Revisión 6: `tokens.css`, `ui.css` y `components.html` toman los colores, la tipografía, las medidas y los componentes comunes de las maquetas de C-04. En `previews/` solo `componentes-*.png` es de esta revisión; las demás capturas son del diseño anterior y no sirven de referencia.
 
