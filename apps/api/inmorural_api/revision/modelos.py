@@ -30,6 +30,8 @@ class Ficha(Modelo):
     referencia: str
     agencia: str
     contacto: str
+    whatsapp: str | None = None
+    correo: str | None = None
     url: URL
     operacion: Operacion
     tipo: Literal["campo", "casa", "lote"]
@@ -43,6 +45,10 @@ class Ficha(Modelo):
     financiacion: str | None = None
     descripcion: str | None = None
     destacados: list[str] | None = None
+    uso_actual: str | None = None
+    acceso: str | None = None
+    agua: str | None = None
+    mejoras: str | None = None
     imagenes: list[URL]
     ubicacion: GeografiaPublica | None = None
     estado: Literal["disponible"]
