@@ -21,8 +21,8 @@
 
 ## 5. Verificación y cierre
 - [x] 5.1 Elección del almacén (K02) y tiempo medido (K03) en `design.md`
-- [ ] 5.2 Aceptación 19/19 (N08 queda bloqueada por la forma de las rutas en FastAPI 0.168: ver el traspaso)
+- [x] 5.2 Aceptación 19/19, desde `c165317`
 - [x] 5.3 Controles `python`, `web` y `secretos`
-- [ ] 5.3b Verificación integral correcta (se corta en las pruebas por N08; sin N08 es correcta, ver el traspaso)
+- [x] 5.3b Verificación integral correcta (398 s, 571 pruebas)
 - [x] 5.4 Traspaso `knowledge-base/entrega/C-11a.md`
-- [ ] 5.5 Consumo de tokens en el traspaso (lo completa el orquestador)
+- [x] 5.5 Consumo de tokens en el traspaso
