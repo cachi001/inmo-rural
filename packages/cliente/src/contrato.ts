@@ -1304,6 +1304,12 @@ export interface components {
             financiacion?: string;
             descripcion?: string;
             destacados?: string[];
+            uso_actual?: string;
+            acceso?: string;
+            agua?: string;
+            mejoras?: string;
+            whatsapp?: components["schemas"]["Telefono"];
+            correo?: components["schemas"]["Email"];
             imagenes: components["schemas"]["URL"][];
             ubicacion?: components["schemas"]["GeografiaPublica"];
             /** @enum {string} */
