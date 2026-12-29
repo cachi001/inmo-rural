@@ -147,7 +147,7 @@ Cada operación declara su `operation_id`, igual al del [contrato](../Definitiva
 
 ## Tareas en segundo plano
 
-> El trabajador busca tareas solo cuando hay algún tipo registrado en `TAREAS` (`apps/worker/inmorural_worker/__main__.py`). El primero llega en C-11.
+> El trabajador busca tareas solo cuando hay algún tipo registrado en `TAREAS` (`apps/worker/inmorural_worker/__main__.py`). Desde C-11a atiende `preparar_copia`, la copia depurada de cada foto.
 
 La API agrega una tarea dentro de la transacción del cambio, así se guardan los dos o ninguno:
 
@@ -178,6 +178,30 @@ Si no se puede saber si hubo efecto, la tarea lanza `ResultadoIncierto`. Un tipo
 Busca con `proximo_trabajo()`, la única lectura entre agencias: devuelve el identificador de la agencia y el de la tarea, y solo la puede usar el trabajador. Registrar un tipo en `TAREAS` alcanza para que empiece a atenderlo.
 
 Una tarea en `revision` aparece como error en los registros, con su comando. **No la vuelvas a `pendiente` a mano sin comprobar antes si tuvo efecto.** La pantalla para resolverla llega en C-20.
+
+## Almacén de fotos
+
+Las fotos viven en un almacén privado compatible con S3: [Garage](https://garagehq.deuxfleurs.fr/), servicio `almacen`, en la red `datos`. No publica puertos y no sirve nada sin firma: ni la lectura ni el listado anónimos. Lo usan solo la API y el trabajador, cada uno con su clave, desde `inmorural_comun.almacen`. Por qué Garage y no otro: [design.md de C-11a](../openspec/changes/C-11a-private-photos-storage/design.md).
+
+| Parte | Qué hace |
+|---|---|
+| `preparacion` | Crea el secreto entre nodos y el token de administración (volumen `claves_almacen`), y una clave para la API y otra para el trabajador (`claves_almacen_api`, `claves_almacen_trabajador`) |
+| `almacen` | Guarda los objetos en el volumen `archivos` |
+| `almacen-preparacion` | Asigna el nodo, crea la cubeta `inmorural-fotos` e importa las dos claves, con lectura y escritura y sin administración. Se puede repetir |
+
+Cada objeto va en `<agencia>/<archivo>/<revisión de origen>/original` o `.../copia`. La API guarda el original y la base registra solo la clave. El trabajador deja la copia sin metadatos, y **la API sirve solo la copia**: el original no tiene ruta.
+
+- **Límite:** 10 MiB por foto, JPEG o PNG reales. La entrada admite hasta 11 MB solo en la carga de fotos; el resto de la API sigue en 1 MB.
+- **Huérfanos:** si la base no confirma una carga, el objeto queda sin registro. Para verlos:
+
+  ```bash
+  docker compose -f infra/compose.yml exec -T worker python -c "from uuid import UUID; from inmorural_comun.base import Grupo, crear_motor; from inmorural_comun.almacen import AlmacenS3; from inmorural_worker.fotos import huerfanos; print(*huerfanos(Grupo(crear_motor(), conexiones=1, cola=0, solo_lectura=False), AlmacenS3.desde_entorno(), UUID('<agencia>')), sep='\n')"
+  ```
+
+  Una carga en curso también aparece hasta que se confirma: antes de borrar, esperá unos minutos y volvé a mirar. No se borran solos.
+- **Otro proveedor:** el adaptador usa solo `PutObject`, `GetObject`, `DeleteObject` y `ListObjectsV2`. Para cambiarlo alcanza con `INMORURAL_ALMACEN_URL`, `INMORURAL_ALMACEN_CUBETA`, `INMORURAL_ALMACEN_REGION` y las dos claves en `/run/almacen` (`almacen_clave_id` y `almacen_clave_secreta`).
+- **Sin almacén**, la API y el trabajador arrancan igual: leen sus claves en el primer uso. Una carga o una copia sin almacén da 503; la tarea se reintenta.
+- **Respaldos:** el volumen `archivos` todavía no entra en los respaldos (C-21).
 
 ## Registros y trazas
 
@@ -251,7 +275,7 @@ Si cambia el contrato, regenerá el cliente con `sh infra/generar-cliente.sh`.
 
 ## Claves
 
-El primer arranque crea un certificado y una clave al azar por usuario de la base. Cada una vive en su propio volumen de Docker, que solo se monta donde se usa. No pasan por la carpeta del proyecto.
+El primer arranque crea un certificado y una clave al azar por usuario de la base, y las del almacén de fotos. Cada una vive en su propio volumen de Docker, que solo se monta donde se usa. No pasan por la carpeta del proyecto.
 
 ## Ingreso con Clerk
 
@@ -339,7 +363,7 @@ Las imágenes se etiquetan con `INMORURAL_VERSION`; conviene usar el SHA del com
 bash infra/entregar.sh <version>
 ```
 
-Aplica las migraciones, prueba la versión nueva sin enviarle pedidos y, si queda lista, reemplaza la actual. Si algo falla, la actual sigue atendiendo. El resultado se anota en `infra/entregas.log`, que no se versiona. Al final reinicia Collector, Jaeger y Loki; si eso falla, avisa y la versión queda en marcha.
+Aplica las migraciones, deja listo el almacén de fotos, prueba la versión nueva sin enviarle pedidos y, si queda lista, reemplaza la actual. Si algo falla, la actual sigue atendiendo. El resultado se anota en `infra/entregas.log`, que no se versiona. Al final reinicia Collector, Jaeger y Loki; si eso falla, avisa y la versión queda en marcha.
 
 **Para volver atrás, usá el mismo comando con la versión anterior.** Los datos se conservan y el esquema no retrocede. El reemplazo deja el servicio sin responder por unos segundos: 9 y 17 en dos mediciones locales.
 
