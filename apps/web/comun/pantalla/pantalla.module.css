@@ -5,15 +5,15 @@
 .pantalla [hidden]{display:none}
 .tenue{color:var(--muted);font-size:14px}
 
-.boton{display:inline-flex;align-items:center;justify-content:center;min-height:var(--touch);padding:0 16px;border:1px solid var(--accent);border-radius:var(--r-sm);background:var(--accent);color:var(--on-accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background var(--fast) var(--ease)}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:var(--touch);padding:0 16px;border:1px solid var(--accent);border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background var(--fast) var(--ease)}
 .boton:hover{background:var(--accent-ink)}
 .boton:disabled{opacity:.6;cursor:wait}
 .secundario{background:#fff;color:var(--ink);border-color:var(--control-line)}
-.secundario:hover{border-color:var(--ink);background:var(--soft)}
+.secundario:hover{background:#e9f2f4}
 .peligro{background:#fff;color:var(--danger);border-color:var(--danger)}
-.peligro:hover{background:var(--danger-soft)}
+.peligro:hover{background:#e9f2f4}
 .suave{background:#fff;color:var(--accent)}
-.suave:hover{background:var(--accent-tint)}
+.suave:hover{background:#e9f2f4}
 .entero{width:100%}
 .enlace{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--accent-ink);text-decoration:underline;cursor:pointer}
 .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -43,7 +43,7 @@
 .atencion{background:var(--info-soft);color:var(--info)}
 .mal{background:var(--danger-soft);color:var(--danger)}
 .informe{background:var(--accent-soft);color:var(--ok)}
-.estado{display:inline-block;padding:2px 9px;border:1px solid var(--off-line);border-radius:99px;background:var(--off-soft);color:var(--off);font-size:12px;font-weight:600;white-space:nowrap}
+.estado{display:inline-block;padding:4px 12px;border:1px solid var(--off-line);border-radius:99px;background:var(--off-soft);color:var(--off);font-size:12px;font-weight:600;white-space:nowrap}
 .estadoBien{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}
 .estadoAtencion{background:var(--info-soft);border-color:var(--info-line);color:var(--info)}
 .estadoMal{background:var(--danger-soft);border-color:var(--danger-line);color:var(--danger)}
@@ -60,7 +60,7 @@
 .publico .caja,.publico .caja+.caja{margin-top:16px}
 .publico .aviso{margin-top:14px;margin-bottom:0}
 
-.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100dvh;background:#fafbfa}
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100dvh;background:#ffffff}
 .lado{display:flex;flex-direction:column;gap:4px;padding:18px 12px;border-right:1px solid var(--line);background:#fff}
 .marca{padding:0 10px 14px}
 .donde{min-width:0;margin-bottom:12px;padding:8px 12px;border:1px solid var(--control-line);border-radius:10px}
@@ -68,11 +68,11 @@
 .donde b{display:block;overflow:hidden;font-size:14px;text-overflow:ellipsis;white-space:nowrap}
 .lado nav{display:grid;gap:2px}
 .lado nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;color:var(--muted);font-size:14px}
-.lado nav a[aria-current]{background:#ecedec;color:var(--ink);font-weight:700}
+.lado nav a[aria-current]{background:#e9f2f4;color:var(--ink);font-weight:700}
 .quien{position:relative;margin-top:auto;font-size:14px}
 .quien summary{padding:8px 12px;border:1px solid var(--control-line);border-radius:10px;list-style:none;cursor:pointer}
 .quien summary::-webkit-details-marker{display:none}
-.quien summary:hover{border-color:var(--ink)}
+.quien summary:hover{background:#e9f2f4}
 .quien small{display:block;color:var(--muted)}
 .cuenta{position:absolute;right:0;bottom:calc(100% + 6px);left:0;z-index:2;display:grid;gap:8px;padding:8px;border:1px solid var(--control-line);border-radius:10px;background:#fff;box-shadow:var(--shadow)}
 .contenido{width:100%;padding:22px clamp(16px,2.5vw,32px) 90px}
@@ -83,7 +83,7 @@
 
 .filtros{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:14px}
 .filtros button{min-height:30px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
-.filtros [aria-pressed=true]{border-color:var(--accent-line);background:var(--accent-tint);color:var(--accent-ink);font-weight:600}
+.filtros [aria-pressed=true]{border-color:#2f8f55;background:#c6ebd0;color:#0b3d20;font-weight:600}
 .busca{display:flex;gap:8px;max-width:560px;margin-bottom:12px}
 .busca>label{display:flex;flex:1;align-items:center;gap:8px;min-width:0;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--muted)}
 .busca>label:focus-within{border-color:var(--accent)}
@@ -94,13 +94,13 @@
 .masFiltros>div{position:absolute;top:calc(100% + 6px);right:0;z-index:6;width:min(280px,82vw);padding:4px 14px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:var(--shadow)}
 .mas{position:relative;display:inline-block;text-align:left}
 .mas summary{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;list-style:none;cursor:pointer}
-.mas summary:hover,.mas[open] summary{background:var(--soft)}
+.mas summary:hover,.mas[open] summary{background:#e9f2f4}
 .mas>div{position:absolute;top:calc(100% + 4px);right:0;z-index:5;display:grid;min-width:190px;padding:6px;border:1px solid var(--line);border-radius:10px;background:#fff;box-shadow:var(--shadow)}
 .mas>div>a{justify-content:flex-start;border:0;background:none}
-.mas>div>a:hover{background:var(--soft)}
+.mas>div>a:hover{background:#e9f2f4}
 .mas summary::-webkit-details-marker,.masFiltros summary::-webkit-details-marker,.menu summary::-webkit-details-marker{display:none}
 .tabla{width:100%;border:1px solid var(--line);border-collapse:separate;border-radius:var(--r-md);border-spacing:0;background:#fff;font-size:14px}
-.tabla th{padding:10px 14px;background:#f3f5f2;font-size:12.5px;text-align:left}
+.tabla th{padding:10px 14px;background:#f4f9fa;font-size:12.5px;text-align:left}
 .tabla th:first-child{border-top-left-radius:var(--r-md)}
 .tabla th:last-child{border-top-right-radius:var(--r-md)}
 .tabla td{padding:6px 14px;border-top:1px solid var(--line)}

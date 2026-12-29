@@ -19,7 +19,7 @@
 .lista{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .fila{display:grid;grid-template-columns:1fr auto auto;gap:6px 16px;align-items:center;padding:14px 16px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
 .fila:first-child{border-top:0}
-.fila:hover{background:var(--soft)}
+.fila:hover{background:#e9f2f4}
 .fila b{display:block}
 .fila small{color:var(--muted)}
 .kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
@@ -30,7 +30,7 @@
 .permiso fieldset{margin:0 0 12px}
 .ancho{width:100%}
 .peligro{background:#b3261e;border-color:#b3261e}
-.peligro:hover{background:#8c1d17;border-color:#8c1d17}
+.peligro:hover{background:#8c1d17}
 .desp button[disabled]{opacity:.5;cursor:not-allowed}
 .hoja{width:min(460px,calc(100% - 32px));margin:auto;padding:20px;border:0;border-radius:14px;background:#fff;color:var(--ink);box-shadow:0 12px 32px rgb(0 0 0/.16)}
 .hoja::backdrop{background:rgb(0 0 0/.35)}

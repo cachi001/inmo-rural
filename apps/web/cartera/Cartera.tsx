@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import type { Estado, Fila } from "./ficha";
 import { Icono } from "./Icono";
+import { Buscador } from "../comun/pantalla/Buscador";
 import estilos from "./panel.module.css";
 
 const PESTANAS: readonly (readonly [string, Estado | undefined])[] = [
@@ -17,6 +18,15 @@ const PESTANAS: readonly (readonly [string, Estado | undefined])[] = [
   ["En revisión", "en_revision"],
   ["Borradores", "borrador"],
 ];
+/** Cómo se nombra cada estado cuando hay uno solo. */
+const UNA: Record<Estado, string> = {
+  disponible: "disponible",
+  reservada: "reservada",
+  vendida: "vendida",
+  oculta: "oculta",
+  en_revision: "en revisión",
+  borrador: "borrador",
+};
 const FILTRO_DE_TIPO = [
   ["campo", "Campos"],
   ["lote", "Lotes"],
@@ -51,12 +61,16 @@ export function Cartera({ slug, filas }: { slug: string; filas: readonly Fila[] 
     </Link>
   );
   const visibles = filtrar(filas, { texto, tipo, estado });
+  // La cantidad va acá arriba, no en los filtros, y es la del estado elegido.
+  const cuantas = filtrar(filas, { texto: "", tipo: "", estado }).length;
+  const nombre = PESTANAS.find(([, grupo]) => grupo === estado)?.[0].toLowerCase();
+  const resumen = `${cuantas} ${estado ? (cuantas === 1 ? UNA[estado] : nombre) : "en total"}`;
   return (
     <>
       <div className={estilos.head}>
         <div>
           <h1>Propiedades</h1>
-          <p className={estilos.muted}>{filas.length} en total</p>
+          <p className={estilos.muted}>{resumen}</p>
         </div>
         <div className={estilos.row}>{filas.length > 0 && nueva}</div>
       </div>
@@ -71,29 +85,27 @@ export function Cartera({ slug, filas }: { slug: string; filas: readonly Fila[] 
         </div>
       ) : (
         <>
+          <Buscador texto="Buscar por nombre o referencia" valor={texto} alEscribir={setTexto}>
+            <label>
+              Tipo
+              <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
+                <option value="">Todos los tipos</option>
+                {FILTRO_DE_TIPO.map(([valor, nombre]) => (
+                  <option key={valor} value={valor}>
+                    {nombre}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </Buscador>
           <div className={estilos.pest} role="group" aria-label="Estado">
             {PESTANAS.map(([nombre, grupo]) => (
               <button key={nombre} type="button" aria-pressed={estado === grupo} onClick={() => setEstado(grupo)}>
-                {nombre} <b>{filtrar(filas, { texto: "", tipo: "", estado: grupo }).length}</b>
+                {nombre}
               </button>
             ))}
           </div>
-          <form className={estilos.bar} onSubmit={(e) => e.preventDefault()}>
-            <input
-              placeholder="Buscar por nombre o referencia"
-              aria-label="Buscar"
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
-            />
-            <select aria-label="Tipo" value={tipo} onChange={(e) => setTipo(e.target.value)}>
-              <option value="">Todos los tipos</option>
-              {FILTRO_DE_TIPO.map(([valor, nombre]) => (
-                <option key={valor} value={valor}>
-                  {nombre}
-                </option>
-              ))}
-            </select>
-          </form>
+          {/* El mismo buscador con «Filtros» de Usuarios. */}
           <table className={`${estilos.tabla} ${estilos.lista}`}>
             <thead>
               <tr>

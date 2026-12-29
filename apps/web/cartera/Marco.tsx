@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { NOMBRE_DE_MARCA } from "../comun/marca";
 import type { Acceso } from "../ingreso/consultarSesion";
+import { Atras } from "./Atras";
 import { Icono } from "./Icono";
 import estilos from "./panel.module.css";
 import { Seccion } from "./Secciones";
@@ -72,7 +73,7 @@ export function Marco({
               <small>Inmobiliaria</small>
               <b>{acceso.nombre.replace(/^Inmobiliaria /, "")}</b>
             </span>
-            <Icono nombre="flecha" />
+            <Icono nombre="abajo" />
           </summary>
           <div className={estilos.pop}>
             {accesos.map((a) => (
@@ -104,7 +105,7 @@ export function Marco({
               <b>{persona}</b>
               <small>{PERFIL[acceso.perfil]}</small>
             </span>
-            <Icono nombre="flecha" />
+            <Icono nombre="abajo" />
           </summary>
           <div className={estilos.pop}>
             <SignOutButton redirectUrl="/ingresar">
@@ -115,7 +116,10 @@ export function Marco({
           </div>
         </details>
       </nav>
-      <main className={estilos.main}>{children}</main>
+      <main className={estilos.main}>
+        <Atras base={base} />
+        {children}
+      </main>
     </div>
   );
 }
