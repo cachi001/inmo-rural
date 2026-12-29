@@ -6,7 +6,7 @@ import { accionesDe, estaCerrada } from "../disponibilidad/datos";
 import { Acciones, AvisoDeConflicto, type Enlace, Operar } from "../disponibilidad/Operar";
 import { AvisosComerciales, CuadrosComerciales } from "../disponibilidad/Partes";
 import type { Acceso } from "../ingreso/consultarSesion";
-import { datosDe, estadoDe, type Oferta, type Revision, type Tipo } from "./ficha";
+import { datosDe, dichoDelLoteo, estadoDe, type Oferta, type Revision, type Tipo } from "./ficha";
 import { Icono, type NombreDeIcono } from "./Icono";
 import estilos from "./panel.module.css";
 
@@ -103,7 +103,7 @@ export function Detalle({
           </h1>
           <p className={`${estilos.muted} ${estilos.dato}`}>
             <Icono nombre="lugar" />
-            {[oferta.referencia.toUpperCase(), contenido?.zona].filter(Boolean).join(" · ")}
+            {[oferta.referencia.toUpperCase(), dichoDelLoteo(oferta), contenido?.zona].filter(Boolean).join(" · ")}
           </p>
         </div>
         <div className={estilos.row}>

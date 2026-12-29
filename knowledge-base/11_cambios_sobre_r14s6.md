@@ -25,6 +25,7 @@ Aprobados por el usuario el 26 de diciembre de 2026. **Donde difieran de `Defini
 | M19 | La edición suma uso actual, acceso, agua y mejoras, y cada oferta listada trae un resumen (tipo, nombre, zona, medida y precio), para mostrar las maquetas | Contrato de la API, migración 0006 | Aprobado el 28 de diciembre de 2026 |
 | M20 | Aprueba las seis recomendaciones de D05: un enlace ya compartido de algo reservado dice «Reservada» sin ofrecerlo; liberar o retirar una reserva pide confirmación del responsable; se puede cerrar una venta o alquiler sin reserva, documentado; el QR no cambia y muestra la baja; la respuesta se revisa y se vuelve a consultar antes de copiar; el ensayo termina en preparar, copiar o cancelar | [D05](../Definitiva/09-Decisiones-pendientes.md); C-08, C-12, C-13, C-16 y C-19 | Aprobado el 28 de diciembre de 2026 |
 | M21 | La ficha pública suma uso actual, acceso, agua, mejoras, WhatsApp y correo de la inmobiliaria, todos opcionales | Contrato de la API; C-16 | Aprobado el 29 de diciembre de 2026 |
+| M22 | El resumen de cada oferta de la cartera suma el loteo y el número de lote, para distinguir lotes con el mismo número. La superficie de un lote se carga y se muestra en m² | Contrato de la API; C-15 | Aprobado el 29 de diciembre de 2026 |
 
 ## M18 en detalle
 

@@ -49,7 +49,7 @@ sql() { c exec -T base psql -qtAX -v ON_ERROR_STOP=1 -U inmorural -d inmorural -
 esperar() { # descripción, valor esperado, comando...
   local texto=$1 esperado=$2 obtenido=''
   shift 2
-  for _ in $(seq 1 40); do
+  for _ in $(seq 1 "${intentos:-40}"); do
     obtenido=$("$@" 2> /dev/null || true)
     [ "$obtenido" = "$esperado" ] && { ok "$texto"; return; }
     sleep 0.5
@@ -172,7 +172,7 @@ contiene "repetir la carga no agrega nada" "$(c run --rm -T datos 2>&1)" "listos
 buscar_datos() { docker run --rm --network none --user root --entrypoint grep "inmorural-$1:$version_a" -rlsF --exclude-dir=proc --exclude-dir=sys 'Inmobiliaria Los Algarrobos' / || true; }
 contiene "la búsqueda los encuentra en su imagen" "$(buscar_datos datos)" "juego.py"
 igual "ninguna imagen desplegada los incluye" "$(for i in "${imagenes[@]}"; do buscar_datos "$i" & done; wait)" ""
-rutas_de_muestra() { echo "$(codigo "$sitio/ensayo/lote") $(codigo "$sitio/ensayo/muestra")"; }
+rutas_de_muestra() { echo "$(codigo "$sitio/ensayo/lote") $(codigo "$sitio/ensayo/lote/qr")"; }
 igual "las rutas de muestra no existen" "$(rutas_de_muestra)" "404 404"
 contiene "una ficha inexistente avisa en español" "$(pedir "$sitio/ensayo/lote")" "No encontramos esta página"
 igual "el enlace de las fichas apunta a este sitio" "$(c exec -T api python -c 'from inmorural_api.revision.rutas import sitio; print(sitio())')" "https://inmorural.localhost:$INMORURAL_PUERTO_HTTPS"
@@ -242,10 +242,12 @@ PY
 norte=$(sql "SELECT id FROM agencia WHERE slug = 'ensayo-norte'")
 borrador=$(sql "SELECT id FROM revision WHERE agencia_id = '$norte' AND estado = 'borrador' LIMIT 1")
 de_fotos="$sitio/api/v1/agencias/$norte/archivos"
+# En el contenedor: Git Bash no tiene /proc/sys/kernel/random/uuid.
+nueva_clave() { c exec -T api python -c 'import uuid; print(uuid.uuid4())'; }
 subir() { pedir -X POST -H "Authorization: Bearer $token" -H "Idempotency-Key: $1" -H "X-Revision-Id: $borrador" -H 'Content-Type: image/jpeg' --data-binary @- -w '\n%{http_code}' "$de_fotos"; }
 # Antes de la tubería: adentro, el comando consumiría la foto.
-clave_1=$(sql 'SELECT gen_random_uuid()')
-clave_2=$(sql 'SELECT gen_random_uuid()')
+clave_1=$(nueva_clave)
+clave_2=$(nueva_clave)
 subida=$(foto 8 | subir "$clave_1")
 igual "una foto de 8 MP entra por la entrada" "$(echo "$subida" | tail -n 1)" 201
 archivo=$(echo "$subida" | head -n 1 | grep -oE '"id":"[^"]+"' | cut -d'"' -f4)
@@ -450,32 +452,37 @@ acortar_plazos "$plazos" "$plazos_docker"
 docker compose -f infra/compose.yml -f "$plazos_docker/rapido.yml" up -d --no-deps --force-recreate collector prometheus alertmanager > /dev/null 2>&1
 aviso() { c logs --no-log-prefix avisos | grep "\"alerta\":\"LecturasLentas\".*\"estado\":\"$1\"" | tail -n 1 | grep -oE '"estado":"[a-z]+"'; }
 # Con la tabla tomada 1,2 s por vez, las lecturas esperan sin llegar al límite de la consulta.
-demorar() {
-  local ficha="$sitio/api/v1/publico/ensayo-norte/ofertas/no-existe"
-  for _ in $(seq 60); do
-    [ -e "$plazos/basta" ] && return
-    sql "BEGIN; LOCK TABLE oferta IN ACCESS EXCLUSIVE MODE; SELECT pg_sleep(1.2); COMMIT" > /dev/null &
-    sleep 0.2
-    pedir --parallel -o /dev/null -o /dev/null -o /dev/null -o /dev/null -o /dev/null "$ficha?a=1" "$ficha?a=2" "$ficha?a=3" "$ficha?a=4" "$ficha?a=5" || true
-    wait $! || true
-  done
-}
-demorar &
-esperar "una demora en la base avisa" '"estado":"activa"' aviso activa
-touch "$plazos/basta"
-esperar "y se normaliza al quitarla" '"estado":"normalizada"' aviso normalizada
+# Los dos bucles corren dentro de los contenedores: entrar en cada vuelta demora más que el bloqueo.
+# shellcheck disable=SC2016 # las variables son del contenedor
+c exec -T base sh -c 'n=0; while [ ! -e /tmp/basta ] && [ $((n += 1)) -le 200 ]; do
+  psql -qtAX -U inmorural -d inmorural -c "BEGIN; LOCK TABLE oferta IN ACCESS EXCLUSIVE MODE; SELECT pg_sleep(1.2); COMMIT"
+done' > /dev/null 2>&1 < /dev/null &
+# shellcheck disable=SC2016
+c exec -T entrada sh -c 'n=0; while [ ! -e /tmp/basta ] && [ $((n += 1)) -le 400 ]; do
+  curl -sS --max-time 10 --cacert /run/claves/certificado.pem --resolve inmorural.localhost:8443:127.0.0.1 \
+    --parallel -o /dev/null -o /dev/null -o /dev/null -o /dev/null -o /dev/null "$1?a=1" "$1?a=2" "$1?a=3" "$1?a=4" "$1?a=5"
+  sleep 0.1
+done' sh "$sitio/api/v1/publico/ensayo-norte/ofertas/no-existe" > /dev/null 2>&1 < /dev/null &
+intentos=100 esperar "una demora en la base avisa" '"estado":"activa"' aviso activa
+for servicio in base entrada; do c exec -T "$servicio" touch /tmp/basta; done
+intentos=100 esperar "y se normaliza al quitarla" '"estado":"normalizada"' aviso normalizada
 wait || true
 rm -rf "${plazos:?}"
 c up -d --no-deps --force-recreate collector prometheus alertmanager > /dev/null 2>&1
 
 echo "   Recolección caída y recuperada (${SECONDS} s)"
 c stop -t 5 collector > /dev/null 2>&1
-antes=$SECONDS
-for _ in $(seq 20); do [ "$(codigo "$sitio/salud/listo")" = 200 ] || falla "un pedido falló sin el Collector"; done
-[ $((SECONDS - antes)) -lt 20 ] && ok "sin el Collector se atiende igual" || falla "sin el Collector se demora ($((SECONDS - antes)) s)"
-antes=$SECONDS
-c restart -t 20 api worker web > /dev/null 2>&1
-[ $((SECONDS - antes)) -lt 18 ] && ok "sin el Collector, el apagado no se traba ($((SECONDS - antes)) s)" || falla "el apagado se demoró $((SECONDS - antes)) s"
+# Se mide adentro: entrar al contenedor por cada pedido puede demorar más que el pedido.
+pedidos=(); for _ in $(seq 20); do pedidos+=(-o /dev/null "$sitio/salud/listo"); done
+atendidos=$(pedir -w '%{http_code} %{time_total}\n' "${pedidos[@]}" || true)
+igual "sin el Collector no falla ningún pedido" "$(grep -c '^200 ' <<< "$atendidos" || true)" 20
+total=$(awk '{ t += $2 } END { printf "%.1f", t }' <<< "$atendidos")
+awk -v t="$total" 'BEGIN { exit !(t < 20) }' && ok "y se atiende igual ($total s los 20)" || falla "sin el Collector se demora ($total s)"
+# Si alguno se traba, Docker lo corta a los 18 s y sale con 137.
+c stop -t 18 api worker web > /dev/null 2>&1
+salidas=$(for servicio in api worker web; do docker inspect -f '{{.State.ExitCode}}' "$(c ps -aq "$servicio")"; done | paste -sd' ')
+no_contiene "sin el Collector, el apagado no se traba (salidas: $salidas)" "$salidas" 137
+c start api worker web > /dev/null 2>&1
 esperar "y los servicios arrancan" "El servicio está funcionando" titulo_visible
 esperar "la API avisa el corte una sola vez" 1 bash -c 'sleep 3; docker compose -f infra/compose.yml logs --since 60s --no-log-prefix api | grep -c "Envío de registros interrumpido"'
 c start collector > /dev/null 2>&1

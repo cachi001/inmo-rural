@@ -93,6 +93,7 @@ sleep 15
 
 echo "3. Demora, errores, tarea en revisión y web caída (${SECONDS} s)"
 etapa lenta,errores,revision,sin-web
+con_fallas=$desde
 llega activa LecturasLentas EscriturasLentas ErroresDeLaApi TareaEnRevision WebNoDisponible
 leer_tableros='const fs=require("fs");const l=[];for(const a of fs.readdirSync("/t"))for(const p of JSON.parse(fs.readFileSync("/t/"+a)).panels)for(const t of p.targets)if(t.datasource.type==="prometheus")l.push({origen:a+" · "+p.title,consulta:t.expr});console.log(JSON.stringify(l))'
 contenido=$(docker run --rm --network none -v "$aqui/infra/telemetria/grafana/tableros:/t:ro" "$node" node -e "$leer_tableros")
@@ -100,7 +101,10 @@ consultas() { docker run --rm -i --network "${COMPOSE_PROJECT_NAME}_almacenes" -
 citadas=$(consultas <<< "$contenido") && ok "todo lo citado existe. $citadas" || falla "se cita algo inexistente: $citadas"
 consultas <<< '[{"origen":"inventada","consulta":"rate(inmorural_no_existe_total[5m])"}]' > /dev/null && falla "no detectó una métrica inventada" || ok "una métrica inventada hace fallar el control"
 etapa normal
-llega normalizada LecturasLentas EscriturasLentas ErroresDeLaApi TareaEnRevision WebNoDisponible
+llega normalizada LecturasLentas EscriturasLentas ErroresDeLaApi WebNoDisponible
+# Es un hecho puntual y se apaga sola: en un equipo lento, antes de volver a la normalidad.
+desde=$con_fallas
+llega normalizada TareaEnRevision
 
 echo "4. API caída y sus consecuencias (${SECONDS} s)"
 etapa sin-api

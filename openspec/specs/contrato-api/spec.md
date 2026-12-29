@@ -41,3 +41,10 @@ El cliente de la web MUST generarse desde el contrato y MUST NOT editarse a mano
 #### Scenario: Cliente desactualizado
 - **WHEN** el cliente guardado difiere del que genera el contrato vigente
 - **THEN** la integración falla e indica el comando para regenerarlo
+
+### Requirement: Datos de la ficha pública
+El esquema `Ficha` SHALL admitir `whatsapp`, `correo`, `uso_actual`, `acceso`, `agua` y `mejoras`, todos opcionales, sin quitar ni cambiar los campos existentes.
+
+#### Scenario: Cliente anterior
+- **WHEN** un cliente que no conoce los campos nuevos lee una ficha
+- **THEN** los campos que ya usaba conservan su nombre y su forma

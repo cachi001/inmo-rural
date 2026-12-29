@@ -1,6 +1,6 @@
 """E04_02: la ficha que abre quien recibe el enlace. Sin sesión y sin caché.
 
-La lee una función acotada de la base (`ficha_publica_ubicada`), con columnas fijas de una
+La lee una función acotada de la base (`ficha_publica_completa`), con columnas fijas de una
 agencia activa. Oculta, borrador o inexistente dan 404; retirada, 410 sin contenido; reservada,
 vendida o alquilada, un antecedente sin datos comerciales (decisión 5 de C-09).
 """
@@ -25,7 +25,7 @@ router = APIRouter(prefix="/publico", tags=["E04"], dependencies=[Depends(_sin_c
 
 # `pendientes` no sale de la base: la ficha ya se aprobó sin pendientes y solo hace falta para
 # calcular el total.
-FICHA = text("SELECT *, '[]'::jsonb AS pendientes FROM ficha_publica_ubicada(:slug, :referencia)")
+FICHA = text("SELECT *, '[]'::jsonb AS pendientes FROM ficha_publica_completa(:slug, :referencia)")
 
 AVISOS = {
     "reservada": "Esta propiedad está reservada.",

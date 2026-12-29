@@ -8,8 +8,10 @@ on:
 
 permissions: {}
 
+# En un PR solo importa la última versión. En una rama cada subida termina: la siguiente puede saltear
+# la plataforma y no la vuelve a verificar.
 concurrency:
-  group: controles-${{ github.ref }}
+  group: controles-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:

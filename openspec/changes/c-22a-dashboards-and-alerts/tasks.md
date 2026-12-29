@@ -17,14 +17,14 @@ Propuesta y diseño aprobados por `m6` el 2026-12-29.
 
 ## 3. Tableros
 
-- [ ] 3.1 Agregar Grafana a pedido, de solo lectura, y verificar que carga sus fuentes y los cuatro tableros
+- [x] 3.1 Agregar Grafana a pedido, de solo lectura, y verificar que carga sus fuentes y los cuatro tableros
 - [x] 3.2 Verificar que toda métrica citada en tableros y alertas existe, y que un nombre inventado hace fallar el control
 
 ## 4. Integración
 
-- [ ] 4.1 Sumar el control `alertas` a `infra/controles.sh` y a GitHub, y verificar que corre en el equipo
-- [ ] 4.2 Sumar a la prueba integral una demora real, señuelos y redes, y verificar que pasa completa
-- [ ] 4.3 Ampliar `infra/entregar.sh` y verificar una entrega con los componentes nuevos
+- [x] 4.1 Sumar el control `alertas` a `infra/controles.sh` y a GitHub, y verificar que corre en el equipo
+- [x] 4.2 Sumar a la prueba integral una demora real, señuelos y redes, y verificar que pasa completa
+- [x] 4.3 Ampliar `infra/entregar.sh` y verificar una entrega con los componentes nuevos
 - [x] 4.4 Medir la memoria con carga y documentarla con el uso en `infra/README.md`
 
 ## 5. Cierre

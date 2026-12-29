@@ -6521,6 +6521,18 @@
           "cubierta_m2": {
             "$ref": "#/components/schemas/Area"
           },
+          "loteo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Código del loteo al que pertenece. Solo en un lote de un loteo."
+          },
+          "numero_lote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Solo en un lote de un loteo."
+          },
           "precio": {
             "$ref": "#/components/schemas/PrecioBorrador"
           }
