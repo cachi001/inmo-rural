@@ -24,8 +24,8 @@
 5. **Un solo orden de bloqueo:** primero la oferta (`FOR UPDATE`) y se compara `X-Version-Esperada`, como en C-08. La reserva activa y el cierre único quedan además garantizados por la base.
 6. **Versiones:** reservar, liberar y cerrar suben `oferta.version` y `version_comercial`, para que C-19 descarte preparaciones viejas. Corregir un importe sube solo `cierre.version`, que es la versión esperada de E05_07.
 7. **Estados no admitidos:** 422 con códigos (`ReglaIncumplida`), según la tabla de E05. Lo que la tabla no enumera se rechaza.
-8. **Comandos repetibles:** se usa `ejecutar`; en E05_02 el comando guarda la reserva. Los importes no entran en la actividad ni en los registros; la firma del comando guarda solo su huella.
-9. **Fecha no futura:** misma tolerancia de reloj de cinco minutos que el permiso de C-08.
+8. **Comandos repetibles:** se usa `ejecutar`; en E05_02 el comando guarda la reserva. Los importes no entran en la actividad ni en los registros; la firma del comando guarda solo su huella. Repetir un pedido ya hecho devuelve su mismo recurso como está ahora, sin comparar la versión: `04-API.md` lo pide para E05_02 y se aplica igual a E05_03, E05_04 y E05_07, porque un 409 haría creer que no se hizo.
+9. **Fecha no futura:** misma tolerancia de reloj de cinco minutos que el permiso de C-08. La fecha mínima es el 2000-01-01 en hora argentina: un cierre no se deshace y una fecha anterior es un año mal escrito.
 10. **Retirada:** E05_08 la admite como origen desde ahora; se prueba sembrando el estado, porque retirar llega con C-13.
 
 ## Risks / Trade-offs

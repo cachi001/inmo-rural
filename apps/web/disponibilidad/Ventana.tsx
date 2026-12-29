@@ -46,6 +46,11 @@ export function Ventana({
         evento.preventDefault();
         if (!ocupado) alCerrar();
       }}
+      // Con varios Escape seguidos el navegador la cierra igual: si hay un pedido en curso, se vuelve a abrir.
+      onClose={() => {
+        if (ocupado) ventana.current?.showModal();
+        else alCerrar();
+      }}
     >
       <form
         noValidate

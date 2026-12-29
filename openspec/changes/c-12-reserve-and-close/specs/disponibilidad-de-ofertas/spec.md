@@ -52,7 +52,7 @@ Solo el encargado SHALL poder cerrar, con el tipo que corresponde a la operació
 - **THEN** la respuesta es 422
 
 #### Scenario: Tipo o fecha incorrectos
-- **WHEN** se registra una venta sobre un alquiler, o una fecha futura
+- **WHEN** se registra una venta sobre un alquiler, una fecha futura o una anterior al 2000-01-01 en hora argentina
 - **THEN** la respuesta es 422
 
 ### Requirement: Lo comprometido no se ofrece
@@ -105,6 +105,17 @@ La consulta por clave de una reserva confirmada MUST devolver el identificador d
 #### Scenario: Respuesta perdida
 - **WHEN** el autor consulta la clave de una reserva confirmada
 - **THEN** recibe esos tres datos
+
+### Requirement: Repetir un pedido ya hecho
+Repetir una reserva, una liberación o un cierre con la misma clave e intención MUST devolver el mismo recurso sin repetir el efecto, aunque la versión de la oferta haya avanzado. La respuesta muestra el recurso como está en ese momento.
+
+#### Scenario: La oferta cambió antes del reintento
+- **WHEN** se perdió la respuesta de una reserva, la oferta cambió y se repite el mismo pedido
+- **THEN** la respuesta es 200 con el identificador de la reserva original
+
+#### Scenario: Cancelar después de un corte
+- **WHEN** la persona cancela la ventana sin saber si el pedido se hizo
+- **THEN** la página se vuelve a leer y un nuevo intento igual usa la misma clave
 
 ### Requirement: Separación por inmobiliaria
 Las reservas y los cierres MUST ser visibles y modificables solo desde su inmobiliaria.

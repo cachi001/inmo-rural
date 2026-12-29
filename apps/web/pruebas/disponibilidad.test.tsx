@@ -5,9 +5,11 @@ import { conectar } from "../cartera/api";
 import { Detalle } from "../cartera/Detalle";
 import { estadoDe, type Oferta, type Revision as RevisionDeOferta } from "../cartera/ficha";
 import { cerrar, corregirImporte, liberar, reofertar, reservar } from "../disponibilidad/api";
+import { cerrarOferta, reservarOferta } from "../disponibilidad/acciones";
 import { type Comercial, comercial } from "../disponibilidad/cargar";
 import {
   accionesDe,
+  errorDeFecha,
   fechaYHora,
   leerVenta,
   lineas,
@@ -142,6 +144,23 @@ test("lee el importe como se escribe acá y explica lo que no entiende", () => {
   expect(leerVenta("1.000.000.000")).toMatchObject({ error: expect.stringContaining("menor") });
   expect(leerVenta("0")).toMatchObject({ error: expect.stringContaining("mayor que cero") });
   expect(leerVenta("270,000")).toMatchObject({ error: expect.stringContaining("270.000") });
+});
+
+test("la fecha del cierre no es futura ni tiene el año mal escrito", async () => {
+  expect(errorDeFecha("2026-12-28", "2026-12-28")).toBeUndefined();
+  expect(errorDeFecha("2000-01-01", "2026-12-28")).toBeUndefined();
+  expect(errorDeFecha("2026-12-29", "2026-12-28")).toContain("futura");
+  expect(errorDeFecha("0206-12-28", "2026-12-28")).toContain("año");
+  expect(errorDeFecha("", "2026-12-28")).toContain("Elegí");
+  const datos = { tipo: "venta" as const, fecha: "1999-12-31", importe: "" };
+  expect(await cerrarOferta("la-aurora", { id: OFERTA.id, version: 4 }, datos, id(6))).toMatchObject({ campo: "fecha" });
+});
+
+test("si no se puede comprobar la sesión, el reintento conserva la clave", async () => {
+  expect(await reservarOferta("la-aurora", { id: OFERTA.id, version: 4 }, id(6))).toMatchObject({
+    tipo: "error",
+    repetible: true,
+  });
 });
 
 test("propone otra referencia sin pasarse del largo", () => {

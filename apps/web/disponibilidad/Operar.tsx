@@ -16,9 +16,11 @@ import {
   type Accion,
   type Campo as NombreDeCampo,
   enDolares,
+  errorDeFecha,
   leerVenta,
   type Operacion,
   otraReferencia,
+  PRIMERA_FECHA,
   type Respuesta,
 } from "./datos";
 import d from "./disponibilidad.module.css";
@@ -48,24 +50,26 @@ function usarOperar(): Estado {
   return estado;
 }
 
+/** Viven en <Operar>, no en la ventana: cancelar después de un corte no pierde la clave. */
+type Envio = { intentos: () => Intentos; alResponder: (respuesta: Respuesta) => void; alDudar: () => void };
+
 /** Repite la clave mientras el pedido no se resolvió; si cambia lo que se manda, usa otra. */
-function usarEnvio(alResponder: (respuesta: Respuesta) => void) {
-  const intentos = useRef<Intentos>(undefined);
+function usarEnvio({ intentos, alResponder, alDudar }: Envio) {
   const [ocupado, setOcupado] = useState(false);
   const [fallo, setFallo] = useState<{ mensaje: string; campo?: NombreDeCampo }>();
   const enviar = async (cuerpo: unknown, pedir: (clave: string) => Promise<Respuesta>) => {
-    intentos.current ??= crearIntentos();
     setOcupado(true);
     setFallo(undefined);
     let r: Respuesta;
     try {
-      r = await pedir(intentos.current.para(cuerpo).clave);
+      r = await pedir(intentos().para(cuerpo).clave);
     } catch {
       // Un corte de red: no se sabe si llegó, así que se reintenta con la misma clave.
       r = { tipo: "error", mensaje: "No pudimos confirmar el cambio. Reintentá: no se va a repetir.", repetible: true };
     }
     setOcupado(false);
-    if (r.tipo !== "error" || !r.repetible) intentos.current.cerrar();
+    if (r.tipo === "error" && r.repetible) alDudar();
+    else intentos().cerrar();
     if (r.tipo === "error") setFallo(r);
     else alResponder(r);
   };
@@ -78,11 +82,11 @@ function usarEnvio(alResponder: (respuesta: Respuesta) => void) {
   return { ocupado, enviar, de, alCambiar, general: fallo?.campo ? undefined : fallo?.mensaje };
 }
 
-type DeVentana = { contexto: Contexto; alResponder: (r: Respuesta) => void; alCerrar: () => void };
+type DeVentana = { contexto: Contexto; envio: Envio; alCerrar: () => void };
 
-function Reservar({ contexto, alResponder, alCerrar }: DeVentana) {
+function Reservar({ contexto, envio, alCerrar }: DeVentana) {
   const { slug, oferta, nombre, encargado } = contexto;
-  const { ocupado, enviar, general } = usarEnvio(alResponder);
+  const { ocupado, enviar, general } = usarEnvio(envio);
   return (
     <Ventana
       titulo={`Reservar ${nombre}`}
@@ -102,9 +106,9 @@ function Reservar({ contexto, alResponder, alCerrar }: DeVentana) {
   );
 }
 
-function Liberar({ contexto, alResponder, alCerrar }: DeVentana) {
+function Liberar({ contexto, envio, alCerrar }: DeVentana) {
   const { slug, oferta, reservaId = "" } = contexto;
-  const { ocupado, enviar, de, alCambiar, general } = usarEnvio(alResponder);
+  const { ocupado, enviar, de, alCambiar, general } = usarEnvio(envio);
   const [motivo, setMotivo] = useState("");
   return (
     <Ventana
@@ -140,15 +144,15 @@ function ayudaDeImporte(texto: string, siVacio: string): string {
   return "importe" in leido && leido.importe ? `Se guarda ${enDolares(leido.importe)}. ${siVacio}` : siVacio;
 }
 
-function Cerrar({ contexto, alResponder, alCerrar }: DeVentana) {
+function Cerrar({ contexto, envio, alCerrar }: DeVentana) {
   const { slug, oferta, sinAprobar } = contexto;
-  const { ocupado, enviar, de, alCambiar, general } = usarEnvio(alResponder);
+  const { ocupado, enviar, de, alCambiar, general } = usarEnvio(envio);
   const [fecha, setFecha] = useState(hoy);
   const [importe, setImporte] = useState("");
   const [respaldo, setRespaldo] = useState(false);
   const venta = oferta.operacion === "venta";
   const reservada = oferta.disponibilidad === "reservada";
-  const futura = fecha > hoy() ? "La fecha no puede ser futura." : undefined;
+  const malFecha = fecha ? errorDeFecha(fecha, hoy()) : undefined;
   const leido = leerVenta(importe);
   const invalido = "error" in leido ? leido.error : undefined;
   const datos = { tipo: oferta.operacion, fecha, importe };
@@ -162,7 +166,7 @@ function Cerrar({ contexto, alResponder, alCerrar }: DeVentana) {
       }
       boton={venta ? "Registrar venta" : "Registrar alquiler"}
       ocupado={ocupado}
-      apagado={!fecha || Boolean(futura ?? invalido) || (!reservada && !respaldo)}
+      apagado={!fecha || Boolean(malFecha ?? invalido) || (!reservada && !respaldo)}
       error={general}
       alConfirmar={() =>
         void enviar({ ...datos, version: oferta.version }, (clave) => cerrarOferta(slug, oferta, datos, clave))
@@ -175,9 +179,16 @@ function Cerrar({ contexto, alResponder, alCerrar }: DeVentana) {
           se pueden publicar.
         </p>
       )}
-      <Campo id="fecha" rotulo={venta ? "Fecha de la venta" : "Fecha del alquiler"} error={futura ?? de("fecha")}>
+      <Campo id="fecha" rotulo={venta ? "Fecha de la venta" : "Fecha del alquiler"} error={malFecha ?? de("fecha")}>
         {(atributos) => (
-          <input {...atributos} type="date" value={fecha} max={hoy()} onChange={alCambiar(setFecha)} />
+          <input
+            {...atributos}
+            type="date"
+            value={fecha}
+            min={PRIMERA_FECHA}
+            max={hoy()}
+            onChange={alCambiar(setFecha)}
+          />
         )}
       </Campo>
       {venta && (
@@ -212,10 +223,10 @@ function Importe({
   contexto,
   cierre,
   vigente,
-  alResponder,
+  envio,
   alCerrar,
 }: DeVentana & { cierre: Sobre; vigente: string | undefined }) {
-  const { ocupado, enviar, de, alCambiar, general } = usarEnvio(alResponder);
+  const { ocupado, enviar, de, alCambiar, general } = usarEnvio(envio);
   const [importe, setImporte] = useState("");
   const [motivo, setMotivo] = useState("");
   const leido = leerVenta(importe);
@@ -265,9 +276,9 @@ function Importe({
   );
 }
 
-function Reofertar({ contexto, alResponder, alCerrar }: DeVentana) {
+function Reofertar({ contexto, envio, alCerrar }: DeVentana) {
   const { slug, oferta } = contexto;
-  const { ocupado, enviar, de, alCambiar, general } = usarEnvio(alResponder);
+  const { ocupado, enviar, de, alCambiar, general } = usarEnvio(envio);
   const [referencia, setReferencia] = useState(otraReferencia(oferta.referencia).toUpperCase());
   const [operacion, setOperacion] = useState<Operacion>(oferta.operacion);
   const datos = { referencia, operacion };
@@ -318,6 +329,8 @@ export function Operar({ children, ...contexto }: Contexto & { children: ReactNo
   const [abierta, setAbierta] = useState<Abierta>();
   const [conflicto, setConflicto] = useState<Estado["conflicto"]>();
   const [listo, setListo] = useState<{ texto: string; vez: number }>();
+  const intentos = useRef(new Map<Accion | "importe", Intentos>());
+  const enDuda = useRef(false);
   const { slug, oferta } = contexto;
   const accion = typeof abierta === "string" ? abierta : abierta && "importe";
 
@@ -329,6 +342,7 @@ export function Operar({ children, ...contexto }: Contexto & { children: ReactNo
     reofertar: "Borrador creado",
   };
   const alResponder = (r: Respuesta) => {
+    enDuda.current = false;
     setAbierta(undefined);
     if (!accion) return;
     if (r.tipo === "hecho" && r.referencia) {
@@ -339,8 +353,25 @@ export function Operar({ children, ...contexto }: Contexto & { children: ReactNo
     else setConflicto(accion);
     router.refresh();
   };
-  const alCerrar = () => setAbierta(undefined);
-  const comunes = { contexto, alResponder, alCerrar };
+  const alCerrar = () => {
+    setAbierta(undefined);
+    // Un pedido quedó sin confirmar: la página se vuelve a leer para mostrar si se hizo.
+    if (enDuda.current) router.refresh();
+    enDuda.current = false;
+  };
+  const envio: Envio = {
+    intentos: () => {
+      const clave = accion ?? "importe";
+      const actual = intentos.current.get(clave) ?? crearIntentos();
+      intentos.current.set(clave, actual);
+      return actual;
+    },
+    alResponder,
+    alDudar: () => {
+      enDuda.current = true;
+    },
+  };
+  const comunes = { contexto, envio, alCerrar };
   return (
     <ContextoDeOperar
       value={{

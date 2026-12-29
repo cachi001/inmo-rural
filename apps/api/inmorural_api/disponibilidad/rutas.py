@@ -2,9 +2,10 @@
 
 Toda escritura toma primero la oferta y compara su versión: dos pedidos a la vez no se pisan.
 El importe de una venta es privado del encargado: solo sale por E05_06 y E05_07.
+Repetir un pedido ya hecho devuelve su mismo recurso, como está ahora, aunque la versión avanzara.
 """
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Annotated, Any
 from uuid import UUID, uuid4
 
@@ -43,6 +44,8 @@ VersionEsperada = Annotated[int, Header(alias="X-Version-Esperada", ge=1, le=VER
 
 # Un reloj adelantado unos minutos no invalida la fecha; una fecha futura, sí.
 TOLERANCIA_DEL_RELOJ = timedelta(minutes=5)
+# Un cierre no se deshace: una fecha anterior es un año mal escrito.
+PRIMERA_FECHA = datetime(2000, 1, 1, tzinfo=timezone(timedelta(hours=-3)))
 CARGA_INICIAL = "Cargado al registrar la venta."
 CERRADA = {"venta": "vendida", "alquiler": "alquilada"}
 
@@ -125,14 +128,6 @@ def _reservar(conexion: Connection, acceso: Acceso, oferta: UUID, esperada: int)
     return Hecho(reserva, esperada + 1)
 
 
-def _responder_reserva(conexion: Connection, acceso: Acceso, hecho: Hecho) -> Reserva:
-    leida = consultas.leer_reserva(conexion, acceso.agencia, hecho.recurso_id)
-    # Si la oferta siguió cambiando, no se presenta otro estado como el resultado del pedido.
-    if leida.version_oferta != hecho.version:
-        raise Conflicto(leida.version_oferta)
-    return leida
-
-
 @router.post(
     "/ofertas/{ofertaId}/reservas", operation_id="E05_02", response_model_exclude_none=True
 )
@@ -151,7 +146,7 @@ def reservar(
         Intencion("E05_02", 200, "oferta_reservada", "reserva"),
         firma("E05_02", pedido, ofertaId, version),
         lambda conexion: _reservar(conexion, acceso, ofertaId, version),
-        lambda conexion, hecho: _responder_reserva(conexion, acceso, hecho),
+        lambda conexion, hecho: consultas.leer_reserva(conexion, acceso.agencia, hecho.recurso_id),
     )
 
 
@@ -222,7 +217,7 @@ def liberar(
         Intencion("E05_03", 200, "reserva_liberada", "reserva"),
         firma("E05_03", pedido, ofertaId, reservaId, version),
         lambda conexion: _liberar(conexion, acceso, ofertaId, reservaId, version, pedido),
-        lambda conexion, hecho: _responder_reserva(conexion, acceso, hecho),
+        lambda conexion, hecho: consultas.leer_reserva(conexion, acceso.agencia, hecho.recurso_id),
     )
 
 
@@ -265,7 +260,7 @@ def _cerrar(
         raise ReglaIncumplida(["no_se_puede_cerrar"])
     if pedido.tipo != actual.operacion:
         raise ReglaIncumplida(["tipo"])
-    if pedido.fecha > datetime.now(UTC) + TOLERANCIA_DEL_RELOJ:
+    if not PRIMERA_FECHA <= pedido.fecha <= datetime.now(UTC) + TOLERANCIA_DEL_RELOJ:
         raise ReglaIncumplida(["fecha"])
     reserva: UUID | None = None
     if actual.disponibilidad == "reservada":
@@ -308,12 +303,6 @@ def cerrar(
     clave: ClaveDeIntento,
     version: VersionEsperada,
 ) -> Cierre:
-    def responder(conexion: Connection, hecho: Hecho) -> Cierre:
-        leido = consultas.leer_cierre(conexion, acceso.agencia, hecho.recurso_id)
-        if leido.version_oferta != hecho.version:
-            raise Conflicto(leido.version_oferta)
-        return leido
-
     return ejecutar(
         escritura,
         acceso,
@@ -321,7 +310,7 @@ def cerrar(
         Intencion("E05_04", 200, "oferta_cerrada", "cierre"),
         firma("E05_04", pedido, ofertaId, version),
         lambda conexion: _cerrar(conexion, acceso, ofertaId, version, pedido),
-        responder,
+        lambda conexion, hecho: consultas.leer_cierre(conexion, acceso.agencia, hecho.recurso_id),
     )
 
 
@@ -384,12 +373,6 @@ def corregir_importe(
     clave: ClaveDeIntento,
     version: VersionEsperada,
 ) -> DetallePrivado:
-    def responder(conexion: Connection, hecho: Hecho) -> DetallePrivado:
-        leido = consultas.leer_importes(conexion, acceso.agencia, hecho.recurso_id)
-        if leido.version != hecho.version:
-            raise Conflicto(leido.version)
-        return leido
-
     return ejecutar(
         escritura,
         acceso,
@@ -397,7 +380,7 @@ def corregir_importe(
         Intencion("E05_07", 200, "importe_corregido", "cierre"),
         firma("E05_07", pedido, cierreId, version),
         lambda conexion: _corregir(conexion, acceso, cierreId, version, pedido),
-        responder,
+        lambda conexion, hecho: consultas.leer_importes(conexion, acceso.agencia, hecho.recurso_id),
     )
 
 

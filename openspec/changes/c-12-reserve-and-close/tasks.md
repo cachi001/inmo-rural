@@ -29,3 +29,9 @@
 - [ ] 5.0 Con la `0009` y la `0010` en `develop`, actualizar la rama, hacer que la `0011` siga a la `0010` y verificar una sola cadena con `test_migraciones.py`
 - [x] 5.1 Correr `infra/pruebas/integral.sh` y `controles.sh web`
 - [x] 5.2 Actualizar `CHANGES.md`, el traspaso y `metricas.md`
+
+## 6. Correcciones de la revisión del PR 29
+
+- [x] 6.1 Repetir E05_02, E05_03, E05_04 y E05_07 devuelve el mismo recurso aunque la versión haya avanzado; verificar con la base real
+- [x] 6.2 Poner una fecha mínima al cierre en la API y en la web; verificar con pruebas
+- [x] 6.3 Conservar la clave al cancelar tras un corte o si falla la sesión, y reabrir la ventana si Escape la cierra con un pedido en curso; verificar en un navegador

@@ -11,7 +11,7 @@ import { registro } from "../comun/registro";
 import { consultarSesion } from "../ingreso/consultarSesion";
 import { hoy, momentoDelDia } from "../revision/datos";
 import { cerrar, corregirImporte, liberar, reofertar, reservar, type Sobre } from "./api";
-import { leerVenta, type Operacion, type Respuesta } from "./datos";
+import { errorDeFecha, leerVenta, type Operacion, type Respuesta } from "./datos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -28,7 +28,12 @@ async function ejecutar(
     const token = await getToken();
     const sesion = token ? await consultarSesion(baseDeLaApi(), token) : undefined;
     if (!token || sesion?.tipo !== "accesos") {
-      return { tipo: "error", mensaje: "No pudimos comprobar tu acceso. Volvé a ingresar en otra pestaña y reintentá." };
+      // El pedido no salió, pero uno anterior pudo quedar sin confirmar: se reintenta con la misma clave.
+      return {
+        tipo: "error",
+        mensaje: "No pudimos comprobar tu acceso. Volvé a ingresar en otra pestaña y reintentá.",
+        repetible: true,
+      };
     }
     const acceso = sesion.accesos.find((a) => a.slug === slug);
     if (!acceso) return { tipo: "error", mensaje: "No tenés acceso a esta inmobiliaria." };
@@ -80,8 +85,8 @@ export async function cerrarOferta(
   clave: string,
 ): Promise<Respuesta> {
   const fecha = momentoDelDia(datos.fecha);
-  if (!fecha) return { tipo: "error", mensaje: "Elegí la fecha.", campo: "fecha" };
-  if (datos.fecha > hoy()) return { tipo: "error", mensaje: "La fecha no puede ser futura.", campo: "fecha" };
+  const error = fecha ? errorDeFecha(datos.fecha, hoy()) : "Elegí la fecha.";
+  if (!fecha || error) return { tipo: "error", mensaje: error ?? "Elegí la fecha.", campo: "fecha" };
   if (datos.tipo !== "venta") {
     return ejecutar(slug, [oferta.id, clave], (api) => cerrar(api, oferta, { tipo: "alquiler", fecha }, clave));
   }

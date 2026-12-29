@@ -28,6 +28,10 @@ Cada carga o corrección MUST agregar una versión con motivo y conservar las an
 - **WHEN** dos correcciones parten de la misma versión del cierre
 - **THEN** una se guarda y la otra recibe 409
 
+#### Scenario: Repetir una corrección
+- **WHEN** se repite una corrección ya guardada con la misma clave, aunque haya otra posterior
+- **THEN** la respuesta es 200 con el historial actual y no se agrega otra versión
+
 ### Requirement: Privacidad del importe
 Solo el encargado SHALL consultar o cargar importes. El importe MUST NOT aparecer en otras respuestas, registros, métricas ni trazas.
 

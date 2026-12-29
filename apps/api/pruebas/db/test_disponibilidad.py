@@ -94,10 +94,15 @@ def reservar(sesion: Sesion, oferta: str, version: int, clave: UUID | None = Non
 
 
 def liberar(
-    sesion: Sesion, oferta: str, reserva: str, version: int, motivo: str = "Se arrepintió"
+    sesion: Sesion,
+    oferta: str,
+    reserva: str,
+    version: int,
+    motivo: str = "Se arrepintió",
+    clave: UUID | None = None,
 ) -> Any:  # noqa: ANN401
     ruta = f"/ofertas/{oferta}/reservas/{reserva}/liberacion"
-    return sesion.pedir("POST", ruta, {"motivo": motivo}, version=version)
+    return sesion.pedir("POST", ruta, {"motivo": motivo}, clave, version)
 
 
 def cerrar(
@@ -108,10 +113,15 @@ def cerrar(
 
 
 def corregir(
-    sesion: Sesion, cierre: str, version: int, importe: str, motivo: str = "Escritura"
+    sesion: Sesion,
+    cierre: str,
+    version: int,
+    importe: str,
+    motivo: str = "Escritura",
+    clave: UUID | None = None,
 ) -> Any:  # noqa: ANN401
     cuerpo = {"importe_usd": importe, "motivo": motivo}
-    return sesion.pedir("POST", f"/cierres/{cierre}/importes", cuerpo, version=version)
+    return sesion.pedir("POST", f"/cierres/{cierre}/importes", cuerpo, clave, version)
 
 
 def reofertar(
@@ -172,6 +182,58 @@ def test_reservar_liberar_y_volver_a_reservar(
     validador(contrato, "Historial").validate(historial)
     assert [r["estado"] for r in historial["reservas"]] == ["activa", "liberada"]
     assert "cierre" not in historial
+
+
+def test_repetir_despues_de_otro_cambio_devuelve_lo_mismo(encargada: Sesion) -> None:
+    """Se perdió la respuesta y la oferta siguió cambiando: repetir no puede negarlo."""
+    oferta, version = publicada(encargada)
+    de_reserva, de_liberacion = uuid4(), uuid4()
+    reserva = reservar(encargada, oferta, version, de_reserva).json()["id"]
+    v = encargada.guardar(oferta, version + 1, COMPLETO | {"zona": "Rojas"})["version_oferta"]
+    r = reservar(encargada, oferta, version, de_reserva)
+    assert r.status_code == 200, r.text
+    repetida = r.json()
+    assert (repetida["id"], repetida["estado"]) == (reserva, "activa")
+    assert repetida["version_oferta"] == v
+    # La misma clave para otra intención sigue siendo un conflicto.
+    assert reservar(encargada, oferta, v, de_reserva).status_code == 409
+
+    assert liberar(encargada, oferta, reserva, v, clave=de_liberacion).status_code == 200
+    # Otra reserva después: repetir las dos primeras no la toca.
+    nueva = reservar(encargada, oferta, v + 1).json()["id"]
+    for r in (
+        reservar(encargada, oferta, version, de_reserva),
+        liberar(encargada, oferta, reserva, v, clave=de_liberacion),
+    ):
+        assert r.status_code == 200, r.text
+        assert (r.json()["id"], r.json()["estado"]) == (reserva, "liberada")
+    historial = operaciones(encargada, oferta)
+    assert [(x["id"], x["estado"]) for x in historial["reservas"]] == [
+        (nueva, "activa"),
+        (reserva, "liberada"),
+    ]
+    assert historial["version"] == v + 2
+
+
+def test_repetir_un_cierre_o_un_importe_despues_de_otro_cambio(
+    encargada: Sesion, administrador: Engine
+) -> None:
+    oferta, version = publicada(encargada)
+    de_cierre, de_importe = uuid4(), uuid4()
+    cierre = cerrar(encargada, oferta, version, de_cierre).json()["id"]
+    assert corregir(encargada, cierre, 1, "1.00", clave=de_importe).status_code == 200
+    assert corregir(encargada, cierre, 2, "2.00").status_code == 200
+    # Ninguna operación de hoy cambia una cerrada: se siembra una versión posterior.
+    with administrador.begin() as conexion:
+        conexion.execute(
+            text("UPDATE oferta SET version = version + 1 WHERE id = :o"), {"o": oferta}
+        )
+    r = cerrar(encargada, oferta, version, de_cierre)
+    assert r.status_code == 200, r.text
+    assert (r.json()["id"], r.json()["version_oferta"]) == (cierre, version + 2)
+    r = corregir(encargada, cierre, 1, "1.00", clave=de_importe)
+    assert r.status_code == 200, r.text
+    assert [v["importe_usd"] for v in r.json()["historial"]] == ["1.00", "2.00"]
 
 
 def test_dos_reservas_a_la_vez(vendedor: Sesion, encargada: Sesion) -> None:
@@ -313,6 +375,10 @@ def test_tipo_y_fecha_del_cierre(encargada: Sesion) -> None:
     futura = (datetime.now(UTC) + timedelta(hours=1)).isoformat()
     r = cerrar(encargada, oferta, version, fecha=futura)
     assert (r.status_code, r.json()["campos"]) == (422, ["fecha"])
+    for vieja in ("0001-01-01T00:00:00+14:00", "0206-12-27T00:00:00Z", "1999-12-31T23:59:59-03:00"):
+        r = cerrar(encargada, oferta, version, fecha=vieja)
+        assert (r.status_code, r.json()["campos"]) == (422, ["fecha"]), vieja
+    assert encargada.leer(oferta)["version"] == version
     assert cerrar(encargada, oferta, version, fecha="2026-12-27T15:00:00").status_code == 400
     reloj_adelantado = (datetime.now(UTC) + timedelta(minutes=2)).isoformat()
     assert cerrar(encargada, oferta, version, fecha=reloj_adelantado).status_code == 200

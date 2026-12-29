@@ -67,6 +67,16 @@ export function lineas(operaciones: Operaciones, nombres: ReadonlyMap<string, st
   return lista;
 }
 
+/** Un cierre no se deshace: una fecha anterior es un año mal escrito. La API pone el mismo límite. */
+export const PRIMERA_FECHA = "2000-01-01";
+
+/** Qué corregir en la fecha de un cierre, si hay algo. Las fechas van como «2026-12-29». */
+export function errorDeFecha(dia: string, hoy: string): string | undefined {
+  if (!dia) return "Elegí la fecha.";
+  if (dia > hoy) return "La fecha no puede ser futura.";
+  return dia < PRIMERA_FECHA ? "Revisá el año: no puede ser anterior a 2000." : undefined;
+}
+
 /** «USD 270.000,00» */
 export const enDolares = (importe: string): string => `USD ${mostrarImporte(importe, true)}`;
 
@@ -102,7 +112,7 @@ const POR_CODIGO: Record<string, { mensaje: string; campo?: Campo }> = {
   oferta_abierta: { mensaje: NO_ADMITE },
   tipo: { mensaje: NO_ADMITE },
   solo_ventas: { mensaje: "Un alquiler no lleva importe de venta." },
-  fecha: { mensaje: "La fecha no puede ser futura.", campo: "fecha" },
+  fecha: { mensaje: "Revisá la fecha: no puede ser futura ni anterior al año 2000.", campo: "fecha" },
 };
 
 export type Fallo = { campos: readonly string[]; version?: number };
