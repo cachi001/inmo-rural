@@ -1,6 +1,6 @@
 # Quién hace qué
 
-Faltan **20 fichas** (C-06 a C-25) y somos **7**: seis tienen 3 y Giuliano tiene 2. El detalle de cada una está en [CHANGES.md](../../CHANGES.md).
+Quedan **20 entregas** y somos **7**. El detalle de cada una está en [CHANGES.md](../../CHANGES.md).
 
 ## Si recién llegás
 
@@ -8,105 +8,118 @@ Cloná el repositorio, abrí tu asistente (Claude Code o Codex) en la carpeta y 
 
 ## Por persona
 
-| Id | Nombre | GitHub | Fichas, en tu orden |
-|---|---|---|---|
-| m1 | Emiliano | @cachi001 | C-06, C-19, C-25 |
-| m2 | Gianfranco | @Gianfranco05 | C-14, C-16, C-23 |
-| m3 | Matías | @MatyAlts | C-07, C-10, C-17 |
-| m4 | Juan Cruz | @JuanCruzRobledo | C-08, C-15, C-21 |
-| m5 | Juani | @JuaniSarmiento | C-09, C-11, C-22 |
-| m6 | Nesheen | @Nesheen | C-20, C-18, C-24 |
-| m7 | Giuliano | @Giuliano-Espejo | C-12, C-13 |
+| Id | Nombre | GitHub | Perfil | Fichas, en tu orden |
+|---|---|---|---|---|
+| m1 | Emiliano | @cachi001 | Arquitectura | C-19a, C-19b, C-22b, C-25 |
+| m2 | Gianfranco | @Gianfranco05 | Front-end 1 | C-16, C-24a, C-23 |
+| m3 | Matías | @MatyAlts | Base de datos | C-17, C-18a, C-18c |
+| m4 | Juan Cruz | @JuanCruzRobledo | Back-end 2 | C-15, C-21, C-24b |
+| m5 | Juani | @JuaniSarmiento | Front-end 2 | C-11a, C-11b |
+| m6 | Nesheen | @Nesheen | DevOps | C-22a, C-20 |
+| m7 | Giuliano | @Giuliano-Espejo | Back-end 1 | C-13, C-18b, C-22c |
+
+El perfil dice qué cuida cada uno en todo el proyecto y no frena ninguna unión. Sale de las entregas asignadas, no de la especialidad de cada persona: hay que confirmarlo.
 
 ## Orden y qué se hace a la vez
 
-Las fichas de una misma tanda **se pueden hacer a la vez**: no dependen entre sí y no comparten carpetas. Una ficha empieza cuando **todas** las de «Necesita» están terminadas y unidas a `develop`; no hace falta que termine el resto de la tanda anterior.
+Una entrega empieza cuando **todas** las de «Necesita» están unidas a `develop`; no hace falta que termine el resto de la tanda anterior.
 
 | Tanda | Ficha | Qué se logra | Quién | Necesita |
 |---|---|---|---|---|
-| 1 | C-06 `offer-draft` | Se carga un borrador y se edita sin pisar cambios | Emiliano | nada: se puede empezar ya |
-| 1 | C-07 `rn08-python` | Los 18 casos dan lo mismo que ZEN | Matías | hecha |
-| 1 | C-14 `agencies-members-invitations` | Una persona invitada entra con su perfil | Gianfranco | nada: se puede empezar ya |
-| 2 | C-08 `review-and-approve` | R aprueba una revisión y queda publicada | Juan Cruz | C-06, C-07 |
-| 3 | C-09 `first-copyable-answer` | Se copia una respuesta vigente con su enlace | Juani | C-08 |
-| 3 | C-10 `location-privacy` | El punto privado no sale en ninguna respuesta pública | Matías | C-08 |
-| 3 | C-12 `reserve-and-close` | Una oferta reservada o cerrada deja de ofrecerse | Giuliano | C-08 |
-| 4 | C-11 `private-photos` | Las fotos autorizadas se ven y las revocadas no | Juani | C-09, C-10 |
-| 5 | C-13 `hide-and-withdraw` | Lo oculto o retirado no se ve | Giuliano | C-08, C-11, C-12 |
-| 5 | C-15 `land-and-lots` | No se publica sin confirmar la fracción | Juan Cruz | C-10, C-11 |
-| 5 | C-20 `task-recovery` | Un corte no repite efectos | Nesheen | C-11 |
-| 6 | C-16 `public-card-and-qr` | La ficha y el QR muestran solo lo vigente | Gianfranco | C-09, C-10, C-11, C-12, C-13, C-14 |
-| 6 | C-21 `backup-and-restore` | Una copia se restaura aislada y se mide | Juan Cruz | C-11, C-12, C-20 |
-| 7 | C-17 `catalog-filters-and-map` | El visitante filtra y ve lista y mapa | Matías | C-16 |
-| 8 | C-18 `limits-and-performance` | Se cumplen los objetivos de carga | Nesheen | C-17 |
-| 9 | C-19 `response-complete` | Un cambio desde otro teléfono bloquea la copia | Emiliano | C-09, C-12, C-13, C-17, C-18 |
-| 10 | C-22 `failures-alerts-load` | Las fallas avisan y se pasa a manual a tiempo | Juani | C-18, C-19, C-20 |
-| 10 | C-24 `manual-channels-and-transition` | Las bajas se hacen en dos canales y se puede volver atrás | Nesheen | C-16, C-19, C-20, C-21 |
-| 11 | C-23 `integral-recovery` | Se recupera todo junto sin republicar lo revocado | Gianfranco | C-21, C-22 |
-| 12 | C-25 `regression-and-candidate` | Una versión aceptada con toda su evidencia | Emiliano | C-11, C-14, C-15, C-23, C-24 |
+| 4 | C-13 `hide-and-withdraw` | Lo oculto o retirado no se ve | Giuliano | nada pendiente |
+| 4 | C-15 `land-and-lots` | No se publica un lote sin confirmar la fracción | Juan Cruz | nada pendiente |
+| 4 | C-11a `private-photos-storage` | Una foto se guarda en privado y se procesa una sola vez | Juani | nada pendiente |
+| 4 | C-16 `public-card-and-qr` | La ficha y el QR muestran bien disponible, reservada y cerrada | Gianfranco | nada pendiente |
+| 4 | C-17 `catalog-filters-and-map` | El visitante filtra y ve lista y mapa | Matías | nada pendiente |
+| 4 | C-22a `dashboards-and-alerts` | Una demora o una falla avisa a tiempo | Nesheen | nada pendiente |
+| 5 | C-19a `response-composition` | Se arma una respuesta completa sin destinatario | Emiliano | C-13, C-16 |
+| 5 | C-11b `private-photos-publishing` | Las fotos autorizadas se ven y las revocadas no | Juani | C-11a, C-13, C-15, C-16, C-17 |
+| 5 | C-20 `task-recovery` | Un corte no repite efectos | Nesheen | C-11a |
+| 5 | C-18a `public-access-and-qr-checks` | Un enlace o QR viejo nunca muestra algo dado de baja | Matías | C-13, C-16 |
+| 5 | C-18b `catalog-indexes` | La búsqueda cumple los tiempos | Giuliano | C-13, C-17 |
+| 6 | C-19b `response-freshness` | Un cambio desde otro teléfono bloquea la copia | Emiliano | C-13, C-18a, C-19a |
+| 6 | C-18c `agency-limits` | Una inmobiliaria saturada no frena las bajas | Matías | C-18a, C-18b |
+| 7 | C-21 `backup-and-restore` | Una copia se restaura aislada y se mide | Juan Cruz | C-11b, C-20 |
+| 7 | C-24a `commercial-circuit-and-guide` | El circuito completo funciona en dos teléfonos | Gianfranco | C-11b, C-15, C-18b, C-19b, C-20 |
+| 7 | C-22b `partial-failures` | Si algo falla, el resto sigue y se pasa a manual a tiempo | Emiliano | C-17, C-18c, C-19b, C-20, C-22a |
+| 7 | C-22c `load-and-queue-recovery` | Una inmobiliaria saturada no frena a otra | Giuliano | C-18c, C-20, C-22a |
+| 8 | C-24b `transition-and-rollback` | Las bajas se hacen en dos canales y se puede volver atrás | Juan Cruz | C-21, C-24a |
+| 8 | C-23 `integral-recovery` | Se recupera todo junto sin republicar lo revocado | Gianfranco | C-21, C-22a, C-22b, C-22c |
+| 9 | C-25 `regression-and-candidate` | Una versión aceptada con toda su evidencia | Todos; cierra Emiliano | C-15, C-23, C-24b |
+
+Las tandas 1 a 3 (C-01 a C-10, C-12 y C-14) están hechas.
 
 ```mermaid
 flowchart LR
-  C06["C-06 Emiliano"]
-  C07["C-07 Matías"]
-  C14["C-14 Gianfranco"]
-  C08["C-08 Juan Cruz"]
-  C09["C-09 Juani"]
-  C10["C-10 Matías"]
-  C12["C-12 Giuliano"]
-  C11["C-11 Juani"]
   C13["C-13 Giuliano"]
   C15["C-15 Juan Cruz"]
-  C20["C-20 Nesheen"]
+  C11a["C-11a Juani"]
   C16["C-16 Gianfranco"]
-  C21["C-21 Juan Cruz"]
   C17["C-17 Matías"]
-  C18["C-18 Nesheen"]
-  C19["C-19 Emiliano"]
-  C22["C-22 Juani"]
-  C24["C-24 Nesheen"]
+  C19a["C-19a Emiliano"]
+  C22a["C-22a Nesheen"]
+  C11b["C-11b Juani"]
+  C20["C-20 Nesheen"]
+  C18a["C-18a Matías"]
+  C18b["C-18b Giuliano"]
+  C19b["C-19b Emiliano"]
+  C18c["C-18c Matías"]
+  C21["C-21 Juan Cruz"]
+  C24a["C-24a Gianfranco"]
+  C22b["C-22b Emiliano"]
+  C22c["C-22c Giuliano"]
+  C24b["C-24b Juan Cruz"]
   C23["C-23 Gianfranco"]
-  C25["C-25 Emiliano"]
-  C06 --> C08
-  C07 --> C08
-  C08 --> C09
-  C08 --> C10
-  C08 --> C12
-  C09 --> C11
-  C10 --> C11
-  C11 --> C13
-  C12 --> C13
-  C11 --> C15
-  C11 --> C20
-  C13 --> C16
-  C14 --> C16
-  C12 --> C21
+  C25["C-25 Todos; cierra Emiliano"]
+  C13 --> C19a
+  C16 --> C19a
+  C11a --> C11b
+  C13 --> C11b
+  C15 --> C11b
+  C16 --> C11b
+  C17 --> C11b
+  C11a --> C20
+  C13 --> C18a
+  C16 --> C18a
+  C13 --> C18b
+  C17 --> C18b
+  C18a --> C19b
+  C19a --> C19b
+  C18a --> C18c
+  C18b --> C18c
+  C11b --> C21
   C20 --> C21
-  C16 --> C17
-  C17 --> C18
-  C18 --> C19
-  C19 --> C22
-  C20 --> C22
-  C19 --> C24
-  C21 --> C24
+  C11b --> C24a
+  C18b --> C24a
+  C19b --> C24a
+  C20 --> C24a
+  C18c --> C22b
+  C19b --> C22b
+  C20 --> C22b
+  C22a --> C22b
+  C18c --> C22c
+  C20 --> C22c
+  C22a --> C22c
+  C21 --> C24b
+  C24a --> C24b
   C21 --> C23
-  C22 --> C23
-  C15 --> C25
+  C22b --> C23
+  C22c --> C23
   C23 --> C25
-  C24 --> C25
+  C24b --> C25
 ```
 
 ## Lo que conviene saber
 
-- Hay **12 tandas** y como mucho **3 fichas a la vez**: no todos van a estar programando al mismo tiempo.
-- La cadena más larga es C-06 → C-08 → C-09 → C-11 → C-13 → C-16 → C-17 → C-18 → C-19 → C-22 → C-23 → C-25. Un atraso ahí atrasa todo.
-- Mientras esperás: revisá pull requests de otros, prepará la maqueta de tu ficha y leé sus documentos. No empieces código de una ficha bloqueada.
-- C-06 y C-14 agregan migraciones a la vez: quien una segundo renumera la suya sobre la última.
-- C-14 actualiza primero el contrato, en un pull request propio (ya no hay invitación por correo).
-- Los 18 casos de C-07 están en `Definitiva/anexos/planillas-y-auditoria.zip`, `trazabilidad/Casos-RN08.csv`.
+- El primer día empiezan seis: C-13, C-15, C-11a, C-16, C-17 y C-22a.
+- La cadena más larga es C-11a → C-11b → C-24a → C-23 → C-25. Un atraso ahí atrasa todo.
+- C-13 y C-17 acuerdan antes la regla para ocultar ofertas. C-13 y C-15 cambian `revision/faltantes.py`.
+- C-11a, C-13 y C-15 agregan migraciones: quien une segundo renumera la suya sobre la última.
+- No hay revisor fijo: el primero libre toma el PR y corrige lo que encuentra.
+- Mientras esperás: revisá pull requests, prepará la maqueta de tu ficha y leé sus documentos. No empieces código de una ficha bloqueada.
 - Antes de empezar, aceptá la invitación al repositorio de GitHub y pedí las claves de Clerk de desarrollo.
 
 ## Reglas
 
-- Una rama por ficha (`C-06-offer-draft`) desde `develop`, y pull request contra `develop`. Las reglas están en [AGENTS.md](../../AGENTS.md).
+- Una rama por ficha (`C-13-hide-and-withdraw`) desde `develop`, y pull request contra `develop`. Las reglas están en [AGENTS.md](../../AGENTS.md).
 - Para levantar el proyecto: [README.md](../../README.md).

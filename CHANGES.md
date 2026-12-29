@@ -1,247 +1,285 @@
 # CHANGES — Secuencia de Implementación
 
 > Índice canónico de todos los changes del proyecto **InmoRural**.
-> Cada ficha agrupa trabajos del backlog de R14-S6 y **lleva varias sesiones**: quien la toma la puede dividir en pasos propios, pero nadie continúa sobre una tarea sin cerrar.
+> Cada ficha agrupa trabajos del backlog de R14-S6 y **lleva varias sesiones**: quien la toma la puede dividir en pasos propios, pero nadie continúa sobre una tarea sin terminar.
 > **Leer este archivo antes de empezar un item.**
+
+El 2026-12-29 se reorganizó lo pendiente para que el equipo trabaje en paralelo ([decisión](knowledge-base/09_decisiones_y_supuestos.md)): 20 entregas, 722 h sin reestimar, y seis pueden empezar el primer día. La cadena más larga es de 205 h; sirve para comparar, no para prometer fechas. El cálculo supone una entrega a la vez por persona, sin revisiones ni imprevistos, y unas 8 h de prueba compartida en C-25, sin medir.
+
+## Comprobaciones que pasan a otra entrega
+
+Una tarea no espera a otra solo para comprobar un caso: ese caso pasa a una entrega que sí espera a las dos.
+
+| Entrega | Ya no espera a | Por qué se puede | Dónde se comprueba |
+|---|---|---|---|
+| C-13 (B32) | Descarga de fotos (B27) | Todavía no hay fotos publicadas | C-11b |
+| C-16 (B33) | Ocultar y retirar (C-13) | Disponible, reservada y cerrada ya existen | C-18a |
+| C-17 (B34) | C-13 | Filtros y mapa no dependen de las bajas, que C-13 aplica en la consulta pública | C-18b |
+| C-19a (B37) | Catálogo (B34) | Usa la ficha, no la búsqueda | C-24a |
+| C-19b (B38) | Cupos (B91) | Comprobar la vigencia no depende de los límites | C-22b |
+| C-22a (B92) | Recuperar trabajos (C-20) | La cola y los registros ya existen | C-20 y C-22b |
+| C-22a (B92) | Fallas parciales (B55) | Se arman sobre lo que ya se mide | C-22b |
+| C-22c (B93) | Fallas parciales (B55) | La carga se prueba sobre la cola y los cupos | C-23 |
+
+Además, C-15 deja de esperar a las fotos: este archivo lo pedía antes, pero el plan de R14-S6 no.
+
+**Riesgo:** un error que aparezca al comprobar se corrige más tarde, y puede tocarlo alguien que no escribió el código.
 
 ---
 
 ## Cómo usar este documento
 
-1. Identificar el item a implementar y verificar que sus dependencias figuran completas en este roadmap.
-2. Leer los docs de la knowledge-base indicados en "Leer antes".
+1. Identificar la entrega y verificar que sus dependencias figuran completas.
+2. Leer los docs indicados en «Leer antes».
 3. Acordar el alcance y los criterios de aceptación: los de cada B están en [08 Plan y backlog](Definitiva/08-Plan-y-backlog.md).
 4. Implementar, verificar los criterios acordados y registrar la evidencia.
-5. Marcar el checkbox `[x]` en este archivo al completar la verificación técnica.
+5. Marcar el checkbox `[x]` al completar la verificación técnica.
 
-Reglas de este plan:
+Reglas que siguen igual:
 
-- Si el documento [Cambios sobre R14-S6](knowledge-base/11_cambios_sobre_r14s6.md) difiere de `Definitiva`, vale el de cambios.
-- Las horas son las de R14-S6, **sin reestimar**: no incluyen M1, M4, M6, M8 ni M9. B75 y B76 (ZEN) quedan postergados.
-- **Supuesto a confirmar:** se puede programar con datos sintéticos y opciones provisionales antes de que se firmen las decisiones D. Una ficha no se cierra con su decisión pendiente.
-- Cada ficha con pantalla parte de las [maquetas de C-04](openspec/changes/archive/2026-12-27-c-04-auth-clerk-authz/mockups/index.html), que son las definitivas y mandan sobre los [estilos comunes](design-system/README.md). La maqueta de la ficha las detalla, no las rediseña.
-- **El orden lo marca el valor**: cada entrega deja algo que se puede mostrar. El orden de las fichas es la prioridad sugerida y se puede cambiar.
-- **Depende de** lista lo que tiene que estar terminado para empezar. Donde difiere de R14-S6, la tarea lo dice en «Respecto de S6».
-- El objetivo es un software que funcione: al terminar las fichas se puede dar de alta una inmobiliaria real y trabajar con sus datos. Los datos inventados son para probar y mostrar.
+- Si [Cambios sobre R14-S6](knowledge-base/11_cambios_sobre_r14s6.md) difiere de `Definitiva`, vale el de cambios.
+- Las horas no incluyen M1, M4, M6, M8 ni M9. B75 y B76 (ZEN) quedan postergados.
+- **Supuesto a confirmar:** se puede programar con datos sintéticos y opciones provisionales antes de que se firmen las decisiones D.
+- Cada ficha con pantalla parte de las [maquetas de C-04](openspec/changes/archive/2026-12-27-c-04-auth-clerk-authz/mockups/index.html), que son las definitivas y mandan sobre los [estilos comunes](design-system/README.md).
+- **El orden lo marca el valor**: cada entrega deja algo que se puede mostrar.
+- El objetivo es un software que funcione: al terminar se puede dar de alta una inmobiliaria real. Los datos inventados son para probar y mostrar.
 - Antes de cargar datos de personas reales tienen que estar hechos los controles de seguridad y de datos personales de las fichas de cierre, incluido el segundo factor.
-- Las decisiones D no bloquean la programación, pero la tarea no se cierra sin ellas.
 
-Para que nadie se pise ni deje trabajo a medias:
+Reglas de trabajo en equipo:
 
-- Una tarea empieza cuando las de **Depende de** están **terminadas y unidas**.
-- La toma una persona y la cierra completa; no se pasa a medias a otra.
-- Dentro de una tarea, web y API pueden avanzar a la vez con el contrato de [openapi.json](Definitiva/anexos/openapi.json).
-- Cada tarea trabaja en su **Zona**. Si necesita tocar otra, avisa a quien la tiene antes de empezar.
+- **Una entrega se empieza solo cuando todo lo de «Depende de» está terminado y unido a `develop`.** No hay arranques provisorios.
+- **Unida** (código en `develop`, pruebas en verde y revisión hecha) destraba a las que siguen. **Cerrada** exige además sus comprobaciones y decisiones. A `main` solo pasa lo cerrado.
+- **Un responsable por entrega**, que la termina completa, y **una sola entrega en construcción por persona**.
+- **Contrato primero:** el cambio de `openapi.json` se une en un PR propio; después web y API avanzan a la vez.
+- **PR de 1 a 3 días.** No hay revisor fijo: antes de empezar algo nuevo, cada uno mira si hay un PR esperando y lo toma.
+- **Toda decisión pendiente tiene responsable y fecha.** Mientras tanto se programa con la opción provisional.
+- **El consumo de tokens se registra**; si falta, queda pendiente de recuperar y no frena.
 
-Archivos que tocarían todos, y cómo se evita el choque:
+Archivos que tocarían todos:
 
 | Archivo | Regla |
 |---|---|
-| Registro de rutas de la API y menú de la web | Cada módulo se registra solo desde su carpeta (se arma en C-01) |
+| Registro de rutas de la API y menú de la web | Cada módulo se registra solo desde su carpeta |
 | Contrato `openapi.json` | Cambia en un PR propio; el cliente se regenera, no se edita |
 | Migraciones | Un archivo por cambio, rebasado sobre la última antes de unir |
 | Dependencias y archivos de bloqueo | Se agregan en un PR propio |
 | Estilos comunes (`design-system/`) | Solo cambian con aprobación del diseño |
 | `CHANGES.md` | Cada persona toca solo su tarea |
 
+Cruces previstos entre entregas que van a la vez:
+
+| Entregas | Archivo o carpeta | Acuerdo |
+|---|---|---|
+| C-13 y C-17 | Regla de visibilidad | Se acuerda antes: el catálogo usa la misma que la ficha, para no mostrar ofertas retiradas |
+| C-13 y C-16 | `publico/` | C-13 cambia las reglas de la API y C-16 la pantalla; el segundo en unir se rebasa |
+| C-13 y C-15 | `revision/faltantes.py` | El segundo en unir se rebasa |
+| C-11a, C-13 y C-15 | Migraciones | Una por vez; la siguiente renumera |
+| C-11b y C-18b | Consulta del catálogo | Acordar el contrato antes: C-11b suma la portada y C-18b cambia índices y paginado |
+| C-11b y C-18a | `pruebas/acceso/` | C-18a se une primero; C-11b suma ahí las pruebas con fotos |
+
+---
+
+## Personas y perfiles
+
+| Id | Persona | Perfil | Entregas, en orden | Horas como responsable |
+|---|---|---|---|---|
+| m1 | Emiliano | Arquitectura | C-19a, C-19b, C-22b, C-25 | 159 |
+| m2 | Gianfranco | Front-end 1 | C-16, C-24a, C-23 | 99 |
+| m3 | Matías | Base de datos | C-17, C-18a, C-18c | 96 |
+| m4 | Juan Cruz | Back-end 2 | C-15, C-21, C-24b | 82 |
+| m5 | Juani | Front-end 2 | C-11a, C-11b | 106 |
+| m6 | Nesheen | DevOps | C-22a, C-20 | 73 |
+| m7 | Giuliano | Back-end 1 | C-13, C-18b, C-22c | 107 |
+
+Las 78 h de C-25 figuran en quien la cierra, aunque las pruebas se reparten.
+
+El perfil dice **qué cuida cada persona en todo el proyecto**, además de sus entregas. No limita lo que programa: cada responsable hace su entrega completa, con base, API y pantalla si las tiene.
+
+| Perfil | Persona | Qué cuida | Se le avisa cuando se va a |
+|---|---|---|---|
+| Arquitectura | Emiliano | `openapi.json`, las dependencias, las decisiones técnicas y el cierre | cambiar el contrato o una dependencia |
+| Back-end 1 | Giuliano | La API: permisos, visibilidad, consultas y rendimiento | cambiar un permiso o una consulta |
+| Back-end 2 | Juan Cruz | La lógica de revisión, disponibilidad y la transición | cambiar estados de una oferta |
+| Front-end 1 | Gianfranco | La parte pública: ficha, QR y circuito comercial, y las maquetas | cambiar una pantalla pública |
+| Front-end 2 | Juani | Las pantallas y las fotos | cambiar una pantalla o las fotos |
+| Base de datos | Matías | Toda migración y el aislamiento entre inmobiliarias | agregar una migración |
+| DevOps | Nesheen | Docker, integración, alertas, respaldos y tareas en segundo plano | tocar `infra/` |
+
+El reparto sale de las entregas asignadas y de las fichas ya hechas, **no de la especialidad de cada persona**, que no está registrada. Hay que confirmarlo con cada una.
+
 ## Revisión de PR en equipo
 
-En modo equipo, al abrir un PR solicitá revisión al responsable de la siguiente
-ficha elegible según el orden de este roadmap. Saltá fichas con cierre u omisión
-confirmados. Si no hay ficha siguiente, su responsable no está confirmado,
-es el autor o no está disponible, el equipo aprueba un revisor independiente
-y registra su identidad en el PR.
-
-El revisor comprueba el SHA actual y los checks requeridos. Si todo está
-correcto, aprueba y fusiona el PR tras cumplir las revisiones y checks exigidos.
-Si encuentra errores, solicita cambios y devuelve el PR abierto al autor.
-El autor actualiza la misma rama y pide otra revisión del nuevo SHA.
+No hay revisor fijo. El autor avisa en el grupo al abrir el PR; lo toma el primer compañero libre, nunca su autor, y lo anota. Comprueba el SHA actual y los checks requeridos; si todo está correcto, aprueba y fusiona, y si encuentra errores, **los corrige quien revisa**, en la misma rama, y con las pruebas en verde fusiona. Los perfiles opinan, pero **no frenan una unión**.
 
 ---
 
 ## Etapas y pases a `main`
 
-Cada etapa termina en algo que se puede probar. Ninguna ficha depende de otra de una etapa posterior.
+Cada etapa termina en algo que se puede probar. Ninguna entrega depende de otra de una etapa posterior. Una entrega puede empezar antes de que cierre la etapa anterior.
 
 | Etapa | Fichas | Qué se puede probar al cerrarla |
 |---|---|---|
-| 1. Base (terminada) | C-01 a C-05 | Ingresar y elegir inmobiliaria |
-| 2. Primera respuesta | C-06, C-07, C-08, C-09, C-14 | Sumar usuarios, cargar una oferta, aprobarla y copiar la respuesta a una consulta |
-| 3. Propiedad completa | C-10, C-11, C-12, C-13, C-15, C-20 | Ubicación, fotos, reservas, ventas, lotes y tareas que se recuperan |
-| 4. Público | C-16, C-17, C-18, C-21 | Ficha pública con QR, catálogo con mapa y respaldos |
-| 5. Cierre | C-19, C-22, C-23, C-24, C-25 | Canales, alertas, recuperación y versión final del piloto |
+| 1. Base (terminada) | C-01, C-02, C-03, C-04, C-05 | Ingresar y elegir inmobiliaria |
+| 2. Primera respuesta (terminada) | C-06, C-07, C-08, C-09, C-14 | Sumar usuarios, cargar una oferta, aprobarla y copiar la respuesta |
+| 3. Lo que ve el visitante | C-10 ✓, C-12 ✓, C-13, C-15, C-11a, C-16, C-17 | Ficha pública con QR, catálogo con mapa, lotes y bajas; las fotos ya se guardan y procesan |
+| 4. Fotos, respuesta y límites | C-19a, C-11b, C-20, C-18a, C-18b, C-19b, C-18c | Fotos publicadas, respuesta completa entre dos teléfonos y objetivos de carga |
+| 5. Operación | C-22a, C-21, C-24a, C-22b, C-22c | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
+| 6. Cierre | C-24b, C-23, C-25 | Recuperación total, transición y versión final del piloto |
 
 De `develop` a `main` se pasa al cerrar una etapa, por pull request, cuando:
 
-1. Todas sus fichas están unidas a `develop` y sus cambios archivados.
+1. Todas sus fichas están cerradas y sus cambios archivados.
 2. Los controles de GitHub y `infra/pruebas/integral.sh` pasan.
 3. La persona responsable del repositorio probó la aplicación.
 4. Esa persona autoriza la unión.
 
 Un arreglo urgente de algo que falla en `main` puede pasar antes, también por pull request y con su autorización.
 
+C-10 todavía pide revisión de otra persona y una prueba con una sesión real de Clerk antes de pasar a `main`.
+
 ---
+
+## Orden de trabajo
+
+Las tandas ordenan la lectura. Cada entrega arranca apenas está lo que ella necesita, sin esperar al resto de la tanda.
+
+| Tanda | Emiliano | Gianfranco | Matías | Juan Cruz | Juani | Nesheen | Giuliano |
+|---|---|---|---|---|---|---|---|
+| 4 |  | C-16 | C-17 | C-15 | C-11a | C-22a | C-13 |
+| 5 | C-19a |  | C-18a |  | C-11b | C-20 | C-18b |
+| 6 | C-19b |  | C-18c |  |  |  |  |
+| 7 | C-22b | C-24a |  | C-21 |  |  | C-22c |
+| 8 |  | C-23 |  | C-24b |  |  |  |
+| 9 | C-25 | C-25 | C-25 | C-25 | C-25 | C-25 | C-25 |
+
+El primer día empiezan seis. Emiliano arranca con C-19a cuando están C-13 y C-16, y mientras tanto revisa PR y cuida el contrato. No hay trabajo para que los siete programen sin parar: fotos, respuesta y operación van en cadena. En los huecos se revisa, se prueba y se prepara la maqueta siguiente.
+
+### Orden sugerido y margen
+
+Horas contadas desde el arranque. **Margen** es cuánto se puede atrasar sin mover el final, si nadie más se atrasa.
+
+| Entrega | Responsable | Desde | Hasta | Margen |
+|---|---|---|---|---|
+| C-13 Ocultar y retirar | Giuliano | 0 | 45 | 4 |
+| C-15 Terrenos y lotes | Juan Cruz | 0 | 41 | 9 |
+| C-11a Fotos: guardar y procesar | Juani | 0 | 50 | ninguno |
+| C-16 Ficha pública y QR | Gianfranco | 0 | 39 | 11 |
+| C-17 Catálogo con filtros y mapa | Matías | 0 | 48 | 1 |
+| C-22a Paneles y alertas | Nesheen | 0 | 24 | 33 |
+| C-19a Respuesta: armar | Emiliano | 45 | 72 | 9 |
+| C-18a Acceso y vigencia del QR | Matías | 48 | 69 | 12 |
+| C-18b Velocidad de búsqueda | Giuliano | 48 | 80 | 1 |
+| C-11b Fotos: pantalla y publicación | Juani | 50 | 106 | ninguno |
+| C-20 Recuperar trabajos | Nesheen | 50 | 99 | 7 |
+| C-19b Respuesta: vigencia | Emiliano | 72 | 97 | 9 |
+| C-18c Cupos por inmobiliaria | Matías | 80 | 107 | 1 |
+| C-21 Respaldos y restauración | Juan Cruz | 106 | 135 | 3 |
+| C-24a Circuito comercial y guía | Gianfranco | 106 | 138 | ninguno |
+| C-22b Fallas parciales | Emiliano | 107 | 136 | 2 |
+| C-22c Carga y recuperación de colas | Giuliano | 107 | 137 | 1 |
+| C-24b Transición y vuelta atrás | Juan Cruz | 138 | 150 | 16 |
+| C-23 Recuperación total | Gianfranco | 138 | 166 | ninguno |
+| C-25 Cierre y versión final | Todos; cierra Emiliano | 166 | 205 | ninguno |
+
+### Camino crítico (205 h)
+
+```
+C-11a → C-11b → C-24a → C-23 → C-25
+```
+
+C-23 no necesita C-24a: se encadenan porque las dos son de Gianfranco.
+
+Un atraso en estas cinco atrasa el final.
+
+### Árbol de dependencias
+
+Solo lo pendiente, sin las dependencias ya implícitas. En rojo, el camino crítico.
+
+```mermaid
+flowchart LR
+  C13["C-13 Ocultar y retirar · 45 h"]
+  C15["C-15 Terrenos y lotes · 41 h"]
+  C11a["C-11a Fotos: guardar y procesar · 50 h"]
+  C16["C-16 Ficha pública y QR · 39 h"]
+  C17["C-17 Catálogo con filtros y mapa · 48 h"]
+  C19a["C-19a Respuesta: armar · 27 h"]
+  C22a["C-22a Paneles y alertas · 24 h"]
+  C11b["C-11b Fotos: pantalla y publicación · 56 h"]
+  C20["C-20 Recuperar trabajos · 49 h"]
+  C18a["C-18a Acceso y vigencia del QR · 21 h"]
+  C18b["C-18b Velocidad de búsqueda · 32 h"]
+  C19b["C-19b Respuesta: vigencia · 25 h"]
+  C18c["C-18c Cupos por inmobiliaria · 27 h"]
+  C21["C-21 Respaldos y restauración · 29 h"]
+  C24a["C-24a Circuito comercial y guía · 32 h"]
+  C22b["C-22b Fallas parciales · 29 h"]
+  C22c["C-22c Carga y recuperación de colas · 30 h"]
+  C24b["C-24b Transición y vuelta atrás · 12 h"]
+  C23["C-23 Recuperación total · 28 h"]
+  C25["C-25 Cierre y versión final · 78 h"]
+  C13 --> C19a
+  C16 --> C19a
+  C11a --> C11b
+  C13 --> C11b
+  C15 --> C11b
+  C16 --> C11b
+  C17 --> C11b
+  C11a --> C20
+  C13 --> C18a
+  C16 --> C18a
+  C13 --> C18b
+  C17 --> C18b
+  C18a --> C19b
+  C19a --> C19b
+  C18a --> C18c
+  C18b --> C18c
+  C11b --> C21
+  C20 --> C21
+  C11b --> C24a
+  C18b --> C24a
+  C19b --> C24a
+  C20 --> C24a
+  C18c --> C22b
+  C19b --> C22b
+  C20 --> C22b
+  C22a --> C22b
+  C18c --> C22c
+  C20 --> C22c
+  C22a --> C22c
+  C21 --> C24b
+  C24a --> C24b
+  C21 --> C23
+  C22b --> C23
+  C22c --> C23
+  C23 --> C25
+  C24b --> C25
+  classDef critico fill:#fde2e1,stroke:#b03a2e,color:#111
+  class C11a,C11b,C24a,C23,C25 critico
+```
+
+---
+
+## Decisiones pendientes
+
+| Decisión | Sin ella no se cierra | Responsable | Fecha |
+|---|---|---|---|
+| D02 y proveedor de fotos | C-11a, C-22c | (TBD) | (TBD) |
+| Respuesta del IGN sobre el mapa | Publicar C-16 y C-17 | (TBD) | (TBD) |
+| D07, canales y responsables | C-24a, C-24b | (TBD) | (TBD) |
+| D08, pérdida y caída aceptables | C-21, C-22b, C-23, C-25 | (TBD) | (TBD) |
+| D12 | C-25 | (TBD) | (TBD) |
+
+D04 y D05 están aprobadas.
 
 ## Pedido y todavía sin ficha
 
-Se vio en las maquetas y ninguna ficha lo cubre. Falta decidir en qué etapa entra.
-
+- **B61, B63 y B64, tramo final del piloto (62 h).** Confirmar si siguen en el alcance.
 - Portada pública, «Nosotros», «Sumá tu inmobiliaria», menú y pie.
 - Visor 3D del terreno: falta elegir el proveedor de imágenes y si el visitante ve la ubicación exacta.
 
 ---
 
-## Árbol de dependencias
-
-Cada ficha cuelga de su dependencia más profunda; `+` indica las demás.
-
-```
-C-01 monorepo-docker-ci
-├── C-07 rn08-python
-└── C-02 data-schema-rls
-    └── C-03 observability-base
-        ├── C-04 auth-clerk-authz  (+ C-02)
-        │   ├── C-06 offer-draft
-        │   │   └── C-08 review-and-approve  (+ C-05, C-07)
-        │   │       ├── C-09 first-copyable-answer
-        │   │       ├── C-10 location-privacy
-        │   │       │   └── C-11 private-photos  (+ C-05, C-09)
-        │   │       │       ├── C-13 hide-and-withdraw  (+ C-08, C-12)
-        │   │       │       │   └── C-16 public-card-and-qr  (+ C-09, C-10, C-11, C-12, C-14)
-        │   │       │       │       └── C-17 catalog-filters-and-map
-        │   │       │       │           └── C-18 limits-and-performance
-        │   │       │       │               └── C-19 response-complete  (+ C-09, C-12, C-13, C-17)
-        │   │       │       │                   ├── C-22 failures-alerts-load  (+ C-03, C-18, C-20)
-        │   │       │       │                   │   └── C-23 integral-recovery  (+ C-21)
-        │   │       │       │                   │       └── C-25 regression-and-candidate  (+ C-11, C-14, C-15, C-24)
-        │   │       │       │                   └── C-24 manual-channels-and-transition  (+ C-16, C-20, C-21)
-        │   │       │       ├── C-15 land-and-lots  (+ C-10)
-        │   │       │       └── C-20 task-recovery  (+ C-05)
-        │   │       │           └── C-21 backup-and-restore  (+ C-02, C-11, C-12)
-        │   │       └── C-12 reserve-and-close
-        │   └── C-14 agencies-members-invitations
-        └── C-05 job-queue  (+ C-02)
-```
-
-### Paralelismo por fase
-
-```
-GATE 0: ninguna
-  → C-01 monorepo-docker-ci  [Agente A]
-
-GATE 1: C-01 ✓
-  → C-02 data-schema-rls  [Agente A]
-
-GATE 2: C-02 ✓
-  → C-03 observability-base  [Agente A]
-
-GATE 3: C-03 ✓
-  → C-04 auth-clerk-authz  [Agente A]
-  → C-05 job-queue  [Agente B]
-
-GATE 4: C-04, C-05 ✓
-  → C-06 offer-draft  [Agente A]
-  → C-14 agencies-members-invitations  [Agente B]
-  → C-07 rn08-python  [Agente C]
-
-GATE 5: C-06, C-07 ✓
-  → C-08 review-and-approve  [Agente A]
-
-GATE 6: C-08 ✓   ← FORK
-  → C-09 first-copyable-answer  [Agente A]
-  → C-10 location-privacy  [Agente B]
-  → C-12 reserve-and-close  [Agente C]
-
-GATE 7: C-09, C-10, C-12 ✓
-  → C-11 private-photos  [Agente A]
-
-GATE 8: C-11 ✓   ← FORK
-  → C-13 hide-and-withdraw  [Agente A]
-  → C-15 land-and-lots  [Agente B]
-  → C-20 task-recovery  [Agente C]
-
-GATE 9: C-13, C-15, C-20 ✓
-  → C-16 public-card-and-qr  [Agente A]
-  → C-21 backup-and-restore  [Agente B]
-
-GATE 10: C-16, C-21 ✓
-  → C-17 catalog-filters-and-map  [Agente A]
-
-GATE 11: C-17 ✓
-  → C-18 limits-and-performance  [Agente A]
-
-GATE 12: C-18 ✓
-  → C-19 response-complete  [Agente A]
-
-GATE 13: C-19 ✓
-  → C-22 failures-alerts-load  [Agente A]
-  → C-24 manual-channels-and-transition  [Agente B]
-
-GATE 14: C-22, C-24 ✓
-  → C-23 integral-recovery  [Agente A]
-
-GATE 15: C-23 ✓
-  → C-25 regression-and-candidate  [Agente A]
-
-```
-
-### Qué se puede hacer a la vez
-
-Cada fila arranca cuando están terminadas las tareas que necesita. Las tareas de una fila no comparten carpetas.
-
-| Momento | Al mismo tiempo |
-|---|---|
-| 1 | C-01 monorepo-docker-ci |
-| 2 | C-02 data-schema-rls |
-| 3 | C-03 observability-base |
-| 4 | C-04 auth-clerk-authz, C-05 job-queue |
-| 5 | C-06 offer-draft, C-07 rn08-python, C-14 agencies-members-invitations |
-| 6 | C-08 review-and-approve |
-| 7 | C-09 first-copyable-answer, C-10 location-privacy, C-12 reserve-and-close |
-| 8 | C-11 private-photos |
-| 9 | C-13 hide-and-withdraw, C-15 land-and-lots, C-20 task-recovery |
-| 10 | C-16 public-card-and-qr, C-21 backup-and-restore |
-| 11 | C-17 catalog-filters-and-map |
-| 12 | C-18 limits-and-performance |
-| 13 | C-19 response-complete |
-| 14 | C-22 failures-alerts-load, C-24 manual-channels-and-transition |
-| 15 | C-23 integral-recovery |
-| 16 | C-25 regression-and-candidate |
-
-### Camino crítico (16 changes — mínimo irreducible)
-
-```
-C-01 → C-02 → C-03 → C-04 → C-06 → C-08 → C-09 → C-11 → C-13 → C-16 → C-17 → C-18 → C-19 → C-22 → C-23 → C-25
-```
-
-Hasta la primera respuesta copiable: `C-01 → C-02 → C-03 → C-04 → C-06 → C-08 → C-09`.
-
-### Plan óptimo con 3 agentes
-
-Orden sugerido según la prioridad; no refleja duraciones.
-
-| Paso | Agente A | Agente B | Agente C |
-|---|---|---|---|
-| 1 | C-01 | — | — |
-| 2 | C-02 | — | — |
-| 3 | C-03 | — | — |
-| 4 | C-04 | C-05 | — |
-| 5 | C-06 | C-14 | C-07 |
-| 6 | C-08 | — | — |
-| 7 | C-09 | C-10 | C-12 |
-| 8 | C-11 | — | — |
-| 9 | C-13 | C-15 | C-20 |
-| 10 | C-16 | C-21 | — |
-| 11 | C-17 | — | — |
-| 12 | C-18 | — | — |
-| 13 | C-19 | — | — |
-| 14 | C-22 | C-24 | — |
-| 15 | C-23 | — | — |
-| 16 | C-25 | — | — |
-
----
-
-## FASE 0 — Base
+## ETAPA 1 — Base (terminada)
 
 ### [C-01] `monorepo-docker-ci`
 - **Estado**: `[x]` hecha
@@ -257,7 +295,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Backlog S6: B10, B11 (53 h sin reestimar)
   - Respecto de S6: B09 aceptaba la contención de la aplicación anterior; al construir de nuevo (M5) no condiciona el arranque
 - **Depende de**: ninguna
-- **Entrega a otros**: Estructura de carpetas, Docker, pruebas y cliente generado desde OpenAPI. Frena a: C-02
+- **Entrega a otros**: Estructura de carpetas, Docker, pruebas y cliente generado desde OpenAPI. Frena a: C-02, C-07
 - **Governance**: MEDIO
 - **Leer antes**:
   - `knowledge-base/08_arquitectura_propuesta.md`
@@ -277,7 +315,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Entrega reversible de la base y límites de conexiones
   - Backlog S6: B12, B02, B83, B84 (89 h sin reestimar)
 - **Depende de**: C-01
-- **Entrega a otros**: Tablas base, contexto de agencia y datos sintéticos. Frena a: C-03, C-04, C-05, C-21
+- **Entrega a otros**: Tablas base, contexto de agencia y datos sintéticos. Frena a: C-03, C-04, C-05, C-18a, C-18b, C-21
 - **Governance**: CRITICO
 - **Leer antes**:
   - `knowledge-base/04_modelo_de_datos.md`
@@ -294,7 +332,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: exportador caído sin frenar operaciones
   - Backlog S6: B85 (27 h sin reestimar)
 - **Depende de**: C-02
-- **Entrega a otros**: Módulo común de telemetría. Frena a: C-04, C-05, C-22
+- **Entrega a otros**: Módulo común de telemetría. Frena a: C-04, C-05, C-22a, C-18a, C-22b
 - **Governance**: ALTO
 - **Leer antes**:
   - `knowledge-base/13_infraestructura_y_operacion.md`
@@ -325,7 +363,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `/panel/<inmobiliaria>` solo muestra el nombre hasta que lleguen sus pantallas (C-06)
   - Sin probar el ingreso real por `https://inmorural.localhost:8443`
 - **Depende de**: C-02, C-03
-- **Entrega a otros**: Usuario, agencia y permiso disponibles para cualquier endpoint. Frena a: C-06, C-14
+- **Entrega a otros**: Usuario, agencia y permiso disponibles para cualquier endpoint. Frena a: C-06, C-14, C-11a, C-18c, C-22b
 - **Governance**: CRITICO
 - **Leer antes**:
   - `knowledge-base/03_actores_y_roles.md`
@@ -341,15 +379,14 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: doble reclamo, reintento y corte
   - Backlog S6: B87 (30 h sin reestimar)
 - **Depende de**: C-02, C-03
-- **Entrega a otros**: Cola y trabajador para cualquier tarea en segundo plano. Frena a: C-08, C-11, C-20
+- **Entrega a otros**: Cola y trabajador para cualquier tarea en segundo plano. Frena a: C-08, C-11a, C-22a, C-20, C-21, C-22c
 - **Governance**: ALTO
 - **Leer antes**:
   - `knowledge-base/04_modelo_de_datos.md`
   - `knowledge-base/08_arquitectura_propuesta.md`
   - `knowledge-base/13_infraestructura_y_operacion.md`
 
-
-## FASE 1 — Entrega 1 — Cargar, aprobar y copiar
+## ETAPA 2 — Primera respuesta (terminada)
 
 ### [C-06] `offer-draft`
 - **Estado**: `[x]` terminada
@@ -365,13 +402,12 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Búsqueda y lectura de inmuebles y ofertas internas
   - Operaciones de la API: ET_01, E02_01, E02_02, E02_03, E02_04, E02_05, E02_06, E02_08, E02_09
   - Backlog S6: B18, B20, B21, B03, B05 (111 h sin reestimar)
-  - Pendiente: D01
-  - D04 aprobada el 2026-12-28 (M17 y M18)
+  -   - D04 aprobada el 2026-12-28 (M17 y M18)
   - La cartera reemplaza la pantalla provisoria de `/panel/<inmobiliaria>`
   - Se difunden campos, lotes y casas (M10, revisado el 2026-12-28)
   - Casas: superficie cubierta, y terreno aparte y opcional; precio total o «a consultar», nunca por hectárea
 - **Depende de**: C-04
-- **Entrega a otros**: Modelo de oferta y revisión con su versión. Frena a: C-08
+- **Entrega a otros**: Modelo de oferta y revisión con su versión. Frena a: C-08, C-15, C-11a, C-17
 - **Governance**: ALTO
 - **Leer antes**:
   - `knowledge-base/06_funcionalidades.md`
@@ -395,7 +431,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Respecto de S6: B77 pide la fracción (B24): la función la recibe como dato de entrada; C-15 la conecta
 - **Depende de**: C-01
 - **Cambio del 2026-12-28**: ya no depende de C-06; la función recibe las medidas como dato de entrada y C-08 la conecta
-- **Entrega a otros**: Función que devuelve decisión y faltantes. Frena a: C-08
+- **Entrega a otros**: Función que devuelve decisión y faltantes. Frena a: C-08, C-20, C-23
 - **Governance**: ALTO
 - **Leer antes**:
   - `knowledge-base/11_cambios_sobre_r14s6.md`
@@ -417,9 +453,9 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - D05 aprobada el 2026-12-28 (M20)
   - D04 aprobada el 2026-12-28 (M17 y M18)
   - Respecto de S6: De B28, la ubicación, la fracción y las fotos en la vista previa pasan a C-10, C-15 y C-11
-  - Respecto de S6: B29 pide las referencias decididas (B01): se construye con datos sintéticos; las reales las define el equipo después
+  - Respecto de S6: B29 se construye con datos sintéticos
 - **Depende de**: C-05, C-06, C-07
-- **Entrega a otros**: Revisión vigente y publicada que se puede consultar. Frena a: C-09, C-10, C-12, C-13
+- **Entrega a otros**: Revisión vigente y publicada que se puede consultar. Frena a: C-09, C-10, C-12, C-13, C-15, C-17, C-20, C-24b
 - **Governance**: ALTO
 - **Leer antes**:
   - `knowledge-base/03_actores_y_roles.md`
@@ -442,106 +478,13 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Backlog S6: sin ítem propio; horas sin estimar
   - Pendiente: M4 no incluido; solo datos sintéticos
 - **Depende de**: C-08
-- **Entrega a otros**: Ficha mínima por referencia y preparación de respuesta. Frena a: C-11, C-16, C-19
+- **Entrega a otros**: Ficha mínima por referencia y preparación de respuesta. Frena a: C-16, C-19a
 - **Governance**: ALTO
 - **Leer antes**:
   - `knowledge-base/07_flujos_principales.md`
   - `knowledge-base/11_cambios_sobre_r14s6.md`
   - `knowledge-base/06_funcionalidades.md`
   - `knowledge-base/12_pantallas_y_navegacion.md`
-
-
-## FASE 2 — Entrega 2 — Ubicación, fotos y bajas seguras
-
-### [C-10] `location-privacy`
-- **Estado**: `[x]`
-- **Responsable**: m3
-- **Resultado**: El punto privado no sale en ninguna respuesta pública
-- **Zona**: apps/api/inmorural_api/ubicacion/, apps/web/ubicacion/, apps/api/inmorural_api/revision/, apps/web/revision/. También tocó db/, ofertas/, cartera/ y la política de contenido de la web; ver [entrega](knowledge-base/entrega/C-10.md)
-- **Scope**:
-  - Punto privado, zona pública, entrada y contorno independientes (PostGIS 4326)
-  - Pantalla de ubicación
-  - Tests: el punto privado no sale en ninguna respuesta pública
-  - Sumar la ubicación a la vista previa de revisión
-  - Operaciones de la API: E03_01, E03_02
-  - Backlog S6: B22, B23, B08 (63 h sin reestimar)
-  - D04 aprobada el 2026-12-28 (M17 y M18)
-- **Depende de**: C-08
-- **Entrega a otros**: Zona, entrada y contorno públicos. Frena a: C-11, C-15, C-16
-- **Governance**: CRITICO
-- **Leer antes**:
-  - `knowledge-base/04_modelo_de_datos.md`
-  - `knowledge-base/05_reglas_de_negocio.md`
-  - `knowledge-base/14_seguridad_y_datos_personales.md`
-  - `knowledge-base/12_pantallas_y_navegacion.md`
-
-### [C-11] `private-photos`
-- **Estado**: `[ ]` pendiente
-- **Responsable**: m5
-- **Resultado**: Las fotos autorizadas se ven y las revocadas no
-- **Zona**: apps/api/fotos/, apps/worker/fotos/, apps/web/fotos/, apps/web/publico/, apps/api/revision/, apps/web/revision/
-- **Scope**:
-  - Almacén privado compatible con S3; originales nunca servidos
-  - Derivados en segundo plano, portada, autorización y revocación
-  - Pantalla de fotos
-  - Tests: revocación corta la descarga
-  - Sumar las fotos a la vista previa de revisión
-  - Operaciones de la API: E07_01, E07_02, E07_03, E07_04, E07_05, E04_03
-  - Backlog S6: B86, B88, B26, B27 (106 h sin reestimar)
-  - Pendiente: proveedor de almacenamiento
-  - D04 aprobada el 2026-12-28 (M17 y M18)
-- **Depende de**: C-05, C-09, C-10
-- **Entrega a otros**: Fotos derivadas y su permiso. Frena a: C-13, C-15, C-16, C-20, C-21, C-25
-- **Governance**: CRITICO
-- **Leer antes**:
-  - `knowledge-base/04_modelo_de_datos.md`
-  - `knowledge-base/05_reglas_de_negocio.md`
-  - `knowledge-base/14_seguridad_y_datos_personales.md`
-  - `knowledge-base/12_pantallas_y_navegacion.md`
-
-### [C-12] `reserve-and-close`
-- **Estado**: `[x]`
-- **Responsable**: m7
-- **Resultado**: Una oferta reservada o cerrada deja de ofrecerse
-- **Zona**: apps/api/disponibilidad/, apps/web/disponibilidad/
-- **Scope**:
-  - Reservar, liberar con motivo, cerrar y reofertar con referencia nueva
-  - Cierre compatible con la operación; importes privados
-  - Tests: una sola reserva activa; oferta cerrada no se ofrece
-  - Operaciones de la API: E05_01, E05_02, E05_03, E05_04, E05_05, E05_06, E05_07, E05_08
-  - Backlog S6: B30, B31, B04 (76 h sin reestimar)
-  - D05 aprobada el 2026-12-28 (M20)
-- **Depende de**: C-08
-- **Entrega a otros**: Estado de disponibilidad. Frena a: C-13, C-16, C-19, C-21
-- **Governance**: ALTO
-- **Leer antes**:
-  - `knowledge-base/05_reglas_de_negocio.md`
-  - `knowledge-base/07_flujos_principales.md`
-  - `knowledge-base/04_modelo_de_datos.md`
-
-### [C-13] `hide-and-withdraw`
-- **Estado**: `[ ]` pendiente
-- **Responsable**: m7
-- **Resultado**: Lo oculto o retirado no se ve
-- **Zona**: apps/api/visibilidad/, apps/web/visibilidad/
-- **Scope**:
-  - Ocultar, mostrar, proteger y retirar sin depender de RN08
-  - Barrera de difusión; una oferta cerrada no se vuelve a ofrecer
-  - Tests: retirada 410, oculta 404, fotos retiradas
-  - Operaciones de la API: E02_13
-  - Backlog S6: B32, B06, B07 (45 h sin reestimar)
-  - Pendiente: D05
-  - Respecto de S6: B06 pide las referencias decididas (B01): se construye con datos sintéticos; las reales las define el equipo después
-- **Depende de**: C-08, C-11, C-12
-- **Entrega a otros**: Estado de visibilidad y barrera de difusión. Frena a: C-16, C-19
-- **Governance**: CRITICO
-- **Leer antes**:
-  - `knowledge-base/05_reglas_de_negocio.md`
-  - `knowledge-base/14_seguridad_y_datos_personales.md`
-  - `knowledge-base/07_flujos_principales.md`
-
-
-## FASE 3 — Entrega 3 — Agencias, equipo y lotes
 
 ### [C-14] `agencies-members-invitations`
 - **Estado**: `[x]` terminada
@@ -569,128 +512,336 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/14_seguridad_y_datos_personales.md`
   - `knowledge-base/12_pantallas_y_navegacion.md`
 
+## ETAPA 3 — Lo que ve el visitante
+
+### [C-10] `location-privacy`
+- **Estado**: `[x]`
+- **Responsable**: m3
+- **Resultado**: El punto privado no sale en ninguna respuesta pública
+- **Zona**: apps/api/inmorural_api/ubicacion/, apps/web/ubicacion/, apps/api/inmorural_api/revision/, apps/web/revision/. También tocó db/, ofertas/, cartera/ y la política de contenido de la web; ver [entrega](knowledge-base/entrega/C-10.md)
+- **Scope**:
+  - Punto privado, zona pública, entrada y contorno independientes (PostGIS 4326)
+  - Pantalla de ubicación
+  - Tests: el punto privado no sale en ninguna respuesta pública
+  - Sumar la ubicación a la vista previa de revisión
+  - Operaciones de la API: E03_01, E03_02
+  - Backlog S6: B22, B23, B08 (63 h sin reestimar)
+  - D04 aprobada el 2026-12-28 (M17 y M18)
+- **Depende de**: C-08
+- **Entrega a otros**: Zona, entrada y contorno públicos. Frena a: C-13, C-15, C-16, C-17
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/04_modelo_de_datos.md`
+  - `knowledge-base/05_reglas_de_negocio.md`
+  - `knowledge-base/14_seguridad_y_datos_personales.md`
+  - `knowledge-base/12_pantallas_y_navegacion.md`
+
+### [C-12] `reserve-and-close`
+- **Estado**: `[x]`
+- **Responsable**: m7
+- **Resultado**: Una oferta reservada o cerrada deja de ofrecerse
+- **Zona**: apps/api/disponibilidad/, apps/web/disponibilidad/
+- **Scope**:
+  - Reservar, liberar con motivo, cerrar y reofertar con referencia nueva
+  - Cierre compatible con la operación; importes privados
+  - Tests: una sola reserva activa; oferta cerrada no se ofrece
+  - Operaciones de la API: E05_01, E05_02, E05_03, E05_04, E05_05, E05_06, E05_07, E05_08
+  - Backlog S6: B30, B31, B04 (76 h sin reestimar)
+  - D05 aprobada el 2026-12-28 (M20)
+- **Depende de**: C-08
+- **Entrega a otros**: Estado de disponibilidad. Frena a: C-13, C-16, C-17, C-19a, C-19b, C-21
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/05_reglas_de_negocio.md`
+  - `knowledge-base/07_flujos_principales.md`
+  - `knowledge-base/04_modelo_de_datos.md`
+
+### [C-13] `hide-and-withdraw`
+- **Estado**: `[ ]` pendiente
+- **Responsable**: m7
+- **Resultado**: Lo oculto o retirado no se ve
+- **Zona**: apps/api/inmorural_api/visibilidad/, apps/web/visibilidad/, apps/api/inmorural_api/publico/
+- **Scope**:
+  - Ocultar, mostrar, proteger y retirar sin depender de RN08
+  - La regla de visibilidad vive en la consulta pública: la ficha y el catálogo la heredan
+  - Barrera de difusión: una oferta reservada o cerrada no se prepara ni se copia
+  - Quitar el freno `ubicacion_exacta` de `revision/faltantes.py` y definir qué pasa cuando vence un permiso
+  - Al perder el permiso de ubicación exacta, caducar la respuesta ya preparada
+  - Pruebas: retirada 410, oculta 404 y ubicación exacta retirada
+  - Operaciones de la API: E02_13
+  - Backlog S6: B06, B07, B32 (45 h sin reestimar)
+  - Respecto de S6: B32 pide la descarga de fotos (B27): se comprueba en C-11b
+  - Se construye con datos sintéticos
+- **Depende de**: C-08, C-10, C-12
+- **Frena a**: C-19a, C-11b, C-18a, C-18b, C-19b
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/05_reglas_de_negocio.md`
+  - `knowledge-base/14_seguridad_y_datos_personales.md`
+  - `knowledge-base/07_flujos_principales.md`
+  - `knowledge-base/entrega/C-10.md`
+  - `knowledge-base/entrega/C-12.md`
+
 ### [C-15] `land-and-lots`
 - **Estado**: `[ ]` pendiente
 - **Responsable**: m4
-- **Resultado**: No se publica sin confirmar la fracción
-- **Zona**: apps/api/lotes/, apps/web/lotes/, apps/api/revision/, apps/web/revision/
+- **Resultado**: No se publica un lote sin confirmar la fracción
+- **Zona**: apps/api/inmorural_api/lotes/, apps/web/lotes/, apps/api/inmorural_api/revision/, apps/web/revision/
 - **Scope**:
   - Contorno de la fracción ofrecida y revisión del terreno
-  - Lote individual sin stock global del loteo
-  - Tests: publicación bloqueada sin fracción confirmada
-  - Sumar la fracción a la vista previa y conectar la confirmación con la regla de faltantes
+  - Lote individual, sin stock global del loteo
+  - Sumar la fracción a la vista previa y conectarla con la regla de faltantes
+  - Pruebas: publicación bloqueada sin fracción confirmada
   - Operaciones de la API: E03_03
   - Backlog S6: B24, B25 (41 h sin reestimar)
-  - D04 aprobada el 2026-12-28 (M17 y M18)
-- **Depende de**: C-10, C-11
-- **Entrega a otros**: Contorno y lote individual. Frena a: C-25
+- **Depende de**: C-06, C-08, C-10
+- **Frena a**: C-11b, C-24a, C-25
 - **Governance**: MEDIO
 - **Leer antes**:
   - `knowledge-base/04_modelo_de_datos.md`
   - `knowledge-base/05_reglas_de_negocio.md`
   - `knowledge-base/06_funcionalidades.md`
+  - `knowledge-base/entrega/C-08.md`
+  - `knowledge-base/entrega/C-10.md`
 
-
-## FASE 4 — Entrega 4 — Lo que ve el visitante
+### [C-11a] `private-photos-storage`
+- **Estado**: `[ ]` pendiente
+- **Responsable**: m5
+- **Resultado**: Una foto se guarda en privado y se procesa una sola vez
+- **Zona**: apps/api/inmorural_api/fotos/, apps/worker/inmorural_worker/fotos/, infra/
+- **Scope**:
+  - Almacén privado compatible con S3; los originales nunca se sirven
+  - Derivados en segundo plano: primera tarea real de la cola, medir cuánto tarda
+  - Autorizar y revocar desde la API: una revocación gana aunque el trabajo termine tarde
+  - Pruebas: carga interrumpida, doble proceso y revocación durante el proceso
+  - Operaciones de la API: E07_01 a E07_05
+  - Backlog S6: B86, B88 (50 h sin reestimar)
+  - Pendiente: D02; proveedor de almacenamiento
+- **Depende de**: C-04, C-05, C-06
+- **Frena a**: C-11b, C-20
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/04_modelo_de_datos.md`
+  - `knowledge-base/05_reglas_de_negocio.md`
+  - `knowledge-base/14_seguridad_y_datos_personales.md`
+  - `knowledge-base/12_pantallas_y_navegacion.md`
+  - `knowledge-base/entrega/C-05.md`
 
 ### [C-16] `public-card-and-qr`
 - **Estado**: `[ ]` pendiente
 - **Responsable**: m2
-- **Resultado**: La ficha y el QR muestran solo lo vigente
-- **Zona**: apps/api/publico/, apps/web/publico/
+- **Resultado**: La ficha y el QR muestran bien disponible, reservada y cerrada
+- **Zona**: apps/api/inmorural_api/publico/, apps/web/publico/
 - **Scope**:
-  - Ficha pública con marca de la agencia, QR e impresión
+  - Ficha pública con marca de la agencia, QR e impresión; todavía sin fotos
+  - Usar solo `ficha_publica_ubicada`, que no lee el punto privado
   - `noindex` en el piloto
-  - Tests: visibilidad por estado y QR tras baja
-  - Fotos autorizadas en la ficha pública y en el QR
+  - Pruebas: visibilidad de disponible, reservada y cerrada
   - Backlog S6: B33, B36 (39 h sin reestimar)
-  - Pendiente: D05
-- **Depende de**: C-09, C-10, C-11, C-12, C-13, C-14
-- **Entrega a otros**: Ficha pública definitiva. Frena a: C-17, C-24
+  - Respecto de S6: B33 pide B32: la oculta y la retirada las construye C-13 y el QR de una baja se comprueba en C-18a; las fotos, en C-11b
+  - Pendiente: Respuesta del IGN sobre el mapa
+- **Depende de**: C-09, C-10, C-12, C-14
+- **Frena a**: C-19a, C-11b, C-18a
 - **Governance**: MEDIO
 - **Leer antes**:
   - `knowledge-base/07_flujos_principales.md`
   - `knowledge-base/12_pantallas_y_navegacion.md`
   - `knowledge-base/05_reglas_de_negocio.md`
+  - `knowledge-base/entrega/C-09.md`
+  - `knowledge-base/entrega/C-10.md`
+  - `knowledge-base/entrega/C-12.md`
 
 ### [C-17] `catalog-filters-and-map`
 - **Estado**: `[ ]` pendiente
 - **Responsable**: m3
 - **Resultado**: El visitante filtra y ve lista y mapa
-- **Zona**: apps/api/catalogo/, apps/web/catalogo/
+- **Zona**: apps/api/inmorural_api/catalogo/, apps/web/catalogo/, apps/web/comun/csp.ts
 - **Scope**:
   - `GET /publico/{slug}/ofertas` con tipo, operación, zona, superficie, presupuesto y moneda
-  - Lista y mapa (MapLibre con Argenmap); filtros como en la maqueta aprobada
-  - Tests: «más de 50 ha» y monedas incompatibles
+  - Lista y mapa (MapLibre con Argenmap), como en la maqueta aprobada
+  - Habilitar el dominio del mapa en las páginas públicas
+  - Los enlaces apuntan a la ficha pública de C-09
+  - Pruebas: «más de 50 ha» y monedas incompatibles
   - Operaciones de la API: E04_01
   - Backlog S6: B34, B35 (48 h sin reestimar)
-- **Depende de**: C-16
-- **Entrega a otros**: Búsqueda pública. Frena a: C-18, C-19
+  - Respecto de S6: B34 pide B32: que una baja no aparezca se comprueba en C-18b
+  - Pendiente: Respuesta del IGN sobre el mapa
+- **Depende de**: C-06, C-08, C-10, C-12
+- **Frena a**: C-11b, C-18b, C-22b
 - **Governance**: MEDIO
 - **Leer antes**:
   - `knowledge-base/06_funcionalidades.md`
   - `knowledge-base/12_pantallas_y_navegacion.md`
   - `knowledge-base/02_descripcion_general.md`
   - `knowledge-base/05_reglas_de_negocio.md`
+  - `knowledge-base/entrega/C-10.md`
 
-### [C-18] `limits-and-performance`
-- **Estado**: `[ ]` pendiente
-- **Responsable**: m6
-- **Resultado**: Se cumplen los objetivos de carga
-- **Zona**: apps/api/catalogo/, apps/api/limites/
-- **Scope**:
-  - Índices, paginado por cursor y costo espacial
-  - Cupos por agencia y ruta; capacidad separada para bajas
-  - Tests: objetivos provisorios de carga
-  - Backlog S6: B89, B90, B91 (80 h sin reestimar)
-- **Depende de**: C-17
-- **Entrega a otros**: Cupos e índices. Frena a: C-19, C-22
-- **Governance**: ALTO
-- **Leer antes**:
-  - `knowledge-base/13_infraestructura_y_operacion.md`
-  - `knowledge-base/04_modelo_de_datos.md`
-  - `knowledge-base/14_seguridad_y_datos_personales.md`
+## ETAPA 4 — Fotos, respuesta y límites
 
-### [C-19] `response-complete`
+### [C-19a] `response-composition`
 - **Estado**: `[ ]` pendiente
 - **Responsable**: m1
-- **Resultado**: Un cambio desde otro teléfono bloquea la copia
-- **Zona**: apps/api/respuesta/, apps/web/respuesta/
+- **Resultado**: Se arma una respuesta completa sin destinatario
+- **Zona**: apps/api/inmorural_api/respuesta/, apps/web/respuesta/
 - **Scope**:
-  - Respuesta completa E04_04 a E04_06 con revalidación entre dos dispositivos
+  - Completar la respuesta mínima de C-09 con los criterios de B37
   - M4: compartir desde el teléfono sin destinatario
-  - Tests: reserva, retiro o precio cambiado bloquean la copia
-  - Backlog S6: B37, B38 (52 h sin reestimar)
-  - Pendiente: D05
-- **Depende de**: C-09, C-12, C-13, C-17, C-18
-- **Entrega a otros**: Respuesta completa y compartir. Frena a: C-22, C-24
+  - Operaciones de la API: E04_04, E04_05
+  - Backlog S6: B37 (27 h sin reestimar)
+  - Pruebas: no se prepara ni se copia algo oculto o retirado
+  - Respecto de S6: B37 pide B34: el catálogo se comprueba en C-24a
+- **Depende de**: C-09, C-12, C-13, C-16
+- **Frena a**: C-19b
 - **Governance**: ALTO
 - **Leer antes**:
   - `knowledge-base/07_flujos_principales.md`
   - `knowledge-base/11_cambios_sobre_r14s6.md`
   - `knowledge-base/05_reglas_de_negocio.md`
   - `knowledge-base/12_pantallas_y_navegacion.md`
+  - `knowledge-base/entrega/C-09.md`
 
-
-## FASE 5 — Entrega 5 — Operación y recuperación
+### [C-11b] `private-photos-publishing`
+- **Estado**: `[ ]` pendiente
+- **Responsable**: m5
+- **Resultado**: Las fotos autorizadas se ven y las revocadas no
+- **Zona**: apps/web/fotos/, apps/web/cartera/, apps/api/inmorural_api/fotos/, apps/api/inmorural_api/publico/, apps/web/publico/, apps/web/catalogo/, apps/api/inmorural_api/revision/, apps/web/revision/
+- **Scope**:
+  - Pantalla de fotos, orden y portada
+  - Sumar las fotos a la vista previa, la ficha pública y el catálogo
+  - Dar de baja una foto caduca la respuesta ya preparada, en la misma operación
+  - Pruebas: revocar o retirar corta la descarga, también desde un enlace anterior
+  - Completar las comprobaciones con fotos de B32, B33 y B89
+  - Operaciones de la API: E04_03
+  - Backlog S6: B26, B27 (56 h sin reestimar)
+- **Depende de**: C-11a, C-13, C-15, C-16, C-17
+- **Frena a**: C-21, C-24a
+- **Governance**: CRITICO
+- **Leer antes**:
+  - `knowledge-base/04_modelo_de_datos.md`
+  - `knowledge-base/05_reglas_de_negocio.md`
+  - `knowledge-base/14_seguridad_y_datos_personales.md`
+  - `knowledge-base/12_pantallas_y_navegacion.md`
+  - `knowledge-base/entrega/C-08.md`
+  - `knowledge-base/entrega/C-09.md`
 
 ### [C-20] `task-recovery`
 - **Estado**: `[ ]` pendiente
 - **Responsable**: m6
 - **Resultado**: Un corte no repite efectos
-- **Zona**: apps/worker/recuperacion/
+- **Zona**: apps/worker/inmorural_worker/recuperacion/, apps/worker/inmorural_worker/cola/
 - **Scope**:
   - Recuperar tareas sin repetir efectos y revalidar trabajos pendientes
-  - Tests: corte del trabajador y del almacén
   - Modo sombra antes de activar la revalidación
+  - Sumar sus medidas a los paneles de C-22a
+  - Pruebas: corte del trabajador y del almacén
   - Backlog S6: B48, B81, B82 (49 h sin reestimar)
-- **Depende de**: C-05, C-11
-- **Entrega a otros**: Reintento y revalidación de trabajos. Frena a: C-21, C-22, C-24
+- **Depende de**: C-05, C-07, C-08, C-11a
+- **Frena a**: C-21, C-24a, C-22b, C-22c
 - **Governance**: ALTO
 - **Leer antes**:
   - `knowledge-base/13_infraestructura_y_operacion.md`
   - `knowledge-base/15_desarrollo_y_pruebas.md`
   - `knowledge-base/04_modelo_de_datos.md`
+  - `knowledge-base/entrega/C-05.md`
+
+### [C-18a] `public-access-and-qr-checks`
+- **Estado**: `[ ]` pendiente
+- **Responsable**: m3
+- **Resultado**: Un enlace o QR viejo nunca muestra algo dado de baja
+- **Zona**: pruebas/acceso/, apps/api/inmorural_api/db/
+- **Scope**:
+  - Leer una ficha por agencia y referencia sin recorrer las demás
+  - Pruebas: oculta 404, retirada 410 y antecedente mínimo de reservada y cerrada
+  - Comprobar el QR de una oferta dada de baja (viene de C-16)
+  - Comparar planes y tiempos con dos tamaños de inventario
+  - Backlog S6: B89 (21 h sin reestimar)
+- **Depende de**: C-02, C-03, C-13, C-16
+- **Frena a**: C-19b, C-18c
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/13_infraestructura_y_operacion.md`
+  - `knowledge-base/04_modelo_de_datos.md`
+  - `knowledge-base/14_seguridad_y_datos_personales.md`
+  - `knowledge-base/entrega/C-09.md`
+
+### [C-18b] `catalog-indexes`
+- **Estado**: `[ ]` pendiente
+- **Responsable**: m7
+- **Resultado**: La búsqueda cumple los tiempos
+- **Zona**: apps/api/inmorural_api/catalogo/, apps/api/inmorural_api/db/
+- **Scope**:
+  - Índices, paginado por cursor y costo espacial
+  - Comprobar que una baja no aparece en la lista ni en el mapa (viene de C-17)
+  - Pruebas: objetivos provisorios de carga
+  - Backlog S6: B90 (32 h sin reestimar)
+- **Depende de**: C-02, C-13, C-17
+- **Frena a**: C-18c, C-24a
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/13_infraestructura_y_operacion.md`
+  - `knowledge-base/04_modelo_de_datos.md`
+  - `knowledge-base/14_seguridad_y_datos_personales.md`
+
+### [C-19b] `response-freshness`
+- **Estado**: `[ ]` pendiente
+- **Responsable**: m1
+- **Resultado**: Un cambio desde otro teléfono bloquea la copia
+- **Zona**: apps/api/inmorural_api/respuesta/, apps/web/respuesta/
+- **Scope**:
+  - Revalidar entre dos dispositivos antes de copiar
+  - Conciliar por ET_01 un resultado incierto
+  - Pruebas: reserva, retiro o precio cambiado bloquean la copia
+  - Operaciones de la API: E04_06
+  - Backlog S6: B38 (25 h sin reestimar)
+  - Respecto de S6: B38 pide B91: los cupos se comprueban en C-22b
+- **Depende de**: C-12, C-13, C-18a, C-19a
+- **Frena a**: C-24a, C-22b
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/07_flujos_principales.md`
+  - `knowledge-base/11_cambios_sobre_r14s6.md`
+  - `knowledge-base/05_reglas_de_negocio.md`
+  - `knowledge-base/12_pantallas_y_navegacion.md`
+  - `knowledge-base/entrega/C-09.md`
+
+### [C-18c] `agency-limits`
+- **Estado**: `[ ]` pendiente
+- **Responsable**: m3
+- **Resultado**: Una inmobiliaria saturada no frena las bajas
+- **Zona**: apps/api/inmorural_api/limites/
+- **Scope**:
+  - Cupos por agencia y ruta; capacidad separada para bajas
+  - Pruebas: cupos agotados y bajas que siguen respondiendo
+  - Backlog S6: B91 (27 h sin reestimar)
+- **Depende de**: C-04, C-18a, C-18b
+- **Frena a**: C-22b, C-22c
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/13_infraestructura_y_operacion.md`
+  - `knowledge-base/14_seguridad_y_datos_personales.md`
+  - `knowledge-base/04_modelo_de_datos.md`
+
+## ETAPA 5 — Operación
+
+### [C-22a] `dashboards-and-alerts`
+- **Estado**: `[ ]` pendiente
+- **Responsable**: m6
+- **Resultado**: Una demora o una falla avisa a tiempo
+- **Zona**: infra/alertas/, infra/telemetria/
+- **Scope**:
+  - Paneles y alertas sobre métricas que ya existen
+  - Umbrales provisorios y configurables; C-22b los ajusta con D08
+  - Preparar la ficha de carga de D02 que necesita C-22c
+  - Pruebas: provocar una demora y comprobar la alerta y su normalización
+  - Backlog S6: B92 (24 h sin reestimar)
+  - Respecto de S6: B92 pide B48 y B55: C-20 suma sus medidas y C-22b ajusta
+- **Depende de**: C-03, C-05
+- **Frena a**: C-22b, C-22c, C-23
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/13_infraestructura_y_operacion.md`
+  - `knowledge-base/14_seguridad_y_datos_personales.md`
+  - `knowledge-base/entrega/C-03.md`
 
 ### [C-21] `backup-and-restore`
 - **Estado**: `[ ]` pendiente
@@ -699,33 +850,96 @@ Orden sugerido según la prioridad; no refleja duraciones.
 - **Zona**: infra/respaldos/
 - **Scope**:
   - Archivado continuo cifrado fuera del servidor y restauración aislada (S09)
-  - Tests: pérdida y tiempo medidos contra los límites
+  - Restaurar juntos la base, las versiones de las fotos y los permisos
+  - Pruebas: pérdida y tiempo medidos contra los límites
   - Backlog S6: B54 (29 h sin reestimar)
   - Pendiente: D08; herramienta de respaldo
-- **Depende de**: C-02, C-11, C-12, C-20
-- **Entrega a otros**: Procedimiento de respaldo y restauración. Frena a: C-23, C-24
+- **Depende de**: C-02, C-05, C-11b, C-12, C-20
+- **Frena a**: C-24b, C-23
 - **Governance**: CRITICO
 - **Leer antes**:
   - `knowledge-base/13_infraestructura_y_operacion.md`
   - `knowledge-base/14_seguridad_y_datos_personales.md`
+  - `knowledge-base/entrega/C-12.md`
 
-### [C-22] `failures-alerts-load`
+### [C-24a] `commercial-circuit-and-guide`
 - **Estado**: `[ ]` pendiente
-- **Responsable**: m5
-- **Resultado**: Las fallas avisan y se pasa a manual a tiempo
-- **Zona**: infra/alertas/, pruebas/carga/
+- **Responsable**: m2
+- **Resultado**: El circuito completo funciona en dos teléfonos
+- **Zona**: apps/api/inmorural_api/canales/, apps/web/canales/, docs/operacion/
 - **Scope**:
-  - Fallas parciales, paneles y alertas sobre métricas que existen
-  - Saturación y recuperación de colas con la ficha de carga D02
-  - Tests: paso a manual cronometrado
-  - Backlog S6: B55, B92, B93 (83 h sin reestimar)
+  - Recorrer campo, casa y lote con dos agencias, desde el alta hasta la reserva
+  - Pantalla de canales: dos canales de ensayo con titular y suplente
+  - Guía manual y planilla de control
+  - Comprobar la respuesta contra el catálogo (viene de C-19a)
+  - Backlog S6: B39, B60a (32 h sin reestimar)
+  - Pendiente: D07
+- **Depende de**: C-11b, C-15, C-18b, C-19b, C-20
+- **Frena a**: C-24b
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md`
+  - `knowledge-base/07_flujos_principales.md`
+  - `knowledge-base/13_infraestructura_y_operacion.md`
+  - `knowledge-base/12_pantallas_y_navegacion.md`
+
+### [C-22b] `partial-failures`
+- **Estado**: `[ ]` pendiente
+- **Responsable**: m1
+- **Resultado**: Si algo falla, el resto sigue y se pasa a manual a tiempo
+- **Zona**: pruebas/fallas/
+- **Scope**:
+  - Cortar mapa, ingreso, API y respuesta de escritura, de a uno
+  - Ajustar los umbrales de C-22a
+  - Repetir los cupos con la respuesta (viene de C-19b)
+  - Pruebas: paso a manual cronometrado
+  - Backlog S6: B55 (29 h sin reestimar)
   - Pendiente: D08
-- **Depende de**: C-03, C-18, C-19, C-20
-- **Entrega a otros**: Paneles, alertas y resultados de carga. Frena a: C-23
+- **Depende de**: C-03, C-04, C-17, C-18c, C-19b, C-20, C-22a
+- **Frena a**: C-23
 - **Governance**: ALTO
 - **Leer antes**:
   - `knowledge-base/13_infraestructura_y_operacion.md`
   - `knowledge-base/14_seguridad_y_datos_personales.md`
+
+### [C-22c] `load-and-queue-recovery`
+- **Estado**: `[ ]` pendiente
+- **Responsable**: m7
+- **Resultado**: Una inmobiliaria saturada no frena a otra
+- **Zona**: pruebas/carga/
+- **Scope**:
+  - Saturación y recuperación de colas con la ficha de carga de D02
+  - Pruebas: dos agencias, trabajador detenido y respuesta incierta del almacén
+  - Backlog S6: B93 (30 h sin reestimar)
+  - Respecto de S6: B93 pide B55: la carga con fallas se comprueba en C-23
+  - Pendiente: D02
+- **Depende de**: C-05, C-18c, C-20, C-22a
+- **Frena a**: C-23
+- **Governance**: ALTO
+- **Leer antes**:
+  - `knowledge-base/13_infraestructura_y_operacion.md`
+  - `knowledge-base/14_seguridad_y_datos_personales.md`
+
+## ETAPA 6 — Cierre
+
+### [C-24b] `transition-and-rollback`
+- **Estado**: `[ ]` pendiente
+- **Responsable**: m4
+- **Resultado**: Las bajas se hacen en dos canales y se puede volver atrás
+- **Zona**: docs/operacion/, pruebas/transicion/
+- **Scope**:
+  - Repetir alta, cambio, baja y vuelta al circuito manual
+  - No todo es código
+  - Backlog S6: B60b (12 h sin reestimar)
+  - Pendiente: D07
+- **Depende de**: C-08, C-21, C-24a
+- **Frena a**: C-25
+- **Governance**: MEDIO
+- **Leer antes**:
+  - `knowledge-base/06_funcionalidades.md`
+  - `knowledge-base/07_flujos_principales.md`
+  - `knowledge-base/13_infraestructura_y_operacion.md`
+  - `knowledge-base/12_pantallas_y_navegacion.md`
 
 ### [C-23] `integral-recovery`
 - **Estado**: `[ ]` pendiente
@@ -735,38 +949,16 @@ Orden sugerido según la prioridad; no refleja duraciones.
 - **Scope**:
   - Recuperar base, fotos, permisos y cola juntos
   - Conciliar bajas y revocaciones antes de reabrir
+  - Probar las colas después de fallas parciales (viene de C-22c)
   - Backlog S6: B94 (28 h sin reestimar)
   - Pendiente: D08
-- **Depende de**: C-21, C-22
-- **Entrega a otros**: Evidencia de recuperación. Frena a: C-25
+- **Depende de**: C-07, C-21, C-22a, C-22b, C-22c
+- **Frena a**: C-25
 - **Governance**: CRITICO
 - **Leer antes**:
   - `knowledge-base/13_infraestructura_y_operacion.md`
   - `knowledge-base/14_seguridad_y_datos_personales.md`
   - `knowledge-base/15_desarrollo_y_pruebas.md`
-
-
-## FASE 6 — Entrega 6 — Transición
-
-### [C-24] `manual-channels-and-transition`
-- **Estado**: `[ ]` pendiente
-- **Responsable**: m6
-- **Resultado**: Las bajas se hacen en dos canales y se puede volver atrás
-- **Zona**: apps/api/canales/, apps/web/canales/, docs/operacion/
-- **Scope**:
-  - No todo es código: demostrar el circuito sobre las once referencias
-  - Pantalla de canales: dos canales de ensayo con titular y suplente
-  - Guía manual, planilla de control y vuelta atrás
-  - Backlog S6: B39, B60a, B56, B60b (69 h sin reestimar)
-  - Pendiente: D01, D07
-- **Depende de**: C-16, C-19, C-20, C-21
-- **Entrega a otros**: Guía manual y planilla de control. Frena a: C-25
-- **Governance**: MEDIO
-- **Leer antes**:
-  - `knowledge-base/06_funcionalidades.md`
-  - `knowledge-base/07_flujos_principales.md`
-  - `knowledge-base/13_infraestructura_y_operacion.md`
-  - `knowledge-base/12_pantallas_y_navegacion.md`
 
 ### [C-25] `regression-and-candidate`
 - **Estado**: `[ ]` pendiente
@@ -774,13 +966,13 @@ Orden sugerido según la prioridad; no refleja duraciones.
 - **Resultado**: Una versión aceptada con toda su evidencia
 - **Zona**: pruebas/regresion/
 - **Scope**:
-  - 43 casos, ocho críticos, 176 casos de contrato y 18 de RN08 sobre una misma versión
-  - Sumar pruebas de seguridad por fila, compartir y recuperación
-  - Aceptación de la candidata
+  - Primero, entre los siete: los ocho casos críticos (B09) y la regresión por áreas sobre una misma versión
+  - 43 casos, 176 de contrato y 18 de RN08; seguridad por fila, compartir y recuperación
+  - Después, quien es responsable corrige, repite el ensayo y firma la aceptación
   - Backlog S6: B09, B57, B59 (78 h sin reestimar)
   - Pendiente: D08, D12
-- **Depende de**: C-11, C-14, C-15, C-23, C-24
-- **Entrega a otros**: Candidata del piloto. Frena a: nadie
+- **Depende de**: C-14, C-15, C-23, C-24b
+- **Frena a**: nadie
 - **Governance**: CRITICO
 - **Leer antes**:
   - `knowledge-base/15_desarrollo_y_pruebas.md`
