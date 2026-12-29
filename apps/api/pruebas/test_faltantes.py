@@ -79,3 +79,7 @@ def test_si_rn08_falla_la_accion_no_sigue() -> None:
 
     with pytest.raises(rn08.ReglaNoDisponible):
         faltantes(campo(), rota)
+
+
+def test_una_ubicacion_exacta_no_se_publica_todavia() -> None:
+    assert faltantes(campo(exacta=True)) == ["ubicacion_exacta"]

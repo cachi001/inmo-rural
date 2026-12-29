@@ -454,10 +454,10 @@ Orden sugerido según la prioridad; no refleja duraciones.
 ## FASE 2 — Entrega 2 — Ubicación, fotos y bajas seguras
 
 ### [C-10] `location-privacy`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[ ]` construida; falta abrir el PR
 - **Responsable**: m3
 - **Resultado**: El punto privado no sale en ninguna respuesta pública
-- **Zona**: apps/api/ubicacion/, apps/web/ubicacion/, apps/api/revision/, apps/web/revision/
+- **Zona**: apps/api/inmorural_api/ubicacion/, apps/web/ubicacion/, apps/api/inmorural_api/revision/, apps/web/revision/. También tocó db/, ofertas/, cartera/ y la política de contenido de la web; ver [entrega](knowledge-base/entrega/C-10.md)
 - **Scope**:
   - Punto privado, zona pública, entrada y contorno independientes (PostGIS 4326)
   - Pantalla de ubicación

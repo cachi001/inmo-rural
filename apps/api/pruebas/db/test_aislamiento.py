@@ -19,6 +19,8 @@ DE_AGENCIA = (
     "revision",
     "comando",
     "actividad",
+    "ubicacion",
+    "permiso_precision",
 )
 SIN_PERMISO = "42501"
 

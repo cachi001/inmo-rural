@@ -29,6 +29,7 @@ from inmorural_api.ofertas.modelos import (
     Tipo,
     Visibilidad,
 )
+from inmorural_api.ubicacion.consultas import copiar_de_la_anterior
 
 
 def _sin_cache(response: Response) -> None:
@@ -273,6 +274,7 @@ def _guardar(
             ),
             {**valores, "id": identificador},
         )
+        copiar_de_la_anterior(conexion, acceso.agencia, identificador)
     else:
         identificador = abierta.id
         conexion.execute(

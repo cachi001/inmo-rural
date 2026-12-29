@@ -30,6 +30,7 @@ class Datos:
     titulo: str | None = None
     zona: str | None = None
     pendientes: list[str] = field(default_factory=list)
+    exacta: bool = False
 
 
 def total(datos: Datos) -> Decimal | None:
@@ -67,6 +68,9 @@ def faltantes(datos: Datos, evaluar: Callable[..., rn08.Resultado] = rn08.evalua
         lista.append("zona")
     if datos.pendientes:
         lista.append("pendientes_sin_resolver")
+    # Hasta C-13 no hay cómo ocultar de inmediato una exacta publicada (decisión 1 de C-10).
+    if datos.exacta:
+        lista.append("ubicacion_exacta")
     calculado = total(datos)
     if calculado is not None and calculado > TOPE:
         lista.append("total_fuera_rango")

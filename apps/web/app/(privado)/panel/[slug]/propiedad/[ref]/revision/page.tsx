@@ -8,6 +8,8 @@ import { sinReserva } from "../../../../../../../revision/datos";
 import { publicacion, ultimo } from "../../../../../../../revision/cargar";
 import { Historial } from "../../../../../../../revision/Partes";
 import { Revision } from "../../../../../../../revision/Revision";
+import { ubicacionDe } from "../../../../../../../ubicacion/api";
+import { EnRevision } from "../../../../../../../ubicacion/EnRevision";
 
 const ESTADO: Record<string, string> = {
   borrador: "borrador",
@@ -22,9 +24,10 @@ export default async function PaginaDeRevision({ params }: { params: Promise<{ s
   const { oferta, tipo, revision } = await exigirPropiedad(slug, ref);
   if (!revision) redirect(`/panel/${slug}/propiedad/${oferta.referencia}`);
 
-  const [previa, editorial] = await Promise.all([
+  const [previa, editorial, { lugar }] = await Promise.all([
     vistaPrevia(api, oferta.id, revision.id),
     publicacion(api, oferta.id),
+    ubicacionDe(api, oferta.id, revision.id),
   ]);
   const reservada = oferta.disponibilidad === "reservada";
   const titulo = revision.contenido.titulo ?? "Sin nombre";
@@ -52,19 +55,27 @@ export default async function PaginaDeRevision({ params }: { params: Promise<{ s
       subtitulo={subtitulo.join(" · ")}
       faltantes={previa === "sin_servicio" ? undefined : sinReserva(previa.faltantes, reservada)}
       {...(devolucion && { devolucion })}
+      {...(lugar.precision !== "exacta" && { zona: lugar.punto_publico !== undefined })}
       datos={
-        <div className={p.box}>
-          <h2>Datos a publicar</h2>
-          <dl className={p.specs}>
-            {datosDe(oferta, tipo, revision.contenido).map(([nombre, valor]) => (
-              <div key={nombre}>
-                <dt>{nombre}</dt>
-                <dd>{valor}</dd>
-              </div>
-            ))}
-          </dl>
-          {revision.contenido.descripcion && <p className={p.conAire}>{revision.contenido.descripcion}</p>}
-        </div>
+        <>
+          <EnRevision
+            lugar={lugar}
+            paraje={revision.contenido.zona}
+            enlace={`/panel/${slug}/propiedad/${oferta.referencia}/ubicacion`}
+          />
+          <div className={p.box}>
+            <h2>Datos a publicar</h2>
+            <dl className={p.specs}>
+              {datosDe(oferta, tipo, revision.contenido).map(([nombre, valor]) => (
+                <div key={nombre}>
+                  <dt>{nombre}</dt>
+                  <dd>{valor}</dd>
+                </div>
+              ))}
+            </dl>
+            {revision.contenido.descripcion && <p className={p.conAire}>{revision.contenido.descripcion}</p>}
+          </div>
+        </>
       }
       historial={<Historial lineas={editorial.lineas} />}
     />

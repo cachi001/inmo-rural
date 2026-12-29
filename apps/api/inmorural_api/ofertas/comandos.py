@@ -46,7 +46,8 @@ class Hecho:
 @dataclass(frozen=True)
 class Intencion:
     operacion: str
-    codigo: int
+    # Vacío en un procedimiento interno: no hay respuesta HTTP.
+    codigo: int | None
     tipo: str
     recurso: str
 

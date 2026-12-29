@@ -12,7 +12,7 @@ import {
 
 type Esquemas = components["schemas"];
 export type Oferta = Esquemas["Oferta"];
-/** Solo lo que usa la pantalla; la ubicación llega con C-10. */
+/** Solo lo que usa la pantalla; la ubicación se pide aparte. */
 export type Revision = Pick<Esquemas["Revision"], "id" | "estado" | "contenido" | "autorizacion">;
 export type Edicion = Esquemas["Edicion"];
 export type Tipo = Esquemas["Tipo"];
