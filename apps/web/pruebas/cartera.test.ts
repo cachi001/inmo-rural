@@ -139,7 +139,7 @@ test("el alta son tres pedidos, cada uno con su clave, y el borrador va sobre la
     Response.json({ ...oferta, version: 2 }, { status: 201 }),
     Response.json({}),
   );
-  const resultado = await cargar(api, campo, { bien: "k1", oferta: "k2", borrador: "k3" });
+  const resultado = await cargar(api, campo, { loteo: "k0", bien: "k1", oferta: "k2", borrador: "k3" });
   expect(resultado).toEqual({ tipo: "guardado", referencia: "la-014" });
   expect(pedidos.map((p) => p.headers.get("idempotency-key"))).toEqual(["k1", "k2", "k3"]);
   expect(pedidos[2]?.headers.get("x-version-esperada")).toBe("1");
@@ -179,7 +179,7 @@ test("un alta cortada se termina sobre el inmueble que quedó sin oferta", async
     Response.json(oferta, { status: 201 }),
     Response.json({}),
   );
-  const claves = { bien: "k1", oferta: "k2", borrador: "k3" };
+  const claves = { loteo: "k0", bien: "k1", oferta: "k2", borrador: "k3" };
   expect(await cargar(api, campo, claves)).toEqual({ tipo: "guardado", referencia: "la-014" });
   expect(await pedidos[3]?.json()).toMatchObject({ inmueble_id: "bien" });
 

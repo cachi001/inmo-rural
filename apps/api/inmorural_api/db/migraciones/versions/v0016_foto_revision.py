@@ -5,8 +5,8 @@ Correspondencia: `Definitiva/anexos/modelo.dbml` (`foto_revision`). Solo agrega.
 
 from alembic import op
 
-revision = "0013"
-down_revision = "0012"
+revision = "0016"
+down_revision = "0015"
 branch_labels = None
 depends_on = None
 

@@ -1,7 +1,24 @@
-import { OPERACIONES, TIPOS } from "../cartera/ficha";
+import type { ReactNode } from "react";
+
+import { Mapa } from "../ubicacion/Mapa";
+import { CopiarEnlace, Imprimir } from "./Acciones";
 import type { Antecedente, Ficha } from "./api";
-import { AVISO_RETIRADA, vistaDe } from "./datos";
+import { consultaDe } from "./contacto";
+import { AVISO_RETIRADA, caracteristicasDe, superficieDe, vistaDe } from "./datos";
+import { Hoja } from "./Hoja";
+import { Codigo, Inmobiliaria } from "./Partes";
 import e from "./publico.module.css";
+
+const rutaDe = (ficha: Ficha) => new URL(ficha.url).pathname;
+
+function Bloque({ titulo, children }: { titulo: string; children: ReactNode }) {
+  return (
+    <section className={e.bloque}>
+      <h2>{titulo}</h2>
+      {children}
+    </section>
+  );
+}
 
 /** Las fotos en orden, con la portada primero. Las sirve la API, que revalida cada una al pedirla. */
 function Galeria({ titulo, imagenes }: { titulo: string; imagenes: readonly string[] }) {
@@ -21,112 +38,181 @@ function Galeria({ titulo, imagenes }: { titulo: string; imagenes: readonly stri
   );
 }
 
-/** La ficha: fotos, título, zona, superficie, precio y contacto. Sin mapa. */
-export function FichaPublica({ ficha }: { ficha: Ficha }) {
-  const vista = vistaDe(ficha);
-  const caracteristicas: [string, string][] = [
-    ["Operación", OPERACIONES[ficha.operacion]],
-    ["Tipo", TIPOS[ficha.tipo]],
-    ["Superficie", vista.superficie],
-    ...(ficha.financiacion ? ([["Financiación", ficha.financiacion]] satisfies [string, string][]) : []),
-  ];
+function Consultar({ ficha }: { ficha: Ficha }) {
+  const consulta = consultaDe(ficha);
+  if (!consulta) {
+    return (
+      <div className={e.renglon}>
+        <span>Contacto</span>
+        <b>{ficha.contacto}</b>
+      </div>
+    );
+  }
   return (
-    <article className={e.ficha}>
-      <div className={e.titlebar}>
-        <div>
-          <h1>{ficha.titulo}</h1>
-          <p className={e.muted}>
-            {ficha.zona} · ref. {ficha.referencia}
-          </p>
-        </div>
-      </div>
-      <Galeria titulo={ficha.titulo} imagenes={ficha.imagenes} />
-      <div className={e.two}>
-        <div>
-          {ficha.descripcion && (
-            <section className={e.block}>
-              <h2>Sobre la propiedad</h2>
-              <p>{ficha.descripcion}</p>
-            </section>
-          )}
-          <section className={e.block}>
-            <h2>Características</h2>
-            <dl className={e.specs}>
-              {caracteristicas.map(([clave, valor]) => (
-                <div key={clave}>
-                  <dt>{clave}</dt>
-                  <dd>{valor}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-          {ficha.destacados && ficha.destacados.length > 0 && (
-            <section className={e.block}>
-              <h2>Destacados</h2>
-              <ul>
-                {ficha.destacados.map((d) => (
-                  <li key={d}>{d}</li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
-        <aside className={e.price} aria-label="Precio y contacto">
-          <span className={`${e.muted} ${e.small}`}>Precio total</span>
-          <b className={e.big}>{vista.precio}</b>
-          {vista.porHectarea && <p className={`${e.muted} ${e.small}`}>{vista.porHectarea}</p>}
-          <span className={e.st}>Disponible</span>
-          <div className={e.kv}>
-            <span>Superficie</span>
-            <b>{vista.superficie}</b>
-          </div>
-          <div className={e.kv}>
-            <span>Publica</span>
-            <b>{ficha.agencia}</b>
-          </div>
-          <div className={e.kv}>
-            <span>Contacto</span>
-            <b>{ficha.contacto}</b>
-          </div>
-        </aside>
-      </div>
-    </article>
+    <div className={e.consultar}>
+      <a className="btn primary block" href={consulta.enlace} rel="noreferrer">
+        {consulta.texto}
+      </a>
+      <p className={`muted ${e.chica}`}>El mensaje ya lleva la referencia.</p>
+    </div>
   );
 }
 
-const ESTADOS: Record<Antecedente["estado"], string> = {
-  reservada: "Reservada",
-  vendida: "Vendida",
-  alquilada: "Alquilada",
+/** La ficha de una oferta publicada y disponible, con sus fotos (C-11b). */
+export function FichaPublica({ ficha }: { ficha: Ficha }) {
+  const vista = vistaDe(ficha);
+  const punto = ficha.ubicacion?.punto?.coordinates;
+  const [longitud, latitud] = punto ?? [];
+  const conSuperficie = Boolean(ficha.tipo === "casa" ? ficha.cubierta_m2 : ficha.ofrecida_m2);
+  return (
+    <>
+      <article className={e.ficha} data-ancho>
+        <Inmobiliaria nombre={ficha.agencia} />
+        <div className={e.titulo}>
+          <div>
+            <h1>{ficha.titulo}</h1>
+            <p className="muted">
+              {ficha.zona} · ref. {ficha.referencia}
+            </p>
+          </div>
+          <div className={e.acciones}>
+            <CopiarEnlace url={ficha.url} />
+            <a className="btn" href={`${rutaDe(ficha)}/qr`}>
+              Código QR
+            </a>
+            <Imprimir />
+          </div>
+        </div>
+        <Galeria titulo={ficha.titulo} imagenes={ficha.imagenes} />
+        <div className={e.columnas}>
+          <div>
+            {ficha.descripcion && (
+              <Bloque titulo="Sobre la propiedad">
+                <p className={e.relato}>{ficha.descripcion}</p>
+              </Bloque>
+            )}
+            <Bloque titulo="Características">
+              <dl className={e.caracteristicas}>
+                {caracteristicasDe(ficha).map(([clave, valor]) => (
+                  <div key={clave}>
+                    <dt>{clave}</dt>
+                    <dd>{valor}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Bloque>
+            {ficha.destacados && ficha.destacados.length > 0 && (
+              <Bloque titulo="Destacados">
+                <ul className={e.destacados}>
+                  {ficha.destacados.map((d) => (
+                    <li key={d}>{d}</li>
+                  ))}
+                </ul>
+              </Bloque>
+            )}
+            {longitud !== undefined && latitud !== undefined && (
+              <Bloque titulo="Ubicación">
+                <Mapa chico alPublico puntos={{ publico: [longitud, latitud] }} sinMapa="El resto de la ficha se puede usar igual." />
+                <p className={`muted ${e.chica} ${e.nota}`}>
+                  <b>{ficha.zona}</b> · Zona aproximada: no marca la entrada ni el lugar exacto. La inmobiliaria te indica cómo
+                  llegar.
+                </p>
+              </Bloque>
+            )}
+          </div>
+          <aside className={e.precio} aria-label="Precio y contacto">
+            <span className={`muted ${e.chica}`}>{vista.precio === "A consultar" ? "Precio" : "Precio total"}</span>
+            <b className={e.monto}>{vista.precio}</b>
+            {vista.porHectarea && <p className={`muted ${e.chica}`}>{vista.porHectarea}</p>}
+            <p className={e.estado}>
+              <span className="badge ok">Disponible</span>
+            </p>
+            {conSuperficie && (
+              <div className={e.renglon}>
+                <span>Superficie</span>
+                <b>{superficieDe(ficha)}</b>
+              </div>
+            )}
+            <div className={e.renglon}>
+              <span>Publica</span>
+              <b>{ficha.agencia}</b>
+            </div>
+            <Consultar ficha={ficha} />
+          </aside>
+        </div>
+      </article>
+      <Hoja ficha={ficha} />
+    </>
+  );
+}
+
+/** Una tarjeta sola en el medio: el QR y los avisos. */
+function Tarjeta({ impresa = true, children }: { impresa?: boolean; children: ReactNode }) {
+  return (
+    <div className={`${e.centro} ${impresa ? "" : e.soloPantalla}`} data-ancho>
+      <section className={e.tarjeta}>{children}</section>
+    </div>
+  );
+}
+
+/** El QR para compartir o imprimir. Solo de una oferta disponible. */
+export function PaginaDeCodigo({ ficha }: { ficha: Ficha }) {
+  return (
+    <>
+      <Tarjeta impresa={false}>
+        <Inmobiliaria nombre={ficha.agencia} />
+        <h1>{ficha.titulo}</h1>
+        <p className={`muted ${e.chica}`}>ref. {ficha.referencia}</p>
+        <Codigo url={ficha.url} />
+        <p className={`muted ${e.chica}`}>Lleva siempre a esta propiedad y muestra si sigue disponible.</p>
+        <div className={e.acciones}>
+          <Imprimir texto="Imprimir ficha" principal />
+          <a className="btn" href={rutaDe(ficha)}>
+            Volver a la ficha
+          </a>
+        </div>
+      </Tarjeta>
+      <Hoja ficha={ficha} />
+    </>
+  );
+}
+
+const ESTADOS: Record<Antecedente["estado"], [string, string]> = {
+  reservada: ["Reservada", "warn"],
+  vendida: ["Vendida", "done"],
+  alquilada: ["Alquilada", "done"],
 };
+const OTRAS = "Consultá a la inmobiliaria por otras propiedades.";
 
 /** Reservada o cerrada: solo un aviso, sin datos comerciales. */
 export function AvisoDeAntecedente({ antecedente }: { antecedente: Antecedente }) {
+  const [nombre, color] = ESTADOS[antecedente.estado];
   return (
-    <section className={e.aviso}>
-      <span className={`${e.st} ${e.res}`}>{ESTADOS[antecedente.estado]}</span>
-      <h1>{antecedente.mensaje}</h1>
-      <p className={e.muted}>ref. {antecedente.referencia}</p>
-    </section>
+    <Tarjeta>
+      <span className={`badge ${color}`}>{nombre}</span>
+      <h1>{antecedente.mensaje.replace(/\.$/, "")}</h1>
+      <p className="muted">{OTRAS}</p>
+      <p className={`muted ${e.chica} ${e.nota}`}>ref. {antecedente.referencia}</p>
+    </Tarjeta>
   );
 }
 
 /** No se distingue oculta de inexistente: decirlo revelaría lo que la inmobiliaria no muestra. */
 export function AvisoNoEncontrada() {
   return (
-    <section className={e.aviso}>
+    <Tarjeta>
       <h1>No encontramos esta página</h1>
-      <p className={e.muted}>Puede que la propiedad ya no esté publicada. Consultá a la inmobiliaria.</p>
-    </section>
+      <p className="muted">Puede que la propiedad ya no esté publicada. Revisá el enlace o consultá a la inmobiliaria.</p>
+    </Tarjeta>
   );
 }
 
 /** Retirada: un aviso neutro, sin nada de la oferta. */
 export function AvisoDeRetiro() {
   return (
-    <section className={e.aviso}>
+    <Tarjeta>
       <h1>{AVISO_RETIRADA}</h1>
-      <p className={e.muted}>Consultá a la inmobiliaria por otras propiedades.</p>
-    </section>
+      <p className="muted">{OTRAS}</p>
+    </Tarjeta>
   );
 }

@@ -69,6 +69,26 @@ def test_una_transparencia_se_conserva() -> None:
     assert Image.open(BytesIO(copia)).mode == "RGBA"
 
 
+def test_un_jpeg_con_varias_imagenes_se_admite_y_la_copia_lleva_solo_la_primera() -> None:
+    salida = BytesIO()
+    primera = Image.new("RGB", (40, 20), (200, 30, 30))
+    segunda = Image.new("RGB", (40, 20), (30, 30, 200))
+    primera.save(salida, "MPO", save_all=True, append_images=[segunda])
+    contenido = salida.getvalue()
+    assert Image.open(BytesIO(contenido)).format == "MPO"
+    copia, tipo = depurar(contenido)
+    assert tipo == "image/jpeg" == tipo_real(contenido)
+    leida = Image.open(BytesIO(copia))
+    assert (leida.format, getattr(leida, "n_frames", 1)) == ("JPEG", 1)
+
+
+def test_un_png_gris_de_16_bits_no_sale_blanco() -> None:
+    salida = BytesIO()
+    Image.new("I;16", (8, 8), 20_000).save(salida, "PNG")
+    copia, _ = depurar(salida.getvalue())
+    assert Image.open(BytesIO(copia)).convert("L").getpixel((0, 0)) == 20_000 >> 8
+
+
 @pytest.mark.parametrize(
     "contenido",
     [

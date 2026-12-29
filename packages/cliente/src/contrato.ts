@@ -1110,6 +1110,10 @@ export interface components {
             zona?: string;
             ofrecida_m2?: components["schemas"]["Area"];
             cubierta_m2?: components["schemas"]["Area"];
+            /** @description Código del loteo al que pertenece. Solo en un lote de un loteo. */
+            loteo?: string;
+            /** @description Solo en un lote de un loteo. */
+            numero_lote?: string;
             precio?: components["schemas"]["PrecioBorrador"];
         };
         Edicion: {
@@ -1304,6 +1308,12 @@ export interface components {
             financiacion?: string;
             descripcion?: string;
             destacados?: string[];
+            uso_actual?: string;
+            acceso?: string;
+            agua?: string;
+            mejoras?: string;
+            whatsapp?: components["schemas"]["Telefono"];
+            correo?: components["schemas"]["Email"];
             imagenes: components["schemas"]["URL"][];
             ubicacion?: components["schemas"]["GeografiaPublica"];
             /** @enum {string} */

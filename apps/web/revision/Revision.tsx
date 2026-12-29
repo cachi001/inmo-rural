@@ -10,7 +10,7 @@ import { dia } from "../comun/fechas";
 import { crearIntentos, type Intentos } from "../comun/intento";
 import type { Acceso } from "../ingreso/consultarSesion";
 import { decidirRevision, guardarPermiso } from "./acciones";
-import { type Accion, antesDePublicar, hoy, type Permiso, queCompletar, type Respuesta } from "./datos";
+import { type Accion, antesDePublicar, FRACCION, hoy, type Permiso, queCompletar, type Respuesta } from "./datos";
 import { AntesDePublicar, Aviso, Estado } from "./Partes";
 import e from "./revision.module.css";
 
@@ -26,6 +26,8 @@ export type Props = {
   devolucion?: { quien: string; motivo?: string };
   /** Si la revisión tiene una zona marcada en el mapa. */
   zona?: boolean;
+  /** Un lote se publica con la fracción confirmada (C-15). */
+  lote?: boolean;
   datos: ReactNode;
   historial: ReactNode;
 };
@@ -174,7 +176,8 @@ function FormularioDePermiso({
     >
       <h2>Permiso del propietario</h2>
       <p className={`${p.muted} ${p.small} ${e.aparte}`}>
-        Sin permiso no se puede publicar. Si después se cambian los datos, hay que confirmarlo de nuevo.
+        Sin permiso no se puede publicar. Si después se cambian los datos, el contorno o la fracción, hay que
+        confirmarlo de nuevo.
       </p>
       <fieldset className={p.seg} aria-label="Decisión del propietario">
         {(
@@ -288,6 +291,8 @@ export function Revision(props: Props) {
   const permiso = revision.autorizacion;
   const autorizada = permiso?.decision === "autorizada";
   const bloqueada = permiso?.decision === "bloqueada";
+  const sinFraccion = faltantes?.includes(FRACCION) ?? false;
+  const enDatos = faltantes?.filter((f) => f !== FRACCION) ?? [];
   const editar = `/panel/${slug}/propiedad/${oferta.referencia}/editar`;
 
   /** Repite la clave mientras el pedido no se resolvió; si cambia lo que se manda, usa otra. */
@@ -407,7 +412,9 @@ export function Revision(props: Props) {
             detalle: bloqueada
               ? "El propietario no autorizó"
               : faltan
-                ? "Completá lo que falta"
+                ? sinFraccion && enDatos.length === 0
+                  ? "Falta confirmar la fracción"
+                  : "Completá lo que falta"
                 : "Después la aprobás vos",
             apagada: faltan || bloqueada || ocupado,
             hacer: () => void decidir("enviar"),
@@ -481,10 +488,33 @@ export function Revision(props: Props) {
       </Aviso>,
     );
   }
-  if (faltantes && faltantes.length > 0 && revision.estado === "borrador" && participa) {
+  if (sinFraccion && revision.estado === "borrador" && participa) {
+    avisos.push(
+      <Aviso key="fraccion" titulo="Falta confirmar la fracción">
+        <p>
+          {encargado
+            ? permiso
+              ? "Confirmá en Ubicación qué se vende y su superficie. Al hacerlo hay que dar de nuevo el permiso del propietario."
+              : "Confirmá en Ubicación qué se vende y su superficie. Después das el permiso del propietario."
+            : "La confirma el encargado en Ubicación. Avisale: sin eso no se puede enviar."}
+        </p>
+        {encargado && (
+          <p>
+            <Link
+              className={`${p.btn} ${p.sec}`}
+              href={`/panel/${slug}/propiedad/${oferta.referencia}/ubicacion`}
+            >
+              Ir a Ubicación
+            </Link>
+          </p>
+        )}
+      </Aviso>,
+    );
+  }
+  if (enDatos.length > 0 && revision.estado === "borrador" && participa) {
     avisos.push(
       <Aviso key="faltan" titulo="Faltan datos para enviar">
-        <p>Completá {queCompletar(faltantes)}.</p>
+        <p>Completá {queCompletar(enDatos)}.</p>
         <p>
           <Link className={`${p.btn} ${p.sec}`} href={editar}>
             Completar datos
@@ -492,7 +522,7 @@ export function Revision(props: Props) {
         </p>
       </Aviso>,
     );
-  } else if (revision.estado === "borrador" && participa && !encargado && !permiso) {
+  } else if (!sinFraccion && revision.estado === "borrador" && participa && !encargado && !permiso) {
     avisos.push(
       <Aviso key="permiso" titulo="Falta el permiso del propietario">
         <p>
@@ -554,7 +584,16 @@ export function Revision(props: Props) {
 
   const puedeDarPermiso = encargado && revision.estado === "borrador" && permiso?.decision !== "bloqueada";
   let cajaDePermiso: ReactNode = null;
-  if (puedeDarPermiso && (!permiso || cambiando)) {
+  if (puedeDarPermiso && !permiso && sinFraccion) {
+    cajaDePermiso = (
+      <div className={p.box}>
+        <h2>Permiso del propietario</h2>
+        <p className={`${p.muted} ${p.small}`}>
+          Se da después de confirmar la fracción: confirmarla más tarde lo anula.
+        </p>
+      </div>
+    );
+  } else if (puedeDarPermiso && (!permiso || cambiando)) {
     cajaDePermiso = (
       <FormularioDePermiso
         ocupado={ocupado}
@@ -587,7 +626,7 @@ export function Revision(props: Props) {
           {props.datos}
         </div>
         <div>
-          <AntesDePublicar filas={faltantes ? antesDePublicar(faltantes, permiso, props.zona) : undefined} />
+          <AntesDePublicar filas={faltantes ? antesDePublicar(faltantes, permiso, props.zona, props.lote) : undefined} />
           {cajaDePermiso}
           {props.historial}
         </div>

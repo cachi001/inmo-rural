@@ -270,6 +270,8 @@ bash infra/controles.sh secretos
 bash infra/pruebas/integral.sh
 ```
 
+Sin argumentos corre todo. En GitHub va partida en dos controles a la vez, `integral.sh pruebas` e `integral.sh servicios`, y no corre si el cambio es solo de documentación.
+
 El último levanta un entorno temporal en los puertos 18080 y 18443, prueba caídas, persistencia, filtraciones y reversión, y lo borra. No toca tus datos.
 
 Si cambia el contrato, regenerá el cliente con `sh infra/generar-cliente.sh`.

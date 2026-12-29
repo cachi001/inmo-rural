@@ -1,8 +1,8 @@
 """E04_02 y E04_03: la ficha que abre quien recibe el enlace, y sus fotos. Sin sesión y sin caché.
 
-La ficha la lee una función acotada de la base (`ficha_publica_ubicada`), con columnas fijas de
-una agencia activa. Oculta, borrador o inexistente dan 404; retirada, 410 sin contenido;
-reservada, vendida o alquilada, un antecedente sin datos comerciales (decisión 5 de C-09).
+La lee una función acotada de la base (`ficha_publica_completa`), con columnas fijas de una
+agencia activa. Oculta, borrador o inexistente dan 404; retirada, 410 sin contenido; reservada,
+vendida o alquilada, un antecedente sin datos comerciales (decisión 5 de C-09).
 
 Cada foto se sirve por la API y no por el almacén: en cada pedido se vuelve a comprobar la
 publicación, la disponibilidad, la revisión publicada y el permiso de la foto (`imagen_publica`).
@@ -34,7 +34,7 @@ router = APIRouter(prefix="/publico", tags=["E04"], dependencies=[Depends(_sin_c
 
 # `pendientes` no sale de la base: la ficha ya se aprobó sin pendientes y solo hace falta para
 # calcular el total.
-FICHA = text("SELECT *, '[]'::jsonb AS pendientes FROM ficha_publica_ubicada(:slug, :referencia)")
+FICHA = text("SELECT *, '[]'::jsonb AS pendientes FROM ficha_publica_completa(:slug, :referencia)")
 IMAGENES = text("SELECT archivo_id FROM imagenes_publicas(:slug, :referencia)")
 IMAGEN = text("SELECT tipo, copia FROM imagen_publica(:slug, :referencia, :archivo)")
 

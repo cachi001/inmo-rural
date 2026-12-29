@@ -6521,6 +6521,18 @@
           "cubierta_m2": {
             "$ref": "#/components/schemas/Area"
           },
+          "loteo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Código del loteo al que pertenece. Solo en un lote de un loteo."
+          },
+          "numero_lote": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Solo en un lote de un loteo."
+          },
           "precio": {
             "$ref": "#/components/schemas/PrecioBorrador"
           }
@@ -7442,6 +7454,32 @@
               "maxLength": 150
             },
             "maxItems": 12
+          },
+          "uso_actual": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "acceso": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "agua": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "mejoras": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "whatsapp": {
+            "$ref": "#/components/schemas/Telefono"
+          },
+          "correo": {
+            "$ref": "#/components/schemas/Email"
           },
           "imagenes": {
             "type": "array",

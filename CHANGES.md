@@ -121,7 +121,7 @@ Cada etapa termina en algo que se puede probar. Ninguna entrega depende de otra 
 |---|---|---|
 | 1. Base (terminada) | C-01, C-02, C-03, C-04, C-05 | Ingresar y elegir inmobiliaria |
 | 2. Primera respuesta (terminada) | C-06, C-07, C-08, C-09, C-14 | Sumar usuarios, cargar una oferta, aprobarla y copiar la respuesta |
-| 3. Lo que ve el visitante | C-10 ✓, C-12 ✓, C-13, C-15, C-11a, C-16, C-17 | Ficha pública con QR, catálogo con mapa, lotes y bajas; las fotos ya se guardan y procesan |
+| 3. Lo que ve el visitante | C-10 ✓, C-12 ✓, C-13, C-15 ✓, C-11a ✓, C-16 ✓, C-17 | Ficha pública con QR, catálogo con mapa, lotes y bajas; las fotos ya se guardan y procesan |
 | 4. Fotos, respuesta y límites | C-19a, C-11b, C-20, C-18a, C-18b, C-19b, C-18c | Fotos publicadas, respuesta completa entre dos teléfonos y objetivos de carga |
 | 5. Operación | C-22a, C-21, C-24a, C-22b, C-22c | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
 | 6. Cierre | C-24b, C-23, C-25 | Recuperación total, transición y versión final del piloto |
@@ -135,7 +135,7 @@ De `develop` a `main` se pasa al cerrar una etapa, por pull request, cuando:
 
 Un arreglo urgente de algo que falla en `main` puede pasar antes, también por pull request y con su autorización.
 
-C-10 todavía pide revisión de otra persona y una prueba con una sesión real de Clerk antes de pasar a `main`.
+C-10 todavía pide una prueba con una sesión real de Clerk antes de pasar a `main`.
 
 ---
 
@@ -583,7 +583,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/entrega/C-12.md`
 
 ### [C-15] `land-and-lots`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m4
 - **Resultado**: No se publica un lote sin confirmar la fracción
 - **Zona**: apps/api/inmorural_api/lotes/, apps/web/lotes/, apps/api/inmorural_api/revision/, apps/web/revision/
@@ -605,7 +605,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/entrega/C-10.md`
 
 ### [C-11a] `private-photos-storage`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m5
 - **Resultado**: Una foto se guarda en privado y se procesa una sola vez
 - **Zona**: apps/api/inmorural_api/fotos/, apps/worker/inmorural_worker/fotos/, infra/
@@ -628,7 +628,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/entrega/C-05.md`
 
 ### [C-16] `public-card-and-qr`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m2
 - **Resultado**: La ficha y el QR muestran bien disponible, reservada y cerrada
 - **Zona**: apps/api/inmorural_api/publico/, apps/web/publico/
@@ -652,7 +652,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/entrega/C-12.md`
 
 ### [C-17] `catalog-filters-and-map`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m3
 - **Resultado**: El visitante filtra y ve lista y mapa
 - **Zona**: apps/api/inmorural_api/catalogo/, apps/web/catalogo/, apps/web/comun/csp.ts

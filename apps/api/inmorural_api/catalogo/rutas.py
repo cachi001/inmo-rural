@@ -1,0 +1,56 @@
+"""E04_01: el catálogo de una inmobiliaria, para la lista y el mapa. Sin sesión y sin caché.
+
+Lo lee una función acotada de la base (`catalogo_publico`), que solo entrega lo publicado y
+disponible de una agencia activa. Los filtros se resuelven ahí, con importes exactos.
+"""
+
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Path, Query, Response
+from fastapi.exceptions import RequestValidationError
+from sqlalchemy import text
+
+from inmorural_api.catalogo.filtros import FiltroInvalido, cursor_de, valores
+from inmorural_api.catalogo.modelos import Busqueda, PaginaFicha
+from inmorural_api.db.grupos import LecturaPublica
+from inmorural_api.ofertas.modelos import Slug
+from inmorural_api.revision.rutas import _ficha
+
+router = APIRouter(prefix="/publico", tags=["E04"])
+
+# `pendientes` no sale de la base: lo publicado ya se aprobó sin pendientes (igual que en E04_02).
+CATALOGO = text(
+    "SELECT *, '[]'::jsonb AS pendientes FROM catalogo_publico(:slug, :tipo, :operacion, :zona,"
+    " :medida, CAST(:min_m2 AS numeric), CAST(:max_m2 AS numeric), :exclusivo,"
+    " CAST(:max_total AS numeric), CAST(:max_ha AS numeric), :moneda, :oeste, :sur, :este,"
+    " :norte, :despues_de, :cuantas)"
+)
+
+
+@router.get("/{slug}/ofertas", operation_id="E04_01", response_model_exclude_none=True)
+def catalogo(
+    slug: Annotated[Slug, Path()],
+    busqueda: Annotated[Busqueda, Query()],
+    lectura: LecturaPublica,
+    response: Response,
+) -> PaginaFicha:
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        parametros = valores(slug, busqueda)
+    except FiltroInvalido as error:
+        raise RequestValidationError(
+            [{"type": "value_error", "loc": ("query", error.campo), "msg": ""}]
+        ) from None
+    with lectura.transaccion() as conexion:
+        filas = conexion.execute(CATALOGO, parametros).all()
+    if not filas:
+        raise HTTPException(404)
+    ofertas = [fila for fila in filas if fila.referencia is not None]
+    pagina = ofertas[: busqueda.limite]
+    hay_mas = len(ofertas) > len(pagina)
+    return PaginaFicha(
+        # La portada en el catálogo queda para el integrador (deuda de C-11b con C-17).
+        items=[_ficha(fila, []) for fila in pagina],
+        siguiente=cursor_de(slug, busqueda, pagina[-1].referencia) if hay_mas else None,
+        sin_punto=filas[0].sin_punto,
+    )

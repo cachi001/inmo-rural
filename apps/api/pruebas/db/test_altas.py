@@ -300,7 +300,7 @@ def test_reparte_el_contacto_y_se_puede_deshacer(
                     text("UPDATE agencia SET contacto = :c WHERE id = :id"),
                     {"c": contacto, "id": sembrar(conexion).id},
                 )
-        assert migrar(motor) == "0013"
+        assert migrar(motor) == "0016"
         with administrador.connect() as conexion:
             for contacto, esperado in contactos.items():
                 assert tuple(conexion.execute(ver, {"c": contacto}).one()) == esperado
@@ -309,7 +309,7 @@ def test_reparte_el_contacto_y_se_puede_deshacer(
             config.attributes["conexion"] = conexion
             command.downgrade(config, "0005")
         # Volver a subir comprueba que la bajada no dejó restos.
-        assert migrar(motor) == "0013"
+        assert migrar(motor) == "0016"
     with administrador.connect() as conexion:
         assert conexion.scalar(text("SELECT count(*) FROM oferta")) == len(contactos)
     administrador.dispose()

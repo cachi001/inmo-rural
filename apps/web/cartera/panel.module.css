@@ -91,6 +91,10 @@ html body :where(.app) textarea{min-height:90px;resize:vertical}
 .seg input{width:1px;height:1px;min-height:0;padding:0}
 .leido{font-size:13px;color:#56605a}
 .leido{margin:-8px 0 14px}
+.leido.pegado{margin-top:0}
+.entero{grid-column:1/-1}
+.loteo{grid-column:1/-1;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:14px 14px 0;margin-bottom:14px}
+.loteo .seg label:not(:has(input:checked)){background:#fff}
 .leido b{color:#181818}
 .err{color:#b3261e;font-size:13px;display:flex;gap:6px;align-items:flex-start}
 .err{margin-top:5px}

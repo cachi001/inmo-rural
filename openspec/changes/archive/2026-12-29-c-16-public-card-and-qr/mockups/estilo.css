@@ -1,0 +1,36 @@
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit}button{font:inherit;color:inherit}:focus-visible{outline:var(--focus);outline-offset:2px}
+h1{font-size:26px;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}h2{font-size:19px;letter-spacing:-.01em}
+.m{color:var(--muted)}.p{font-size:13px}
+.marca{display:inline-flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;white-space:nowrap}.marca svg{color:var(--brand)}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--touch);padding:0 16px;border:1px solid var(--accent);border-radius:var(--r-sm);background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer}
+.b:hover{background:var(--accent-ink)}.b.s{background:#fff;color:var(--ink);border-color:var(--control-line)}.b.s:hover{border-color:var(--ink);background:var(--soft)}.b.full{width:100%}
+.top{display:flex;align-items:center;justify-content:space-between;height:68px;padding:0 clamp(16px,3vw,40px);border-bottom:1px solid var(--line)}
+.w{max-width:1200px;margin:auto;padding:20px clamp(16px,3vw,40px) 90px}
+/* marca de la inmobiliaria */
+.inmo{display:flex;align-items:center;gap:12px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}.inmo b{display:block;font-size:17px;line-height:1.25}
+.mono{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--brand);color:#fff;font-weight:700;letter-spacing:.02em}
+.tit{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}.f{display:flex;gap:8px;flex-wrap:wrap}
+.dos{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:48px;margin-top:28px;align-items:start}
+.bl{padding:22px 0;border-top:1px solid var(--line)}.bl:first-child{border:0;padding-top:0}.bl h2{margin-bottom:12px}
+.esp{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px}.esp dt{font-size:13px;color:var(--muted)}.esp dd{font-weight:600}
+.pre{position:sticky;top:20px;border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;box-shadow:var(--shadow)}.big{display:block;font-size:26px;letter-spacing:-.02em;color:var(--brand)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.kv span{color:var(--muted)}.kv b{text-align:right;overflow-wrap:anywhere}
+.e{display:inline-block;padding:2px 9px;border:1px solid;border-radius:99px;font-size:12px;font-weight:600}.e.ok{background:var(--ok-soft);border-color:var(--ok-line);color:var(--ok)}.e.res{background:var(--warn-soft);border-color:var(--warn-line);color:var(--warn)}.e.ven{background:var(--done-soft);border-color:var(--done-line);color:var(--done)}
+.mapa{border-radius:var(--r-md);overflow:hidden;border:1px solid var(--line)}.mapa{position:relative}.mapa .pin{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--brand);border:4px solid #fff;box-shadow:0 2px 8px rgb(0 0 0/.4)}.mapa small{position:absolute;right:0;bottom:0;background:rgb(255 255 255/.85);padding:2px 8px;font-size:11px}.caido{display:grid;place-items:center;height:300px;background:var(--soft);text-align:center;padding:16px}
+.mapa svg{display:block;width:100%;height:300px}
+.des{padding-left:20px}.des li+li{margin-top:4px}
+/* avisos y QR */
+.cen{min-height:calc(100dvh - 68px);display:grid;justify-content:center;align-content:center;grid-template-columns:minmax(0,440px);padding:24px 16px;background:var(--soft)}
+.tar{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:30px 24px;text-align:center}.tar h1{font-size:21px;margin:14px 0 4px}.tar .inmo{justify-content:center;border:0;margin:0;padding:0;text-align:left}.tar .f{justify-content:center;margin-top:18px}
+.qr{display:block;width:220px;margin:18px auto 10px}
+/* hoja A4 */
+.mesa{background:#dfe3de;min-height:100dvh;padding:24px 12px 80px}.hoja{background:#fff;max-width:794px;margin:auto;padding:clamp(20px,5vw,48px);box-shadow:0 6px 24px rgb(0 0 0/.18)}
+.hoja .cab{display:flex;justify-content:space-between;align-items:center;gap:12px}.hoja .inmo{border:0;margin:0;padding:0}
+.hoja .pie{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;margin-top:20px;padding-top:18px;border-top:2px solid var(--ink)}.hoja .pie .qr{width:150px;margin:0}.hoja .datos{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin-top:14px}
+.maq{position:fixed;right:12px;bottom:12px;z-index:9;font-size:13px;color:var(--ink)}.maq summary{list-style:none;cursor:pointer;background:#fff;border:2px solid var(--ink);border-radius:99px;padding:9px 14px;font-weight:700}.maq div{position:absolute;right:0;bottom:48px;width:250px;max-height:70vh;overflow:auto;background:#fff;border:1px solid var(--control-line);border-radius:12px;padding:6px}.maq a{display:block;padding:8px 10px;text-decoration:none}.captura .maq{display:none}html:has(.captura){scrollbar-width:none}
+@media(max-width:899px){
+ .dos{grid-template-columns:minmax(0,1fr);gap:22px}.pre{position:static;order:-1}.tit .b{flex:1}.tit .f{width:100%}
+ .hoja .pie{grid-template-columns:110px 1fr;gap:14px}.hoja .pie .qr{width:110px}.hoja .datos{grid-template-columns:1fr}
+}

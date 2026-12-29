@@ -64,7 +64,8 @@ OFERTA = text(
 )
 REVISION = text(
     "SELECT r.id, r.numero, r.estado, r.titulo, r.zona, r.precio_tipo, r.importe, r.base,"
-    " r.ofrecida_m2, r.cubierta_m2, r.pendientes, i.tipo, u.precision AS ubicacion_precision"
+    " r.ofrecida_m2, r.cubierta_m2, r.pendientes, i.tipo, u.precision AS ubicacion_precision,"
+    " u.fraccion_confirmada"
     " FROM revision r"
     " LEFT JOIN ubicacion u ON u.agencia_id = r.agencia_id AND u.revision_id = r.id"
     " JOIN oferta o ON o.agencia_id = r.agencia_id AND o.id = r.oferta_id"
@@ -75,7 +76,8 @@ REVISION = text(
 PREVIA = text(
     "SELECT r.*, i.tipo, o.version AS version_oferta, o.referencia, o.operacion,"
     " o.disponibilidad, a.nombre AS agencia_nombre, a.slug AS agencia_slug,"
-    " a.contacto AS agencia_contacto, u.precision AS ubicacion_precision,"
+    " a.contacto AS agencia_contacto, a.whatsapp AS agencia_whatsapp, a.correo AS agencia_correo,"
+    " u.precision AS ubicacion_precision, u.fraccion_confirmada,"
     " ST_X(u.punto_publico) AS ubicacion_x, ST_Y(u.punto_publico) AS ubicacion_y FROM revision r"
     " LEFT JOIN ubicacion u ON u.agencia_id = r.agencia_id AND u.revision_id = r.id"
     " JOIN oferta o ON o.agencia_id = r.agencia_id AND o.id = r.oferta_id"
@@ -140,6 +142,8 @@ def _datos(fila: Row[Any]) -> faltantes.Datos:
         pendientes=list(fila.pendientes or []),
         # La lectura pública y la respuesta copiable no traen esta columna o nunca es exacta.
         exacta=getattr(fila, "ubicacion_precision", None) == "exacta",
+        # Tampoco esta: solo calculan el total de algo ya aprobado.
+        fraccion_confirmada=bool(getattr(fila, "fraccion_confirmada", False)),
     )
 
 
@@ -257,6 +261,8 @@ def _ficha(fila: Row[Any], imagenes: list[str]) -> Ficha:
         referencia=fila.referencia,
         agencia=fila.agencia_nombre,
         contacto=fila.agencia_contacto,
+        whatsapp=fila.agencia_whatsapp,
+        correo=fila.agencia_correo,
         url=f"{sitio()}/{fila.agencia_slug}/{fila.referencia}",
         operacion=fila.operacion,
         tipo=fila.tipo,
@@ -270,6 +276,10 @@ def _ficha(fila: Row[Any], imagenes: list[str]) -> Ficha:
         financiacion=fila.financiacion,
         descripcion=fila.descripcion,
         destacados=fila.destacados,
+        uso_actual=fila.uso_actual,
+        acceso=fila.acceso,
+        agua=fila.agua,
+        mejoras=fila.mejoras,
         imagenes=imagenes,
         ubicacion=publica(fila),
         estado="disponible",
