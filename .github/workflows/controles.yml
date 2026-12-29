@@ -32,14 +32,46 @@ jobs:
         env:
           CONTROL: ${{ matrix.control }}
 
-  plataforma:
-    name: plataforma
+  # Un cambio solo de documentación no puede alterar la plataforma. Ante la duda, se corre.
+  cambios:
+    name: cambios
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 5
     permissions:
       contents: read
+    outputs:
+      plataforma: ${{ steps.mirar.outputs.plataforma }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: bash infra/pruebas/integral.sh
+          fetch-depth: 0
+      - id: mirar
+        env:
+          ANTES: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: |
+          plataforma=true
+          if archivos=$(git diff --name-only --no-renames "$ANTES" HEAD) && [ -n "$archivos" ]; then
+            grep -qvE '^(knowledge-base|openspec|design-system)/|^[^/]+\.md$' <<< "$archivos" || plataforma=false
+          fi
+          echo "plataforma=$plataforma" | tee -a "$GITHUB_OUTPUT"
+
+  plataforma:
+    name: plataforma (${{ matrix.grupo }})
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.plataforma != 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        grupo: [pruebas, servicios]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash infra/pruebas/integral.sh "$GRUPO"
+        env:
+          GRUPO: ${{ matrix.grupo }}

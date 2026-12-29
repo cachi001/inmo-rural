@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
 # Verifica el entorno completo en un proyecto de Compose temporal, que se borra al terminar.
 # No toca los datos de desarrollo. Desde la raíz: bash infra/pruebas/integral.sh
+# Sin argumentos corre todo. La integración lo parte en dos grupos que van a la vez:
+#   pruebas    secciones 1 a 5 y 10
+#   servicios  secciones 1 y 6 a 9, más el ingreso y las fotos, que la 9 necesita
 # shellcheck disable=SC2015 # `ok` no falla y `falla` termina el script
 set -euo pipefail
 export MSYS_NO_PATHCONV=1 # Git Bash no debe traducir las rutas de los contenedores
 
+grupo=${1:-todo}
+case "$grupo" in todo | pruebas | servicios) ;; *) echo "Uso: bash infra/pruebas/integral.sh [pruebas | servicios]" >&2; exit 2 ;; esac
+en() { [ "$grupo" = todo ] || [ "$grupo" = "$1" ]; }
 export COMPOSE_PROJECT_NAME="inmorural-ensayo-$$"
 export INMORURAL_PUERTO_HTTP="${ENSAYO_PUERTO_HTTP:-18080}" INMORURAL_PUERTO_HTTPS="${ENSAYO_PUERTO_HTTPS:-18443}"
 version_a="ensayo-$$-a"
@@ -50,6 +56,19 @@ esperar() { # descripción, valor esperado, comando...
 }
 titulo_visible() { pedir "$sitio/" | grep -oE 'El servicio está funcionando|No pudimos conectarnos' | head -n 1; }
 
+# Consulta los almacenes desde su red. El código llega por la entrada estándar.
+consultar() { c run --rm -T --entrypoint node buscar --input-type=module - "$@" 2> /dev/null; }
+buscar() { c run --rm -T buscar "$1" 2> /dev/null || true; }
+esperar_registro() { # descripción, trace_id, texto
+  local hallado=''
+  for _ in $(seq 1 15); do
+    hallado=$(buscar "$2")
+    case "$hallado" in *"$3"*) ok "$1"; return ;; esac
+    sleep 1
+  done
+  falla "$1 (falta «$3» en: $hallado)"
+}
+
 echo "1. Arranque limpio (${SECONDS} s)"
 c --profile ensayo build --quiet
 c up --wait > /dev/null 2>&1 || falla "los servicios no quedaron listos"
@@ -57,6 +76,7 @@ ok "todos los servicios quedaron listos"
 contiene "extensión espacial disponible" "$(sql 'SELECT postgis_lib_version()')" "3.6"
 igual "la API está lista" "$(codigo "$sitio/salud/listo")" 200
 
+if en pruebas; then
 echo "2. Red (${SECONDS} s)"
 publicados=$(docker ps --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME" --format '{{.Label "com.docker.compose.service"}} {{.Ports}}' | grep -- '->' | cut -d' ' -f1 | sort -u)
 igual "solo la entrada publica puertos" "$publicados" entrada
@@ -142,6 +162,8 @@ docker run --rm --network "${COMPOSE_PROJECT_NAME}_datos" -e INMORURAL_BASE_USUA
   inmorural-pruebas pytest -q -m integracion -p no:cacheprovider
 c up --wait --no-deps worker > /dev/null 2>&1
 
+fi # pruebas
+
 echo "   Datos sintéticos (${SECONDS} s)"
 contiene "se cargan" "$(c run --rm -T datos 2>&1)" "filas nuevas"
 contiene "repetir la carga no agrega nada" "$(c run --rm -T datos 2>&1)" "listos: 0 filas nuevas"
@@ -153,6 +175,7 @@ igual "las rutas de muestra no existen" "$(rutas_de_muestra)" "404 404"
 contiene "una ficha inexistente avisa en español" "$(pedir "$sitio/ensayo/lote")" "No encontramos esta página"
 igual "el enlace de las fichas apunta a este sitio" "$(c exec -T api python -c 'from inmorural_api.revision.rutas import sitio; print(sitio())')" "https://inmorural.localhost:$INMORURAL_PUERTO_HTTPS"
 
+if en servicios; then
 echo "   Ingreso y permisos (${SECONDS} s)"
 origen="https://inmorural.localhost:$INMORURAL_PUERTO_HTTPS"
 # Firma como Clerk, con la clave de ensayo que solo existe en este entorno.
@@ -278,18 +301,6 @@ c up --wait --no-deps api > /dev/null 2>&1
 esperar "la web se recupera" "El servicio está funcionando" titulo_visible
 
 echo "9. Registros y trazas (${SECONDS} s)"
-# Consulta los almacenes desde su red. El código llega por la entrada estándar.
-consultar() { c run --rm -T --entrypoint node buscar --input-type=module - "$@" 2> /dev/null; }
-buscar() { c run --rm -T buscar "$1" 2> /dev/null || true; }
-esperar_registro() { # descripción, trace_id, texto
-  local hallado=''
-  for _ in $(seq 1 15); do
-    hallado=$(buscar "$2")
-    case "$hallado" in *"$3"*) ok "$1"; return ;; esac
-    sleep 1
-  done
-  falla "$1 (falta «$3» en: $hallado)"
-}
 senuelo=3515550199
 en_python=$(c exec -T api python -c 'from inmorural_comun.telemetria import PERMITIDOS; print(*sorted(PERMITIDOS))')
 en_collector=$(grep -oE '(span|log)\.attributes, \[.*\]' infra/telemetria/collector.yaml |
@@ -433,6 +444,11 @@ sleep 2
 traza=$(pedir "$sitio/api/v1/vuelve" | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 esperar_registro "al volver, el envío se reanuda solo" "$traza" "Pedido atendido"
 
+fi # servicios
+
+if en pruebas; then
+# La tabla que la sección 10 comprueba la crea la 6, que acá no corre.
+[ "$grupo" = todo ] || sql "CREATE TABLE ensayo_persistencia (dato text); INSERT INTO ensayo_persistencia VALUES ('se conserva')"
 echo "10. Entrega, versiones defectuosas y reversión (${SECONDS} s)"
 paquete=/venv/lib/python3.14/site-packages/inmorural_api
 version() { docker build --quiet -t "$1" - > /dev/null; } # recibe el Dockerfile por la entrada
@@ -522,3 +538,4 @@ igual "la base conserva la migración de B" "$(sql 'SELECT version_num FROM alem
 igual "la versión A escribe y lee con ese esquema" "$(escribir_y_leer ENSAYO-A2)" 5
 igual "los datos se conservan" "$(sql 'SELECT dato FROM ensayo_persistencia')" "se conserva"
 esperar "la web funciona tras volver atrás" "El servicio está funcionando" titulo_visible
+fi # pruebas
