@@ -74,7 +74,8 @@ REVISION = text(
 PREVIA = text(
     "SELECT r.*, i.tipo, o.version AS version_oferta, o.referencia, o.operacion,"
     " o.disponibilidad, a.nombre AS agencia_nombre, a.slug AS agencia_slug,"
-    " a.contacto AS agencia_contacto, u.precision AS ubicacion_precision,"
+    " a.contacto AS agencia_contacto, a.whatsapp AS agencia_whatsapp, a.correo AS agencia_correo,"
+    " u.precision AS ubicacion_precision,"
     " ST_X(u.punto_publico) AS ubicacion_x, ST_Y(u.punto_publico) AS ubicacion_y FROM revision r"
     " LEFT JOIN ubicacion u ON u.agencia_id = r.agencia_id AND u.revision_id = r.id"
     " JOIN oferta o ON o.agencia_id = r.agencia_id AND o.id = r.oferta_id"
@@ -237,6 +238,8 @@ def _ficha(fila: Row[Any]) -> Ficha:
         referencia=fila.referencia,
         agencia=fila.agencia_nombre,
         contacto=fila.agencia_contacto,
+        whatsapp=fila.agencia_whatsapp,
+        correo=fila.agencia_correo,
         url=f"{sitio()}/{fila.agencia_slug}/{fila.referencia}",
         operacion=fila.operacion,
         tipo=fila.tipo,
@@ -250,6 +253,10 @@ def _ficha(fila: Row[Any]) -> Ficha:
         financiacion=fila.financiacion,
         descripcion=fila.descripcion,
         destacados=fila.destacados,
+        uso_actual=fila.uso_actual,
+        acceso=fila.acceso,
+        agua=fila.agua,
+        mejoras=fila.mejoras,
         imagenes=[],
         ubicacion=publica(fila),
         estado="disponible",

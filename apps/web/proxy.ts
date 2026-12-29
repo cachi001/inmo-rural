@@ -5,7 +5,7 @@ import { clavePublicable, origenDeClerk } from "./comun/clerk";
 import { politicaDeContenido } from "./comun/csp";
 import { esPrivada } from "./comun/rutas";
 import { ORIGEN_DEL_MAPA } from "./ubicacion/mapaBase";
-import { fichaDe, PAGINA_SIN_SERVICIO, sinServicio } from "./publico/disponible";
+import { fichaDe, paginaSinServicio, sinServicio } from "./publico/disponible";
 
 function conPolitica(request: NextRequest, extras?: Parameters<typeof politicaDeContenido>[1]): NextResponse {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
@@ -32,18 +32,24 @@ export async function proxy(request: NextRequest, evento: NextFetchEvent) {
   const ficha = fichaDe(ruta);
   const base = process.env.INMORURAL_API_URL ?? "http://api:8000";
   if (ficha && (await sinServicio(base, ficha.slug, ficha.referencia))) {
-    const politica = politicaDeContenido(Buffer.from(crypto.randomUUID()).toString("base64"));
-    return new NextResponse(PAGINA_SIN_SERVICIO, {
+    const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+    const politica = politicaDeContenido(nonce).replace("style-src 'self'", `style-src 'nonce-${nonce}'`);
+    return new NextResponse(paginaSinServicio(nonce), {
       status: 503,
       headers: {
         "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "no-store",
         "Content-Security-Policy": politica,
         "Retry-After": "30",
+        "X-Robots-Tag": "noindex",
       },
     });
   }
-  return conPolitica(request);
+  if (!ficha) return conPolitica(request);
+  // El mapa está solo en la ficha: su página del QR no lo usa.
+  const respuesta = conPolitica(request, ruta.split("/").length === 3 ? { mapa: ORIGEN_DEL_MAPA } : {});
+  respuesta.headers.set("X-Robots-Tag", "noindex");
+  return respuesta;
 }
 
 export const config = { matcher: ["/((?!_next/static|_next/image).*)"] };

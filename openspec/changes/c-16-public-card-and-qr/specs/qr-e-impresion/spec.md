@@ -33,6 +33,10 @@ Una oferta disponible SHALL poder imprimirse en una hoja A4 con sus datos públi
 - **WHEN** se imprime su ficha
 - **THEN** la hoja no lleva menús, botones ni mapa y aclara que los datos pueden cambiar
 
+#### Scenario: Textos muy largos
+- **WHEN** la descripción o las características no entran en la hoja
+- **THEN** se recortan en la hoja, que sigue siendo una sola, y se leen completas en la ficha
+
 #### Scenario: Oferta no disponible
 - **WHEN** se imprime la página de una oferta reservada o cerrada
 - **THEN** la hoja solo lleva el aviso
