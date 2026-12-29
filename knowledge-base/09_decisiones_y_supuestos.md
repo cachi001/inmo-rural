@@ -49,3 +49,13 @@ Los tiempos y la cantidad de intentos de la cola (C-05) quedan en los valores pr
 ## Cuentas y registro
 
 El usuario, 2026-12-28. La cuenta de administración se crea sola (M14). El registro público de Clerk queda abierto, para que una persona interesada pueda tener cuenta: esa cuenta no ve ni toca datos de ninguna inmobiliaria. Las consultas sobre una propiedad no piden cuenta.
+
+## Reparto en paralelo
+
+Aprobado el 2026-12-29 (confirmado por Emiliano). El detalle está en [CHANGES.md](../CHANGES.md).
+
+- Lo pendiente pasa a 21 entregas: C-11 en dos, C-18 en tres, C-19, C-22 y C-24 en dos o tres, y C-00 para las once referencias.
+- Algunas comprobaciones pasan a una entrega posterior, para que nadie espere solo para probar un caso.
+- No hay revisor fijo: toma el PR el primero libre, nunca su autor, y corrige lo que encuentra.
+- «Unida» destraba a las siguientes; a `main` pasa solo lo «cerrado».
+- El consumo de tokens se registra y ya no frena el cierre ni el archivado.

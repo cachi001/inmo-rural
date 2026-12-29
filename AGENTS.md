@@ -70,7 +70,7 @@ Cargá la skill que corresponda antes de escribir código. Las reglas resumidas 
 
 ## Roadmap
 
-[CHANGES.md](CHANGES.md) tiene 25 fichas, de C-01 (armar el proyecto) a C-25 (pruebas y versión final). El avance y los responsables se llevan en ClickUp. Antes de empezar una ficha, leé sus dependencias, su zona y su «Leer antes».
+[CHANGES.md](CHANGES.md) tiene 33 fichas: C-00 a C-25, con C-11, C-18, C-19, C-22 y C-24 partidas en letras. Doce están hechas. El avance y los responsables se llevan en ClickUp. Antes de empezar una ficha, leé sus dependencias, su zona y su «Leer antes».
 
 ## Reglas duras
 
@@ -93,7 +93,7 @@ Las reglas generales del archivo global del cliente (autonomía por dominio, maq
 10. Antes de cambiar lenguajes, frameworks, base de datos, proveedores pagos o una decisión aprobada en [09](knowledge-base/09_decisiones_y_supuestos.md), frenar, explicar por qué y esperar la aprobación.
 11. Terminar cada ficha completa y tocar solo su zona.
 12. Commits con formato convencional (`feat:`, `fix:`).
-13. NUNCA cerrar ni archivar una ficha sin su consumo de tokens → se toma siempre, desde el primer bloque de trabajo (ver [Consumo de tokens](#consumo-de-tokens)).
+13. El consumo de tokens se toma siempre, desde el primer bloque de trabajo; si falta, se recupera después y no frena (ver [Consumo de tokens](#consumo-de-tokens)).
 
 ## Flujo de trabajo
 
@@ -118,6 +118,7 @@ Proyecto de equipo: la configuración vive en `.active-stack/team.json`.
 - Al iniciar la sesión, si existe `.active-stack/team.json`, usá la skill `active-delivery` para identificar a la persona y mostrar «qué me toca». Detalle en las `references/` de esa skill.
 - Una rama y un worktree por ficha: `<id>-slug`, creada desde `develop` actualizada. Nunca dos agentes en la misma rama o carpeta.
 - Nada directo a `main` ni a `develop`. Los PR de cada ficha van contra `develop`; a `main` solo pasa, por PR, lo ya probado, al cerrar una etapa de [CHANGES.md](CHANGES.md) y con autorización del responsable del repositorio. PR chicos. Commit, push y PR solo con autorización de la persona.
+- La revisión de PR sigue [CHANGES.md](CHANGES.md#revisión-de-pr-en-equipo): sin revisor fijo; quien revisa corrige y une.
 - No inventes nombres ni cuentas de integrantes: lo que falte queda pendiente hasta que el equipo lo complete.
 
 **Si la skill `active-delivery` no está disponible en este cliente**, aplicá la misma convención a mano:
@@ -134,4 +135,4 @@ Es obligatorio en todas las fichas, con cualquier cliente de IA, y nadie queda e
 1. Desde el primer bloque de trabajo, anotá la hora de inicio y de fin (UTC) de cada bloque.
 2. Tomá los tokens por modelo y categoría (entrada, salida y caché), incluidos revisiones, correcciones y subagentes. Cómo leerlos en cada cliente: `references/usage-accounting.md` de la skill `active-delivery`. En Claude Code, si la telemetría no estaba activa, se leen de la transcripción local de la sesión.
 3. Dejá las horas y los tokens en «Tiempo y consumo» de `knowledge-base/entrega/<id>.md`.
-4. Sin esa evidencia la ficha no se cierra ni se archiva. Si falta, queda como pendiente de recuperar; nunca como descartada.
+4. Si falta, queda como pendiente de recuperar y no frena el cierre ni el archivado; nunca como descartada.
