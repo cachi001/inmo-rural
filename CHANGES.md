@@ -135,7 +135,7 @@ De `develop` a `main` se pasa al cerrar una etapa, por pull request, cuando:
 
 Un arreglo urgente de algo que falla en `main` puede pasar antes, también por pull request y con su autorización.
 
-C-10 todavía pide revisión de otra persona y una prueba con una sesión real de Clerk antes de pasar a `main`.
+C-10 todavía pide una prueba con una sesión real de Clerk antes de pasar a `main`.
 
 ---
 
