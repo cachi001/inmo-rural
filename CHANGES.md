@@ -4,7 +4,7 @@
 > Cada ficha agrupa trabajos del backlog de R14-S6 y **lleva varias sesiones**: quien la toma la puede dividir en pasos propios, pero nadie continúa sobre una tarea sin terminar.
 > **Leer este archivo antes de empezar un item.**
 
-El 2026-12-29 se reorganizó lo pendiente para que el equipo trabaje en paralelo ([decisión](knowledge-base/09_decisiones_y_supuestos.md)): 20 entregas, 747 h sin reestimar, y seis pueden empezar el primer día. La cadena más larga es de 214 h; sirve para comparar, no para prometer fechas. El cálculo supone una entrega a la vez por persona, sin revisiones ni imprevistos, y unas 8 h de prueba compartida en C-25, sin medir.
+El 2026-12-29 se reorganizó lo pendiente para que el equipo trabaje en paralelo ([decisión](knowledge-base/09_decisiones_y_supuestos.md)): 20 entregas, 722 h sin reestimar, y seis pueden empezar el primer día. La cadena más larga es de 205 h; sirve para comparar, no para prometer fechas. El cálculo supone una entrega a la vez por persona, sin revisiones ni imprevistos, y unas 8 h de prueba compartida en C-25, sin medir.
 
 ## Comprobaciones que pasan a otra entrega
 
@@ -86,7 +86,7 @@ Cruces previstos entre entregas que van a la vez:
 | m1 | Emiliano | Arquitectura | C-19a, C-19b, C-22b, C-25 | 159 |
 | m2 | Gianfranco | Front-end 1 | C-16, C-24a, C-23 | 99 |
 | m3 | Matías | Base de datos | C-17, C-18a, C-18c | 96 |
-| m4 | Juan Cruz | Back-end 2 | C-15, C-21, C-24b | 107 |
+| m4 | Juan Cruz | Back-end 2 | C-15, C-21, C-24b | 82 |
 | m5 | Juani | Front-end 2 | C-11a, C-11b | 106 |
 | m6 | Nesheen | DevOps | C-22a, C-20 | 73 |
 | m7 | Giuliano | Back-end 1 | C-13, C-18b, C-22c | 107 |
@@ -160,32 +160,34 @@ Horas contadas desde el arranque. **Margen** es cuánto se puede atrasar sin mov
 
 | Entrega | Responsable | Desde | Hasta | Margen |
 |---|---|---|---|---|
-| C-13 Ocultar y retirar | Giuliano | 0 | 45 | 5 |
+| C-13 Ocultar y retirar | Giuliano | 0 | 45 | 4 |
 | C-15 Terrenos y lotes | Juan Cruz | 0 | 41 | 9 |
 | C-11a Fotos: guardar y procesar | Juani | 0 | 50 | ninguno |
 | C-16 Ficha pública y QR | Gianfranco | 0 | 39 | 11 |
-| C-17 Catálogo con filtros y mapa | Matías | 0 | 48 | 2 |
+| C-17 Catálogo con filtros y mapa | Matías | 0 | 48 | 1 |
 | C-22a Paneles y alertas | Nesheen | 0 | 24 | 33 |
 | C-19a Respuesta: armar | Emiliano | 45 | 72 | 9 |
 | C-18a Acceso y vigencia del QR | Matías | 48 | 69 | 12 |
-| C-18b Velocidad de búsqueda | Giuliano | 48 | 80 | 10 |
+| C-18b Velocidad de búsqueda | Giuliano | 48 | 80 | 1 |
 | C-11b Fotos: pantalla y publicación | Juani | 50 | 106 | ninguno |
 | C-20 Recuperar trabajos | Nesheen | 50 | 99 | 7 |
 | C-19b Respuesta: vigencia | Emiliano | 72 | 97 | 9 |
-| C-18c Cupos por inmobiliaria | Matías | 80 | 107 | 10 |
+| C-18c Cupos por inmobiliaria | Matías | 80 | 107 | 1 |
 | C-21 Respaldos y restauración | Juan Cruz | 106 | 135 | 3 |
 | C-24a Circuito comercial y guía | Gianfranco | 106 | 138 | ninguno |
-| C-22b Fallas parciales | Emiliano | 107 | 136 | 11 |
-| C-22c Carga y recuperación de colas | Giuliano | 107 | 137 | 10 |
-| C-24b Transición y vuelta atrás | Juan Cruz | 138 | 175 | ninguno |
-| C-23 Recuperación total | Gianfranco | 138 | 166 | 9 |
-| C-25 Cierre y versión final | Todos; cierra Emiliano | 175 | 214 | ninguno |
+| C-22b Fallas parciales | Emiliano | 107 | 136 | 2 |
+| C-22c Carga y recuperación de colas | Giuliano | 107 | 137 | 1 |
+| C-24b Transición y vuelta atrás | Juan Cruz | 138 | 150 | 16 |
+| C-23 Recuperación total | Gianfranco | 138 | 166 | ninguno |
+| C-25 Cierre y versión final | Todos; cierra Emiliano | 166 | 205 | ninguno |
 
-### Camino crítico (214 h)
+### Camino crítico (205 h)
 
 ```
-C-11a → C-11b → C-24a → C-24b → C-25
+C-11a → C-11b → C-24a → C-23 → C-25
 ```
+
+C-23 no necesita C-24a: se encadenan porque las dos son de Gianfranco.
 
 Un atraso en estas cinco atrasa el final.
 
@@ -212,7 +214,7 @@ flowchart LR
   C24a["C-24a Circuito comercial y guía · 32 h"]
   C22b["C-22b Fallas parciales · 29 h"]
   C22c["C-22c Carga y recuperación de colas · 30 h"]
-  C24b["C-24b Transición y vuelta atrás · 37 h"]
+  C24b["C-24b Transición y vuelta atrás · 12 h"]
   C23["C-23 Recuperación total · 28 h"]
   C25["C-25 Cierre y versión final · 78 h"]
   C13 --> C19a
@@ -252,7 +254,7 @@ flowchart LR
   C23 --> C25
   C24b --> C25
   classDef critico fill:#fde2e1,stroke:#b03a2e,color:#111
-  class C11a,C11b,C24a,C24b,C25 critico
+  class C11a,C11b,C24a,C23,C25 critico
 ```
 
 ---
@@ -928,7 +930,7 @@ D04 y D05 están aprobadas.
 - **Scope**:
   - Repetir alta, cambio, baja y vuelta al circuito manual
   - No todo es código
-  - Backlog S6: B56, B60b (37 h sin reestimar)
+  - Backlog S6: B60b (12 h sin reestimar)
   - Pendiente: D07
 - **Depende de**: C-08, C-21, C-24a
 - **Frena a**: C-25

@@ -112,7 +112,7 @@ flowchart LR
 ## Lo que conviene saber
 
 - El primer día empiezan seis: C-13, C-15, C-11a, C-16, C-17 y C-22a.
-- La cadena más larga es C-11a → C-11b → C-24a → C-24b → C-25. Un atraso ahí atrasa todo.
+- La cadena más larga es C-11a → C-11b → C-24a → C-23 → C-25. Un atraso ahí atrasa todo.
 - C-13 y C-17 acuerdan antes la regla para ocultar ofertas. C-13 y C-15 cambian `revision/faltantes.py`.
 - C-11a, C-13 y C-15 agregan migraciones: quien une segundo renumera la suya sobre la última.
 - No hay revisor fijo: el primero libre toma el PR y corrige lo que encuentra.
