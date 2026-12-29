@@ -1,0 +1,14 @@
+# Sin Jaeger: la versión 2.23 no tiene la interfaz que consulta Grafana. Cada registro enlaza a
+# su traza en Jaeger, que se abre junto con Grafana.
+apiVersion: 1
+datasources:
+  - { name: Prometheus, uid: prometheus, type: prometheus, access: proxy, url: "http://prometheus:9090", isDefault: true, editable: false }
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    editable: false
+    jsonData:
+      derivedFields:
+        - { name: Traza, matcherType: label, matcherRegex: trace_id, url: "http://127.0.0.1:16686/trace/$${__value.raw}", urlDisplayLabel: Ver en Jaeger }

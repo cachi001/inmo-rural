@@ -7,6 +7,8 @@
 # shellcheck disable=SC2015 # `ok` no falla y `falla` termina el script
 set -euo pipefail
 export MSYS_NO_PATHCONV=1 # Git Bash no debe traducir las rutas de los contenedores
+# shellcheck source=infra/pruebas/plazos.sh
+. infra/pruebas/plazos.sh
 
 grupo=${1:-todo}
 case "$grupo" in todo | pruebas | servicios) ;; *) echo "Uso: bash infra/pruebas/integral.sh [pruebas | servicios]" >&2; exit 2 ;; esac
@@ -241,7 +243,10 @@ norte=$(sql "SELECT id FROM agencia WHERE slug = 'ensayo-norte'")
 borrador=$(sql "SELECT id FROM revision WHERE agencia_id = '$norte' AND estado = 'borrador' LIMIT 1")
 de_fotos="$sitio/api/v1/agencias/$norte/archivos"
 subir() { pedir -X POST -H "Authorization: Bearer $token" -H "Idempotency-Key: $1" -H "X-Revision-Id: $borrador" -H 'Content-Type: image/jpeg' --data-binary @- -w '\n%{http_code}' "$de_fotos"; }
-subida=$(foto 8 | subir "$(cat /proc/sys/kernel/random/uuid)")
+# Antes de la tubería: adentro, el comando consumiría la foto.
+clave_1=$(sql 'SELECT gen_random_uuid()')
+clave_2=$(sql 'SELECT gen_random_uuid()')
+subida=$(foto 8 | subir "$clave_1")
 igual "una foto de 8 MP entra por la entrada" "$(echo "$subida" | tail -n 1)" 201
 archivo=$(echo "$subida" | head -n 1 | grep -oE '"id":"[^"]+"' | cut -d'"' -f4)
 esperar "el trabajador deja la copia lista" listo sql "SELECT estado FROM archivo WHERE id = '$archivo'"
@@ -264,7 +269,7 @@ igual "la administración del almacén pide su token" "$(sin_firma "http://almac
 c exec -T web node -e "require('node:net').connect(3900,'almacen').on('connect',()=>process.exit(0)).on('error',()=>process.exit(3));setTimeout(()=>process.exit(3),3000)" \
   && falla "la web llegó al almacén" || ok "la web no llega al almacén"
 # La entrada puede cortar el envío al ver el tamaño: curl avisa, y alcanza con la respuesta.
-enorme=$(head -c 12000000 /dev/zero | subir "$(cat /proc/sys/kernel/random/uuid)" 2> /dev/null || true)
+enorme=$(head -c 12000000 /dev/zero | subir "$clave_2" 2> /dev/null || true)
 igual "más de 10 MiB se rechaza en la entrada" "$(echo "$enorme" | tail -n 1)" 413
 contiene "con el formato del contrato" "$enorme" '"code":"demasiado_grande"'
 
@@ -309,6 +314,7 @@ igual "la lista de datos permitidos es la misma en el Collector" "$en_collector"
 sql "CREATE TABLE ensayo_senuelo (dato text UNIQUE); INSERT INTO ensayo_senuelo VALUES ('$senuelo')"
 sql "INSERT INTO ensayo_senuelo VALUES ('$senuelo')" > /dev/null 2>&1 && falla "se aceptó un dato repetido" || ok "la base rechaza un dato repetido"
 igual "la web no llega a los almacenes" "$(c exec -T web node -e "fetch('http://loki:3100/ready').then(()=>console.log('llega'),()=>console.log('no llega'))")" "no llega"
+igual "ni a las alertas" "$(c exec -T web node -e "Promise.allSettled(['prometheus:9090','alertmanager:9093','avisos:8080'].map((d)=>fetch('http://'+d))).then((r)=>console.log(r.filter((x)=>x.status==='fulfilled').length))")" 0
 igual "los almacenes no llegan a la base" "$(consultar <<< "import{connect}from'node:net';const s=connect(5432,'base');s.on('connect',()=>{console.log('llega');process.exit()}).on('error',()=>{console.log('no llega');process.exit()})")" "no llega"
 cuerpo=$(pedir -A "$senuelo" -H "Cookie: s=$senuelo" -H "Authorization: Bearer $senuelo" -H "traceparent: 00-0123456789abcdef0123456789abcdef-0123456789abcdef-01" "$sitio/api/v1/$senuelo?tel=$senuelo")
 traza=$(echo "$cuerpo" | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}')
@@ -348,11 +354,19 @@ for (const servicio of services)
     "query.start_time_max": new Date(ahora).toISOString(),
     "query.num_traces": "1000",
   })}`);
-console.log(services.sort().join(), todo.includes("Pedido atendido"), todo.includes('"resourceSpans"'), todo.includes(process.argv[2]));
+const prometheus = "http://prometheus:9090/api/v1/series?match[]=";
+let metricas = "";
+// Se calculan cada 15 s y se leen cada 15 s.
+for (let i = 0; i < 45 && !metricas.includes("base.control"); i++) {
+  metricas = await leer(prometheus + encodeURIComponent('{__name__=~".+"}'));
+  await new Promise((r) => setTimeout(r, 1000));
+}
+todo += metricas + (await leer("http://alertmanager:9093/api/v2/alerts"));
+console.log(services.sort().join(), metricas.includes('"http_route":"/salud/listo"'), todo.includes("Pedido atendido"), todo.includes('"resourceSpans"'), todo.includes(process.argv[2]));
 JS
 )
 # Desde C-11a el trabajador atiende fotos y también deja trazas.
-igual "hay registros y trazas guardados, y ningún dato señuelo" "$guardado" "inmorural-api,inmorural-trabajador,inmorural-web true true false"
+igual "hay métricas, registros y trazas guardados, y ningún dato señuelo" "$guardado" "inmorural-api,inmorural-trabajador,inmorural-web true true true false"
 no_contiene "tampoco en la salida de los servicios" "$(c logs)" "$senuelo"
 contiene "los registros se guardan 14 días" "$(consultar <<< "console.log(await(await fetch('http://loki:3100/config')).text())" | tr -d '\n')" "retention_period: 2w"
 contiene "con el borrado activo" "$(consultar <<< "console.log(await(await fetch('http://loki:3100/config')).text())")" "retention_enabled: true"
@@ -428,6 +442,31 @@ PY
 igual "y la retoma en un segundo intento" "$(sql "SELECT estado || ' ' || intentos FROM trabajo WHERE id = '$tarea'")" "completo 2"
 unset INMORURAL_TRABAJADOR_SIN_TAREAS
 c up --wait --no-deps --force-recreate worker > /dev/null 2>&1
+
+echo "   Demora real y su aviso (${SECONDS} s)"
+plazos=$(mktemp -d)
+plazos_docker=$(if command -v cygpath > /dev/null; then cygpath -m "$plazos"; else echo "$plazos"; fi)
+acortar_plazos "$plazos" "$plazos_docker"
+docker compose -f infra/compose.yml -f "$plazos_docker/rapido.yml" up -d --no-deps --force-recreate collector prometheus alertmanager > /dev/null 2>&1
+aviso() { c logs --no-log-prefix avisos | grep "\"alerta\":\"LecturasLentas\".*\"estado\":\"$1\"" | tail -n 1 | grep -oE '"estado":"[a-z]+"'; }
+# Con la tabla tomada 1,2 s por vez, las lecturas esperan sin llegar al límite de la consulta.
+demorar() {
+  local ficha="$sitio/api/v1/publico/ensayo-norte/ofertas/no-existe"
+  for _ in $(seq 60); do
+    [ -e "$plazos/basta" ] && return
+    sql "BEGIN; LOCK TABLE oferta IN ACCESS EXCLUSIVE MODE; SELECT pg_sleep(1.2); COMMIT" > /dev/null &
+    sleep 0.2
+    pedir --parallel -o /dev/null -o /dev/null -o /dev/null -o /dev/null -o /dev/null "$ficha?a=1" "$ficha?a=2" "$ficha?a=3" "$ficha?a=4" "$ficha?a=5" || true
+    wait $! || true
+  done
+}
+demorar &
+esperar "una demora en la base avisa" '"estado":"activa"' aviso activa
+touch "$plazos/basta"
+esperar "y se normaliza al quitarla" '"estado":"normalizada"' aviso normalizada
+wait || true
+rm -rf "${plazos:?}"
+c up -d --no-deps --force-recreate collector prometheus alertmanager > /dev/null 2>&1
 
 echo "   Recolección caída y recuperada (${SECONDS} s)"
 c stop -t 5 collector > /dev/null 2>&1

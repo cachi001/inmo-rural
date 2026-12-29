@@ -312,6 +312,69 @@ services:
     networks: [almacenes]
     mem_limit: 384m
 
+  # Lee las métricas del Collector, las guarda y evalúa las alertas de infra/alertas/.
+  prometheus:
+    <<: *endurecido
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    command:
+      - --config.file=/etc/alertas/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=2GB
+      - --log.level=warn
+    volumes: ["./alertas:/etc/alertas:ro", "metricas:/prometheus"]
+    networks: [almacenes]
+    mem_limit: 256m
+
+  # Agrupa los avisos y los entrega.
+  alertmanager:
+    <<: *endurecido
+    image: prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36
+    command:
+      - --config.file=/etc/alertas/alertmanager.yml
+      - --storage.path=/alertmanager
+      # Un solo equipo: sin comunicación con otros.
+      - --cluster.listen-address=
+      - --log.level=warn
+    volumes: ["./alertas:/etc/alertas:ro", "avisos:/alertmanager"]
+    networks: [almacenes]
+    mem_limit: 64m
+
+  # Receptor local: anota cada aviso en su salida, hasta que se elija el canal real.
+  avisos:
+    <<: *endurecido
+    image: inmorural-web:${INMORURAL_VERSION:-local}
+    entrypoint: ["node", "/etc/avisos.mjs"]
+    healthcheck: { disable: true }
+    volumes: ["./alertas/avisos.mjs:/etc/avisos.mjs:ro"]
+    networks: [almacenes]
+    mem_limit: 96m
+
+  # Se abre junto con el visor. Solo lectura: los tableros se cambian en el repositorio.
+  grafana:
+    <<: *endurecido
+    profiles: [visor]
+    image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_LOG_LEVEL: error
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/tableros/entrega.json
+    tmpfs: ["/tmp:mode=1777", "/var/lib/grafana:uid=472"]
+    volumes:
+      - ./telemetria/grafana/fuentes.yaml:/etc/grafana/provisioning/datasources/fuentes.yaml:ro
+      - ./telemetria/grafana/carga.yaml:/etc/grafana/provisioning/dashboards/carga.yaml:ro
+      - ./telemetria/grafana/tableros:/etc/tableros:ro
+    networks: [almacenes]
+    mem_limit: 512m
+    restart: "no"
+
   # A pedido: docker compose -f infra/compose.yml run --rm buscar <trace_id>
   buscar:
     <<: *endurecido
@@ -331,8 +394,11 @@ services:
     entrypoint: ["nginx", "-c", "/etc/visor.conf", "-g", "daemon off;"]
     healthcheck: { disable: true }
     volumes: ["./telemetria/visor.conf:/etc/visor.conf:ro"]
-    ports: ["127.0.0.1:${INMORURAL_PUERTO_JAEGER:-16686}:16686"]
+    ports:
+      - "127.0.0.1:${INMORURAL_PUERTO_JAEGER:-16686}:16686"
+      - "127.0.0.1:${INMORURAL_PUERTO_GRAFANA:-13000}:13000"
     networks: [almacenes, visor]
+    depends_on: [grafana]
     restart: "no"
 
 networks:
@@ -351,6 +417,8 @@ volumes:
   archivos:
   trazas:
   registros:
+  metricas:
+  avisos:
   claves_base:
   claves_migraciones:
   claves_api:
