@@ -1,0 +1,55 @@
+/** Qué se muestra en el catálogo. Sin red: se prueba solo. */
+import { OPERACIONES, TIPOS } from "../cartera/ficha";
+import { vistaDe } from "../publico/datos";
+import type { Pagina } from "./api";
+
+export type Tarjeta = {
+  referencia: string;
+  href: string;
+  clase: string;
+  titulo: string;
+  zona: string;
+  superficie: string;
+  precio: string;
+  porHectarea: string | undefined;
+  /** Longitud y latitud de la zona pública. Sin ella, está solo en la lista. */
+  punto: [number, number] | undefined;
+};
+
+export function tarjetasDe(slug: string, pagina: Pagina): Tarjeta[] {
+  return pagina.items.map((ficha) => {
+    const [longitud, latitud] = ficha.ubicacion?.punto?.coordinates ?? [];
+    return {
+      referencia: ficha.referencia,
+      href: `/${slug}/${ficha.referencia}`,
+      clase: `${TIPOS[ficha.tipo]} · ${OPERACIONES[ficha.operacion]}`,
+      titulo: ficha.titulo,
+      zona: ficha.zona,
+      ...vistaDe(ficha),
+      punto: longitud === undefined || latitud === undefined ? undefined : [longitud, latitud],
+    };
+  });
+}
+
+const propiedades = (n: number): string => `${n} ${n === 1 ? "propiedad" : "propiedades"}`;
+
+/** La API no informa el total: con más de una página se cuenta solo la que se ve. */
+export const cuenta = (n: number, hayOtras: boolean): string =>
+  hayOtras ? `Página con ${propiedades(n)}` : propiedades(n);
+
+export function notaDelMapa(sinZona: number): string {
+  const nota = "Las zonas son aproximadas: no marcan la entrada ni el lugar exacto.";
+  if (sinZona === 0) return nota;
+  return `${nota} ${propiedades(sinZona)} ${
+    sinZona === 1 ? "no tiene zona marcada y está solo en la lista." : "no tienen zona marcada y están solo en la lista."
+  }`;
+}
+
+/** «Los Algarrobos» → «LA». */
+export const iniciales = (nombre: string): string =>
+  nombre
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((palabra) => [...palabra][0] ?? "")
+    .join("")
+    .toLocaleUpperCase("es");
