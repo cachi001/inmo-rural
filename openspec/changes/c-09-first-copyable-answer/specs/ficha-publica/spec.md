@@ -7,6 +7,10 @@ El sistema SHALL mostrar, sin sesión, la ficha de una oferta publicada y dispon
 - **WHEN** alguien abre el enlace de una oferta publicada y disponible
 - **THEN** ve la ficha con su contacto y la `url` es la misma que va en la respuesta copiable
 
+#### Scenario: Sin servicio
+- **WHEN** la API responde 5xx o 429, o no responde a tiempo
+- **THEN** la página responde 503 con un aviso neutro y `no-store`, nunca 500 ni 404
+
 #### Scenario: Total fuera de rango
 - **WHEN** el total redondeado supera 9999999999999999.99
 - **THEN** la respuesta es 404 y no se entrega la ficha

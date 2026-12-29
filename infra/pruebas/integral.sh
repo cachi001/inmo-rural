@@ -200,7 +200,9 @@ esperar "la API está lista antes de la caída" 200 codigo "$sitio/salud/listo"
 arranque=$(docker inspect -f '{{.State.StartedAt}}' "$(c ps -q api)")
 c stop base > /dev/null 2>&1
 esperar "la API deja de estar lista" 503 codigo "$sitio/salud/listo"
-igual "tampoco existen con la base caída" "$(rutas_de_muestra)" "404 404"
+# Desde C-09 esas rutas son fichas públicas: sin base la API no puede confirmarlas, y la web responde
+# «no disponible» en lugar de mostrar una muestra, dar 500 o darlas por inexistentes.
+igual "con la base caída, la ficha pública responde no disponible" "$(rutas_de_muestra)" "503 503"
 igual "la API sigue viva" "$(codigo "$sitio/salud/vivo")" 200
 no_contiene "no revela detalles" "$(pedir "$sitio/salud/listo")" "base:5432"
 c up --wait --no-deps base > /dev/null 2>&1
