@@ -7443,6 +7443,32 @@
             },
             "maxItems": 12
           },
+          "uso_actual": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "acceso": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "agua": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "mejoras": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "whatsapp": {
+            "$ref": "#/components/schemas/Telefono"
+          },
+          "correo": {
+            "$ref": "#/components/schemas/Email"
+          },
           "imagenes": {
             "type": "array",
             "items": {
