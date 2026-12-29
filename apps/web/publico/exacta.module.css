@@ -1,0 +1,5 @@
+/* La ubicación exacta y la entrada, como en la maqueta aprobada de C-13. */
+.texto{margin-top:8px;color:var(--muted);font-size:13px}
+.entrada{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.entrada small{display:block;color:var(--muted);font-size:13px}
+.boton{min-height:44px;padding:8px 14px;border:1px solid #b9c1ba;border-radius:10px;background:#fff;color:inherit;font:inherit;font-weight:600;cursor:pointer}

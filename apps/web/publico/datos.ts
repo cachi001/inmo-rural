@@ -36,6 +36,10 @@ export function vistaDe(ficha: Ficha): Vista {
   };
 }
 
+/** «-31.95210, -63.68420»: latitud y longitud, a un metro. Con punto, que es como las leen los mapas. */
+export const coordenadasDe = ([longitud, latitud]: readonly [number, number]): string =>
+  `${latitud.toFixed(5)}, ${longitud.toFixed(5)}`;
+
 /** Solo lo que se informó: lo que falta no ocupa lugar. */
 export function caracteristicasDe(ficha: Ficha): [string, string][] {
   const metros = (area: string | undefined) => area && `${mostrarSuperficie(area, "m2")} m²`;

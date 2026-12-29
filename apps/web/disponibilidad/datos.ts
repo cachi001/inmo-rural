@@ -102,7 +102,15 @@ export type Campo = "fecha" | "importe" | "motivo" | "referencia";
 export type Respuesta =
   | { tipo: "hecho"; referencia?: string }
   | { tipo: "conflicto" }
-  | { tipo: "error"; mensaje: string; campo?: Campo; repetible?: true };
+  | {
+      tipo: "error";
+      titulo?: string;
+      mensaje: string;
+      campo?: Campo;
+      repetible?: true;
+      /** Repetirlo no cambia nada: hay que hacer otra cosa antes. */
+      definitivo?: true;
+    };
 
 const NO_ADMITE = "La propiedad ya no admite este cambio. Volvé a cargar la página.";
 const POR_CODIGO: Record<string, { mensaje: string; campo?: Campo }> = {

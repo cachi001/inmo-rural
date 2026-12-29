@@ -34,7 +34,8 @@ from inmorural_api.revision.modelos import (
     ReciboRelevo,
     VistaPrevia,
 )
-from inmorural_api.ubicacion.consultas import publica
+from inmorural_api.ubicacion.consultas import publica, sin_permiso
+from inmorural_api.visibilidad import barrera
 
 
 def _sin_cache(response: Response) -> None:
@@ -51,6 +52,7 @@ Limite = Annotated[int, Query(ge=1, le=100)]
 
 # Un reloj adelantado unos minutos no invalida el permiso; una fecha futura, sí.
 TOLERANCIA_DEL_RELOJ = timedelta(minutes=5)
+SIN_PERMISO_VIGENTE = "Venció el permiso de la ubicación exacta."
 
 CONTENIDO = (
     "titulo, zona, descripcion, precio_tipo, importe, moneda, base, ofrecida_m2, terreno_m2,"
@@ -58,14 +60,14 @@ CONTENIDO = (
 )
 
 OFERTA = text(
-    "SELECT version, visibilidad, disponibilidad FROM oferta"
+    "SELECT version, visibilidad, disponibilidad, revision_publica_id FROM oferta"
     " WHERE agencia_id = :agencia AND id = :oferta FOR UPDATE"
 )
 REVISION = text(
-    "SELECT r.id, r.numero, r.estado, r.titulo, r.zona, r.precio_tipo, r.importe, r.base,"
+    "SELECT r.id, r.numero, r.estado, r.titulo, r.zona, r.precio_tipo, r.importe, r.base,"  # noqa: S608
     " r.ofrecida_m2, r.cubierta_m2, r.pendientes, i.tipo, u.precision AS ubicacion_precision,"
-    " u.fraccion_confirmada"
-    " FROM revision r"
+    " u.fraccion_confirmada,"
+    f" {sin_permiso('r.agencia_id', 'r.id')} AS sin_permiso_exacto FROM revision r"
     " LEFT JOIN ubicacion u ON u.agencia_id = r.agencia_id AND u.revision_id = r.id"
     " JOIN oferta o ON o.agencia_id = r.agencia_id AND o.id = r.oferta_id"
     " JOIN inmueble i ON i.agencia_id = o.agencia_id AND i.id = o.inmueble_id"
@@ -73,11 +75,14 @@ REVISION = text(
     " FOR UPDATE OF r"
 )
 PREVIA = text(
-    "SELECT r.*, i.tipo, o.version AS version_oferta, o.referencia, o.operacion,"
+    "SELECT r.*, i.tipo, o.version AS version_oferta, o.referencia, o.operacion,"  # noqa: S608
     " o.disponibilidad, a.nombre AS agencia_nombre, a.slug AS agencia_slug,"
     " a.contacto AS agencia_contacto, a.whatsapp AS agencia_whatsapp, a.correo AS agencia_correo,"
     " u.precision AS ubicacion_precision, u.fraccion_confirmada,"
-    " ST_X(u.punto_publico) AS ubicacion_x, ST_Y(u.punto_publico) AS ubicacion_y FROM revision r"
+    " ST_X(u.punto_publico) AS ubicacion_x, ST_Y(u.punto_publico) AS ubicacion_y,"
+    " CASE WHEN u.permitir_llegada THEN ST_X(u.entrada) END AS llegada_x,"
+    " CASE WHEN u.permitir_llegada THEN ST_Y(u.entrada) END AS llegada_y,"
+    f" {sin_permiso('r.agencia_id', 'r.id')} AS sin_permiso_exacto FROM revision r"
     " LEFT JOIN ubicacion u ON u.agencia_id = r.agencia_id AND u.revision_id = r.id"
     " JOIN oferta o ON o.agencia_id = r.agencia_id AND o.id = r.oferta_id"
     " JOIN inmueble i ON i.agencia_id = o.agencia_id AND i.id = o.inmueble_id"
@@ -120,9 +125,9 @@ def _datos(fila: Row[Any]) -> faltantes.Datos:
         titulo=fila.titulo,
         zona=fila.zona,
         pendientes=list(fila.pendientes or []),
-        # La lectura pública y la respuesta copiable no traen esta columna o nunca es exacta.
-        exacta=getattr(fila, "ubicacion_precision", None) == "exacta",
-        # Tampoco esta: solo calculan el total de algo ya aprobado.
+        # La lectura pública y la respuesta copiable no traen estas dos: la primera la comprueban
+        # aparte y la segunda ya se confirmó al aprobar.
+        sin_permiso_exacto=getattr(fila, "sin_permiso_exacto", False),
         fraccion_confirmada=bool(getattr(fila, "fraccion_confirmada", False)),
     )
 
@@ -340,6 +345,37 @@ def _comprobar_contenido(fila: Row[Any]) -> None:
         raise ReglaIncumplida(lista)
 
 
+def _comprobar_difusion(conexion: Connection, acceso: Acceso, revision: UUID) -> None:
+    decision = conexion.scalar(
+        text(
+            "SELECT decision FROM autorizacion"
+            " WHERE agencia_id = :agencia AND revision_id = :revision"
+        ),
+        {"agencia": acceso.agencia, "revision": revision},
+    )
+    if decision != "autorizada":
+        raise ReglaIncumplida(["permiso_difusion"])
+
+
+def _respetar_barrera(
+    conexion: Connection, acceso: Acceso, oferta: UUID, actual: Row[Any], fila: Row[Any], nueva: int
+) -> int:
+    """Antes de aprobar. Bajo la barrera solo se aprueba una aproximada, que sigue oculta.
+
+    Si lo publicado perdió el permiso y nadie lo protegió, lo protege ahora, con su propio evento
+    y versión. Devuelve la versión con la que queda la aprobación.
+    """
+    protegida = barrera.protegida(conexion, acceso.agencia, oferta)
+    vencida = barrera.perdio_el_permiso(conexion, acceso.agencia, actual.revision_publica_id)
+    if (protegida is not None or vencida) and fila.ubicacion_precision == "exacta":
+        raise ReglaIncumplida(["ubicacion_protegida"])
+    if not vencida or protegida == actual.revision_publica_id:
+        return nueva
+    publicada: UUID = actual.revision_publica_id
+    barrera.proteger(conexion, acceso, oferta, publicada, nueva, SIN_PERMISO_VIGENTE)
+    return nueva + 1
+
+
 def _decidir(
     conexion: Connection, acceso: Acceso, oferta: UUID, esperada: int, pedido: DecidirRevision
 ) -> Hecho:
@@ -348,7 +384,7 @@ def _decidir(
         raise ReglaIncumplida(["oferta_cerrada"])
     fila = _revision(conexion, acceso, oferta, pedido.revision_id)
     nueva = esperada + 1
-    de_oferta = {"agencia": acceso.agencia, "id": oferta, "version": nueva}
+    de_oferta: dict[str, Any] = {"agencia": acceso.agencia, "id": oferta, "version": nueva}
     accion = pedido.accion
 
     if accion == "enviar":
@@ -361,15 +397,9 @@ def _decidir(
         if fila.estado != "en_revision":
             raise ReglaIncumplida(["revision_no_enviada"])
         _comprobar_contenido(fila)
-        decision = conexion.scalar(
-            text(
-                "SELECT decision FROM autorizacion"
-                " WHERE agencia_id = :agencia AND revision_id = :revision"
-            ),
-            {"agencia": acceso.agencia, "revision": fila.id},
-        )
-        if decision != "autorizada":
-            raise ReglaIncumplida(["permiso_difusion"])
+        _comprobar_difusion(conexion, acceso, fila.id)
+        nueva = _respetar_barrera(conexion, acceso, oferta, actual, fila, nueva)
+        de_oferta["version"] = nueva
         # La aprobada anterior queda como antecedente; la nueva la sucede.
         conexion.execute(
             text(

@@ -120,6 +120,8 @@ html body :where(.app) input[aria-invalid="true"]{border-color:#b3261e}
 .desp button:hover,.desp a:hover{background:#e9f2f4}
 .desp b{display:block;font-size:14px}
 .desp small{color:#56605a;font-size:12px}
+.desp button:disabled{opacity:.6;cursor:not-allowed;background:none}
+.desp hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 .navm{display:none}
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sw,.user{position:relative}

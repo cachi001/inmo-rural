@@ -141,13 +141,6 @@ export function AvisosComerciales({
         </Aviso>
       );
     }
-    if (oferta.visibilidad === "oculta") {
-      return (
-        <Aviso titulo="También está oculta">
-          <p>No se ve en el sitio. Liberar la reserva o cerrarla no la vuelve a mostrar.</p>
-        </Aviso>
-      );
-    }
   }
   if (origen && oferta.visibilidad === "borrador" && !oferta.revision_publica_id) {
     const sinPrecio = oferta.resumen?.precio?.modo === "pendiente";
