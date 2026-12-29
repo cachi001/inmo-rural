@@ -26,7 +26,7 @@ export function Ventana({
   apagado?: boolean;
   ocupado: boolean;
   /** Lo que no es de un campo. */
-  error?: string | undefined;
+  error?: ReactNode;
   children?: ReactNode;
   alConfirmar: () => void;
   alCerrar: () => void;

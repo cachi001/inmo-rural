@@ -79,6 +79,7 @@ function Lienzo({
   chico,
   alPublico,
   dibujo,
+  nombres,
   alTocar,
   alFallar,
 }: {
@@ -87,6 +88,7 @@ function Lienzo({
   chico: boolean;
   alPublico: boolean;
   dibujo: Dibujo | undefined;
+  nombres: Partial<Record<Clave, string>> | undefined;
   alTocar: ((par: Par) => void) | undefined;
   alFallar: () => void;
 }) {
@@ -199,10 +201,12 @@ function Lienzo({
   }, []);
 
   const firma = JSON.stringify(puntos);
+  const nombrados = JSON.stringify(nombres ?? {});
   const previos = useRef<Puntos>(undefined);
   useEffect(() => {
     if (!listo) return;
     const { mapa, Marcador } = listo;
+    const dichos = JSON.parse(nombrados) as Partial<Record<Clave, string>>;
     const marcados = Object.entries(JSON.parse(firma) as Puntos) as [Clave, [number, number]][];
     const pines = marcados.map(([clave, par]) => {
       const pin = document.createElement("div");
@@ -210,7 +214,7 @@ function Lienzo({
       // La letra nombra los puntos del panel: a un visitante no le dice nada.
       if (!alPublico) pin.textContent = PUNTOS[clave].letra;
       const marcador = new Marcador({ element: pin }).setLngLat(par).addTo(mapa);
-      pin.setAttribute("aria-label", alPublico ? "Zona aproximada" : PUNTOS[clave].nombre);
+      pin.setAttribute("aria-label", dichos[clave] ?? (alPublico ? "Zona aproximada" : PUNTOS[clave].nombre));
       return marcador;
     });
     // El punto recién marcado o escrito tiene que verse, y de cerca: en el mapa del país no se ubica un campo.
@@ -225,7 +229,7 @@ function Lienzo({
       features: limites ? marcados.filter(([clave]) => clave !== "publico").map(([, par]) => circulo(par)) : [],
     });
     return () => pines.forEach((pin) => pin.remove());
-  }, [listo, firma, limites, alPublico]);
+  }, [listo, firma, limites, alPublico, nombrados]);
 
   const trazo = dibujo?.trazo;
   const editando = Boolean(dibujo?.editar);
@@ -286,6 +290,7 @@ export function Mapa({
   alPublico = false,
   dibujo,
   herramientas,
+  nombres,
   sinMapa,
   alTocar,
   alCambiar,
@@ -299,6 +304,8 @@ export function Mapa({
   dibujo?: Dibujo | undefined;
   /** Los botones para dibujar, sobre el mapa. */
   herramientas?: ReactNode;
+  /** Cómo se llama cada punto para quien usa lector de pantalla. */
+  nombres?: Partial<Record<Clave, string>>;
   /** Lo que se puede hacer igual si el mapa no carga. */
   sinMapa: string;
   alTocar?: ((par: Par) => void) | undefined;
@@ -338,6 +345,7 @@ export function Mapa({
             chico={chico}
             alPublico={alPublico}
             dibujo={dibujo}
+            nombres={nombres}
             alTocar={alTocar}
             alFallar={() => cambiar(false)}
           />

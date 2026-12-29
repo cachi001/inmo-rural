@@ -197,16 +197,16 @@ test("una copia pide volver a confirmar la entrada", () => {
 });
 
 test("la revisión muestra lo que ve el visitante y no manda lo privado al navegador", () => {
-  const html = renderToStaticMarkup(<EnRevision lugar={LUGAR} paraje="Paraje La Porteña" enlace="/u" />);
+  const html = renderToStaticMarkup(<EnRevision lugar={LUGAR} paraje="Paraje La Porteña" enlace="/u" faltantes={[]} />);
   expect(html).toContain("aproximada, por paraje");
   expect(html).not.toMatch(/59[.,]14559|59[.,]13972/);
-  const sin = renderToStaticMarkup(<EnRevision lugar={VACIO} paraje="Paraje La Porteña" enlace="/u" />);
+  const sin = renderToStaticMarkup(<EnRevision lugar={VACIO} paraje="Paraje La Porteña" enlace="/u" faltantes={[]} />);
   expect(sin).toContain("Solo el nombre");
   const filas = (faltantes: string[], zona?: boolean) =>
     antesDePublicar(faltantes, undefined, zona).map((f) => [f.texto, f.estado]);
   expect(filas([], true)).toContainEqual(["Zona en el mapa", "Lista"]);
   expect(filas([], false)).toContainEqual(["Zona en el mapa (opcional)", "Sin marcar"]);
-  expect(filas(["ubicacion_exacta"])).toContainEqual(["Ubicación", "Exacta"]);
+  expect(filas(["permiso_precision"])).toContainEqual(["Ubicación", "Sin permiso vigente"]);
 });
 
 test("«Ubicación» se abre desde las secciones de una propiedad guardada", () => {

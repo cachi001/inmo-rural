@@ -18,7 +18,7 @@ export const PUNTOS: Record<Clave, { nombre: string; letra: string; detalle: str
 };
 export const DETALLE_DEL_LOTE = "Dónde está el lote. Solo lo ve el equipo";
 
-/** Sin «exacta»: todavía no se puede publicar (C-13). */
+/** Sin «exacta»: el permiso lo registra el equipo técnico y esta pantalla todavía no la ofrece (decisión 2 de C-13). */
 export const PRECISIONES = { cercania: "Cercanía", paraje: "Paraje", zona: "Zona", partido: "Partido" } as const;
 const PRECISION_DICHA: Record<Precision, string> = {
   cercania: "cercanía",
