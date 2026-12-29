@@ -14,6 +14,8 @@ VALORES = {"Sí": "si", "Condicional": "condicional"}
 VEDADAS_AL_COLABORADOR = (
     "E01_05",
     "E01_11",
+    "E01_18",
+    "E01_19",
     "E02_10",
     "E02_12",
     "E02_13",
@@ -50,7 +52,9 @@ def test_la_plataforma_coincide_con_el_anexo() -> None:
     assert DE_PLATAFORMA == set(del_anexo("P"))
 
 
-@pytest.mark.parametrize("operacion", ["E01_01", "E01_02", "E04_01", "E06_01", "X99_01"])
+@pytest.mark.parametrize(
+    "operacion", ["E01_01", "E01_02", "E01_14", "E01_20", "E04_01", "E06_01", "X99_01"]
+)
 def test_lo_que_no_es_de_una_agencia_no_se_puede_exigir(operacion: str) -> None:
     with pytest.raises(KeyError):
         exigir(operacion)

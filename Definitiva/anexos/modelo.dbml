@@ -8,10 +8,16 @@ Table agencia {
   version bigint [not null, note: 'Contador de concurrencia de este registro. Empieza en 1 y sólo aumenta.']
   slug text [not null, note: 'Segmento web estable, único y normalizado.']
   nombre text [not null, note: 'Marca visible.']
-  contacto text [not null, note: 'Canal institucional de prueba de la agencia. No representa un comprador.']
+  contacto text [not null, note: 'Reemplazado por whatsapp y correo en C-14. Se conserva una versión para poder volver atrás.']
   estado text [not null, note: 'activa o suspendida.']
   motivo_estado text [null, note: 'Justificación interna del último cambio.']
   zona_horaria text [not null, note: 'Zona IANA para informes.']
+  provincia_id text [null, note: 'Provincia de Georef. Nulo en agencias anteriores a C-14.']
+  localidad_id text [null, note: 'Localidad de Georef, de la misma provincia.']
+  whatsapp text [null, note: 'WhatsApp para consultas.']
+  correo text [null, note: 'Correo para consultas.']
+  matricula text [null, note: 'Matrícula del corredor. Opcional.']
+  direccion text [null, note: 'Dirección de la oficina. Opcional.']
   creado_en timestamptz [not null, note: 'Instante de alta asignado por el servidor.']
   indexes {
     id [pk]
@@ -35,6 +41,45 @@ Table persona {
   Note: 'E01 Identidad interna e independiente del proveedor. No unir por correo. Un identificador legado no nulo sólo se vincula una vez. '
  }
 
+Table solicitud_alta {
+  id uuid [not null, note: 'Identificador asignado por el servicio.']
+  version bigint [not null, note: 'Contador de concurrencia. Empieza en 1 y sólo aumenta.']
+  estado text [not null, note: 'pendiente, aprobada o rechazada.']
+  nombre text [not null, note: 'Nombre de la inmobiliaria.']
+  slug text [not null, note: 'Dirección web propuesta. No se reserva.']
+  provincia_id text [not null, note: 'Provincia de Georef.']
+  localidad_id text [not null, note: 'Localidad de Georef.']
+  whatsapp text [not null, note: 'WhatsApp para consultas.']
+  correo text [not null, note: 'Correo para consultas.']
+  matricula text [null, note: 'Matrícula del corredor. Opcional.']
+  encargado_nombre text [not null, note: 'Dato personal de quien la va a administrar.']
+  encargado_correo text [not null, note: 'Dato personal. Correo para ingresar.']
+  creado_en timestamptz [not null, note: 'Instante de recepción.']
+  resuelta_en timestamptz [null, note: 'Última resolución.']
+  resuelta_por uuid [null, note: 'Quién la resolvió.']
+  motivo text [null, note: 'Motivo del rechazo. Se conserva si después se aprueba.']
+  agencia_id uuid [null, note: 'Agencia creada al aprobar.']
+  encargado_id uuid [null, note: 'Persona vinculada como encargado inicial.']
+  indexes {
+    id [pk]
+    agencia_id [unique]
+  }
+  Note: 'E01 Pedido de alta. Toda agencia nueva tiene uno, también la registrada a mano. Sólo la plataforma lo lee. (estado, creado_en, id)'
+}
+
+Table acceso_temporal {
+  persona_id uuid [not null, note: 'Quien todavía no cambió su contraseña temporal.']
+  agencia_id uuid [not null, note: 'Agencia que la emitió.']
+  emitida_por uuid [not null, note: 'Quien dio el alta o el reemplazo.']
+  vence_en timestamptz [not null, note: 'Siete días después de emitida.']
+  huella text [not null, note: 'SHA-256 de la temporal, para reconocerla sin guardarla.']
+  creado_en timestamptz [not null, note: 'Instante de la primera emisión.']
+  indexes {
+    persona_id [pk]
+  }
+  Note: 'E01 Contraseña temporal pendiente de cambio. Nunca guarda la contraseña. Se borra al cambiarla. (agencia_id)'
+}
+
 Table invitacion {
   agencia_id uuid [not null, note: 'Límite de propiedad. Se resuelve desde la solicitud autorizada.']
   id uuid [not null, note: 'Identificador estable interno asignado por el servicio.']
@@ -51,7 +96,7 @@ Table invitacion {
   indexes {
     (agencia_id, id) [pk]
   }
-  Note: 'E01 Solicitud de incorporación sin acceso efectivo. Una invitación vigente por destino normalizado y agencia. Aceptar exige vínculo comprobado con la invitación y no activa la membresía. (agencia_id, estado, vence_en)'
+  Note: 'E01 Sin uso desde C-14 (M11). Solicitud de incorporación sin acceso efectivo. Una invitación vigente por destino normalizado y agencia. Aceptar exige vínculo comprobado con la invitación y no activa la membresía. (agencia_id, estado, vence_en)'
  }
 
 Table membresia {
@@ -134,6 +179,10 @@ Table revision {
   pendientes jsonb [not null, note: 'Lista de campos aún sin confirmar.']
   motivo text [null, note: 'Motivo privado obligatorio y significativo al reemplazar un borrador. Conservarlo en la revisión anterior.']
   creado_en timestamptz [not null, note: 'Instante de alta asignado por el servidor.']
+  uso_actual text [null, note: 'Hasta 200 caracteres (M19).']
+  acceso text [null, note: 'Hasta 200 caracteres (M19).']
+  agua text [null, note: 'Hasta 200 caracteres (M19).']
+  mejoras text [null, note: 'Hasta 200 caracteres (M19).']
   indexes {
     (agencia_id, id) [pk]
     (agencia_id, oferta_id, numero) [unique]
@@ -358,6 +407,12 @@ Table trabajo {
   }
   Note: 'ET Entrega diferida posterior a un cambio confirmado. Registrar la tarea de copia junto a la carga en la misma transacción. Reclamar con vencimiento y consumir sin duplicar efectos. Releer versión vigente. (estado, disponible_en)'
  }
+Ref: solicitud_alta.resuelta_por > persona.id [delete: restrict, update: restrict]
+Ref: solicitud_alta.agencia_id > agencia.id [delete: restrict, update: restrict]
+Ref: solicitud_alta.encargado_id > persona.id [delete: restrict, update: restrict]
+Ref: acceso_temporal.persona_id > persona.id [delete: restrict, update: restrict]
+Ref: acceso_temporal.agencia_id > agencia.id [delete: restrict, update: restrict]
+Ref: acceso_temporal.emitida_por > persona.id [delete: restrict, update: restrict]
 Ref: invitacion.agencia_id > agencia.id [delete: restrict, update: restrict]
 Ref: invitacion.aceptada_por > persona.id [delete: restrict, update: restrict]
 Ref: invitacion.emitida_por > persona.id [delete: restrict, update: restrict]
@@ -417,6 +472,7 @@ Ref: preparacion.(agencia_id, oferta_id, revision_id) > revision.(agencia_id, of
 Ref: cierre.(agencia_id, oferta_id, reserva_id) > reserva.(agencia_id, oferta_id, id) [delete: restrict, update: restrict]
 
 // Índices parciales para la implementación, fuera del subconjunto portable de DBML.
+// solicitud_alta UNIQUE (lower(encargado_correo)) WHERE estado = 'pendiente'
 // invitacion UNIQUE (agencia_id, lower(destino)) WHERE estado = 'pendiente'
 // membresia UNIQUE (agencia_id, persona_id) WHERE estado <> 'revocada'
 // oferta UNIQUE (agencia_id, inmueble_id) WHERE disponibilidad IN ('disponible','reservada') AND visibilidad <> 'retirada'

@@ -19,7 +19,7 @@ Reglas de este plan:
 - Si el documento [Cambios sobre R14-S6](knowledge-base/11_cambios_sobre_r14s6.md) difiere de `Definitiva`, vale el de cambios.
 - Las horas son las de R14-S6, **sin reestimar**: no incluyen M1, M4, M6, M8 ni M9. B75 y B76 (ZEN) quedan postergados.
 - **Supuesto a confirmar:** se puede programar con datos sintéticos y opciones provisionales antes de que se firmen las decisiones D. Una ficha no se cierra con su decisión pendiente.
-- Cada ficha con pantalla usa el [diseño aprobado](design-system/README.md) y suma su maqueta.
+- Cada ficha con pantalla parte de las [maquetas de C-04](openspec/changes/archive/2026-12-27-c-04-auth-clerk-authz/mockups/index.html), que son las definitivas y mandan sobre los [estilos comunes](design-system/README.md). La maqueta de la ficha las detalla, no las rediseña.
 - **El orden lo marca el valor**: cada entrega deja algo que se puede mostrar. El orden de las fichas es la prioridad sugerida y se puede cambiar.
 - **Depende de** lista lo que tiene que estar terminado para empezar. Donde difiere de R14-S6, la tarea lo dice en «Respecto de S6».
 - El objetivo es un software que funcione: al terminar las fichas se puede dar de alta una inmobiliaria real y trabajar con sus datos. Los datos inventados son para probar y mostrar.
@@ -352,7 +352,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 ## FASE 1 — Entrega 1 — Cargar, aprobar y copiar
 
 ### [C-06] `offer-draft`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` terminada
 - **Responsable**: m1
 - **Resultado**: Se carga un borrador y se edita sin pisar cambios
 - **Zona**: apps/api/ofertas/, apps/web/cartera/
@@ -365,9 +365,11 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Búsqueda y lectura de inmuebles y ofertas internas
   - Operaciones de la API: ET_01, E02_01, E02_02, E02_03, E02_04, E02_05, E02_06, E02_08, E02_09
   - Backlog S6: B18, B20, B21, B03, B05 (111 h sin reestimar)
-  - Pendiente: D01, D04
+  - Pendiente: D01
+  - D04 aprobada el 2026-12-28 (M17 y M18)
   - La cartera reemplaza la pantalla provisoria de `/panel/<inmobiliaria>`
-  - Solo se difunden campos y lotes (M10)
+  - Se difunden campos, lotes y casas (M10, revisado el 2026-12-28)
+  - Casas: superficie cubierta, y terreno aparte y opcional; precio total o «a consultar», nunca por hectárea
 - **Depende de**: C-04
 - **Entrega a otros**: Modelo de oferta y revisión con su versión. Frena a: C-08
 - **Governance**: ALTO
@@ -379,7 +381,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/12_pantallas_y_navegacion.md`
 
 ### [C-07] `rn08-python`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Responsable**: m3
 - **Resultado**: Los 18 casos dan lo mismo que ZEN
 - **Zona**: apps/api/reglas/
@@ -389,7 +391,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - ZEN (B75 y B76) queda fuera del piloto
   - Tests: los 18 casos y falla forzada
   - Backlog S6: B77, B78 (38 h sin reestimar)
-  - Pendiente: D04
+  - D04-01, el mínimo de casa de D04-02 y D04-03: aprobadas el 2026-12-28 (M17)
   - Respecto de S6: B77 pide la fracción (B24): la función la recibe como dato de entrada; C-15 la conecta
 - **Depende de**: C-01
 - **Cambio del 2026-12-28**: ya no depende de C-06; la función recibe las medidas como dato de entrada y C-08 la conecta
@@ -401,7 +403,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/09_decisiones_y_supuestos.md`
 
 ### [C-08] `review-and-approve`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Responsable**: m4
 - **Resultado**: R aprueba una revisión y queda publicada
 - **Zona**: apps/api/revision/, apps/web/revision/
@@ -412,7 +414,8 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: versión invalidada por cambio posterior
   - Operaciones de la API: E02_10, E02_11, E02_12, E02_14
   - Backlog S6: B28, B29 (56 h sin reestimar)
-  - Pendiente: D04, D05
+  - D05 aprobada el 2026-12-28 (M20)
+  - D04 aprobada el 2026-12-28 (M17 y M18)
   - Respecto de S6: De B28, la ubicación, la fracción y las fotos en la vista previa pasan a C-10, C-15 y C-11
   - Respecto de S6: B29 pide las referencias decididas (B01): se construye con datos sintéticos; las reales las define el equipo después
 - **Depende de**: C-05, C-06, C-07
@@ -425,10 +428,10 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/12_pantallas_y_navegacion.md`
 
 ### [C-09] `first-copyable-answer`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Responsable**: m5
 - **Resultado**: Se copia una respuesta vigente con su enlace
-- **Zona**: apps/api/publico/, apps/api/respuesta/, apps/web/publico/, apps/web/respuesta/
+- **Zona**: apps/api/inmorural_api/publico/, apps/api/inmorural_api/respuesta/, apps/web/publico/, apps/web/respuesta/
 - **Scope**:
   - Respuesta mínima con E04_02, E04_04 y E04_06: ficha por referencia, texto y enlace
   - Revalidar vigencia antes de copiar; sin destinatario ni canal
@@ -451,10 +454,10 @@ Orden sugerido según la prioridad; no refleja duraciones.
 ## FASE 2 — Entrega 2 — Ubicación, fotos y bajas seguras
 
 ### [C-10] `location-privacy`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m3
 - **Resultado**: El punto privado no sale en ninguna respuesta pública
-- **Zona**: apps/api/ubicacion/, apps/web/ubicacion/, apps/api/revision/, apps/web/revision/
+- **Zona**: apps/api/inmorural_api/ubicacion/, apps/web/ubicacion/, apps/api/inmorural_api/revision/, apps/web/revision/. También tocó db/, ofertas/, cartera/ y la política de contenido de la web; ver [entrega](knowledge-base/entrega/C-10.md)
 - **Scope**:
   - Punto privado, zona pública, entrada y contorno independientes (PostGIS 4326)
   - Pantalla de ubicación
@@ -462,7 +465,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Sumar la ubicación a la vista previa de revisión
   - Operaciones de la API: E03_01, E03_02
   - Backlog S6: B22, B23, B08 (63 h sin reestimar)
-  - Pendiente: D04
+  - D04 aprobada el 2026-12-28 (M17 y M18)
 - **Depende de**: C-08
 - **Entrega a otros**: Zona, entrada y contorno públicos. Frena a: C-11, C-15, C-16
 - **Governance**: CRITICO
@@ -485,7 +488,8 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Sumar las fotos a la vista previa de revisión
   - Operaciones de la API: E07_01, E07_02, E07_03, E07_04, E07_05, E04_03
   - Backlog S6: B86, B88, B26, B27 (106 h sin reestimar)
-  - Pendiente: D04; proveedor de almacenamiento
+  - Pendiente: proveedor de almacenamiento
+  - D04 aprobada el 2026-12-28 (M17 y M18)
 - **Depende de**: C-05, C-09, C-10
 - **Entrega a otros**: Fotos derivadas y su permiso. Frena a: C-13, C-15, C-16, C-20, C-21, C-25
 - **Governance**: CRITICO
@@ -496,7 +500,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/12_pantallas_y_navegacion.md`
 
 ### [C-12] `reserve-and-close`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m7
 - **Resultado**: Una oferta reservada o cerrada deja de ofrecerse
 - **Zona**: apps/api/disponibilidad/, apps/web/disponibilidad/
@@ -506,7 +510,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Tests: una sola reserva activa; oferta cerrada no se ofrece
   - Operaciones de la API: E05_01, E05_02, E05_03, E05_04, E05_05, E05_06, E05_07, E05_08
   - Backlog S6: B30, B31, B04 (76 h sin reestimar)
-  - Pendiente: D05
+  - D05 aprobada el 2026-12-28 (M20)
 - **Depende de**: C-08
 - **Entrega a otros**: Estado de disponibilidad. Frena a: C-13, C-16, C-19, C-21
 - **Governance**: ALTO
@@ -540,25 +544,22 @@ Orden sugerido según la prioridad; no refleja duraciones.
 ## FASE 3 — Entrega 3 — Agencias, equipo y lotes
 
 ### [C-14] `agencies-members-invitations`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` terminada
 - **Responsable**: m2
-- **Resultado**: Una persona invitada entra con su perfil
+- **Resultado**: Una persona dada de alta entra con su perfil
 - **Zona**: apps/api/agencias/, apps/web/agencias/
 - **Scope**:
   - Alta asistida y suspensión de agencia; identidad de la agencia
-  - Invitación por correo con Clerk, aceptación y activación por R
-  - Pantallas: agencia, equipo, ingreso y aceptar invitación
-  - Tests: último responsable, suspensión y comprobante de un uso
-  - Operaciones de la API: E01_02, E01_03, E01_04, E01_05, E01_06, E01_07, E01_08, E01_09, E01_10, E01_11, E01_12, E01_13
+  - Solicitud de alta, equipo y contraseña temporal (M11 y M12)
+  - Pantallas: solicitud, inmobiliarias, datos de la inmobiliaria, equipo y primer ingreso
+  - Tests: último encargado, suspensión y contraseña temporal
+  - Operaciones de la API: E01_02 a E01_05 y E01_11 a E01_21
   - Backlog S6: B14 (20 h sin reestimar)
-  - Pendiente: cómo viaja el comprobante
 - **Cambios aprobados el 2026-12-27** (mandan sobre el Scope; ver [11](knowledge-base/11_cambios_sobre_r14s6.md)):
   - M12: la inmobiliaria envía una solicitud de alta sin elegir contraseña; la plataforma la aprueba o la rechaza con motivo. Estados: pendiente, habilitada, suspendida y rechazada. Necesita migración
   - M13, M14 y M16 ya están hechos: perfiles encargado, vendedor y colaborador, y cuenta de administración creada al arrancar
   - M11: los usuarios entran con una contraseña temporal que cambian en el primer ingreso. No hay invitación por correo
   - Provincia y localidad se eligen de listas del conjunto de datos de Argentina (Georef)
-- **Por definir antes de empezar**:
-  - Actualizar el contrato: las operaciones de invitación ya no corresponden
 - **Depende de**: C-04
 - **Entrega a otros**: Alta real de agencias y miembros (reemplaza la semilla). Frena a: C-16, C-25
 - **Governance**: CRITICO
@@ -580,7 +581,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - Sumar la fracción a la vista previa y conectar la confirmación con la regla de faltantes
   - Operaciones de la API: E03_03
   - Backlog S6: B24, B25 (41 h sin reestimar)
-  - Pendiente: D04
+  - D04 aprobada el 2026-12-28 (M17 y M18)
 - **Depende de**: C-10, C-11
 - **Entrega a otros**: Contorno y lote individual. Frena a: C-25
 - **Governance**: MEDIO

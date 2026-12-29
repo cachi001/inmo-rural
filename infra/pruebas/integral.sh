@@ -79,10 +79,10 @@ contiene "error con el formato del contrato" "$(pedir "$sitio/api/v1/no-existe")
 
 echo "4. Secretos (${SECONDS} s)"
 # shellcheck disable=SC2016 # la variable es del contenedor
-leer_claves() { c run --rm --no-deps -T --entrypoint sh preparacion -c 'for u in base migraciones api trabajador; do cat /claves/$u/base_clave; done'; }
+leer_claves() { c run --rm --no-deps -T --entrypoint sh preparacion -c 'for u in base migraciones api trabajador plataforma; do cat /claves/$u/base_clave; done'; }
 clave=$(c exec -T base cat /run/secrets/base_clave)
 mapfile -t claves < <(leer_claves)
-igual "hay una clave distinta por usuario" "$(printf '%s\n' "${claves[@]}" | sort -u | grep -c .)" 4
+igual "hay una clave distinta por usuario" "$(printf '%s\n' "${claves[@]}" | sort -u | grep -c .)" 5
 igual "la primera es la del superusuario" "${claves[0]}" "$clave"
 patrones=(); for k in "${claves[@]}"; do patrones+=(-e "$k"); done
 # Sin claves reales, el entorno usa las de ensayo: se buscan igual que las de la base.
@@ -96,17 +96,18 @@ buscar_clave() { # en los archivos, la configuración y el historial de una imag
 hallazgos=$(for i in "${imagenes[@]}"; do buscar_clave "inmorural-$i:$version_a" & done; wait)
 igual "ninguna imagen contiene una clave" "$hallazgos" ""
 igual "los registros no contienen claves" "$(c logs 2>&1 | grep -cF "${patrones[@]}" || true)" 0
-ajenas() { # servicio, posición de su propia clave
-  local otras=() n; for n in 0 1 2 3; do [ "$n" = "$2" ] || otras+=(-e "${claves[$n]}"); done
-  c exec -T "$1" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys "$@" /; tr "\0" "\n" < /proc/1/environ | grep -F "$@"' sh "${otras[@]}" || true
+ajenas() { # servicio, posiciones de sus propias claves
+  local servicio=$1 otras=() n; shift
+  for n in 0 1 2 3 4; do [[ " $* " = *" $n "* ]] || otras+=(-e "${claves[$n]}"); done
+  c exec -T "$servicio" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys "$@" /; tr "\0" "\n" < /proc/1/environ | grep -F "$@"' sh "${otras[@]}" || true
 }
-igual "la API no tiene claves ajenas" "$(ajenas api 2)" ""
+igual "la API no tiene claves ajenas" "$(ajenas api 2 4)" ""
 igual "el trabajador no tiene claves ajenas" "$(ajenas worker 3)" ""
 igual "la web arranca con sus dos claves de Clerk" "$(c exec -T web sh -c 'tr "\0" "\n" < /proc/1/environ | grep -c "^CLERK_.*_KEY=."')" 2
 no_contiene "que no quedan en la configuración del contenedor" "$(docker inspect "$(c ps -q web)")" "$secreta_de_clerk"
-for servicio in api worker; do
-  igual "$servicio no tiene la clave secreta de Clerk" "$(c exec -T "$servicio" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys -e "$1" /' sh "$secreta_de_clerk" || true)" ""
-done
+donde_esta() { c exec -T "$1" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys -e "$1" /' sh "$secreta_de_clerk" || true; }
+igual "el trabajador no tiene la clave secreta de Clerk" "$(donde_esta worker)" ""
+igual "la API la tiene solo en su volumen" "$(donde_esta api)" /run/clerk-gestion/clerk_clave_secreta
 c run --rm --no-deps preparacion > /dev/null 2>&1
 igual "repetir la preparación conserva las claves" "$(leer_claves)" "$(printf '%s\n' "${claves[@]}")"
 otra=$(docker run --rm --user root --entrypoint sh --tmpfs /claves/base --tmpfs /claves/entrada -e INMORURAL_NOMBRE=inmorural.localhost "inmorural-entrada:$version_a" -c 'preparar-claves > /dev/null && cat /claves/base/base_clave')
@@ -128,6 +129,7 @@ c stop worker > /dev/null 2>&1
 docker run --rm --network "${COMPOSE_PROJECT_NAME}_datos" -e INMORURAL_BASE_USUARIO=inmorural \
   -v "${COMPOSE_PROJECT_NAME}_claves_base:/run/secrets:ro" -v "${COMPOSE_PROJECT_NAME}_claves_migraciones:/run/claves/migraciones:ro" \
   -v "${COMPOSE_PROJECT_NAME}_claves_api:/run/claves/api:ro" -v "${COMPOSE_PROJECT_NAME}_claves_trabajador:/run/claves/trabajador:ro" \
+  -v "${COMPOSE_PROJECT_NAME}_claves_plataforma:/run/claves/plataforma:ro" \
   inmorural-pruebas pytest -q -m integracion -p no:cacheprovider
 c up --wait --no-deps worker > /dev/null 2>&1
 
@@ -139,6 +141,8 @@ contiene "la búsqueda los encuentra en su imagen" "$(buscar_datos datos)" "jueg
 igual "ninguna imagen desplegada los incluye" "$(for i in "${imagenes[@]}"; do buscar_datos "$i" & done; wait)" ""
 rutas_de_muestra() { echo "$(codigo "$sitio/ensayo/lote") $(codigo "$sitio/ensayo/muestra")"; }
 igual "las rutas de muestra no existen" "$(rutas_de_muestra)" "404 404"
+contiene "una ficha inexistente avisa en español" "$(pedir "$sitio/ensayo/lote")" "No encontramos esta página"
+igual "el enlace de las fichas apunta a este sitio" "$(c exec -T api python -c 'from inmorural_api.revision.rutas import sitio; print(sitio())')" "https://inmorural.localhost:$INMORURAL_PUERTO_HTTPS"
 
 echo "   Ingreso y permisos (${SECONDS} s)"
 origen="https://inmorural.localhost:$INMORURAL_PUERTO_HTTPS"
@@ -155,7 +159,7 @@ sujeto, origen, vigencia = sys.argv[1], sys.argv[2], int(sys.argv[3])
 ahora = int(time.time())
 datos = {"iss": "https://identidad.ensayo.invalid", "sub": sujeto, "azp": origen}
 with open("/ensayo/clerk_clave_privada") as clave:
-    print(jwt.encode(datos | {"nbf": ahora - 600, "exp": ahora + vigencia}, clave.read(), algorithm="RS256"))
+    print(jwt.encode(datos | {"iat": ahora - 600, "nbf": ahora - 600, "exp": ahora + vigencia}, clave.read(), algorithm="RS256"))
 PY
 }
 mi_sesion() { pedir -H "Authorization: Bearer $1" "$sitio/api/v1/me"; }
@@ -198,7 +202,9 @@ esperar "la API está lista antes de la caída" 200 codigo "$sitio/salud/listo"
 arranque=$(docker inspect -f '{{.State.StartedAt}}' "$(c ps -q api)")
 c stop base > /dev/null 2>&1
 esperar "la API deja de estar lista" 503 codigo "$sitio/salud/listo"
-igual "tampoco existen con la base caída" "$(rutas_de_muestra)" "404 404"
+# Desde C-09 esas rutas son fichas públicas: sin base la API no puede confirmarlas, y la web responde
+# «no disponible» en lugar de mostrar una muestra, dar 500 o darlas por inexistentes.
+igual "con la base caída, la ficha pública responde no disponible" "$(rutas_de_muestra)" "503 503"
 igual "la API sigue viva" "$(codigo "$sitio/salud/vivo")" 200
 no_contiene "no revela detalles" "$(pedir "$sitio/salud/listo")" "base:5432"
 c up --wait --no-deps base > /dev/null 2>&1
@@ -370,12 +376,16 @@ for v in "$version_b" "$version_c" "$version_d"; do
   for i in worker web entrada; do echo "FROM inmorural-$i:$version_a" | version "inmorural-$i:$v"; done
 done
 # B agrega una migración. C y D parten de B y fallan, cada una en un punto distinto.
+# Las de ensayo siguen a la última del repositorio, para no repetir su número.
+ultima=$(printf '%s\n' apps/api/inmorural_api/db/migraciones/versions/v*.py | sed -E 's/.*\/v([0-9]{4})_.*/\1/' | sort | tail -n 1)
+rev_b=$(printf '%04d' $((10#$ultima + 1)))
+rev_d=$(printf '%04d' $((10#$ultima + 2)))
 version "inmorural-api:$version_b" << FIN
 FROM inmorural-api:$version_a
-COPY <<PY $paquete/db/migraciones/versions/v0006_ensayo.py
+COPY <<PY $paquete/db/migraciones/versions/v${rev_b}_ensayo.py
 from alembic import op
-revision = "0006"
-down_revision = "0005"
+revision = "$rev_b"
+down_revision = "$ultima"
 def upgrade():
     op.execute("ALTER TABLE oferta ADD COLUMN ensayo text NOT NULL DEFAULT 'b'")
 PY
@@ -390,10 +400,10 @@ PY
 FIN
 version "inmorural-api:$version_d" << FIN
 FROM inmorural-api:$version_b
-COPY <<PY $paquete/db/migraciones/versions/v0007_rota.py
+COPY <<PY $paquete/db/migraciones/versions/v${rev_d}_rota.py
 from alembic import op
-revision = "0007"
-down_revision = "0006"
+revision = "$rev_d"
+down_revision = "$rev_b"
 def upgrade():
     op.execute("ALTER TABLE oferta DROP COLUMN no_existe")
 PY
@@ -430,7 +440,7 @@ pico=$(sort -n <&3 | tail -n 1)
 echo "  pico de conexiones durante la entrega, con la medición incluida: $pico"
 echo "  corte medido: $(awk 'NR == 1 { a = $1 } { b = $1 } END { print NR ? b - a + 1 : 0 }' <&4) s"
 contiene "versión B en marcha" "$(en_marcha api)" "inmorural-api:$version_b"
-igual "la base está en la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" 0006
+igual "la base está en la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" "$rev_b"
 igual "la versión B escribe y lee" "$(escribir_y_leer ENSAYO-B)" 4
 traza=$(pedir "$sitio/api/v1/entregada" | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 esperar_registro "la versión B envía sus registros" "$traza" "Pedido atendido"
@@ -438,13 +448,13 @@ sana=$(en_marcha api)
 rechazo=$(bash infra/entregar.sh "$version_c" 2>&1 && echo ENTREGADA || true)
 contiene "una API defectuosa se rechaza" "$rechazo" "una candidata no quedó lista"
 rechazo=$(bash infra/entregar.sh "$version_d" 2>&1 && echo ENTREGADA || true)
-contiene "una migración defectuosa se nombra" "$rechazo" "0007"
+contiene "una migración defectuosa se nombra" "$rechazo" "$rev_d"
 contiene "y se rechaza" "$rechazo" "falló el paso migraciones"
 igual "la versión sana nunca dejó de atender" "$(en_marcha api) $(codigo "$sitio/salud/listo")" "$sana 200"
 igual "no quedan candidatas" "$(docker ps -q --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME" --filter label=com.docker.compose.oneoff=True)" ""
 bash infra/entregar.sh "$version_a" > /dev/null 2>&1 || falla "la versión A no volvió"
 for i in "${imagenes[@]}"; do contiene "versión A de vuelta en $i" "$(en_marcha "$i")" "inmorural-$i:$version_a"; done
-igual "la base conserva la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" 0006
+igual "la base conserva la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" "$rev_b"
 igual "la versión A escribe y lee con ese esquema" "$(escribir_y_leer ENSAYO-A2)" 5
 igual "los datos se conservan" "$(sql 'SELECT dato FROM ensayo_persistencia')" "se conserva"
 esperar "la web funciona tras volver atrás" "El servicio está funcionando" titulo_visible

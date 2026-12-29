@@ -54,5 +54,7 @@ class Firmante:
         """Deja los archivos y las variables que la API lee al arrancar."""
         (directorio / "clerk_emisor").write_text(EMISOR, encoding="utf-8")
         (directorio / "clerk_clave_publica").write_text(self.pem_publico, encoding="utf-8")
+        (directorio / "clerk_clave_secreta").write_text("sk_test_ensayo", encoding="utf-8")
         monkeypatch.setenv("INMORURAL_CLERK", str(directorio))
+        monkeypatch.setenv("INMORURAL_CLERK_GESTION", str(directorio))
         monkeypatch.setenv("INMORURAL_CLERK_ORIGENES", ORIGEN)

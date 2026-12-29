@@ -36,6 +36,7 @@ docker compose -f infra/compose.yml exec base psql -U inmorural
 | `INMORURAL_PUERTO_HTTPS` | 8443 | Puerto del sitio |
 | `INMORURAL_PUERTO_HTTP` | 8080 | Puerto que redirige a HTTPS |
 | `INMORURAL_NOMBRE` | `inmorural.localhost` | Nombre del sitio |
+| `INMORURAL_SITIO` | la dirección del sitio, con su puerto | Comienzo del enlace de cada ficha, con `https://`. En un servidor en el puerto 443, sin el puerto |
 | `INMORURAL_ORIGENES` | vacío | Otros orígenes que pueden llamar a la API, separados por comas |
 | `INMORURAL_VERSION` | `local` | Etiqueta de las imágenes |
 | `INMORURAL_PUERTO_JAEGER` | 16686 | Puerto de Jaeger, cuando se abre |
@@ -60,17 +61,18 @@ El arranque crea los usuarios de la base y aplica las migraciones antes de inici
 
 | Usuario | Quién lo usa | Conexiones |
 |---|---|---|
-| `inmorural` | Superusuario. Solo la preparación y la consulta manual | Lo que queda libre |
+| `inmorural` | Superusuario. Solo la preparación (usuarios y extensión PostGIS) y la consulta manual | Lo que queda libre |
 | `inmorural_migraciones` | Migraciones y datos sintéticos | 3 |
-| `inmorural_api` | API | 18 |
+| `inmorural_api` | API | 22 |
 | `inmorural_trabajador` | Trabajador | 2 |
+| `inmorural_plataforma` | API, solo en operaciones de administración | 2 |
 
 ### Antes de elegir agencia
 
 - Con `persona` y sin agencia, la transacción lee los vínculos activos propios, sus agencias activas y el registro de esa persona.
 - `agencia_por_slug(slug)` devuelve el identificador de una agencia activa, o nada.
 - `persona_por_identidad(emisor, sujeto)` devuelve el identificador de quien inició sesión. La usan la API y plataforma.
-- Plataforma tiene su rol, `inmorural_plataforma`, que todavía no inicia sesión.
+- `Plataforma` (en `db/grupos.py`) entra con `inmorural_plataforma`: ve las solicitudes y el contacto de cada inmobiliaria, no su equipo ni su cartera. Usalo solo después de `exigir_administrador`, y fijá `persona`: sin ella no ve ni sus propios comandos.
 
 ### Consultar datos de una agencia
 
@@ -98,18 +100,38 @@ El superusuario ve todo. Para comprobar el aislamiento, no uses `psql -U inmorur
 3. Primero agregá y en una entrega posterior quitá: la versión anterior tiene que seguir funcionando.
 4. Para modificar datos existentes, recorré las agencias y fijá cada una. Sin agencia fijada, el cambio no alcanza ninguna fila y **no da error**.
 
+### Permiso para una ubicación exacta
+
+Lo registra quien opera el servidor, cuando un encargado ya verificó la constancia del propietario. No hay pantalla ni ruta. La revisión tiene que ser un borrador con la entrada marcada.
+
+La constancia (el folio, no el documento) entra por la entrada estándar, para que no quede en el historial. El comando la espera; terminá con Ctrl+D (en PowerShell, Ctrl+Z y Enter):
+
+```bash
+docker compose -f infra/compose.yml exec -T api python -m inmorural_api.ubicacion.permiso alta \
+  --agencia <id> --revision <id> --persona <id de persona del encargado> --version <versión de la oferta> \
+  --clave <uuid nuevo> --desde 2027-01-01T00:00:00-03:00 --hasta 2027-07-01T00:00:00-03:00
+```
+
+Para darlo de baja, `baja` con los mismos datos, sin fechas y con el motivo en lugar de la constancia. La baja es definitiva: para volver a respaldar hace falta otra revisión.
+
+- Si no llega la respuesta, repetí con **la misma clave**: no se registra dos veces.
+- Responde la versión nueva de la oferta o el motivo del rechazo, nunca coordenadas ni la constancia.
+- Una ubicación exacta se puede guardar, pero no publicar hasta C-13.
+
 ### Presupuesto de conexiones
 
 | Parte | Por réplica | Máximo, con dos réplicas |
 |---|---|---|
 | API: lectura | 5 | 10 |
 | API: escritura | 3 | 6 |
+| API: ficha pública, sin sesión | 2 | 4 |
 | API: control de estado | 1 | 2 |
+| API: administración | 1 | 2 |
 | Trabajador | 1 | 2 |
 | Migraciones | — | 3 |
-| **Total** | | **23** |
+| **Total** | | **29** |
 
-La base admite 40, así que quedan 17 para administrar. Medido con los tres usuarios al máximo: 25 en uso y 15 libres, contando la medición. Durante un cambio de versión sin carga, el pico fue de 5.
+La base admite 40, así que quedan 11 para administrar. Es la suma de los máximos: no se volvió a medir desde que se sumó la ficha pública. La medición anterior, con un máximo de 25, dio 27 en uso contando la propia. Durante un cambio de versión sin carga, el pico fue de 5.
 
 Hasta 10 pedidos esperan una conexión de cada grupo, durante 2 segundos como máximo. El resto recibe un 429. Los números están en `apps/api/inmorural_api/db/grupos.py`, `usuarios.py` y `infra/compose.yml`; se cambian juntos.
 
@@ -251,16 +273,25 @@ El script deriva la dirección de la instancia de la clave publicable, baja una 
 
 | Volumen | Contiene | Quién lo monta |
 |---|---|---|
+| `claves_clerk_gestion` | Clave secreta | API, solo en `auth/cuentas.py` |
 | `claves_clerk_web` | Clave publicable y secreta | Web |
 | `claves_clerk_api` | Emisor y clave pública | API y `datos` |
 | `claves_clerk_ensayo` | Clave privada de ensayo; se borra al cargar las reales | Solo la preparación |
 
-La API no llama a Clerk: valida cada sesión con la clave pública. Un servidor con datos reales tiene que tener cargadas las claves reales.
+La API valida cada sesión con la clave pública, sin llamar a Clerk. Solo lo llama para dar de alta a una persona o cambiar una contraseña. Con las claves de ensayo usa un reemplazo en memoria y lo avisa al arrancar. Un servidor con datos reales tiene que tener cargadas las claves reales.
 
 | Variable | Por defecto | Para qué |
 |---|---|---|
 | `INMORURAL_CLERK_ORIGENES` | la dirección del sitio | Desde qué sitios puede venir una sesión, separados por comas |
 | `INMORURAL_EXIGIR_SEGUNDO_FACTOR` | `no` | `si` exige segundo factor para actuar como encargado. Está apagado por decisión y se activa antes de cargar datos de personas reales |
+
+### Configuración de la instancia
+
+En el panel de Clerk, para desarrollo y para producción:
+
+- Ingreso con correo y contraseña. **Google y los demás ingresos externos, apagados.**
+- Contraseña de 15 caracteres como mínimo, con rechazo de las filtradas.
+- **Edición del correo restringida** para las personas («Restrict changes»). Sin eso, quien conoció una contraseña temporal podría dejar su propio correo en la cuenta de otro.
 
 ### Cuenta de administración
 

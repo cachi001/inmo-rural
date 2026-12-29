@@ -4,34 +4,44 @@ Es el único paso que entra con el superusuario. Se puede repetir: también sirv
 para una base que ya existía y para aplicar claves nuevas.
 """
 
-import os
-from pathlib import Path
-
 from sqlalchemy import Connection, text
 
-from inmorural_api.db.grupos import CONEXIONES_POR_REPLICA
+from inmorural_api.db.grupos import (
+    CONEXIONES_DE_PLATAFORMA,
+    CONEXIONES_POR_REPLICA,
+    USUARIO_DE_PLATAFORMA,
+    clave_de,
+)
 from inmorural_comun.base import crear_motor
-from inmorural_comun.secretos import leer_secreto
 from inmorural_comun.telemetria import iniciar, registro
 
 MIGRACIONES = "inmorural_migraciones"
 API = "inmorural_api"
 TRABAJADOR = "inmorural_trabajador"
-# No inician sesión. Plataforma la habilita la ficha que implemente sus operaciones.
-PLATAFORMA = "inmorural_plataforma"
-# Dueño de las funciones que cruzan agencias.
+# Lo usa la API para las operaciones de quien administra InmoRural.
+PLATAFORMA = USUARIO_DE_PLATAFORMA
+# Dueño de las funciones que cruzan agencias. No inicia sesión.
 FUNCIONES = "inmorural_funciones"
 
 # Durante un cambio de versión conviven dos réplicas.
-MAXIMO_DE_CONEXIONES = {MIGRACIONES: 3, API: 2 * CONEXIONES_POR_REPLICA, TRABAJADOR: 2}
-CARPETAS = {MIGRACIONES: "migraciones", API: "api", TRABAJADOR: "trabajador"}
+MAXIMO_DE_CONEXIONES = {
+    MIGRACIONES: 3,
+    API: 2 * CONEXIONES_POR_REPLICA,
+    TRABAJADOR: 2,
+    PLATAFORMA: 2 * CONEXIONES_DE_PLATAFORMA,
+}
+CARPETAS = {
+    MIGRACIONES: "migraciones",
+    API: "api",
+    TRABAJADOR: "trabajador",
+    PLATAFORMA: "plataforma",
+}
 
 SIN_PRIVILEGIOS = "NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS"
 
 
 def leer_claves() -> dict[str, str]:
-    raiz = Path(os.environ.get("INMORURAL_CLAVES", "/run/claves"))
-    return {u: leer_secreto("base_clave", raiz / carpeta) for u, carpeta in CARPETAS.items()}
+    return {usuario: clave_de(carpeta) for usuario, carpeta in CARPETAS.items()}
 
 
 def _huella(conexion: Connection, usuario: str, clave: str) -> str:
@@ -50,6 +60,10 @@ def aplicar(conexion: Connection, claves: dict[str, str]) -> None:
     base = conexion.scalar(text("SELECT quote_ident(current_database())"))
     conexion.exec_driver_sql(f"REVOKE ALL ON DATABASE {base} FROM PUBLIC")
     conexion.exec_driver_sql("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
+    # Solo el superusuario la puede instalar. La imagen la trae en la base inicial, no en otras.
+    # Instalarla tarda más que el límite de una consulta.
+    conexion.exec_driver_sql("SET LOCAL statement_timeout = '60s'")
+    conexion.exec_driver_sql("CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA public")
     for usuario, maximo in MAXIMO_DE_CONEXIONES.items():
         if usuario not in existentes:
             conexion.exec_driver_sql(f"CREATE ROLE {usuario}")
@@ -59,10 +73,9 @@ def aplicar(conexion: Connection, claves: dict[str, str]) -> None:
             f" PASSWORD '{huella}'"
         )
         conexion.exec_driver_sql(f"GRANT CONNECT ON DATABASE {base} TO {usuario}")
-    for rol in (PLATAFORMA, FUNCIONES):
-        if rol not in existentes:
-            conexion.exec_driver_sql(f"CREATE ROLE {rol}")
-        conexion.exec_driver_sql(f"ALTER ROLE {rol} NOLOGIN {SIN_PRIVILEGIOS}")
+    if FUNCIONES not in existentes:
+        conexion.exec_driver_sql(f"CREATE ROLE {FUNCIONES}")
+    conexion.exec_driver_sql(f"ALTER ROLE {FUNCIONES} NOLOGIN {SIN_PRIVILEGIOS}")
     # Para entregarle una función hay que poder tomar su rol, sin heredar sus políticas.
     conexion.exec_driver_sql(f"GRANT {FUNCIONES} TO {MIGRACIONES} WITH INHERIT FALSE, SET TRUE")
     conexion.exec_driver_sql(f"GRANT CREATE ON SCHEMA public TO {MIGRACIONES}, {FUNCIONES}")

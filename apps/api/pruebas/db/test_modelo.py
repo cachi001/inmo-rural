@@ -25,6 +25,13 @@ TABLAS = (
     "comando",
     "actividad",
     "trabajo",
+    "solicitud_alta",
+    "acceso_temporal",
+    "reserva",
+    "cierre",
+    "importe_cierre",
+    "ubicacion",
+    "permiso_precision",
 )
 TIPOS = {"timestamptz": "timestamp with time zone"}
 
@@ -47,7 +54,7 @@ def modelo() -> tuple[Campos, Claves, Relaciones, set[str]]:
         cuerpo, _, indices = bloque[1].partition("  indexes {")
         for nombre, tipo, notas in re.findall(r"^  (\w+) (\S+) \[(.*)\]$", cuerpo, re.M):
             obligatorio = notas.startswith("not null")
-            campos.add((tabla, nombre, TIPOS.get(tipo, tipo), obligatorio))
+            campos.add((tabla, nombre, TIPOS.get(tipo, tipo.strip('"')), obligatorio))
         for columnas in re.findall(r"^    (.+?) \[(?:pk|unique)\]", indices, re.M):
             claves.add((tabla, lista(columnas)))
     relaciones: Relaciones = {
@@ -94,7 +101,7 @@ WHERE c.relname = ANY(:t) AND o.contype = 'f' AND o.confdeltype = 'r' AND o.conf
 
 def test_coincide_con_el_modelo(administrador: Engine) -> None:
     campos, claves, relaciones, parciales = modelo()
-    assert (len(campos), len(relaciones), len(parciales)) == (110, 23, 5)
+    assert (len(campos), len(relaciones), len(parciales)) == (198, 48, 7)
     t = {"t": list(TABLAS)}
     with administrador.connect() as conexion:
         assert {tuple(f) for f in conexion.execute(CAMPOS, t)} == campos

@@ -3,9 +3,9 @@
 | Elemento | Valor | Estado |
 |---|---|---|
 | Nombre | InmoRural | Definido por el usuario (2026-12-27) |
-| Logo | `assets/logo.svg` | **(TBD)** provisorio |
-| Color principal | Verde claro `#2b8250` (el más claro que mantiene texto blanco legible) | **(TBD)** propuesta |
-| Tipografía | La del dispositivo | Propuesta |
+| Logo | `assets/logo.svg`, el dibujo de las maquetas | **(TBD)** definitivo |
+| Color principal | Verde `#15803d` en la acción principal; `#1c6b40` en foco y detalles | Tomado de las maquetas de C-04 |
+| Tipografía | Figtree; si no carga, la del dispositivo | Tomado de las maquetas de C-04 |
 | Fotos | Reales y autorizadas; nunca la original | RN del piloto |
 | Iconos | Símbolos simples siempre con texto | Propuesta |
 

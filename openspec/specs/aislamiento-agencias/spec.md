@@ -51,11 +51,15 @@ La base SHALL resolver un `slug` exacto de una agencia activa y MUST NOT permiti
 - **THEN** los dos casos devuelven el mismo resultado vacío
 
 ### Requirement: Plataforma sin acceso a la cartera
-El usuario de plataforma SHALL poder dar de alta una agencia con su primer responsable y cambiar su estado, y MUST NOT leer inmuebles, ofertas ni revisiones.
+El usuario de plataforma SHALL poder resolver solicitudes, dar de alta una agencia con su primer encargado, listar las agencias con sus datos de contacto, su encargado inicial y su estado, y cambiar su estado. MUST NOT leer inmuebles, ofertas, revisiones ni el equipo.
 
 #### Scenario: Consulta de la cartera
 - **WHEN** el usuario de plataforma consulta ofertas
 - **THEN** la base rechaza la consulta por falta de permiso
+
+#### Scenario: Lista de agencias
+- **WHEN** la administración pide las agencias
+- **THEN** recibe nombre, dirección web, localidad, WhatsApp, correo, encargado inicial, estado y si su acceso está pendiente, sin equipo ni cartera
 
 ### Requirement: Personas visibles solo por vínculo
 La base SHALL mostrar a cada persona su registro y, con una agencia fijada, además el de quienes tienen o tuvieron vínculo con ella.
@@ -103,3 +107,28 @@ La API SHALL poder agregar actividad y MUST NOT modificarla ni borrarla.
 #### Scenario: Corrección de un registro
 - **WHEN** el usuario de la API intenta cambiar o borrar una actividad
 - **THEN** la base lo rechaza
+
+### Requirement: Solicitudes reservadas a la plataforma
+La base SHALL permitir a la API agregar solicitudes de alta y MUST NOT permitirle leerlas ni cambiarlas.
+
+#### Scenario: Lectura desde la API
+- **WHEN** el usuario de la API consulta las solicitudes, con o sin agencia fijada
+- **THEN** la base lo rechaza
+
+### Requirement: Accesos temporales por agencia
+La base SHALL mostrar a una agencia solo los accesos temporales que emitió, y a cada persona solo el suyo. Una agencia MUST NOT emitirlos para quien no tiene vínculo con ella.
+
+#### Scenario: Persona ajena
+- **WHEN** una agencia emite un acceso para alguien que no es de su equipo
+- **THEN** la base lo rechaza
+
+#### Scenario: Acceso vencido
+- **WHEN** la persona intenta quitar su acceso después del vencimiento
+- **THEN** la base no lo quita
+
+### Requirement: Comandos de plataforma
+El usuario de plataforma MUST ver solo los comandos de la persona que administra.
+
+#### Scenario: Comando de una inmobiliaria
+- **WHEN** consulta los comandos de una agencia
+- **THEN** no recibe los de su equipo

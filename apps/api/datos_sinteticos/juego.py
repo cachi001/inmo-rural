@@ -83,6 +83,9 @@ ZONAS = {
 }
 
 
+WHATSAPP = {"norte": "2477 555 0110", "sur": "2657 555 0187"}
+
+
 def _agencia(clave: str) -> Agencia:
     agencia = identificador("agencia", clave)
 
@@ -98,6 +101,8 @@ def _agencia(clave: str) -> Agencia:
                 "slug": f"ensayo-{clave}",
                 "nombre": NOMBRES[clave],
                 "contacto": f"canal-{clave}@ensayo.invalid",
+                "correo": f"canal-{clave}@ensayo.invalid",
+                "whatsapp": WHATSAPP[clave],
                 "estado": "activa",
                 "zona_horaria": "America/Argentina/Cordoba",
             },

@@ -32,7 +32,7 @@ Cada operación publicada bajo `/api/v1` MUST existir en el contrato con la mism
 - **THEN** la integración falla y nombra la operación
 
 #### Scenario: Casos de contrato
-- **WHEN** se validan los 176 casos contra los esquemas del contrato
+- **WHEN** se validan los 208 casos contra los esquemas del contrato
 - **THEN** cada caso resulta válido o inválido según lo que declara
 
 ### Requirement: Cliente generado

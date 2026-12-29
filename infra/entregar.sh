@@ -20,6 +20,8 @@ for i in api worker web entrada; do
   docker image inspect "inmorural-$i:$version" > /dev/null 2>&1 || rechazar "falta la imagen inmorural-$i"
 done
 
+# Crea las claves que sume la versión nueva; las existentes se conservan.
+c run --rm --no-deps -T preparacion || rechazar "falló el paso preparacion"
 # La versión en uso sigue atendiendo: las migraciones tienen que ser compatibles con ella.
 c up --wait --no-build base > /dev/null 2>&1 || rechazar "la base no está lista"
 for paso in usuarios migraciones; do

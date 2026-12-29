@@ -8,11 +8,13 @@ WORKDIR /codigo
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
 COPY packages/cliente/package.json packages/cliente/
+COPY packages/georef/package.json packages/georef/
 RUN --mount=type=cache,target=/pnpm pnpm install --frozen-lockfile --store-dir /pnpm
 
 FROM dependencias AS codigo
 COPY design-system design-system
 COPY packages/cliente packages/cliente
+COPY packages/georef packages/georef
 COPY apps/web apps/web
 
 # Estilo, tipos, pruebas y cliente. `docker build --target controles` falla si algo no cumple.

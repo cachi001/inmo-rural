@@ -37,8 +37,10 @@ services:
       - claves_migraciones:/claves/migraciones
       - claves_api:/claves/api
       - claves_trabajador:/claves/trabajador
+      - claves_plataforma:/claves/plataforma
       - claves_entrada:/claves/entrada
       - claves_clerk_api:/claves/clerk_api
+      - claves_clerk_gestion:/claves/clerk_gestion
       - claves_clerk_web:/claves/clerk_web
       - claves_clerk_ensayo:/claves/clerk_ensayo
       - trazas:/almacenes/trazas
@@ -85,6 +87,7 @@ services:
       - claves_migraciones:/run/claves/migraciones:ro
       - claves_api:/run/claves/api:ro
       - claves_trabajador:/run/claves/trabajador:ro
+      - claves_plataforma:/run/claves/plataforma:ro
     networks: [datos]
     depends_on:
       base: { condition: service_healthy }
@@ -148,6 +151,7 @@ services:
     user: root
     volumes:
       - claves_clerk_api:/destino/api
+      - claves_clerk_gestion:/destino/gestion
       - claves_clerk_web:/destino/web
       - claves_clerk_ensayo:/destino/ensayo
     # Sale a Internet una vez, a buscar la clave pública. No llega a la base.
@@ -166,9 +170,16 @@ services:
       INMORURAL_ORIGENES: ${INMORURAL_ORIGENES:-}
       # Desde qué sitios puede venir una sesión de Clerk.
       INMORURAL_CLERK_ORIGENES: ${INMORURAL_CLERK_ORIGENES:-https://${INMORURAL_NOMBRE:-inmorural.localhost}:${INMORURAL_PUERTO_HTTPS:-8443}}
+      # Dirección pública de las fichas: va en el enlace que se copia al responder.
+      INMORURAL_SITIO: ${INMORURAL_SITIO:-https://${INMORURAL_NOMBRE:-inmorural.localhost}:${INMORURAL_PUERTO_HTTPS:-8443}}
       # Sin decidir: ver knowledge-base/10.
       INMORURAL_EXIGIR_SEGUNDO_FACTOR: ${INMORURAL_EXIGIR_SEGUNDO_FACTOR:-no}
-    volumes: ["claves_api:/run/secrets:ro", "claves_clerk_api:/run/clerk:ro"]
+    volumes:
+      - claves_api:/run/secrets:ro
+      - claves_plataforma:/run/claves/plataforma:ro
+      - claves_clerk_api:/run/clerk:ro
+      # La clave secreta de Clerk, aparte: con ella se puede tomar cualquier cuenta.
+      - claves_clerk_gestion:/run/clerk-gestion:ro
     networks: [entrada, datos, telemetria]
     depends_on:
       administrador: { condition: service_completed_successfully }
@@ -292,7 +303,9 @@ volumes:
   claves_migraciones:
   claves_api:
   claves_trabajador:
+  claves_plataforma:
   claves_entrada:
   claves_clerk_api:
+  claves_clerk_gestion:
   claves_clerk_web:
   claves_clerk_ensayo:

@@ -135,12 +135,13 @@ def _escribir(ruta: Path, valor: str) -> None:
 def guardar(
     destino: Path, variables: dict[str, str], emisor: str, pem: str, administrador: str
 ) -> None:
-    """`destino` tiene una carpeta por volumen: api, web y ensayo."""
+    """`destino` tiene una carpeta por volumen: api, gestion, web y ensayo."""
     _escribir(destino / "api" / EMISOR, emisor)
     _escribir(destino / "api" / CLAVE_PUBLICA, pem)
     _escribir(destino / "api" / USUARIO_DE_CLERK, administrador)
     _escribir(destino / "web" / "clerk_clave_publicable", variables[PUBLICABLE])
-    _escribir(destino / "web" / "clerk_clave_secreta", variables[SECRETA])
+    for carpeta in ("web", "gestion"):
+        _escribir(destino / carpeta / "clerk_clave_secreta", variables[SECRETA])
     # Con claves reales, la privada de ensayo no sirve y no tiene que quedar.
     (destino / "ensayo" / "clerk_clave_privada").unlink(missing_ok=True)
 

@@ -25,7 +25,7 @@ Las fichas de una misma tanda **se pueden hacer a la vez**: no dependen entre s�
 | Tanda | Ficha | Qué se logra | Quién | Necesita |
 |---|---|---|---|---|
 | 1 | C-06 `offer-draft` | Se carga un borrador y se edita sin pisar cambios | Emiliano | nada: se puede empezar ya |
-| 1 | C-07 `rn08-python` | Los 18 casos dan lo mismo que ZEN | Matías | nada: se puede empezar ya |
+| 1 | C-07 `rn08-python` | Los 18 casos dan lo mismo que ZEN | Matías | hecha |
 | 1 | C-14 `agencies-members-invitations` | Una persona invitada entra con su perfil | Gianfranco | nada: se puede empezar ya |
 | 2 | C-08 `review-and-approve` | R aprueba una revisión y queda publicada | Juan Cruz | C-06, C-07 |
 | 3 | C-09 `first-copyable-answer` | Se copia una respuesta vigente con su enlace | Juani | C-08 |
