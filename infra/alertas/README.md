@@ -1,0 +1,92 @@
+# Alertas: qué hacer con cada aviso
+
+Los avisos llegan hoy a un receptor local, para probar. **Nadie los recibe en un teléfono ni por correo:** falta elegir el canal, el responsable y el suplente.
+
+```powershell
+docker compose -f infra/compose.yml logs avisos
+```
+
+Cada línea dice qué alerta es, su severidad, si está `activa` o `normalizada` y desde cuándo. Para ver los tableros, abrí Grafana: [infra/README.md](../README.md#tableros-y-alertas).
+
+| Severidad | Qué significa |
+|---|---|
+| Crítica | El servicio no se puede usar. Se atiende ya, y antes de los 30 minutos se pasa a manual |
+| Alta | Algo quedó sin hacer o sin vigilar. Se atiende en el día |
+| Media | El servicio anda, pero mal |
+
+## ApiNoDisponible
+
+La API o la base no responden desde hace 2 minutos.
+
+1. Anotá la hora.
+2. `docker compose -f infra/compose.yml ps`: mirá si cayó `api` o `base`.
+3. Si es una sola, `docker compose -f infra/compose.yml up -d --wait api base`. No uses `down -v`: borra los datos.
+4. Si empezó con una entrega, [volvé a la versión anterior](../README.md#cambiar-de-versión-y-volver-atrás).
+5. Si no se recupera enseguida, pasá al [procedimiento manual](../../knowledge-base/13_infraestructura_y_operacion.md#operación-e-incidentes).
+
+Mientras está activa no llegan los avisos de demora ni de errores: son su consecuencia.
+
+## WebNoDisponible
+
+La web no acepta conexiones desde hace 2 minutos. Seguí los mismos pasos, con el servicio `web`.
+
+## LecturasLentas
+
+El 95 % de las lecturas no entra en el límite desde hace 5 minutos.
+
+1. En el tablero **Entrega**, buscá la ruta en «Las 10 rutas más lentas».
+2. En **Base de datos**, mirá «Espera por una conexión». Si creció, faltan conexiones; si no, la consulta es lenta.
+3. Buscá un pedido de esa ruta en Jaeger para ver la etapa.
+
+## EscriturasLentas
+
+Los mismos pasos que [LecturasLentas](#lecturaslentas). Si están demoradas las bajas de ofertas, tratala como crítica.
+
+## ErroresDeLaApi
+
+La API responde con errores propios (5xx) por encima del límite.
+
+1. En **Entrega**, mirá el código: 503 suele ser la base o falta de conexiones; 500 es un error del programa.
+2. Buscá los errores: `docker compose -f infra/compose.yml logs --since 15m api`.
+3. Si empezó con una entrega, volvé a la versión anterior.
+
+## TareaEnRevision
+
+Una tarea agotó sus intentos, o no se sabe si tuvo efecto. **No la repitas sin comprobar antes si ya lo tuvo.**
+
+1. En **Tareas**, mirá «Avisos del trabajador» y copiá el `comando`.
+2. `docker compose -f infra/compose.yml run --rm buscar <comando>` muestra el pedido y sus intentos.
+3. Corregí la causa. Volver a poner la tarea en marcha llega con C-20.
+
+**«Normalizada» no quiere decir resuelta:** solo que pasaron 15 minutos sin otro caso. La tarea sigue en revisión hasta que alguien la atienda.
+
+## SinTelemetria
+
+No llegan métricas desde hace 5 minutos. **Las demás alertas no funcionan.**
+
+1. Entrá al sitio y comprobá que anda. Si no, seguí [ApiNoDisponible](#apinodisponible).
+2. `docker compose -f infra/compose.yml up -d collector`.
+3. Si vuelve a caer, mirá `docker compose -f infra/compose.yml logs collector`.
+
+## Qué no avisa todavía
+
+| Falla | Quién lo cubre |
+|---|---|
+| Trabajador detenido, o tareas que esperan demasiado | C-20 |
+| NGINX, Prometheus o el servidor entero caídos | Un control externo, al elegir el servidor |
+| Cupos por agencia | C-18c y C-22b |
+| Respaldos | C-21 |
+
+## Cambiar un límite
+
+1. Editá `umbrales.yml`. Los tiempos de espera (`for`) están en `reglas.yml`, porque Prometheus no permite separarlos.
+2. Corré `bash infra/controles.sh alertas`.
+3. `docker compose -f infra/compose.yml restart prometheus`.
+
+## Agregar una alerta
+
+Tiene que nacer con su prueba en `pruebas/reglas.yml` y su sección acá. El control falla si cita una métrica que no existe o un procedimiento sin escribir.
+
+## Sumar el canal real
+
+En `alertmanager.yml` se agrega otro receptor y se lo nombra en `route`. Alertmanager necesita entonces una red con salida y la clave en su propio volumen, nunca en el repositorio. Al definir responsable y suplente, reemplazá los `(TBD)` de `reglas.yml` por su identificador del equipo, por ejemplo `m6`, no por un nombre ni un teléfono.

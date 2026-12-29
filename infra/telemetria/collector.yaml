@@ -1,9 +1,18 @@
-# Recibe registros y trazas, repite el filtro de datos y los reparte.
+# Recibe registros y trazas, repite el filtro de datos, los reparte y calcula las métricas.
 # La lista de permitidos es la misma que `packages/comun/inmorural_comun/telemetria.py`.
 receivers:
   otlp:
     protocols:
       http: { endpoint: "0.0.0.0:4318" }
+  # Estado sin esperar visitas. La API responde bien solo si también responde la base.
+  http_check:
+    collection_interval: 15s
+    targets:
+      - { endpoint: "http://api:8000/salud/listo", method: GET, timeout: 5s }
+  tcp_check:
+    collection_interval: 15s
+    targets:
+      - { endpoint: "web:3000", dialer: { timeout: 5s } }
 
 processors:
   memory_limiter:
@@ -31,8 +40,47 @@ processors:
       - keep_keys(resource.attributes, ["service.name", "service.version"])
       - keep_keys(scope.attributes, [])
       - keep_keys(log.attributes, ["http.route", "http.request.method", "http.response.status_code", "agencia", "comando", "intento", "rn08.version", "rn08.lote", "acceso", "error.type", "sqlstate", "biblioteca", "migracion", "migracion.ultima", "secreto", "duracion_ms"])
+  # El texto de un error de conexión puede nombrar cualquier cosa: no se guarda.
+  filter/sin_textos:
+    error_mode: propagate
+    metrics:
+      metric:
+        - 'name == "httpcheck.error" or name == "tcpcheck.error"'
+  # Las únicas etiquetas de las métricas. Sin agencia, comando ni ningún identificador.
+  transform/etiquetas:
+    error_mode: propagate
+    metric_statements:
+      - keep_keys(resource.attributes, ["service.name"])
+      - keep_keys(scope.attributes, [])
+      - keep_keys(datapoint.attributes, ["service.name", "span.name", "span.kind", "status.code", "http.route", "http.request.method", "http.response.status_code", "http.url", "http.status_class", "tcpcheck.endpoint"])
+
+connectors:
+  span_metrics:
+    namespace: inmorural.tramo
+    # 800ms y 1500ms son los límites que disparan alertas: ver infra/alertas/umbrales.yml.
+    histogram: { unit: s, explicit: { buckets: [25ms, 50ms, 100ms, 250ms, 500ms, 800ms, 1s, 1500ms, 2500ms, 5s, 10s] } }
+    dimensions: [{ name: http.route }, { name: http.request.method }, { name: http.response.status_code }]
+    aggregation_cardinality_limit: 1000
+    metrics_flush_interval: 15s
+  # Una tarea que falla no marca su traza como error: el resultado sale del mensaje del trabajador.
+  count:
+    logs:
+      inmorural.tareas.completas:
+        description: Tareas completas
+        conditions: ['log.body == "Tarea completa"']
+      inmorural.tareas.reintentadas:
+        description: Intentos fallidos que se van a repetir
+        conditions: ['log.body == "Una tarea falló y se va a reintentar"']
+      inmorural.tareas.vencidas:
+        description: Intentos que perdieron su plazo
+        conditions: ['log.body == "El intento ya no estaba vigente y no se confirmó"']
+      inmorural.tareas.revision:
+        description: Tareas que necesitan a una persona
+        conditions: ['log.body == "Una tarea quedó en revisión"']
 
 exporters:
+  # La lee Prometheus. Conserva un día lo que no cambia, para no reiniciar los contadores.
+  prometheus: { endpoint: "0.0.0.0:8889", metric_expiration: 24h, without_scope_info: true }
   otlp_grpc/jaeger:
     endpoint: jaeger:4317
     tls: { insecure: true }
@@ -49,8 +97,12 @@ service:
     traces:
       receivers: [otlp]
       processors: [memory_limiter, filter/conocidos, transform/permitidos]
-      exporters: [otlp_grpc/jaeger]
+      exporters: [otlp_grpc/jaeger, span_metrics]
     logs:
       receivers: [otlp]
       processors: [memory_limiter, filter/conocidos, transform/permitidos]
-      exporters: [otlp_http/loki]
+      exporters: [otlp_http/loki, count]
+    metrics:
+      receivers: [span_metrics, count, http_check, tcp_check]
+      processors: [memory_limiter, filter/sin_textos, transform/etiquetas]
+      exporters: [prometheus]

@@ -1,0 +1,11 @@
+# Qué se lee y qué reglas se evalúan. Cada cuánto se conserva: ver infra/compose.yml.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+rule_files: [umbrales.yml, reglas.yml]
+alerting:
+  alertmanagers:
+    - static_configs: [{ targets: ["alertmanager:9093"] }]
+scrape_configs:
+  - job_name: collector
+    static_configs: [{ targets: ["collector:8889"] }]

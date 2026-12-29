@@ -7,6 +7,8 @@
 # shellcheck disable=SC2015 # `ok` no falla y `falla` termina el script
 set -euo pipefail
 export MSYS_NO_PATHCONV=1 # Git Bash no debe traducir las rutas de los contenedores
+# shellcheck source=infra/pruebas/plazos.sh
+. infra/pruebas/plazos.sh
 
 grupo=${1:-todo}
 case "$grupo" in todo | pruebas | servicios) ;; *) echo "Uso: bash infra/pruebas/integral.sh [pruebas | servicios]" >&2; exit 2 ;; esac
@@ -47,7 +49,7 @@ sql() { c exec -T base psql -qtAX -v ON_ERROR_STOP=1 -U inmorural -d inmorural -
 esperar() { # descripción, valor esperado, comando...
   local texto=$1 esperado=$2 obtenido=''
   shift 2
-  for _ in $(seq 1 40); do
+  for _ in $(seq 1 "${intentos:-40}"); do
     obtenido=$("$@" 2> /dev/null || true)
     [ "$obtenido" = "$esperado" ] && { ok "$texto"; return; }
     sleep 0.5
@@ -71,7 +73,7 @@ esperar_registro() { # descripción, trace_id, texto
 
 echo "1. Arranque limpio (${SECONDS} s)"
 c --profile ensayo build --quiet
-c up --wait > /dev/null 2>&1 || falla "los servicios no quedaron listos"
+salida=$(c up --wait 2>&1) || { echo "$salida" | tail -n 15; falla "los servicios no quedaron listos"; }
 ok "todos los servicios quedaron listos"
 contiene "extensión espacial disponible" "$(sql 'SELECT postgis_lib_version()')" "3.6"
 igual "la API está lista" "$(codigo "$sitio/salud/listo")" 200
@@ -338,6 +340,7 @@ igual "la lista de datos permitidos es la misma en el Collector" "$en_collector"
 sql "CREATE TABLE ensayo_senuelo (dato text UNIQUE); INSERT INTO ensayo_senuelo VALUES ('$senuelo')"
 sql "INSERT INTO ensayo_senuelo VALUES ('$senuelo')" > /dev/null 2>&1 && falla "se aceptó un dato repetido" || ok "la base rechaza un dato repetido"
 igual "la web no llega a los almacenes" "$(c exec -T web node -e "fetch('http://loki:3100/ready').then(()=>console.log('llega'),()=>console.log('no llega'))")" "no llega"
+igual "ni a las alertas" "$(c exec -T web node -e "Promise.allSettled(['prometheus:9090','alertmanager:9093','avisos:8080'].map((d)=>fetch('http://'+d))).then((r)=>console.log(r.filter((x)=>x.status==='fulfilled').length))")" 0
 igual "los almacenes no llegan a la base" "$(consultar <<< "import{connect}from'node:net';const s=connect(5432,'base');s.on('connect',()=>{console.log('llega');process.exit()}).on('error',()=>{console.log('no llega');process.exit()})")" "no llega"
 cuerpo=$(pedir -A "$senuelo" -H "Cookie: s=$senuelo" -H "Authorization: Bearer $senuelo" -H "traceparent: 00-0123456789abcdef0123456789abcdef-0123456789abcdef-01" "$sitio/api/v1/$senuelo?tel=$senuelo")
 traza=$(echo "$cuerpo" | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}')
@@ -377,11 +380,19 @@ for (const servicio of services)
     "query.start_time_max": new Date(ahora).toISOString(),
     "query.num_traces": "1000",
   })}`);
-console.log(services.sort().join(), todo.includes("Pedido atendido"), todo.includes('"resourceSpans"'), todo.includes(process.argv[2]));
+const prometheus = "http://prometheus:9090/api/v1/series?match[]=";
+let metricas = "";
+// Se calculan cada 15 s y se leen cada 15 s.
+for (let i = 0; i < 45 && !metricas.includes("base.control"); i++) {
+  metricas = await leer(prometheus + encodeURIComponent('{__name__=~".+"}'));
+  await new Promise((r) => setTimeout(r, 1000));
+}
+todo += metricas + (await leer("http://alertmanager:9093/api/v2/alerts"));
+console.log(services.sort().join(), metricas.includes('"http_route":"/salud/listo"'), todo.includes("Pedido atendido"), todo.includes('"resourceSpans"'), todo.includes(process.argv[2]));
 JS
 )
 # Desde C-11a el trabajador atiende fotos y también deja trazas.
-igual "hay registros y trazas guardados, y ningún dato señuelo" "$guardado" "inmorural-api,inmorural-trabajador,inmorural-web true true false"
+igual "hay métricas, registros y trazas guardados, y ningún dato señuelo" "$guardado" "inmorural-api,inmorural-trabajador,inmorural-web true true true false"
 no_contiene "tampoco en la salida de los servicios" "$(c logs)" "$senuelo"
 contiene "los registros se guardan 14 días" "$(consultar <<< "console.log(await(await fetch('http://loki:3100/config')).text())" | tr -d '\n')" "retention_period: 2w"
 contiene "con el borrado activo" "$(consultar <<< "console.log(await(await fetch('http://loki:3100/config')).text())")" "retention_enabled: true"
@@ -458,14 +469,44 @@ igual "y la retoma en un segundo intento" "$(sql "SELECT estado || ' ' || intent
 unset INMORURAL_TRABAJADOR_SIN_TAREAS
 c up --wait --no-deps --force-recreate worker > /dev/null 2>&1
 
+echo "   Demora real y su aviso (${SECONDS} s)"
+plazos=$(mktemp -d)
+plazos_docker=$(if command -v cygpath > /dev/null; then cygpath -m "$plazos"; else echo "$plazos"; fi)
+acortar_plazos "$plazos" "$plazos_docker"
+docker compose -f infra/compose.yml -f "$plazos_docker/rapido.yml" up -d --no-deps --force-recreate collector prometheus alertmanager > /dev/null 2>&1
+aviso() { c logs --no-log-prefix avisos | grep "\"alerta\":\"LecturasLentas\".*\"estado\":\"$1\"" | tail -n 1 | grep -oE '"estado":"[a-z]+"'; }
+# Con la tabla tomada 1,2 s por vez, las lecturas esperan sin llegar al límite de la consulta.
+# Los dos bucles corren dentro de los contenedores: entrar en cada vuelta demora más que el bloqueo.
+# shellcheck disable=SC2016 # las variables son del contenedor
+c exec -T base sh -c 'n=0; while [ ! -e /tmp/basta ] && [ $((n += 1)) -le 200 ]; do
+  psql -qtAX -U inmorural -d inmorural -c "BEGIN; LOCK TABLE oferta IN ACCESS EXCLUSIVE MODE; SELECT pg_sleep(1.2); COMMIT"
+done' > /dev/null 2>&1 < /dev/null &
+# shellcheck disable=SC2016
+c exec -T entrada sh -c 'n=0; while [ ! -e /tmp/basta ] && [ $((n += 1)) -le 400 ]; do
+  curl -sS --max-time 10 --cacert /run/claves/certificado.pem --resolve inmorural.localhost:8443:127.0.0.1 \
+    --parallel -o /dev/null -o /dev/null -o /dev/null -o /dev/null -o /dev/null "$1?a=1" "$1?a=2" "$1?a=3" "$1?a=4" "$1?a=5"
+  sleep 0.1
+done' sh "$sitio/api/v1/publico/ensayo-norte/ofertas/no-existe" > /dev/null 2>&1 < /dev/null &
+intentos=100 esperar "una demora en la base avisa" '"estado":"activa"' aviso activa
+for servicio in base entrada; do c exec -T "$servicio" touch /tmp/basta; done
+intentos=100 esperar "y se normaliza al quitarla" '"estado":"normalizada"' aviso normalizada
+wait || true
+rm -rf "${plazos:?}"
+c up -d --no-deps --force-recreate collector prometheus alertmanager > /dev/null 2>&1
+
 echo "   Recolección caída y recuperada (${SECONDS} s)"
 c stop -t 5 collector > /dev/null 2>&1
-antes=$SECONDS
-for _ in $(seq 20); do [ "$(codigo "$sitio/salud/listo")" = 200 ] || falla "un pedido falló sin el Collector"; done
-[ $((SECONDS - antes)) -lt 20 ] && ok "sin el Collector se atiende igual" || falla "sin el Collector se demora ($((SECONDS - antes)) s)"
-antes=$SECONDS
-c restart -t 20 api worker web > /dev/null 2>&1
-[ $((SECONDS - antes)) -lt 18 ] && ok "sin el Collector, el apagado no se traba ($((SECONDS - antes)) s)" || falla "el apagado se demoró $((SECONDS - antes)) s"
+# Se mide adentro: entrar al contenedor por cada pedido puede demorar más que el pedido.
+pedidos=(); for _ in $(seq 20); do pedidos+=(-o /dev/null "$sitio/salud/listo"); done
+atendidos=$(pedir -w '%{http_code} %{time_total}\n' "${pedidos[@]}" || true)
+igual "sin el Collector no falla ningún pedido" "$(grep -c '^200 ' <<< "$atendidos" || true)" 20
+total=$(awk '{ t += $2 } END { printf "%.1f", t }' <<< "$atendidos")
+awk -v t="$total" 'BEGIN { exit !(t < 20) }' && ok "y se atiende igual ($total s los 20)" || falla "sin el Collector se demora ($total s)"
+# Si alguno se traba, Docker lo corta a los 18 s y sale con 137.
+c stop -t 18 api worker web > /dev/null 2>&1
+salidas=$(for servicio in api worker web; do docker inspect -f '{{.State.ExitCode}}' "$(c ps -aq "$servicio")"; done | paste -sd' ')
+no_contiene "sin el Collector, el apagado no se traba (salidas: $salidas)" "$salidas" 137
+c start api worker web > /dev/null 2>&1
 esperar "y los servicios arrancan" "El servicio está funcionando" titulo_visible
 esperar "la API avisa el corte una sola vez" 1 bash -c 'sleep 3; docker compose -f infra/compose.yml logs --since 60s --no-log-prefix api | grep -c "Envío de registros interrumpido"'
 c start collector > /dev/null 2>&1
