@@ -340,7 +340,8 @@ for (const servicio of services)
 console.log(services.sort().join(), todo.includes("Pedido atendido"), todo.includes('"resourceSpans"'), todo.includes(process.argv[2]));
 JS
 )
-igual "hay registros y trazas guardados, y ningún dato señuelo" "$guardado" "inmorural-api,inmorural-web true true false"
+# Desde C-11a el trabajador atiende fotos y también deja trazas.
+igual "hay registros y trazas guardados, y ningún dato señuelo" "$guardado" "inmorural-api,inmorural-trabajador,inmorural-web true true false"
 no_contiene "tampoco en la salida de los servicios" "$(c logs)" "$senuelo"
 contiene "los registros se guardan 14 días" "$(consultar <<< "console.log(await(await fetch('http://loki:3100/config')).text())" | tr -d '\n')" "retention_period: 2w"
 contiene "con el borrado activo" "$(consultar <<< "console.log(await(await fetch('http://loki:3100/config')).text())")" "retention_enabled: true"
