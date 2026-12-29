@@ -40,7 +40,7 @@ E04_01 está en el contrato y en el cliente generado, pero nadie la publica. El 
 
 - **El grupo de lectura pública tiene 2 conexiones** y el catálogo hace dos pedidos por visita → el exceso ya da 429 sin afectar al panel. C-18b mide y C-18c pone los límites.
 - **Sin índices propios, la búsqueda recorre las ofertas publicadas de la agencia** → alcanza para el piloto; C-18b lo mide con volumen.
-- **Varias migraciones a la vez** (C-13 y C-15) → esta es la `0014`, porque C-16 unió antes la `0013`; quien une segundo renumera.
+- **Varias migraciones a la vez** (C-13 y C-15) → esta es la `0015`, porque C-16 unió antes la `0013` y C-15 la `0014`; quien une segundo renumera.
 - **El IGN recibe la dirección de internet del visitante y la zona que mira**, no la página → igual que en C-16. El mapa se carga recién al elegir esa vista.
 - **Dos propiedades en la misma zona se superponen en el mapa** → la lista las muestra a las dos.
 

@@ -1,7 +1,7 @@
 /** Pedidos a la API desde el servidor. El token no sale de acá. */
 import { crearCliente } from "@inmorural/cliente";
 
-import type { Oferta, Revision } from "./ficha";
+import type { Loteo, Oferta, Revision } from "./ficha";
 
 export type Api = ReturnType<typeof conectar>;
 
@@ -35,6 +35,23 @@ export async function todasLasOfertas(api: Api): Promise<Oferta[]> {
     cursor = data.siguiente;
   } while (cursor);
   return ofertas;
+}
+
+/** Los loteos de la inmobiliaria, para elegir a cuál pertenece un lote. */
+export async function todosLosLoteos(api: Api): Promise<Loteo[]> {
+  const loteos: Loteo[] = [];
+  let cursor: string | undefined;
+  do {
+    const { data } = await api.cliente.GET("/agencias/{agenciaId}/inmuebles", {
+      ...api.opciones(),
+      headers: { Authorization: api.autorizacion },
+      params: { path: { agenciaId: api.agenciaId }, query: { tipo: "loteo", limite: 100, ...(cursor && { cursor }) } },
+    });
+    if (!data) throw new Error("La API no respondió los loteos");
+    loteos.push(...data.items.map(({ id, codigo }) => ({ id, nombre: codigo })));
+    cursor = data.siguiente;
+  } while (cursor);
+  return loteos;
 }
 
 /** Lo que cambia la revisión vigente; ocultar, mostrar o retirar no la cambian. */

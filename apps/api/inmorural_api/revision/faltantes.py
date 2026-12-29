@@ -31,6 +31,7 @@ class Datos:
     zona: str | None = None
     pendientes: list[str] = field(default_factory=list)
     exacta: bool = False
+    fraccion_confirmada: bool = False
 
 
 def total(datos: Datos) -> Decimal | None:
@@ -53,9 +54,10 @@ def faltantes(datos: Datos, evaluar: Callable[..., rn08.Resultado] = rn08.evalua
     if datos.tipo not in PILOTO:
         return ["tipo_fuera_piloto"]
     medida = datos.cubierta_m2 if datos.tipo == "casa" else datos.ofrecida_m2
-    # La fracción de un lote todavía no se confirma: llega con C-15.
     resultado = evaluar(
-        datos.tipo, medida_apta=medida is not None and medida > 0, fraccion_confirmada=False
+        datos.tipo,
+        medida_apta=medida is not None and medida > 0,
+        fraccion_confirmada=datos.tipo == "lote" and datos.fraccion_confirmada,
     )
     lista: list[str] = list(resultado.faltantes)
     if datos.tipo == "casa" and datos.base == "ha":

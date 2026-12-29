@@ -1,6 +1,7 @@
-/** Pedidos de la ubicación a la API (E03_01 y E03_02). El token no sale del servidor. */
+/** Pedidos de la ubicación y la parcela a la API (E03_01 a E03_03). El token no sale del servidor. */
 import type { Api } from "../cartera/api";
-import { diferencias, errorDe, type Lugar, marcasDe, type Resultado } from "./datos";
+import type { Parcela } from "./contorno";
+import { diferencias, errorDe, type Leida, type Lugar, marcasLeidas, type Resultado } from "./datos";
 
 const RUTA = "/agencias/{agenciaId}/ofertas/{ofertaId}/revisiones/{revisionId}";
 const encabezados = (api: Api) => ({ ...api.opciones(), headers: { Authorization: api.autorizacion } });
@@ -10,10 +11,16 @@ const camposDe = (cuerpo: unknown): string[] =>
     ? cuerpo.campos.filter((c): c is string => typeof c === "string")
     : [];
 
-export type Guardada = { lugar: Lugar; version: number };
+export type Guardada = Leida & { version: number };
 
+type Respuesta = { lugar: unknown; parcela?: unknown; area_calculada_m2?: string; version_oferta: number };
 /** El cliente lee cada par como una lista; el contrato asegura que son dos números. */
-const leido = ({ lugar }: { lugar: unknown }): Lugar => lugar as Lugar;
+const leida = ({ lugar, parcela, area_calculada_m2, version_oferta }: Respuesta): Guardada => ({
+  lugar: lugar as Lugar,
+  version: version_oferta,
+  ...(parcela ? { parcela: parcela as Parcela } : {}),
+  ...(area_calculada_m2 && { area: area_calculada_m2 }),
+});
 
 export async function ubicacionDe(api: Api, ofertaId: string, revisionId: string): Promise<Guardada> {
   const { data } = await api.cliente.GET(`${RUTA}/ubicacion`, {
@@ -21,7 +28,7 @@ export async function ubicacionDe(api: Api, ofertaId: string, revisionId: string
     params: { path: { agenciaId: api.agenciaId, ofertaId, revisionId } },
   });
   if (!data) throw new Error("La API no respondió la ubicación");
-  return { lugar: leido(data), version: data.version_oferta };
+  return leida(data);
 }
 
 export async function guardar(
@@ -32,7 +39,10 @@ export async function guardar(
   clave: string,
   /** Solo el encargado confirma. Los demás no lo piden, y la API conserva lo confirmado si la entrada no cambió. */
   confirma: boolean,
+  /** Solo si cambió: el contorno y la confirmación van en otro pedido, sobre la versión que deja el primero. */
+  parcela?: { datos: Parcela; clave: string },
 ): Promise<Resultado> {
+  const mio: Leida = { lugar, ...(parcela && { parcela: parcela.datos }) };
   const { data, response, error } = await api.cliente.PUT(`${RUTA}/lugar`, {
     ...encabezados(api),
     params: {
@@ -41,11 +51,52 @@ export async function guardar(
     },
     body: confirma ? lugar : { ...lugar, confirmar_entrada: false },
   });
-  if (data) return { tipo: "guardada", version: data.version_oferta, lugar: leido(data) };
+  if (data) {
+    const puntos = leida(data);
+    if (!parcela) return { tipo: "guardada", ...puntos };
+    const datos = confirma ? parcela.datos : { ...parcela.datos, confirmar_fraccion: false };
+    return guardarParcela(api, oferta.id, revisionId, puntos, { ...parcela, datos }, mio);
+  }
   if (response.status !== 409) return errorDe(response.status, camposDe(error));
+  return comparar(api, oferta.id, revisionId, mio);
+}
 
-  const actual = await ubicacionDe(api, oferta.id, revisionId);
-  // Un guardado propio cuya respuesta se perdió no es «otra persona».
-  const igual = diferencias(marcasDe(actual.lugar), marcasDe(lugar)).length === 0;
+async function guardarParcela(
+  api: Api,
+  ofertaId: string,
+  revisionId: string,
+  puntos: Guardada,
+  parcela: { datos: Parcela; clave: string },
+  mio: Leida,
+): Promise<Resultado> {
+  let estado: number;
+  let campos: string[];
+  try {
+    const { data, response, error } = await api.cliente.PUT(`${RUTA}/parcela`, {
+      ...encabezados(api),
+      params: {
+        path: { agenciaId: api.agenciaId, ofertaId, revisionId },
+        header: { "Idempotency-Key": parcela.clave, "X-Version-Esperada": puntos.version },
+      },
+      body: parcela.datos,
+    });
+    if (data) return { tipo: "guardada", ...leida(data) };
+    estado = response.status;
+    campos = camposDe(error);
+  } catch {
+    // Se cortó: los puntos ya están guardados y de la parcela no se sabe.
+    estado = 0;
+    campos = [];
+  }
+  if (estado === 409) return comparar(api, ofertaId, revisionId, mio);
+  const fallo = errorDe(estado, campos);
+  return fallo.tipo === "error" ? { ...fallo, avance: puntos } : fallo;
+}
+
+/** Un guardado propio cuya respuesta se perdió no es «otra persona». */
+async function comparar(api: Api, ofertaId: string, revisionId: string, mio: Leida): Promise<Resultado> {
+  const actual = await ubicacionDe(api, ofertaId, revisionId);
+  const sinCambios = mio.parcela ? mio : { ...actual, lugar: mio.lugar };
+  const igual = diferencias(marcasLeidas(actual), marcasLeidas(sinCambios)).length === 0;
   return { tipo: igual ? "guardada" : "conflicto", ...actual };
 }

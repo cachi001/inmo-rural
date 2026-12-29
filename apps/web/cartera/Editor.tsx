@@ -11,20 +11,25 @@ import {
   diferencias,
   type Errores,
   type Extras,
+  type Loteo,
+  LOTEO_NUEVO,
   OPERACIONES,
+  SIMBOLO,
   SIN_CONFIRMAR,
+  superficieDe,
   TIPOS,
   TIPOS_DEL_FORMULARIO,
+  unidadDe,
 } from "./ficha";
 import { Icono } from "./Icono";
 import type { Creado, Resultado } from "./guardado";
-import { leerImporte, leerSuperficie, mostrarImporte, mostrarSuperficie, totalPorHectarea } from "./lectura";
+import { leerImporte, leerSuperficie, mostrarImporte, totalPorHectarea } from "./lectura";
 import estilos from "./panel.module.css";
 import { Pasos } from "./Pasos";
 
 type Conflicto = Extract<Resultado, { tipo: "conflicto" }>;
 type Destino = { id: string; version: number };
-type CampoDeTexto = Exclude<keyof Campos, "tipo" | "operacion" | "modo" | "moneda" | "base">;
+type CampoDeTexto = Exclude<keyof Campos, "tipo" | "loteo" | "operacion" | "modo" | "moneda" | "base">;
 
 const MODOS = [
   ["pendiente", "Pendiente"],
@@ -40,11 +45,17 @@ export function Editor({
   slug,
   inicial,
   extras,
+  loteos = [],
+  fraccionConfirmada = false,
   oferta,
 }: {
   slug: string;
   inicial: Campos;
   extras: Extras;
+  /** Los loteos ya cargados, para el alta de un lote. */
+  loteos?: readonly Loteo[];
+  /** Cambiar la superficie anula esa confirmación. */
+  fraccionConfirmada?: boolean;
   /** Sin oferta es un alta. */
   oferta?: Destino;
 }) {
@@ -67,6 +78,8 @@ export function Editor({
   const propiedad = `/panel/${slug}/propiedad/${inicial.referencia.toLowerCase()}`;
   const cambiado = JSON.stringify(campos) !== JSON.stringify(guardado);
   const casa = campos.tipo === "casa";
+  const lote = campos.tipo === "lote";
+  const unidad = unidadDe(campos.tipo);
 
   /** La misma intención lleva la misma clave; si cambia el contenido, cambia la clave. */
   const clave = (...intencion: unknown[]): string => {
@@ -104,8 +117,13 @@ export function Editor({
         if (en) {
           resultado = await guardarBorrador(slug, en, campos, extrasDeEnvio, clave(en, armada.edicion));
         } else {
-          const bien = [campos.referencia.trim().toLowerCase(), campos.tipo];
+          const bien = [
+            campos.referencia.trim().toLowerCase(),
+            campos.tipo,
+            ...(lote && campos.loteo ? [campos.loteo, campos.loteo_nombre.trim(), campos.numero_lote.trim()] : []),
+          ];
           resultado = await cargarPropiedad(slug, campos, {
+            loteo: clave("loteo", campos.loteo_nombre.trim()),
             bien: clave("bien", bien),
             oferta: clave("oferta", bien, campos.operacion),
             borrador: clave("borrador", bien, campos.operacion, armada.edicion),
@@ -199,14 +217,14 @@ export function Editor({
         </p>
       );
     }
-    const area = leerSuperficie(campos.ofrecida, "ha");
+    const area = leerSuperficie(campos.ofrecida, unidad);
     return (
       <p className={estilos.leido}>
         Se lee <b>{monto} por hectárea</b>.
         <br />
         {area ? (
           <>
-            Total por {mostrarSuperficie(area, "ha")} ha:{" "}
+            Total por {superficieDe(campos.tipo, area)}:{" "}
             <b>
               {campos.moneda} {mostrarImporte(totalPorHectarea(importe, area), true)}
             </b>
@@ -215,6 +233,66 @@ export function Editor({
           "Total: pendiente, falta la superficie ofrecida."
         )}
       </p>
+    );
+  };
+
+  const suLoteo = () => {
+    if (!nueva) {
+      if (!inicial.numero_lote) return null;
+      return (
+        <div className={estilos.loteo}>
+          <div className={estilos.grid2}>
+            {texto("loteo_nombre", "Loteo", { disabled: true })}
+            {texto("numero_lote", "Número de lote", { disabled: true })}
+          </div>
+          <p className={estilos.leido}>No se cambian después de cargarlo.</p>
+        </div>
+      );
+    }
+    const fijo = !!destino || !!creado;
+    const elegir = (loteo: string) => poner("loteo", loteo);
+    return (
+      <div className={estilos.loteo}>
+        <fieldset className={estilos.seg} aria-label="A qué pertenece" disabled={fijo}>
+          <label>
+            <input type="radio" name="loteo" checked={!campos.loteo} onChange={() => elegir("")} />
+            Lote suelto
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="loteo"
+              checked={!!campos.loteo}
+              onChange={() => elegir(loteos[0]?.id ?? LOTEO_NUEVO)}
+            />
+            Parte de un loteo
+          </label>
+        </fieldset>
+        {campos.loteo ? (
+          <div className={estilos.grid2}>
+            <div className={estilos.field}>
+              <label htmlFor="loteo">Loteo</label>
+              <select id="loteo" value={campos.loteo} disabled={fijo} onChange={(e) => elegir(e.target.value)}>
+                {loteos.map(({ id, nombre }) => (
+                  <option key={id} value={id}>
+                    {nombre}
+                  </option>
+                ))}
+                <option value={LOTEO_NUEVO}>+ Cargar un loteo nuevo</option>
+              </select>
+            </div>
+            {texto("numero_lote", "Número de lote", { maxLength: 80, disabled: fijo })}
+            {campos.loteo === LOTEO_NUEVO && (
+              <div className={estilos.entero}>
+                {texto("loteo_nombre", "Nombre del loteo", { maxLength: 80, disabled: fijo })}
+                <p className={estilos.leido}>Solo agrupa los lotes. No se publica ni lleva cuenta de cuántos quedan.</p>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className={`${estilos.leido} ${estilos.pegado}`}>No pertenece a ningún loteo.</p>
+        )}
+      </div>
     );
   };
 
@@ -350,6 +428,7 @@ export function Editor({
                 ))}
               </select>
             </div>
+            {lote && suLoteo()}
             {texto("paraje", "Paraje", { maxLength: 80 })}
             <div />
             {casa ? (
@@ -359,8 +438,14 @@ export function Editor({
               </>
             ) : (
               <>
-                {texto("ofrecida", "Superficie ofrecida (ha)", { inputMode: "decimal" })}
+                {texto("ofrecida", `Superficie ofrecida (${SIMBOLO[unidad]})`, { inputMode: "decimal" })}
                 <div />
+                {fraccionConfirmada && (
+                  <p className={`${estilos.leido} ${estilos.entero}`}>
+                    La fracción está confirmada con {guardado.ofrecida} m². Si cambiás la superficie, hay que confirmarla
+                    de nuevo.
+                  </p>
+                )}
               </>
             )}
             {texto("uso_actual", "Uso actual", { maxLength: 200 })}

@@ -138,6 +138,8 @@ class Resumen(Modelo):
     zona: str | None = None
     ofrecida_m2: str | None = None
     cubierta_m2: str | None = None
+    loteo: str | None = None
+    numero_lote: str | None = None
     precio: Precio | None = None
 
 
