@@ -2,8 +2,8 @@
 - [x] 1.1 Pruebas de aceptación con dos agencias y PostgreSQL real (`apps/api/pruebas/db/test_publicar_fotos.py`) y de la web (`apps/web/pruebas/fotos.test.tsx`), commit `75fd751`, aprobadas antes de construir
 
 ## 2. Base y API
-- [x] 2.1 Migración 0013: `foto_revision` con seguridad por fila, disparadores de asociación y congelamiento, y `imagenes_publicas` e `imagen_publica`; bajada probada
-- [x] 2.2 Pruebas que fijaban la 0012, a la 0013 (`test_migraciones.py`, `test_modelo.py`, `test_altas.py`, `test_cola.py`)
+- [x] 2.1 Migración 0016: `foto_revision` con seguridad por fila, disparadores de asociación y congelamiento, y `imagenes_publicas` e `imagen_publica`; bajada probada
+- [x] 2.2 Pruebas que fijaban la 0015, a la 0016 (`test_migraciones.py`, `test_modelo.py`, `test_altas.py`, `test_cola.py`)
 - [x] 2.3 E02_08 con `fotos`: hasta 30, autorizadas, de la misma oferta; sin la lista se conservan o se copian
 - [x] 2.4 E02_09 y E02_11 con las fotos en orden
 - [x] 2.5 E04_02 con `imagenes` y E04_03 revalidado, `no-store` y sin redirección

@@ -6,7 +6,7 @@ C-11a guarda cada foto en privado, prepara una copia sin metadatos y deja que el
 
 ## What Changes
 
-- Base: migración `0013` con la tabla `foto_revision` (`Definitiva/05-Datos.md`), con seguridad por fila activada y forzada, disparadores que solo asocian una foto autorizada de la misma oferta a un borrador y que congelan las fotos de una revisión enviada salvo para sacar una revocada, y dos funciones acotadas para la lectura pública (`imagenes_publicas`, `imagen_publica`).
+- Base: migración `0016` con la tabla `foto_revision` (`Definitiva/05-Datos.md`), con seguridad por fila activada y forzada, disparadores que solo asocian una foto autorizada de la misma oferta a un borrador y que congelan las fotos de una revisión enviada salvo para sacar una revocada, y dos funciones acotadas para la lectura pública (`imagenes_publicas`, `imagen_publica`).
 - API:
   - E02_08 acepta `fotos` (hasta 30, autorizadas, de la misma oferta y agencia; se pueden reusar las de otra revisión de la oferta). Sin la lista se conservan, y una revisión nueva copia las de la anterior.
   - E02_09, E02_11 y E04_02 devuelven las fotos en orden, con la portada primero.
