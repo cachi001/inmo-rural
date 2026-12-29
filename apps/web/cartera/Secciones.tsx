@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 
 import estilos from "./panel.module.css";
 
-const SEGMENTOS = ["usuarios", "inmobiliaria", "por-aprobar"] as const;
+const SEGMENTOS = ["usuarios", "inmobiliaria", "por-aprobar", "respuesta"] as const;
 
 /** Los enlaces del menú. Saber en cuál se está lo resuelve el navegador. */
 export function Seccion({

@@ -27,6 +27,7 @@ const TRAZOS = {
   tilde: ["m5 12 5 5 9-10"],
   aprobar: ["m9 11 3 3 8-8", "M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"],
   deshacer: ["M9 7 4 12l5 5", "M4 12h10a6 6 0 0 1 6 6"],
+  respuesta: ["M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"],
 } as const;
 
 export type NombreDeIcono = keyof typeof TRAZOS;

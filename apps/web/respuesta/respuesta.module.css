@@ -1,0 +1,7 @@
+/* «Responder consultas», como en la maqueta `respuesta` de C-04. */
+.texto{white-space:pre-line;overflow-wrap:anywhere;background:#eef3ec;border-radius:8px;padding:14px;min-height:96px}
+.texto[aria-busy="true"]{color:#56605a}
+.acciones{margin-top:12px}
+.listo{color:#15803d;font-weight:600;font-size:14px}
+.elegir{max-width:420px}
+.nota{margin-top:8px}

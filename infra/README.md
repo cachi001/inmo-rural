@@ -36,6 +36,7 @@ docker compose -f infra/compose.yml exec base psql -U inmorural
 | `INMORURAL_PUERTO_HTTPS` | 8443 | Puerto del sitio |
 | `INMORURAL_PUERTO_HTTP` | 8080 | Puerto que redirige a HTTPS |
 | `INMORURAL_NOMBRE` | `inmorural.localhost` | Nombre del sitio |
+| `INMORURAL_SITIO` | la dirección del sitio, con su puerto | Comienzo del enlace de cada ficha, con `https://`. En un servidor en el puerto 443, sin el puerto |
 | `INMORURAL_ORIGENES` | vacío | Otros orígenes que pueden llamar a la API, separados por comas |
 | `INMORURAL_VERSION` | `local` | Etiqueta de las imágenes |
 | `INMORURAL_PUERTO_JAEGER` | 16686 | Puerto de Jaeger, cuando se abre |
@@ -62,7 +63,7 @@ El arranque crea los usuarios de la base y aplica las migraciones antes de inici
 |---|---|---|
 | `inmorural` | Superusuario. Solo la preparación y la consulta manual | Lo que queda libre |
 | `inmorural_migraciones` | Migraciones y datos sintéticos | 3 |
-| `inmorural_api` | API | 18 |
+| `inmorural_api` | API | 22 |
 | `inmorural_trabajador` | Trabajador | 2 |
 | `inmorural_plataforma` | API, solo en operaciones de administración | 2 |
 
@@ -105,13 +106,14 @@ El superusuario ve todo. Para comprobar el aislamiento, no uses `psql -U inmorur
 |---|---|---|
 | API: lectura | 5 | 10 |
 | API: escritura | 3 | 6 |
+| API: ficha pública, sin sesión | 2 | 4 |
 | API: control de estado | 1 | 2 |
 | API: administración | 1 | 2 |
 | Trabajador | 1 | 2 |
 | Migraciones | — | 3 |
-| **Total** | | **25** |
+| **Total** | | **29** |
 
-La base admite 40, así que quedan 15 para administrar. Medido con los cuatro usuarios al máximo: 27 en uso y 13 libres, contando la medición. Durante un cambio de versión sin carga, el pico fue de 5.
+La base admite 40, así que quedan 11 para administrar. Es la suma de los máximos: no se volvió a medir desde que se sumó la ficha pública. La medición anterior, con un máximo de 25, dio 27 en uso contando la propia. Durante un cambio de versión sin carga, el pico fue de 5.
 
 Hasta 10 pedidos esperan una conexión de cada grupo, durante 2 segundos como máximo. El resto recibe un 429. Los números están en `apps/api/inmorural_api/db/grupos.py`, `usuarios.py` y `infra/compose.yml`; se cambian juntos.
 

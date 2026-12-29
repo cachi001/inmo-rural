@@ -170,6 +170,8 @@ services:
       INMORURAL_ORIGENES: ${INMORURAL_ORIGENES:-}
       # Desde qué sitios puede venir una sesión de Clerk.
       INMORURAL_CLERK_ORIGENES: ${INMORURAL_CLERK_ORIGENES:-https://${INMORURAL_NOMBRE:-inmorural.localhost}:${INMORURAL_PUERTO_HTTPS:-8443}}
+      # Dirección pública de las fichas: va en el enlace que se copia al responder.
+      INMORURAL_SITIO: ${INMORURAL_SITIO:-https://${INMORURAL_NOMBRE:-inmorural.localhost}:${INMORURAL_PUERTO_HTTPS:-8443}}
       # Sin decidir: ver knowledge-base/10.
       INMORURAL_EXIGIR_SEGUNDO_FACTOR: ${INMORURAL_EXIGIR_SEGUNDO_FACTOR:-no}
     volumes:
