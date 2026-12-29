@@ -428,7 +428,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/12_pantallas_y_navegacion.md`
 
 ### [C-09] `first-copyable-answer`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` hecha
 - **Responsable**: m5
 - **Resultado**: Se copia una respuesta vigente con su enlace
 - **Zona**: apps/api/inmorural_api/publico/, apps/api/inmorural_api/respuesta/, apps/web/publico/, apps/web/respuesta/
@@ -454,7 +454,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
 ## FASE 2 — Entrega 2 — Ubicación, fotos y bajas seguras
 
 ### [C-10] `location-privacy`
-- **Estado**: `[ ]` construida y verificada; falta unir el PR 31
+- **Estado**: `[x]`
 - **Responsable**: m3
 - **Resultado**: El punto privado no sale en ninguna respuesta pública
 - **Zona**: apps/api/inmorural_api/ubicacion/, apps/web/ubicacion/, apps/api/inmorural_api/revision/, apps/web/revision/. También tocó db/, ofertas/, cartera/ y la política de contenido de la web; ver [entrega](knowledge-base/entrega/C-10.md)
@@ -500,7 +500,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/12_pantallas_y_navegacion.md`
 
 ### [C-12] `reserve-and-close`
-- **Estado**: `[ ]` construida y verificada; falta unir el PR 29
+- **Estado**: `[x]`
 - **Responsable**: m7
 - **Resultado**: Una oferta reservada o cerrada deja de ofrecerse
 - **Zona**: apps/api/disponibilidad/, apps/web/disponibilidad/

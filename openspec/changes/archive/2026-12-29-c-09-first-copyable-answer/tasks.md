@@ -17,6 +17,6 @@
 
 ## 4. Verificación y cierre
 - [x] 4.1 Aceptación 17/17, integración completa, Ruff, mypy y controles web
-- [ ] 4.2 Recorrido en el navegador (C11 y C12) con sesión de Clerk, en la demo
+- [x] 4.2 Recorrido en el navegador (C11 y C12) con sesión de Clerk, en la demo
 - [x] 4.3 Traspaso `knowledge-base/entrega/C-09.md` y zona en `CHANGES.md`
 - [ ] 4.4 Consumo de tokens en el traspaso (lo completa el orquestador)
