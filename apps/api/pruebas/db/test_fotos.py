@@ -748,7 +748,8 @@ def test_n08_listo_no_difunde_y_el_original_no_sale(
         assert r.status_code == 200, r.text
         assert JPEG not in r.content
         assert METADATO not in r.content
-    rutas = [getattr(ruta, "path", "") for ruta in app.routes]
+    # Las rutas de los módulos quedan dentro de un router incluido: se leen del documento.
+    rutas = list(app.openapi()["paths"])
     de_archivos = [ruta for ruta in rutas if "archivo" in ruta]
     assert de_archivos, "no hay rutas de archivos"
     assert all(ruta.startswith("/api/v1/agencias/") for ruta in de_archivos)
