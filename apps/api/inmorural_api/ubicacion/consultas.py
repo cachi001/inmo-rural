@@ -39,6 +39,22 @@ COPIAR = text(
 )
 
 
+def sin_permiso(agencia: str, revision: str) -> str:
+    """SQL: la revisión es exacta y no tiene un permiso vigente para esa misma entrada.
+
+    Compara la hora actual y no la del comienzo de la transacción, que pudo esperar. Los dos
+    argumentos son columnas o parámetros de la consulta, nunca datos.
+    """
+    return (
+        "EXISTS (SELECT FROM ubicacion su WHERE"  # noqa: S608
+        f" su.agencia_id = {agencia} AND su.revision_id = {revision} AND su.precision = 'exacta'"
+        " AND NOT EXISTS (SELECT FROM permiso_precision sp WHERE sp.agencia_id = su.agencia_id"
+        " AND sp.revision_id = su.revision_id AND sp.entrada = su.entrada"
+        " AND sp.revocada_en IS NULL AND sp.desde <= clock_timestamp()"
+        " AND clock_timestamp() < sp.hasta))"
+    )
+
+
 def punto(x: float | None, y: float | None) -> Punto | None:
     return None if x is None or y is None else Punto(type="Point", coordinates=(x, y))
 
@@ -83,9 +99,28 @@ def copiar_de_la_anterior(conexion: Connection, agencia: UUID, revision: UUID) -
     conexion.execute(COPIAR, {"agencia": agencia, "id": uuid4(), "revision": revision})
 
 
-def publica(fila: Row[Any]) -> GeografiaPublica | None:
-    """De una fila con `ubicacion_precision`, `ubicacion_x` y `ubicacion_y`, y nada privado."""
-    zona = punto(fila.ubicacion_x, fila.ubicacion_y)
-    if zona is None or fila.ubicacion_precision == "exacta":
+def geografia(
+    precision: str | None,
+    x: float | None,
+    y: float | None,
+    llegada_x: float | None,
+    llegada_y: float | None,
+) -> GeografiaPublica | None:
+    """Lo que se publica de la ubicación. Quien llama ya comprobó el permiso de una exacta."""
+    visible, llegada = punto(x, y), punto(llegada_x, llegada_y)
+    if precision is None or (visible is None and llegada is None):
         return None
-    return GeografiaPublica(precision=fila.ubicacion_precision, punto=zona)
+    return GeografiaPublica.model_validate(
+        {"precision": precision, "punto": visible, "llegada": llegada}
+    )
+
+
+def publica(fila: Row[Any]) -> GeografiaPublica | None:
+    """De una fila de la vista previa. Las lecturas que no traen la llegada nunca son exactas."""
+    return geografia(
+        fila.ubicacion_precision,
+        fila.ubicacion_x,
+        fila.ubicacion_y,
+        getattr(fila, "llegada_x", None),
+        getattr(fila, "llegada_y", None),
+    )

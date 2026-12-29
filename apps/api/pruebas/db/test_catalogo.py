@@ -101,6 +101,12 @@ class Cartera:
                 " ST_SetSRID(ST_MakePoint(:px, :py), 4326),"
                 " ST_SetSRID(ST_MakePoint(CAST(:x AS float), CAST(:y AS float)), 4326),"
                 " CAST(:por AS uuid), CASE WHEN CAST(:por AS uuid) IS NOT NULL THEN now() END)",
+                # Una exacta se lista solo con el permiso del propietario vigente (C-13).
+                "INSERT INTO permiso_precision (agencia_id, revision_id, entrada, evidencia,"
+                " responsable_id, desde, hasta) SELECT u.agencia_id, u.revision_id, u.entrada,"
+                " 'Permiso inventado', :autor, now() - interval '1 day', now() + interval '1 day'"
+                " FROM ubicacion u WHERE u.agencia_id = :a AND u.revision_id = :revision"
+                " AND u.precision = 'exacta'",
                 "UPDATE revision SET estado = 'aprobada' WHERE agencia_id = :a AND id = :revision",
                 "UPDATE oferta SET visibilidad = :visibilidad, revision_publica_id = :revision"
                 " WHERE agencia_id = :a AND id = :oferta",

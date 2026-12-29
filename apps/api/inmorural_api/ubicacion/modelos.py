@@ -46,7 +46,17 @@ class Ubicacion(Modelo):
 
 
 class GeografiaPublica(Modelo):
-    """Lo único que sale de la agencia. Sin lugar para el punto privado ni la entrada."""
+    """Lo único que sale de la agencia. Sin lugar para el punto privado.
 
-    precision: Aproximada
-    punto: Punto
+    La entrada sale como llegada, solo de una exacta con permiso y con la llegada autorizada.
+    """
+
+    precision: Aproximada | Literal["exacta"]
+    punto: Punto | None = None
+    llegada: Punto | None = None
+
+    @model_validator(mode="after")
+    def llegada_solo_exacta(self) -> Self:
+        if self.llegada is not None and self.precision != "exacta":
+            raise ValueError("la llegada pide precisión exacta")
+        return self

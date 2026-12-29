@@ -461,7 +461,7 @@ def test_a07_exacta_sin_permiso_vigente(
     assert leer(encargada, oferta, revision).json() == antes
 
 
-def test_a08_la_exacta_no_se_publica(
+def test_a08_la_exacta_sin_permiso_vigente_no_se_publica(
     grupos: Grupos,
     capsys: pytest.CaptureFixture[str],
     cliente: TestClient,
@@ -473,15 +473,21 @@ def test_a08_la_exacta_no_se_publica(
     r = encargada.permiso(oferta, revision, version + 1)
     assert r.status_code == 200
     version = r.json()["version_oferta"]
+    assert encargada.previa(oferta, revision).json()["faltantes"] == []
+    with administrador.begin() as conexion:
+        conexion.execute(
+            text("UPDATE permiso_precision SET hasta = now() WHERE revision_id = :r"),
+            {"r": revision},
+        )
     previa = encargada.previa(oferta, revision).json()
-    assert previa["faltantes"] == ["ubicacion_exacta"]
-    rechazo(encargada.decidir(oferta, revision, "enviar", version), "ubicacion_exacta")
+    assert previa["faltantes"] == ["permiso_precision"]
+    rechazo(encargada.decidir(oferta, revision, "enviar", version), "permiso_precision")
     # Aunque llegara a estar enviada, tampoco se aprueba.
     estado = text("UPDATE revision SET estado = :e WHERE id = :r")
     with administrador.begin() as conexion:
         conexion.execute(estado, {"e": "en_revision", "r": revision})
-    rechazo(encargada.decidir(oferta, revision, "aprobar", version), "ubicacion_exacta")
-    # Y si figurara publicada por cualquier motivo, la ficha no la muestra.
+    rechazo(encargada.decidir(oferta, revision, "aprobar", version), "permiso_precision")
+    # Y si figurara publicada por cualquier motivo, el enlace no la muestra.
     with administrador.begin() as conexion:
         conexion.execute(estado, {"e": "aprobada", "r": revision})
         conexion.execute(
@@ -492,8 +498,7 @@ def test_a08_la_exacta_no_se_publica(
             {"r": revision, "o": oferta},
         )
     publica = ficha(cliente, encargada, "u-1")
-    assert publica.status_code == 200, publica.text
-    assert "ubicacion" not in publica.json()
+    assert publica.status_code == 404, publica.text
     sin_secretos(publica.text)
 
 
@@ -837,7 +842,15 @@ def test_n06_mover_un_punto_no_mueve_los_otros(encargada: Sesion) -> None:
 def test_n07_la_funcion_publica_no_puede_leer_lo_privado(
     administrador: Engine, grupos: Grupos
 ) -> None:
-    permitidas = {"agencia_id", "revision_id", "precision", "punto_publico"}
+    # La entrada, solo como llegada de una exacta con permiso (C-13).
+    permitidas = {
+        "agencia_id",
+        "revision_id",
+        "precision",
+        "punto_publico",
+        "entrada",
+        "permitir_llegada",
+    }
     with administrador.connect() as conexion:
         columnas = list(
             conexion.scalars(
@@ -861,7 +874,7 @@ def test_n07_la_funcion_publica_no_puede_leer_lo_privado(
         )
         conexion.rollback()
         conexion.execute(text("SET ROLE inmorural_funciones"))
-        for columna in ("punto_privado", "entrada", "contorno"):
+        for columna in ("punto_privado", "contorno"):
             with pytest.raises(DBAPIError) as error, conexion.begin_nested():
                 conexion.execute(text(f"SELECT {columna} FROM ubicacion"))  # noqa: S608
             assert getattr(error.value.orig, "sqlstate", None) == "42501"

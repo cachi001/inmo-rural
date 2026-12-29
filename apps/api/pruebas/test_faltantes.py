@@ -85,5 +85,5 @@ def test_si_rn08_falla_la_accion_no_sigue() -> None:
         faltantes(campo(), rota)
 
 
-def test_una_ubicacion_exacta_no_se_publica_todavia() -> None:
-    assert faltantes(campo(exacta=True)) == ["ubicacion_exacta"]
+def test_una_exacta_pide_el_permiso_vigente() -> None:
+    assert faltantes(campo(sin_permiso_exacto=True)) == ["permiso_precision"]
