@@ -56,7 +56,7 @@ La migración solo agrega una función y el permiso de leer `oferta.creado_en`: 
 - Approval: approved (2026-12-29, by user)
 - Preview: rendered (2026-12-29, `mockups/previews/`, 390x844 y 1440x900)
 - Visual verify: differences (2026-12-29, `mockups/verify/`)
-- Referencia: [maquetas de C-04](../archive/2026-12-27-c-04-auth-clerk-authz/mockups/index.html), pantalla `catalogo`
+- Referencia: [maquetas de C-04](../2026-12-27-c-04-auth-clerk-authz/mockups/index.html), pantalla `catalogo`
 
 ### Comparación con la maqueta
 
