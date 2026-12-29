@@ -105,6 +105,14 @@ llega normalizada LecturasLentas EscriturasLentas ErroresDeLaApi WebNoDisponible
 # Es un hecho puntual y se apaga sola: en un equipo lento, antes de volver a la normalidad.
 desde=$con_fallas
 llega normalizada TareaEnRevision
+# El contador tiene que subir: si queda en 1, la segunda tarea trabada no avisa.
+modo revision
+for _ in $(seq 40); do
+  cuenta=$(en_red <<< 'console.log((await(await fetch("http://collector:8889/metrics")).text()).match(/^inmorural_tareas_revision_total\S* (\d+)/m)?.[1])')
+  [ "$cuenta" = 2 ] && break
+  sleep 0.3
+done
+[ "$cuenta" = 2 ] && ok "una segunda tarea en revisión suma" || falla "con dos tareas en revisión el contador dice $cuenta"
 
 echo "4. API caída y sus consecuencias (${SECONDS} s)"
 etapa sin-api
