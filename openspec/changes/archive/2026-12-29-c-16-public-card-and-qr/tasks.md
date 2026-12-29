@@ -28,5 +28,5 @@
 
 - [x] 5.1 Probar el mismo QR después de reservar, liberar, vender y volver a ofrecer
 - [x] 5.2 Comparar cada pantalla con su [maqueta](mockups/README.md) en teléfono y escritorio y registrar el resultado
-- [ ] 5.3 Correr `controles.sh` e `integral.sh`
-- [ ] 5.4 Completar el traspaso con tiempo y tokens, y avisar a C-11b, C-18a y C-19a
+- [x] 5.3 Correr `controles.sh` e `integral.sh` (la integral, en GitHub sobre `ef5d3b2`)
+- [x] 5.4 Completar el traspaso con tiempo y tokens, y avisar a C-11b, C-18a y C-19a (el consumo de la construcción queda pendiente de recuperar)
