@@ -32,6 +32,21 @@ export const TIPOS: Record<Tipo, string> = {
 export const TIPOS_DEL_FORMULARIO = ["campo", "lote", "casa", "departamento", "local"] as const;
 export const OPERACIONES: Record<Operacion, string> = { venta: "Venta", alquiler: "Alquiler" };
 
+/** Los lotes se cargan y se muestran en metros cuadrados; lo demás, en hectáreas. */
+export const unidadDe = (tipo: Tipo | undefined): "ha" | "m2" => (tipo === "lote" ? "m2" : "ha");
+export const SIMBOLO = { ha: "ha", m2: "m²" } as const;
+export function superficieDe(tipo: Tipo | undefined, area: string | undefined): string | undefined {
+  const unidad = unidadDe(tipo);
+  return area && `${mostrarSuperficie(area, unidad)} ${SIMBOLO[unidad]}`;
+}
+
+/** Qué lote es y cuánto se ofrece, para confirmar la fracción. */
+export const loteDe = ({ resumen }: Oferta, contenido: Edicion | undefined) => ({
+  loteo: resumen?.loteo,
+  numero: resumen?.numero_lote,
+  ofrecida: contenido?.ofrecida_m2,
+});
+
 const REFERENCIA = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const esReferencia = (texto: string): boolean => texto.length <= 40 && REFERENCIA.test(texto);
 
@@ -39,6 +54,10 @@ export const esReferencia = (texto: string): boolean => texto.length <= 40 && RE
 export type Campos = {
   referencia: string;
   tipo: Tipo;
+  /** El loteo elegido en el alta: vacío si es un lote suelto o `LOTEO_NUEVO`. Después no se cambia. */
+  loteo: string;
+  loteo_nombre: string;
+  numero_lote: string;
   operacion: Operacion;
   nombre: string;
   paraje: string;
@@ -57,9 +76,15 @@ export type Campos = {
   financiacion: string;
 };
 
+export const LOTEO_NUEVO = "nuevo";
+export type Loteo = { id: string; nombre: string };
+
 export const CAMPOS_VACIOS: Campos = {
   referencia: "",
   tipo: "campo",
+  loteo: "",
+  loteo_nombre: "",
+  numero_lote: "",
   operacion: "venta",
   nombre: "",
   paraje: "",
@@ -102,10 +127,13 @@ export function camposDe(oferta: Oferta, tipo: Tipo, contenido: Edicion | undefi
   return {
     referencia: oferta.referencia.toUpperCase(),
     tipo,
+    loteo: "",
+    loteo_nombre: oferta.resumen?.loteo ?? "",
+    numero_lote: oferta.resumen?.numero_lote ?? "",
     operacion: oferta.operacion,
     nombre: contenido?.titulo ?? "",
     paraje: contenido?.zona ?? "",
-    ofrecida: superficie(contenido?.ofrecida_m2, "ha"),
+    ofrecida: superficie(contenido?.ofrecida_m2, unidadDe(tipo)),
     cubierta: superficie(contenido?.cubierta_m2, "m2"),
     terreno: superficie(contenido?.terreno_m2, "m2"),
     uso_actual: contenido?.uso_actual ?? "",
@@ -121,13 +149,20 @@ export function camposDe(oferta: Oferta, tipo: Tipo, contenido: Edicion | undefi
   };
 }
 
-export type Errores = Partial<Record<"referencia" | "importe" | "ofrecida" | "cubierta" | "terreno", string>>;
+export type Errores = Partial<
+  Record<"referencia" | "loteo_nombre" | "numero_lote" | "importe" | "ofrecida" | "cubierta" | "terreno", string>
+>;
 
 export function armarEdicion(campos: Campos, extras: Extras): { edicion: Edicion } | { errores: Errores } {
   const errores: Errores = {};
   const casa = campos.tipo === "casa";
   if (!esReferencia(campos.referencia.trim().toLowerCase())) {
     errores.referencia = "Usá letras, números y guiones, hasta 40. Por ejemplo, LA-014.";
+  }
+
+  if (campos.tipo === "lote" && campos.loteo) {
+    if (campos.loteo === LOTEO_NUEVO && !campos.loteo_nombre.trim()) errores.loteo_nombre = "Escribí el nombre del loteo.";
+    if (!campos.numero_lote.trim()) errores.numero_lote = "Escribí el número de lote.";
   }
 
   const area = (campo: "ofrecida" | "cubierta" | "terreno", unidad: "ha" | "m2"): string | undefined => {
@@ -138,7 +173,7 @@ export function armarEdicion(campos: Campos, extras: Extras): { edicion: Edicion
     return valor ?? undefined;
   };
   // Lo que no se ve en el formulario de este tipo se conserva como estaba.
-  const ofrecida = casa ? extras.ofrecida_m2 : area("ofrecida", "ha");
+  const ofrecida = casa ? extras.ofrecida_m2 : area("ofrecida", unidadDe(campos.tipo));
   const cubierta = casa ? area("cubierta", "m2") : extras.cubierta_m2;
   const terreno = casa ? area("terreno", "m2") : extras.terreno_m2;
 
@@ -210,18 +245,25 @@ export type Fila = {
   referencia: string;
   nombre: string;
   paraje: string;
+  /** «Loteo Los Sauces, lote 7», si es parte de uno. */
+  loteo?: string;
   tipo: Tipo | undefined;
   superficie: string;
   precio: string;
   estado: ReturnType<typeof estadoDe>;
 };
 
+export const dichoDelLoteo = ({ resumen }: Oferta): string | undefined =>
+  resumen?.loteo && resumen.numero_lote ? `Loteo ${resumen.loteo}, lote ${resumen.numero_lote}` : undefined;
+
 export function filaDe(oferta: Oferta): Fila {
   const r = oferta.resumen;
   const casa = r?.tipo === "casa";
   const area = casa ? r.cubierta_m2 : r?.ofrecida_m2;
   const precio = r?.precio;
+  const loteo = dichoDelLoteo(oferta);
   return {
+    ...(loteo && { loteo }),
     referencia: oferta.referencia,
     nombre: r?.titulo ?? "Sin nombre",
     paraje: r?.zona ?? "",
@@ -230,7 +272,7 @@ export function filaDe(oferta: Oferta): Fila {
       ? "Sin superficie"
       : casa
         ? `${mostrarSuperficie(area, "m2")} m² cubiertos`
-        : `${mostrarSuperficie(area, "ha")} ha`,
+        : (superficieDe(r?.tipo, area) ?? ""),
     precio:
       precio?.modo === "informado" && precio.base === "ha" && r?.ofrecida_m2
         ? `${precio.moneda} ${mostrarImporte(totalPorHectarea(precio.importe, r.ofrecida_m2))}`
@@ -243,8 +285,7 @@ export function filaDe(oferta: Oferta): Fila {
 export function datosDe(oferta: Oferta, tipo: Tipo, contenido: Edicion | undefined): [string, string][] {
   const precio = contenido?.precio;
   const area = contenido?.ofrecida_m2;
-  const superficie = (valor: string | undefined, unidad: "ha" | "m2", sufijo: string) =>
-    valor ? `${mostrarSuperficie(valor, unidad)} ${sufijo}` : "No informada";
+  const metros = (valor: string | undefined) => (valor ? `${mostrarSuperficie(valor, "m2")} m²` : "No informada");
   const precios: [string, string][] =
     precio?.modo === "informado" && precio.base === "ha"
       ? [
@@ -258,12 +299,18 @@ export function datosDe(oferta: Oferta, tipo: Tipo, contenido: Edicion | undefin
   return [
     ["Operación", OPERACIONES[oferta.operacion]],
     ["Tipo", TIPOS[tipo]],
+    ...(oferta.resumen?.loteo && oferta.resumen.numero_lote
+      ? ([
+          ["Loteo", oferta.resumen.loteo],
+          ["Número de lote", oferta.resumen.numero_lote],
+        ] satisfies [string, string][])
+      : []),
     ...(tipo === "casa"
       ? ([
-          ["Superficie cubierta", superficie(contenido?.cubierta_m2, "m2", "m²")],
-          ["Superficie del terreno", superficie(contenido?.terreno_m2, "m2", "m²")],
+          ["Superficie cubierta", metros(contenido?.cubierta_m2)],
+          ["Superficie del terreno", metros(contenido?.terreno_m2)],
         ] satisfies [string, string][])
-      : ([["Superficie", superficie(area, "ha", "ha")]] satisfies [string, string][])),
+      : ([["Superficie", superficieDe(tipo, area) ?? "No informada"]] satisfies [string, string][])),
     ...precios,
     ["Financiación", contenido?.financiacion ?? "No informada"],
     ["Uso actual", contenido?.uso_actual ?? "No informado"],
@@ -276,7 +323,7 @@ export function datosDe(oferta: Oferta, tipo: Tipo, contenido: Edicion | undefin
 const COMPARABLES = [
   ["nombre", "Nombre"],
   ["paraje", "Paraje"],
-  ["ofrecida", "Superficie ofrecida (ha)"],
+  ["ofrecida", "Superficie ofrecida"],
   ["cubierta", "Superficie cubierta (m²)"],
   ["terreno", "Superficie del terreno (m²)"],
   ["uso_actual", "Uso actual"],
@@ -296,11 +343,12 @@ function importeDe(campos: Campos): string {
 }
 
 /** «36,10» y «36,1» son la misma superficie: se compara el valor, no lo tipeado. */
-const UNIDADES: Partial<Record<keyof Campos, "ha" | "m2">> = { ofrecida: "ha", cubierta: "m2", terreno: "m2" };
+const unidadDelCampo = (campos: Campos, clave: keyof Campos): "ha" | "m2" | undefined =>
+  clave === "ofrecida" ? unidadDe(campos.tipo) : clave === "cubierta" || clave === "terreno" ? "m2" : undefined;
 
 function valorDe(campos: Campos, clave: (typeof COMPARABLES)[number][0]): string {
   const texto = campos[clave].trim();
-  const unidad = UNIDADES[clave];
+  const unidad = unidadDelCampo(campos, clave);
   return (unidad && leerSuperficie(texto, unidad)) || texto;
 }
 
@@ -309,7 +357,7 @@ export function diferencias(guardado: Campos, mio: Campos): { campo: string; gua
   const importe = { campo: "Importe", guardado: importeDe(guardado), mio: importeDe(mio) };
   const resto = COMPARABLES.filter(([clave]) => valorDe(guardado, clave) !== valorDe(mio, clave)).map(
     ([clave, campo]) => ({
-      campo,
+      campo: clave === "ofrecida" ? `${campo} (${SIMBOLO[unidadDe(mio.tipo)]})` : campo,
       guardado: guardado[clave].trim() || "Sin dato",
       mio: mio[clave].trim() || "Sin dato",
     }),

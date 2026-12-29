@@ -11,6 +11,9 @@ export type Accion = Esquemas["DecidirRevision"]["accion"];
 export type Tono = "ok" | "no" | "rev" | "off";
 export type Fila = { texto: string; tono: Tono; estado: string };
 
+/** Se resuelve en «Ubicación» y no en «Datos», y solo la confirma el encargado. */
+export const FRACCION = "fraccion_confirmada";
+
 /** Los faltantes que la API puede nombrar, agrupados como los ve la persona. */
 const GRUPOS: { texto: string; dicho: string; codigos: readonly string[]; listo: string; siempre?: true }[] = [
   { texto: "Superficie", dicho: "la superficie", codigos: ["ofrecida_m2", "cubierta_m2"], listo: "Lista", siempre: true },
@@ -22,7 +25,7 @@ const GRUPOS: { texto: string; dicho: string; codigos: readonly string[]; listo:
     siempre: true,
   },
   { texto: "Nombre y paraje", dicho: "el nombre y el paraje", codigos: ["titulo", "zona"], listo: "Listos", siempre: true },
-  { texto: "Fracción confirmada", dicho: "la fracción confirmada", codigos: ["fraccion_confirmada"], listo: "Lista" },
+  { texto: "Fracción confirmada", dicho: "la confirmación de la fracción", codigos: [FRACCION], listo: "Lista" },
   { texto: "Datos por resolver", dicho: "los datos por resolver", codigos: ["pendientes_sin_resolver"], listo: "Listos" },
   { texto: "Tipo de propiedad", dicho: "un tipo que se publique en el piloto", codigos: ["tipo_fuera_piloto"], listo: "Listo" },
   { texto: "Ubicación", dicho: "una ubicación aproximada", codigos: ["ubicacion_exacta"], listo: "Lista" },
@@ -48,10 +51,12 @@ export function antesDePublicar(
   permiso: Permiso | undefined,
   /** Si se marcó una zona. Sin decirlo, no se muestra. */
   zona?: boolean,
+  /** Un lote muestra siempre su fracción. */
+  lote = false,
 ): Fila[] {
   const filas = GRUPOS.flatMap(({ texto, codigos, listo, siempre }): Fila[] => {
     const falta = codigos.find((c) => faltantes.includes(c));
-    if (!falta) return siempre ? [{ texto, tono: "ok", estado: listo }] : [];
+    if (!falta) return siempre || (lote && codigos.includes(FRACCION)) ? [{ texto, tono: "ok", estado: listo }] : [];
     return [{ texto, tono: "no", estado: ESTADO_DE[falta] ?? "Falta" }];
   });
   const otros = faltantes.filter((f) => !GRUPOS.some((g) => g.codigos.includes(f)));

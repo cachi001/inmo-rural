@@ -9,6 +9,7 @@ import { tipoDeError } from "../comun/permitidos";
 import { registro } from "../comun/registro";
 import { consultarSesion } from "../ingreso/consultarSesion";
 import { guardar } from "./api";
+import type { Parcela } from "./contorno";
 import { type Lugar, type Resultado, SIN_CONFIRMAR } from "./datos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -20,9 +21,11 @@ export async function guardarUbicacion(
   revisionId: string,
   lugar: Lugar,
   clave: string,
+  /** El contorno y la confirmación de la fracción, solo si cambiaron. */
+  parcela?: { datos: Parcela; clave: string },
 ): Promise<Resultado> {
   // Los identificadores van en la dirección del pedido: solo se admiten con su forma.
-  if (![oferta.id, revisionId, clave].every((id) => UUID.test(id))) {
+  if (![oferta.id, revisionId, clave, parcela?.clave ?? clave].every((id) => UUID.test(id))) {
     return { tipo: "error", mensaje: "No tenés acceso a esta propiedad." };
   }
   try {
@@ -35,8 +38,8 @@ export async function guardarUbicacion(
     const acceso = sesion.accesos.find((a) => a.slug === slug);
     if (!acceso) return { tipo: "error", mensaje: "No tenés acceso a esta inmobiliaria." };
     const api = conectar(baseDeLaApi(), token, acceso.agencia_id);
-    const resultado = await guardar(api, oferta, revisionId, lugar, clave, acceso.perfil === "encargado");
-    if (resultado.tipo === "guardada") revalidatePath("/panel/[slug]", "layout");
+    const resultado = await guardar(api, oferta, revisionId, lugar, clave, acceso.perfil === "encargado", parcela);
+    if (resultado.tipo === "guardada" || (resultado.tipo === "error" && resultado.avance)) revalidatePath("/panel/[slug]", "layout");
     return resultado;
   } catch (error) {
     registro.error("Falló el guardado de una ubicación", { "error.type": tipoDeError(error) });
