@@ -49,12 +49,14 @@ function Lienzo({
   puntos,
   limites,
   chico,
+  alPublico,
   alTocar,
   alFallar,
 }: {
   puntos: Puntos;
   limites: boolean;
   chico: boolean;
+  alPublico: boolean;
   alTocar: ((par: Par) => void) | undefined;
   alFallar: () => void;
 }) {
@@ -154,9 +156,10 @@ function Lienzo({
     const pines = marcados.map(([clave, par]) => {
       const pin = document.createElement("div");
       pin.className = `${u.pin} ${CLASE[clave]}`;
-      pin.textContent = PUNTOS[clave].letra;
+      // La letra nombra los puntos del panel: a un visitante no le dice nada.
+      if (!alPublico) pin.textContent = PUNTOS[clave].letra;
       const marcador = new Marcador({ element: pin }).setLngLat(par).addTo(mapa);
-      pin.setAttribute("aria-label", PUNTOS[clave].nombre);
+      pin.setAttribute("aria-label", alPublico ? "Zona aproximada" : PUNTOS[clave].nombre);
       return marcador;
     });
     // El punto recién marcado o escrito tiene que verse, y de cerca: en el mapa del país no se ubica un campo.
@@ -171,7 +174,7 @@ function Lienzo({
       features: limites ? marcados.filter(([clave]) => clave !== "publico").map(([, par]) => circulo(par)) : [],
     });
     return () => pines.forEach((pin) => pin.remove());
-  }, [listo, firma, limites]);
+  }, [listo, firma, limites, alPublico]);
 
   return <div ref={caja} className={u.lienzo} data-listo={listo ? true : undefined} />;
 }
@@ -182,6 +185,7 @@ export function Mapa({
   guia,
   limites = false,
   chico = false,
+  alPublico = false,
   sinMapa,
   alTocar,
   alCambiar,
@@ -190,6 +194,8 @@ export function Mapa({
   guia?: string | undefined;
   limites?: boolean;
   chico?: boolean;
+  /** En la ficha pública: el punto no lleva letra. */
+  alPublico?: boolean;
   /** Lo que se puede hacer igual si el mapa no carga. */
   sinMapa: string;
   alTocar?: ((par: Par) => void) | undefined;
@@ -202,7 +208,7 @@ export function Mapa({
     alCambiar?.(anda);
   };
   return (
-    <div className={`${u.mapa} ${chico ? u.chico : ""}`}>
+    <div className={`${u.mapa} ${chico ? u.chico : ""} ${alPublico ? u.alPublico : ""}`}>
       {fallo ? (
         <div className={u.sinMapa} role="status">
           <div>
@@ -227,6 +233,7 @@ export function Mapa({
             puntos={puntos}
             limites={limites}
             chico={chico}
+            alPublico={alPublico}
             alTocar={alTocar}
             alFallar={() => cambiar(false)}
           />

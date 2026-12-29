@@ -148,7 +148,7 @@ contiene "repetir la carga no agrega nada" "$(c run --rm -T datos 2>&1)" "listos
 buscar_datos() { docker run --rm --network none --user root --entrypoint grep "inmorural-$1:$version_a" -rlsF --exclude-dir=proc --exclude-dir=sys 'Inmobiliaria Los Algarrobos' / || true; }
 contiene "la búsqueda los encuentra en su imagen" "$(buscar_datos datos)" "juego.py"
 igual "ninguna imagen desplegada los incluye" "$(for i in "${imagenes[@]}"; do buscar_datos "$i" & done; wait)" ""
-rutas_de_muestra() { echo "$(codigo "$sitio/ensayo/lote") $(codigo "$sitio/ensayo/muestra")"; }
+rutas_de_muestra() { echo "$(codigo "$sitio/ensayo/lote") $(codigo "$sitio/ensayo/lote/qr")"; }
 igual "las rutas de muestra no existen" "$(rutas_de_muestra)" "404 404"
 contiene "una ficha inexistente avisa en español" "$(pedir "$sitio/ensayo/lote")" "No encontramos esta página"
 igual "el enlace de las fichas apunta a este sitio" "$(c exec -T api python -c 'from inmorural_api.revision.rutas import sitio; print(sitio())')" "https://inmorural.localhost:$INMORURAL_PUERTO_HTTPS"
