@@ -8,7 +8,7 @@
 ## 2. Contrato y dependencia
 
 - [x] 2.1 Sumar los campos opcionales de `Ficha` en un pull request propio y regenerar el cliente; verificar con las pruebas de contrato
-- [ ] 2.2 Agregar la biblioteca del QR en un pull request propio; verificar licencia, mantenimiento y controles
+- [x] 2.2 Agregar la biblioteca del QR en un pull request propio; verificar licencia, mantenimiento y controles
 
 ## 3. Base y API
 

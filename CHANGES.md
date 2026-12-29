@@ -605,7 +605,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/entrega/C-10.md`
 
 ### [C-11a] `private-photos-storage`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m5
 - **Resultado**: Una foto se guarda en privado y se procesa una sola vez
 - **Zona**: apps/api/inmorural_api/fotos/, apps/worker/inmorural_worker/fotos/, infra/
