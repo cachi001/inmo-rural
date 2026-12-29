@@ -54,11 +54,11 @@ def test_repetir_no_cambia_nada(crear_base: CrearBase, claves: dict[str, str]) -
     base = crear_base()
     administrador = crear_motor(usuario="inmorural", base=base)
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor:
-        assert migrar(motor) == "0012"
+        assert migrar(motor) == "0013"
         with administrador.begin() as conexion:
             sembrar(conexion)
             antes = (conexion.scalar(ESQUEMA), conexion.scalar(RECUENTO))
-        assert migrar(motor) == "0012"
+        assert migrar(motor) == "0013"
     with administrador.connect() as conexion:
         assert (conexion.scalar(ESQUEMA), conexion.scalar(RECUENTO)) == antes
     administrador.dispose()
@@ -102,8 +102,8 @@ def test_un_corte_no_deja_tablas_a_medias(crear_base: CrearBase, claves: dict[st
                 conexion.rollback()
                 time.sleep(0.1)
         assert tablas(administrador) in ([], ["alembic_version"])
-        assert migrar(motor) == "0012"
-    assert len(tablas(administrador)) == 23
+        assert migrar(motor) == "0013"
+    assert len(tablas(administrador)) == 24
     administrador.dispose()
 
 
@@ -115,15 +115,15 @@ def test_dos_a_la_vez(crear_base: CrearBase, claves: dict[str, str]) -> None:
             return migrar(motor)
 
     with ThreadPoolExecutor(2) as hilos:
-        assert list(hilos.map(una, range(2))) == ["0012", "0012"]
+        assert list(hilos.map(una, range(2))) == ["0013", "0013"]
 
 
 def test_una_defectuosa_se_nombra_y_no_deja_rastro(
     crear_base: CrearBase, claves: dict[str, str], tmp_path: Path
 ) -> None:
     base = crear_base()
-    (tmp_path / "v0013_rota.py").write_text(
-        'from alembic import op\nrevision = "0013"\ndown_revision = "0012"\n'
+    (tmp_path / "v0014_rota.py").write_text(
+        'from alembic import op\nrevision = "0014"\ndown_revision = "0013"\n'
         'def upgrade():\n    op.execute("CREATE TABLE a_medias (id int)")\n'
         "    op.execute(\"SELECT 'dato-privado'::int\")\n",
         encoding="utf-8",
@@ -134,11 +134,11 @@ def test_una_defectuosa_se_nombra_y_no_deja_rastro(
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor:
         with pytest.raises(MigracionFallida) as error:
             migrar(motor, config)
-        assert "0012" in str(error.value)
+        assert "0013" in str(error.value)
         assert "22P02" in str(error.value)
         assert "dato-privado" not in str(error.value)
         assert "a_medias" not in tablas(motor)
-        assert migrar(motor) == "0012"
+        assert migrar(motor) == "0013"
 
 
 def test_una_version_anterior_acepta_la_base_adelantada(
@@ -170,30 +170,33 @@ def test_la_version_anterior_sigue_leyendo_la_ficha(
         for _ in range(10):  # Desde la sexta, psycopg la deja preparada.
             assert conexion.execute(ficha).all() == []
             conexion.commit()
-        assert migrar(motor) == "0012"
+        assert migrar(motor) == "0013"
         assert conexion.execute(ficha).all() == []
 
 
 def test_bajar_la_ultima_no_deja_restos(crear_base: CrearBase, claves: dict[str, str]) -> None:
     base = crear_base()
     administrador = crear_motor(usuario="inmorural", base=base)
-    propias = text("SELECT count(*) FROM pg_proc WHERE proname = 'archivo_revocado'")
+    propias = text(
+        "SELECT count(*) FROM pg_proc WHERE proname IN ('foto_revision_asociable',"
+        " 'foto_revision_congelada', 'imagenes_publicas', 'imagen_publica')"
+    )
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor:
-        assert migrar(motor) == "0012"
+        assert migrar(motor) == "0013"
         with administrador.begin() as conexion:
             sembrar(conexion)
             antes = conexion.scalar(ESQUEMA)
         config = configuracion()
         with motor.connect() as conexion:
             config.attributes["conexion"] = conexion
-            command.downgrade(config, "0011")
-        assert "archivo" not in tablas(administrador)
+            command.downgrade(config, "0012")
+        assert "foto_revision" not in tablas(administrador)
         with administrador.connect() as conexion:
             assert conexion.scalar(propias) == 0
         # Volver a subir deja el mismo esquema y los datos que ya estaban.
-        assert migrar(motor) == "0012"
+        assert migrar(motor) == "0013"
     with administrador.connect() as conexion:
-        assert conexion.scalar(propias) == 1
+        assert conexion.scalar(propias) == 4
         assert conexion.scalar(ESQUEMA) == antes
         assert conexion.scalar(text("SELECT count(*) FROM oferta")) == 1
     administrador.dispose()
