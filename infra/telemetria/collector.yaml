@@ -25,12 +25,12 @@ processors:
     trace_statements:
       - keep_keys(resource.attributes, ["service.name", "service.version"])
       - keep_keys(scope.attributes, [])
-      - keep_keys(span.attributes, ["http.route", "http.request.method", "http.response.status_code", "agencia", "comando", "intento", "rn08.version", "rn08.lote", "acceso", "error.type", "sqlstate", "biblioteca", "migracion", "migracion.ultima", "secreto"])
+      - keep_keys(span.attributes, ["http.route", "http.request.method", "http.response.status_code", "agencia", "comando", "intento", "rn08.version", "rn08.lote", "acceso", "error.type", "sqlstate", "biblioteca", "migracion", "migracion.ultima", "secreto", "duracion_ms"])
       - set(span.status.message, "")
     log_statements:
       - keep_keys(resource.attributes, ["service.name", "service.version"])
       - keep_keys(scope.attributes, [])
-      - keep_keys(log.attributes, ["http.route", "http.request.method", "http.response.status_code", "agencia", "comando", "intento", "rn08.version", "rn08.lote", "acceso", "error.type", "sqlstate", "biblioteca", "migracion", "migracion.ultima", "secreto"])
+      - keep_keys(log.attributes, ["http.route", "http.request.method", "http.response.status_code", "agencia", "comando", "intento", "rn08.version", "rn08.lote", "acceso", "error.type", "sqlstate", "biblioteca", "migracion", "migracion.ultima", "secreto", "duracion_ms"])
 
 exporters:
   otlp_grpc/jaeger:

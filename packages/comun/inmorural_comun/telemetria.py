@@ -63,6 +63,8 @@ PERMITIDOS = {
         "migracion.ultima": _NUMERO,
         # El nombre del archivo, nunca su contenido.
         "secreto": _NOMBRE,
+        # Cuánto tardó un paso, en milisegundos. Sirve para medir la copia de una foto.
+        "duracion_ms": _NUMERO,
     }.items()
 }
 
