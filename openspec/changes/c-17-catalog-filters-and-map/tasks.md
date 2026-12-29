@@ -30,4 +30,4 @@
 - [x] 5.1 Recorrer catálogo, filtros, mapa y ficha con la API y PostGIS reales; verificar que no salgan puntos privados en la página ni en los registros
 - [x] 5.2 Comparar cada pantalla con su maqueta en teléfono y escritorio y registrar el resultado
 - [x] 5.3 Correr `controles.sh` e `integral.sh`
-- [ ] 5.4 Completar el traspaso `knowledge-base/entrega/C-17.md` con tiempo y tokens, y avisar a C-11b y C-18b
+- [x] 5.4 Completar el traspaso `knowledge-base/entrega/C-17.md` con tiempo y tokens, y avisar a C-11b y C-18b
