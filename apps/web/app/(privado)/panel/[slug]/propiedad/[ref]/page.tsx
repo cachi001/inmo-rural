@@ -1,8 +1,17 @@
 import { exigirAcceso, exigirPropiedad } from "../../../../../../cartera/acceso";
 import { Detalle } from "../../../../../../cartera/Detalle";
+import { comercial } from "../../../../../../disponibilidad/cargar";
 import { publicacion, ultimo } from "../../../../../../revision/cargar";
 import { Historial } from "../../../../../../revision/Partes";
 import { Publicacion } from "../../../../../../revision/Publicacion";
+
+/** Solo se muestra un aviso conocido: el texto no sale de la dirección. */
+const AVISOS: Record<string, string> = {
+  publicada: "Publicada",
+  aprobada: "Aprobada; sigue oculta",
+  reservada: "Aprobada; sigue reservada",
+  copiada: "Borrador creado",
+};
 
 export default async function PaginaDePropiedad({
   params,
@@ -12,19 +21,24 @@ export default async function PaginaDePropiedad({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { slug, ref } = await params;
-  const { api } = await exigirAcceso(slug);
+  const { acceso, api } = await exigirAcceso(slug);
   const propiedad = await exigirPropiedad(slug, ref);
   const { oferta, revision } = propiedad;
-  // Solo se muestra un aviso conocido: el texto no sale de la dirección.
   const pedido = (await searchParams).aviso;
-  const aviso = pedido === "publicada" ? "Publicada" : pedido === "aprobada" ? "Aprobada; sigue oculta" : undefined;
-  const editorial = revision ? await publicacion(api, oferta.id) : undefined;
+  const aviso = typeof pedido === "string" && Object.hasOwn(AVISOS, pedido) ? AVISOS[pedido] : undefined;
+  const [editorial, movimientos] = await Promise.all([
+    revision ? publicacion(api, oferta.id) : undefined,
+    comercial(api, oferta, acceso.perfil),
+  ]);
   return (
     <Detalle
       slug={slug}
       {...propiedad}
       aviso={aviso}
+      perfil={acceso.perfil}
+      comercial={movimientos}
       {...(editorial && {
+        nombres: editorial.nombres,
         publicacion: (
           <>
             <Publicacion

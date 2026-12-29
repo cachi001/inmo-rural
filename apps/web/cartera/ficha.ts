@@ -185,9 +185,9 @@ export type Estado = "disponible" | "reservada" | "vendida" | "oculta" | "en_rev
 export function estadoDe(
   oferta: Oferta,
   revision: string | undefined = oferta.resumen?.estado,
-): { grupo: Estado; texto: string; tono: "ok" | "res" | "rev" | "off" } {
-  if (oferta.disponibilidad === "vendida") return { grupo: "vendida", texto: "Vendida", tono: "res" };
-  if (oferta.disponibilidad === "alquilada") return { grupo: "vendida", texto: "Alquilada", tono: "res" };
+): { grupo: Estado; texto: string; tono: "ok" | "res" | "ven" | "rev" | "off" } {
+  if (oferta.disponibilidad === "vendida") return { grupo: "vendida", texto: "Vendida", tono: "ven" };
+  if (oferta.disponibilidad === "alquilada") return { grupo: "vendida", texto: "Alquilada", tono: "ven" };
   if (oferta.disponibilidad === "reservada") return { grupo: "reservada", texto: "Reservada", tono: "res" };
   if (revision === "en_revision") return { grupo: "en_revision", texto: "En revisión", tono: "rev" };
   if (revision === "rechazada" && oferta.visibilidad === "borrador") {
