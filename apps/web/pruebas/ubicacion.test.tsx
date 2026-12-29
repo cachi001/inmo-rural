@@ -92,7 +92,7 @@ test("mide como la base y avisa de qué punto está cerca la zona", () => {
 
 test("guarda con la clave y la versión", async () => {
   const { api, pedidos } = falsa(respuesta(LUGAR, 5));
-  expect(await guardar(api, { id: OFERTA, version: 4 }, REVISION, LUGAR, "k1")).toEqual({
+  expect(await guardar(api, { id: OFERTA, version: 4 }, REVISION, LUGAR, "k1", true)).toEqual({
     tipo: "guardada",
     version: 5,
     lugar: LUGAR,
@@ -104,13 +104,22 @@ test("guarda con la clave y la versión", async () => {
   expect(await pedidos[0]?.json()).toEqual(LUGAR);
 });
 
+test("quien no es encargado corre la zona sin pedir la confirmación, y no la pierde", async () => {
+  const { api, pedidos } = falsa(respuesta(LUGAR, 5), Response.json({ version_actual: 5 }, { status: 409 }), respuesta(LUGAR, 5));
+  const oferta = { id: OFERTA, version: 4 };
+  expect(await guardar(api, oferta, REVISION, LUGAR, "k1", false)).toEqual({ tipo: "guardada", version: 5, lugar: LUGAR });
+  expect(await pedidos[0]?.json()).toEqual({ ...LUGAR, confirmar_entrada: false });
+  // Un reintento de lo ya guardado no se muestra como un cambio de otra persona.
+  expect(await guardar(api, oferta, REVISION, LUGAR, "k2", false)).toMatchObject({ tipo: "guardada", version: 5 });
+});
+
 test("si otra persona guardó primero, trae lo suyo; si era lo mismo, queda guardada", async () => {
   const choque = () => Response.json({ version_actual: 6 }, { status: 409 });
   const { api, pedidos } = falsa(choque(), respuesta(VACIO, 6), choque(), respuesta(LUGAR, 6));
   const oferta = { id: OFERTA, version: 4 };
-  expect(await guardar(api, oferta, REVISION, LUGAR, "k1")).toEqual({ tipo: "conflicto", version: 6, lugar: VACIO });
+  expect(await guardar(api, oferta, REVISION, LUGAR, "k1", true)).toEqual({ tipo: "conflicto", version: 6, lugar: VACIO });
   expect(pedidos[1]?.url).toContain("/ubicacion");
-  expect(await guardar(api, oferta, REVISION, LUGAR, "k2")).toMatchObject({ tipo: "guardada", version: 6 });
+  expect(await guardar(api, oferta, REVISION, LUGAR, "k2", true)).toMatchObject({ tipo: "guardada", version: 6 });
 });
 
 test("cada rechazo dice qué hacer", async () => {
@@ -121,7 +130,7 @@ test("cada rechazo dice qué hacer", async () => {
     Response.json({}, { status: 404 }),
   );
   const oferta = { id: OFERTA, version: 4 };
-  const mandar = () => guardar(api, oferta, REVISION, LUGAR, "k");
+  const mandar = () => guardar(api, oferta, REVISION, LUGAR, "k", true);
   expect(await mandar()).toEqual({ tipo: "error", mensaje: "Tu perfil no puede guardar este cambio." });
   expect(await mandar()).toMatchObject({ mensaje: expect.stringContaining("menos de 1 km") });
   expect(await mandar()).toMatchObject({ repetible: true });

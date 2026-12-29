@@ -2,6 +2,7 @@
 
 El punto privado, la zona pública y la entrada son independientes: guardar uno no mueve otro.
 El vendedor y el colaborador proponen; solo el encargado confirma la entrada (decisión 3 de C-10).
+Si ellos no la mueven, lo que el encargado confirmó se conserva.
 """
 
 from typing import Annotated, Any
@@ -65,11 +66,12 @@ GUARDAR = text(
     " ON CONFLICT (agencia_id, revision_id) DO UPDATE SET precision = EXCLUDED.precision,"
     " punto_privado = EXCLUDED.punto_privado, punto_publico = EXCLUDED.punto_publico,"
     " entrada = EXCLUDED.entrada, permitir_llegada = EXCLUDED.permitir_llegada,"
-    # Una entrada que no cambió conserva quién la confirmó y cuándo.
+    # Una entrada que no cambió conserva quién la confirmó y cuándo. Quien no puede confirmar manda
+    # siempre `confirmar_entrada` falso: con `propone`, eso no quita la confirmación.
     " (entrada_confirmada_por, entrada_confirmada_en) = (SELECT"
     " CASE WHEN sigue THEN u.entrada_confirmada_por ELSE EXCLUDED.entrada_confirmada_por END,"
     " CASE WHEN sigue THEN u.entrada_confirmada_en ELSE EXCLUDED.entrada_confirmada_en END"
-    " FROM (SELECT coalesce(EXCLUDED.entrada_confirmada_en IS NOT NULL"
+    " FROM (SELECT coalesce((EXCLUDED.entrada_confirmada_en IS NOT NULL OR :propone)"
     " AND u.entrada_confirmada_en IS NOT NULL AND u.entrada = EXCLUDED.entrada, false)"
     " AS sigue) c)"
 )
@@ -111,6 +113,7 @@ def _guardar(
             "precision": lugar.precision,
             "permitir_llegada": lugar.permitir_llegada,
             "confirma": acceso.membresia if lugar.confirmar_entrada else None,
+            "propone": acceso.perfil != "encargado",
         },
     )
     conexion.execute(

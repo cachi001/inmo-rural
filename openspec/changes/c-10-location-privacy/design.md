@@ -12,7 +12,7 @@ Motivo y alcance en [proposal.md](proposal.md). PostGIS 3.6 ya está en la image
 ## Decisions
 
 ### 1. Tablas como en el modelo, permisos por columna
-`ubicacion` y `permiso_precision` siguen `Definitiva/05-Datos.md`, con seguridad por fila forzada. El rol dueño de `ficha_publica` recibe permiso solo sobre `agencia_id`, `revision_id`, `precision` y `punto_publico`: aunque alguien cambie la función, la base le niega las columnas privadas. Alternativa descartada: otra tabla pública, que duplica datos y puede quedar desfasada.
+`ubicacion` y `permiso_precision` siguen `Definitiva/05-Datos.md`, con seguridad por fila forzada. El rol dueño de `ficha_publica_ubicada` recibe permiso solo sobre `agencia_id`, `revision_id`, `precision` y `punto_publico`: aunque alguien cambie la función, la base le niega las columnas privadas. Alternativa descartada: otra tabla pública, que duplica datos y puede quedar desfasada.
 
 ### 2. Un esquema público sin lugar para lo privado
 La ficha usa un modelo propio con `precision` y `punto`. No se arma a partir del modelo privado quitando campos. `llegada` existe en el contrato y no se completa.
@@ -46,13 +46,13 @@ La web ofrece cercanía, paraje, zona y partido. Si una revisión ya es exacta, 
 - [El navegador pide el mapa al IGN y este puede deducir la zona que se mira] → No recibe puntos ni datos de la propiedad, y se envía sin `Referer`. Pasarlo por el servidor propio queda para producción.
 - [La zona a 1 km exacto en un lugar despoblado todavía orienta] → El encargado ve la zona y el círculo de 1 km antes de aprobar. La distancia es una constante.
 - [Alguien escribe la ubicación en la descripción] → No se controla: la revisa el encargado al aprobar.
-- [`ficha_publica` cambia de columnas] → Se borra y se crea en la misma transacción de la migración.
+- [La ficha pública suma columnas] → Es otra función, `ficha_publica_ubicada`, y `ficha_publica` queda igual. Recrearla con otras columnas hacía fallar una vez por conexión a la API anterior, que sigue atendiendo durante la entrega («cached plan must not change result type»). La anterior se quita en una entrega posterior.
 - [MapLibre agrega peso] → Se carga aparte, solo en «Ubicación» y en «Revisión» cuando hay zona.
 - [Instalar PostGIS tarda más que el límite de 2 s por consulta] → `db/usuarios.py` lo instala como superusuario, con un límite propio de 60 s para ese paso.
 
 ## Migration Plan
 
-Solo agrega. La bajada recrea `ficha_publica` de la `0010` y borra las dos tablas: únicamente para bases de ensayo. Las ofertas existentes quedan sin ubicación.
+Solo agrega. La bajada borra `ficha_publica_ubicada` y las dos tablas: únicamente para bases de ensayo. Las ofertas existentes quedan sin ubicación.
 
 ## UI Mockups
 

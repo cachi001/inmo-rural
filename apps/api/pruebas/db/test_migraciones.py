@@ -14,7 +14,7 @@ from sqlalchemy import Engine, text
 import inmorural_api.db
 from ensayo import CrearBase, abrir, sembrar
 from inmorural_api.db.migrar import MigracionFallida, configuracion, migrar
-from inmorural_api.db.usuarios import MIGRACIONES
+from inmorural_api.db.usuarios import API, MIGRACIONES
 from inmorural_comun.base import crear_motor
 
 pytestmark = pytest.mark.integracion
@@ -152,18 +152,35 @@ def test_una_version_anterior_acepta_la_base_adelantada(
         assert migrar(motor) == "0099"
 
 
+def test_la_version_anterior_sigue_leyendo_la_ficha(
+    crear_base: CrearBase, claves: dict[str, str]
+) -> None:
+    """Durante una entrega la API anterior sigue atendiendo, con sus consultas ya preparadas."""
+    base = crear_base()
+    ficha = text("SELECT * FROM ficha_publica('no-existe', 'campo-1')")
+    with (
+        abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor,
+        abrir(API, claves[API], base) as api,
+        api.connect() as conexion,
+    ):
+        config = configuracion()
+        with motor.connect() as propia:
+            config.attributes["conexion"] = propia
+            command.upgrade(config, "0010")
+        for _ in range(10):  # Desde la sexta, psycopg la deja preparada.
+            assert conexion.execute(ficha).all() == []
+            conexion.commit()
+        assert migrar(motor) == "0011"
+        assert conexion.execute(ficha).all() == []
+
+
 def test_bajar_la_ultima_no_deja_restos(crear_base: CrearBase, claves: dict[str, str]) -> None:
     base = crear_base()
     administrador = crear_motor(usuario="inmorural", base=base)
-    # La ficha pública de la 0010 no traía la ubicación.
-    ficha = text(
-        "SELECT pg_get_function_result(oid) LIKE '%ubicacion%' FROM pg_proc"
-        " WHERE proname = 'ficha_publica'"
-    )
     propias = text(
         "SELECT count(*) FROM pg_proc WHERE proname IN"
         " ('ubicacion_solo_en_borrador', 'ubicacion_invalida_autorizacion',"
-        " 'permiso_precision_revocado')"
+        " 'permiso_precision_revocado', 'ficha_publica_ubicada')"
     )
     with abrir(MIGRACIONES, claves[MIGRACIONES], base) as motor:
         assert migrar(motor) == "0011"
@@ -176,12 +193,11 @@ def test_bajar_la_ultima_no_deja_restos(crear_base: CrearBase, claves: dict[str,
             command.downgrade(config, "0010")
         assert not {"ubicacion", "permiso_precision"} & set(tablas(administrador))
         with administrador.connect() as conexion:
-            assert conexion.scalar(ficha) is False
             assert conexion.scalar(propias) == 0
         # Volver a subir deja el mismo esquema y los datos que ya estaban.
         assert migrar(motor) == "0011"
     with administrador.connect() as conexion:
-        assert conexion.scalar(ficha) is True
+        assert conexion.scalar(propias) == 4
         assert conexion.scalar(ESQUEMA) == antes
         assert conexion.scalar(text("SELECT count(*) FROM oferta")) == 1
     administrador.dispose()

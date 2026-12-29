@@ -65,6 +65,14 @@ El vendedor y el colaborador SHALL poder proponer la ubicación y la entrada. So
 - **WHEN** el vendedor guarda una entrada sin confirmar
 - **THEN** la respuesta es 200 y la entrada queda sin confirmar
 
+#### Scenario: Propuesta sobre una entrada confirmada
+- **WHEN** el vendedor o el colaborador guardan otro cambio sin mover la entrada que confirmó el encargado
+- **THEN** la respuesta es 200 y la entrada sigue confirmada, con la misma persona y fecha
+
+#### Scenario: Mover una entrada confirmada
+- **WHEN** el vendedor o el colaborador guardan otra entrada
+- **THEN** la respuesta es 200 y la entrada queda sin confirmar
+
 #### Scenario: Confirmación sin permiso
 - **WHEN** el vendedor o el colaborador envían la entrada confirmada o la llegada permitida
 - **THEN** la respuesta es 403 y no cambia nada

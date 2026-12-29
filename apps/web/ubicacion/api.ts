@@ -30,6 +30,8 @@ export async function guardar(
   revisionId: string,
   lugar: Lugar,
   clave: string,
+  /** Solo el encargado confirma. Los demás no lo piden, y la API conserva lo confirmado si la entrada no cambió. */
+  confirma: boolean,
 ): Promise<Resultado> {
   const { data, response, error } = await api.cliente.PUT(`${RUTA}/lugar`, {
     ...encabezados(api),
@@ -37,7 +39,7 @@ export async function guardar(
       path: { agenciaId: api.agenciaId, ofertaId: oferta.id, revisionId },
       header: { "Idempotency-Key": clave, "X-Version-Esperada": oferta.version },
     },
-    body: lugar,
+    body: confirma ? lugar : { ...lugar, confirmar_entrada: false },
   });
   if (data) return { tipo: "guardada", version: data.version_oferta, lugar: leido(data) };
   if (response.status !== 409) return errorDe(response.status, camposDe(error));

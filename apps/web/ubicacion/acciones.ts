@@ -34,7 +34,8 @@ export async function guardarUbicacion(
     }
     const acceso = sesion.accesos.find((a) => a.slug === slug);
     if (!acceso) return { tipo: "error", mensaje: "No tenés acceso a esta inmobiliaria." };
-    const resultado = await guardar(conectar(baseDeLaApi(), token, acceso.agencia_id), oferta, revisionId, lugar, clave);
+    const api = conectar(baseDeLaApi(), token, acceso.agencia_id);
+    const resultado = await guardar(api, oferta, revisionId, lugar, clave, acceso.perfil === "encargado");
     if (resultado.tipo === "guardada") revalidatePath("/panel/[slug]", "layout");
     return resultado;
   } catch (error) {

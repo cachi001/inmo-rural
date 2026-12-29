@@ -9,7 +9,7 @@ Las pantallas (grupo 6) no empiezan hasta que la [maqueta](mockups/README.md) es
 ## 2. Base
 
 - [x] 2.1 Crear la migración `0011` (tablas, restricciones, seguridad por fila, disparadores y permisos) y verificar subida, bajada y aislamiento con dos agencias
-- [x] 2.2 Recrear `ficha_publica` con precisión y punto público, y verificar que su rol no puede leer las columnas privadas (N07)
+- [x] 2.2 Crear `ficha_publica_ubicada` con precisión y punto público, sin tocar `ficha_publica`, y verificar que su rol no puede leer las columnas privadas (N07)
 - [x] 2.3 Actualizar las pruebas que fijan la última migración y la cantidad de tablas, y verificar que pasan
 
 ## 3. API de ubicación

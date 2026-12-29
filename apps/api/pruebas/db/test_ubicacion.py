@@ -244,6 +244,39 @@ def test_a04_proponer_sin_confirmar(proponente: Sesion, encargada: Sesion) -> No
     assert leer(encargada, oferta, revision).json() == r.json()
 
 
+def test_proponer_conserva_la_confirmacion_de_una_entrada_quieta(
+    proponente: Sesion, encargada: Sesion, administrador: Engine
+) -> None:
+    oferta, revision, version = borrador(encargada)
+    consulta = text(
+        "SELECT entrada_confirmada_por, entrada_confirmada_en FROM ubicacion WHERE revision_id = :r"
+    )
+
+    def confirmacion() -> tuple[Any, ...]:
+        with administrador.connect() as conexion:
+            return tuple(conexion.execute(consulta, {"r": revision}).one())
+
+    ubicar(encargada, oferta, revision, version, lugar(confirmar_entrada=True))
+    primera = confirmacion()
+    # Corre la zona y no toca la entrada: sigue confirmada por el encargado.
+    otra_zona = punto((-59.25, -37.25))
+    r = ubicar(proponente, oferta, revision, version + 1, lugar(punto_publico=otra_zona))
+    assert r.status_code == 200, r.text
+    assert r.json()["lugar"]["punto_publico"] == otra_zona
+    assert r.json()["lugar"]["confirmar_entrada"] is True
+    assert confirmacion() == primera
+    # Si la mueve, hay que volver a verificarla.
+    movida = lugar(entrada=punto((-59.143, -37.329)))
+    r = ubicar(proponente, oferta, revision, version + 2, movida)
+    assert r.status_code == 200, r.text
+    assert r.json()["lugar"]["confirmar_entrada"] is False
+    assert confirmacion() == (None, None)
+    # El encargado sí puede quitar su confirmación sin moverla.
+    ubicar(encargada, oferta, revision, version + 3, lugar(confirmar_entrada=True))
+    assert ubicar(encargada, oferta, revision, version + 4, lugar()).status_code == 200
+    assert confirmacion() == (None, None)
+
+
 def test_la_confirmacion_guarda_quien_y_cuando(
     encargada: Sesion, agencias: DosAgencias, administrador: Engine
 ) -> None:
@@ -817,7 +850,10 @@ def test_n07_la_funcion_publica_no_puede_leer_lo_privado(
         )
         assert set(columnas) == permitidas
         dueño = conexion.scalar(
-            text("SELECT proowner::regrole::text FROM pg_proc WHERE proname = 'ficha_publica'")
+            text(
+                "SELECT proowner::regrole::text FROM pg_proc"
+                " WHERE proname = 'ficha_publica_ubicada'"
+            )
         )
         assert dueño == "inmorural_funciones"
         assert not conexion.scalar(
