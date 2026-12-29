@@ -33,10 +33,10 @@ El sistema SHALL devolver la ubicación completa solo al equipo de la agencia du
 - **THEN** la respuesta es 200 con precisión `zona`, sin puntos, sin llegada y sin entrada confirmada
 
 ### Requirement: El público ve solo la zona
-Toda respuesta pública y la vista previa MUST incluir de la ubicación solo la precisión y el punto público de la revisión aprobada o previsualizada.
+Toda respuesta pública y la vista previa MUST incluir de la ubicación solo la precisión y el punto público de la revisión aprobada o previsualizada. La entrada SHALL salir, como llegada, solo si la precisión es exacta, el permiso está vigente y el encargado permitió la llegada.
 
 #### Scenario: Oferta publicada con ubicación
-- **WHEN** alguien abre la ficha de una oferta con los tres puntos cargados
+- **WHEN** alguien abre la ficha de una oferta aproximada con los tres puntos cargados
 - **THEN** recibe la precisión y el punto público, sin el punto privado, la entrada, la llegada ni el contorno
 
 #### Scenario: Sin punto público

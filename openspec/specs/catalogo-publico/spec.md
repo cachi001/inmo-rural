@@ -7,7 +7,7 @@ Permite a un visitante sin sesión recorrer y filtrar, en lista o en mapa, las p
 ## Requirements
 
 ### Requirement: Solo lo publicado y disponible
-El catálogo SHALL incluir únicamente ofertas publicadas y disponibles de la agencia pedida, con el contenido de su última revisión aprobada. La respuesta MUST llevar `Cache-Control: no-store`.
+El catálogo SHALL incluir únicamente ofertas publicadas y disponibles de la agencia pedida, con el contenido de su última revisión aprobada. MUST excluir las que tienen ubicación exacta sin un permiso vigente del propietario, igual que la ficha pública. La respuesta MUST llevar `Cache-Control: no-store`.
 
 #### Scenario: Oferta que no corresponde mostrar
 - **WHEN** una oferta es borrador, está oculta, retirada, reservada, vendida o alquilada
@@ -28,6 +28,10 @@ El catálogo SHALL incluir únicamente ofertas publicadas y disponibles de la ag
 #### Scenario: Total fuera de rango
 - **WHEN** el total redondeado de una oferta supera 9999999999999999.99
 - **THEN** la oferta no aparece en la lista ni en el mapa
+
+#### Scenario: Exacta sin permiso vigente
+- **WHEN** el permiso de la ubicación exacta venció o se dio de baja
+- **THEN** la oferta no aparece ni se cuenta en la lista ni en el mapa, igual que su ficha, que responde 404
 
 ### Requirement: Filtro por tipo, operación y zona
 El catálogo SHALL filtrar por tipo, operación y texto de la zona, y MUST aplicar juntos todos los filtros pedidos.
