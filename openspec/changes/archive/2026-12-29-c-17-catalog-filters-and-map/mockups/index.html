@@ -1,0 +1,46 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Maquetas C-17</title>
+<link rel="stylesheet" href="../../../../design-system/tokens.css"><link rel="stylesheet" href="estilo.css"></head><body><div id="v"></div>
+<script>
+const marca='<a class="marca" href="#catalogo"><svg viewBox="0 0 34 20" width="28" height="17" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true"><path d="M2 14c6-6 12-6 17-2s9 3 13-1"/><path d="M2 7c5-5 11-6 16-3" opacity=".5"/></svg><span data-brand-name></span></a>';
+const top_=`<header class="top">${marca}<a class="b s" href="#catalogo">Ingresar</a></header>`;
+const cab='<div class="inmo"><span class="mono" aria-hidden="true">LA</span><div><h1>Propiedades de Los Algarrobos</h1></div></div>';
+const O=[
+ {r:'LA-024',c:'Campo · Venta',n:'Campo La Aurora',z:'Paraje La Porteña',s:'36,1 ha',p:'USD 281.580',h:'USD 7.800 por hectárea',x:24,y:38},
+ {r:'LA-023',c:'Campo · Venta',n:'El Mirador',z:'Camino a la sierra',s:'50 ha',p:'USD 100.000',h:'USD 2.000 por hectárea',x:47,y:60},
+ {r:'LA-021',c:'Casa · Venta',n:'Casa con parque en Oncativo',z:'Oncativo',s:'142 m² cubiertos',p:'A consultar',h:''},
+ {r:'LA-019',c:'Lote · Venta',n:'Lote sobre camino asfaltado',z:'La Elena',s:'1.250 m²',p:'ARS 38.500.000',h:'',x:70,y:30},
+ {r:'LA-016',c:'Campo · Alquiler',n:'Campo Los Molles',z:'Cuartel III',s:'120 ha',p:'USD 18.000',h:'USD 150 por hectárea',x:82,y:66}];
+const op=(l,v)=>l.map(x=>`<option ${x===v?'selected':''}>${x}</option>`).join('');
+const filtros=(f={},abierto=false,mal='')=>{const n=Object.keys(f).length;return`<details class="fil" ${abierto?'open':''}><summary>Filtros${n?` (${n})`:''}</summary><form onsubmit="return false">
+<label class="c g3"><span>Tipo</span><select>${op(['Todos','Campo','Casa','Lote'],f.tipo)}</select></label>
+<label class="c g3"><span>Operación</span><select>${op(['Todas','Venta','Alquiler'],f.op)}</select></label>
+<label class="c zona"><span>Zona</span><input value="${f.zona||''}" placeholder="Paraje, partido o localidad"></label>
+<fieldset class="c g7"><legend>Superficie</legend><div class="j sup"><select aria-label="Qué superficie">${op(['Ofrecida','Cubierta','Del terreno'])}</select><select aria-label="Cómo contar el mínimo">${op(['Desde','Más de'],f.sup&&'Más de')}</select><input inputmode="decimal" aria-label="Superficie mínima" placeholder="Mínimo" class="${mal?'mal':''}" value="${f.sup?f.sup[0]:''}" ${mal?'aria-invalid="true" aria-describedby="e1"':''}><input inputmode="decimal" aria-label="Superficie máxima" placeholder="Hasta" value="${f.sup?f.sup[1]:''}"><select aria-label="Unidad de superficie">${op(['ha','m²'])}</select></div>${mal?`<p class="err" id="e1">${mal}</p>`:''}</fieldset>
+<fieldset class="c g5"><legend>Precio máximo</legend><div class="j pre"><select aria-label="Moneda">${op(['USD','ARS'])}</select><input inputmode="decimal" aria-label="Precio total máximo" placeholder="Total" value="${f.max||''}"><input inputmode="decimal" aria-label="Precio máximo por hectárea" placeholder="Por hectárea"></div></fieldset>
+<div class="acc"><button class="b">Buscar</button>${n?'<a class="b s" href="#catalogo">Limpiar filtros</a>':''}</div></form></details>`};
+const tarj=o=>`<li><a class="t" href="#mapa"><span class="cl">${o.c}</span><h2>${o.n}</h2><p class="m">${o.z}</p><p class="m">${o.s}</p><p class="pr">${o.p}</p>${o.h?`<p class="m p">${o.h}</p>`:''}<p class="m p">ref. ${o.r}</p></a></li>`;
+const barra=(t,m,v='mapa')=>`<div class="barra"><b role="status">${t}</b><a class="b s" href="#${m?'catalogo':v}">${m?'Ocultar mapa':'Ver en el mapa'}</a></div>`;
+const lis=l=>`<ul class="lis">${l.map(tarj).join('')}</ul>`;
+const mapa=(l,on)=>`<div class="mapa"><svg viewBox="0 0 1100 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Mapa de ejemplo"><rect width="1100" height="380" fill="#e9ede4"/><path d="M0 290 340 190 700 250 1100 110M250 0l90 380M820 0l-90 380" stroke="#fff" stroke-width="9" fill="none"/><path d="M0 80Q280 130 580 55T1100 40" stroke="#a9cfe0" stroke-width="7" fill="none"/></svg>${l.filter(o=>o.x).map(o=>`<button class="pin ${o.r===on?'on':''}" style="left:${o.x}%;top:${o.y}%" aria-label="${o.n}, ${o.p}"><i></i></button>`).join('')}<div class="zoom"><button aria-label="Acercar">+</button><button aria-label="Alejar">−</button></div>${on?(o=>`<section class="glo" aria-label="Propiedad elegida"><button class="x" aria-label="Cerrar">×</button><h2>${o.n}</h2><p class="m p">${o.z} · ${o.s}</p><b>${o.p}</b><a href="#mapa">Ver propiedad</a></section>`)(l.find(o=>o.r===on)):''}<span class="cre">Instituto Geográfico Nacional · OpenStreetMap</span></div><p class="m p nota">Las zonas son aproximadas: no marcan la entrada ni el lugar exacto. 1 propiedad no tiene zona marcada y está solo en la lista.</p>`;
+const caido='<div class="mapa caido"><div><b>El mapa no está disponible</b><p class="m p">La lista y las propiedades se pueden usar igual.</p><a class="b s" href="#mapa">Probar de nuevo</a></div></div><p class="nota"></p>';
+const pag=c=>top_+`<main class="w">${cab}${c}</main>`;
+const aviso=(t,s)=>top_+`<main class="cen"><section class="tar"><h1>${t}</h1><p class="m">${s}</p></section></main>`;
+const F={tipo:'Campo',op:'Venta',sup:['50',''],max:'200.000'};
+const S={
+'catalogo':['Lista',()=>pag(filtros()+barra('5 propiedades')+lis(O))],
+'filtros':['Con filtros («más de 50 ha»)',()=>pag(filtros({tipo:'Campo',sup:['50','']},true)+barra('1 propiedad')+lis([O[4]]))],
+'mapa':['Mapa y lista',()=>pag(filtros()+barra('5 propiedades',1)+mapa(O,'LA-024')+lis(O))],
+'mapa-caido':['Mapa caído',()=>pag(filtros()+barra('5 propiedades',1)+caido+lis(O))],
+'paginas':['Más de una página',()=>pag(filtros()+barra('Página con 25 propiedades')+lis([...O,...O.slice(0,3)])+'<p class="m p" style="text-align:center;margin-top:16px">(La maqueta muestra 8 de las 25)</p><nav class="pag" aria-label="Páginas"><a class="b s" href="#catalogo">Volver al principio</a><a class="b" href="#paginas">Página siguiente</a></nav>')],
+'sin-resultados':['Sin resultados',()=>pag(filtros(F)+barra('0 propiedades').replace(/<a.*<\/a>/,'')+'<section class="vac"><h2>No hay propiedades con esos filtros</h2><p class="m">Probá con otra superficie o quitá el precio máximo. Las que tienen precio a consultar no entran cuando ponés un máximo.</p><a class="b s" href="#catalogo">Limpiar filtros</a></section>')],
+'filtro-invalido':['Filtro mal cargado',()=>pag(filtros({tipo:'Campo',sup:['80','50']},true,'El mínimo no puede ser mayor que el máximo.')+'<section class="vac"><h2>Revisá los filtros</h2><p class="m">Corregí la superficie para ver las propiedades.</p></section>')],
+'sin-propiedades':['Inmobiliaria sin propiedades',()=>top_+'<main class="w"><div class="inmo"><h1>Propiedades</h1></div><section class="vac"><h2>Todavía no hay propiedades publicadas</h2><p class="m">Volvé a mirar más adelante o consultá a la inmobiliaria.</p></section></main>'],
+'no-encontrada':['No encontrada',()=>aviso('No encontramos esta página','Revisá el enlace o consultá a la inmobiliaria.')],
+'sin-servicio':['Sin servicio',()=>aviso('Las propiedades no están disponibles en este momento','Probá de nuevo en unos minutos.')],
+};
+const pintar=()=>{const k=location.hash.slice(1)||'catalogo',s=S[k]||S.catalogo;document.title=s[0]+' · Maquetas C-17';
+ document.getElementById('v').innerHTML=s[1]()+`<details class="maq"><summary>Pantallas</summary><div>${Object.entries(S).map(([i,x])=>`<a href="#${i}">${x[0]}</a>`).join('')}</div></details>`;
+ if(matchMedia('(min-width:900px)').matches)document.querySelectorAll('.fil').forEach(d=>d.open=true);
+ document.querySelectorAll('[data-brand-name]').forEach(e=>e.textContent=BRAND_NAME);scrollTo(0,0)};
+window.PANTALLAS=Object.keys(S);addEventListener('hashchange',pintar);
+</script><script src="../../../../design-system/brand.js"></script><script>pintar()</script></body></html>
