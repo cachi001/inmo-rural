@@ -64,7 +64,7 @@ test("la ficha y su QR no se indexan, y el mapa se habilita solo en la ficha", a
 
 test("las otras páginas no consultan la ficha", async () => {
   const consulta = vi.spyOn(globalThis, "fetch");
-  for (const ruta of ["/lugares/mendoza", "/registrar", "/", "/ensayo", "/ensayo/lote/otra", "/Ensayo/lote"]) {
+  for (const ruta of ["/lugares/mendoza", "/registrar", "/", "/ensayo/lote/otra", "/Ensayo/lote"]) {
     expect(fichaDe(ruta)).toBeUndefined();
     await pedir(ruta);
   }

@@ -55,9 +55,9 @@ h1{margin:14px 0 4px;font-size:21px;line-height:1.2;letter-spacing:-.02em}
 p{color:#56605a}`;
 
 /** El aviso. Lleva sus estilos adentro, autorizados por `nonce`: la política no admite otros en línea. */
-export const paginaSinServicio = (nonce: string): string => `<!doctype html>
+export const paginaSinServicio = (nonce: string, titulo = "Ficha no disponible", aviso = AVISO_SIN_SERVICIO): string => `<!doctype html>
 <html lang="es">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Ficha no disponible</title><style nonce="${nonce}">${ESTILOS}</style></head>
-<body><header>${NOMBRE_DE_MARCA}</header><main><section><h1>${AVISO_SIN_SERVICIO}</h1><p>Probá de nuevo en unos minutos.</p></section></main></body>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${titulo}</title><style nonce="${nonce}">${ESTILOS}</style></head>
+<body><header>${NOMBRE_DE_MARCA}</header><main><section><h1>${aviso}</h1><p>Probá de nuevo en unos minutos.</p></section></main></body>
 </html>
 `;
