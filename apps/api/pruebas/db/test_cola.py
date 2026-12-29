@@ -183,7 +183,8 @@ def test_cada_agencia_por_separado(
         "UPDATE agencia SET estado = 'activa'",
         "SELECT id FROM oferta",
         "SELECT id FROM persona",
-        "SELECT id FROM comando",
+        "SELECT firma FROM comando",
+        "SELECT perfil FROM membresia",
         "UPDATE trabajo SET recurso_id = id",
         "DELETE FROM trabajo",
         "INSERT INTO trabajo (agencia_id) VALUES (agencia_actual())",
@@ -590,9 +591,9 @@ def test_se_agrega_a_una_base_con_datos(
         assert migrar(motor, anterior) == "0002"
         with administrador.begin() as conexion:
             sembrar(conexion, perfil="responsable")
-        assert migrar(motor) == "0015"
+        assert migrar(motor) == "0016"
         # La versión anterior sigue aceptando la base, y repetir no cambia nada.
-        assert migrar(motor, anterior) == "0015"
+        assert migrar(motor, anterior) == "0016"
     with administrador.connect() as conexion:
         assert conexion.scalar(text("SELECT count(*) FROM oferta")) == 1
         assert conexion.scalar(text("SELECT count(*) FROM trabajo")) == 0

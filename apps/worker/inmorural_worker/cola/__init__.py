@@ -14,10 +14,12 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from inmorural_comun.base import CupoAgotado, Grupo
 from inmorural_comun.telemetria import datos_del_error, registro, tramo_de_tarea
+from inmorural_worker.cola.acceso import Revalidacion, SinAcceso, revalidar
 
 # Valores iniciales, a confirmar con D02 y D08.
 SEGUNDOS_POR_INTENTO = 120
 SEGUNDOS_ANTES_DE_REINTENTAR = (30, 120, 600, 1800)
+# El tope inicial de cada tarea, igual que en la base. Reintentar a mano suma otros tantos.
 MAXIMO_DE_INTENTOS = len(SEGUNDOS_ANTES_DE_REINTENTAR) + 1
 
 
@@ -29,6 +31,7 @@ class Trabajo:
     tipo: str
     recurso: UUID
     intento: int
+    tope: int
 
 
 class Tarea[Resultado](Protocol):
@@ -54,15 +57,15 @@ TOMAR = text("""
 UPDATE trabajo SET estado = 'procesando', intentos = intentos + 1,
   disponible_en = clock_timestamp() + make_interval(secs => :plazo)
 WHERE id = :id AND estado IN ('pendiente', 'procesando')
-  AND disponible_en <= clock_timestamp() AND intentos < :maximo
+  AND disponible_en <= clock_timestamp() AND intentos < tope
   AND EXISTS (SELECT FROM agencia WHERE agencia.id = agencia_id AND agencia.estado = 'activa')
-RETURNING agencia_id, id, comando_id, tipo, recurso_id, intentos
+RETURNING agencia_id, id, comando_id, tipo, recurso_id, intentos, tope
 """)
 # Cada intento terminó con el trabajador caído: nadie llegó a anotar la falla.
 AGOTAR = text("""
 UPDATE trabajo SET estado = 'revision'
 WHERE id = :id AND estado IN ('pendiente', 'procesando')
-  AND disponible_en <= clock_timestamp() AND intentos >= :maximo
+  AND disponible_en <= clock_timestamp() AND intentos >= tope
 RETURNING comando_id, intentos
 """)
 COMPLETAR = text("""
@@ -80,7 +83,7 @@ WHERE id = :id AND estado = 'procesando' AND intentos = :intento
 
 def tomar(grupo: Grupo, agencia: UUID, id: UUID) -> Trabajo | None:
     """Toma la tarea si está disponible. Devuelve `None` si otro llegó antes."""
-    valores = {"id": id, "plazo": SEGUNDOS_POR_INTENTO, "maximo": MAXIMO_DE_INTENTOS}
+    valores = {"id": id, "plazo": SEGUNDOS_POR_INTENTO}
     with grupo.transaccion(agencia=agencia) as conexion:
         fila = conexion.execute(TOMAR, valores).one_or_none()
         agotada = None if fila else conexion.execute(AGOTAR, valores).one_or_none()
@@ -94,7 +97,9 @@ def tomar(grupo: Grupo, agencia: UUID, id: UUID) -> Trabajo | None:
     return Trabajo(*fila) if fila else None
 
 
-def atender_la_siguiente(grupo: Grupo, tareas: Tareas) -> bool:
+def atender_la_siguiente(
+    grupo: Grupo, tareas: Tareas, modo: Revalidacion = Revalidacion.SOMBRA
+) -> bool:
     """Atiende la tarea más antigua que esté disponible. Devuelve `False` si no tomó ninguna."""
     with grupo.transaccion() as conexion:
         hallada = conexion.execute(BUSCAR).one_or_none()
@@ -103,11 +108,13 @@ def atender_la_siguiente(grupo: Grupo, tareas: Tareas) -> bool:
     trabajo = tomar(grupo, hallada.agencia, hallada.trabajo)
     if trabajo is None:
         return False
-    atender(grupo, trabajo, tareas)
+    atender(grupo, trabajo, tareas, modo)
     return True
 
 
-def atender(grupo: Grupo, trabajo: Trabajo, tareas: Tareas) -> None:
+def atender(
+    grupo: Grupo, trabajo: Trabajo, tareas: Tareas, modo: Revalidacion = Revalidacion.SOMBRA
+) -> None:
     """Prepara y confirma una tarea tomada. No propaga sus errores."""
     datos = {"agencia": trabajo.agencia, "comando": trabajo.comando, "intento": trabajo.intento}
     with tramo_de_tarea(**datos):
@@ -121,6 +128,13 @@ def atender(grupo: Grupo, trabajo: Trabajo, tareas: Tareas) -> None:
                     COMPLETAR, {"id": trabajo.id, "intento": trabajo.intento}
                 ).rowcount
                 if vigente:
+                    revalidar(
+                        conexion,
+                        modo,
+                        agencia=trabajo.agencia,
+                        comando=trabajo.comando,
+                        intento=trabajo.intento,
+                    )
                     tarea.confirmar(conexion, trabajo, resultado)
         except Exception as error:
             _devolver(grupo, trabajo, error, datos | datos_del_error(error))
@@ -132,9 +146,10 @@ def atender(grupo: Grupo, trabajo: Trabajo, tareas: Tareas) -> None:
 
 
 def _devolver(grupo: Grupo, trabajo: Trabajo, error: Exception, datos: dict[str, object]) -> None:
-    ultimo = trabajo.intento >= MAXIMO_DE_INTENTOS
-    a_revision = ultimo or isinstance(error, ResultadoIncierto)
-    espera = 0 if a_revision else SEGUNDOS_ANTES_DE_REINTENTAR[trabajo.intento - 1]
+    quedan = trabajo.tope - trabajo.intento
+    a_revision = quedan <= 0 or isinstance(error, (ResultadoIncierto, SinAcceso))
+    # Por los que quedan y no por el número: después de un reintento, el número sigue subiendo.
+    espera = 0 if a_revision else SEGUNDOS_ANTES_DE_REINTENTAR[-quedan]
     valores = {
         "id": trabajo.id,
         "intento": trabajo.intento,

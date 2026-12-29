@@ -173,11 +173,39 @@ Si no se puede saber si hubo efecto, la tarea lanza `ResultadoIncierto`. Un tipo
 | `pendiente` | Espera su turno o su próximo intento |
 | `procesando` | Alguien la tomó. Si pasan 2 minutos sin terminar, otro la retoma |
 | `completo` | Terminó, con un solo efecto |
-| `revision` | Falló 5 veces o su resultado es incierto. No se reintenta sola |
+| `revision` | Agotó sus intentos (5 al empezar), su resultado es incierto o quien la pidió perdió el acceso. No se reintenta sola |
 
 Busca con `proximo_trabajo()`, la única lectura entre agencias: devuelve el identificador de la agencia y el de la tarea, y solo la puede usar el trabajador. Registrar un tipo en `TAREAS` alcanza para que empiece a atenderlo.
 
-Una tarea en `revision` aparece como error en los registros, con su comando. **No la vuelvas a `pendiente` a mano sin comprobar antes si tuvo efecto.** La pantalla para resolverla llega en C-20.
+### Resolver lo que quedó a medias
+
+Una tarea en `revision` aparece como error en los registros, con su agencia y su comando. Se resuelve desde el servidor:
+
+```bash
+docker compose -f infra/compose.yml exec -T worker python -m inmorural_worker.recuperacion tareas <agencia>
+docker compose -f infra/compose.yml exec -T worker python -m inmorural_worker.recuperacion reintentar <agencia> <tarea>
+docker compose -f infra/compose.yml exec -T worker python -m inmorural_worker.recuperacion fotos <agencia>
+```
+
+1. Buscá la causa en los registros y corregila. Si no, la tarea vuelve a `revision`.
+2. Reintentá. La tarea recibe cinco intentos más y **su contador sigue subiendo**: así un intento viejo que quedó trabado no puede confirmar.
+
+**No cambies el estado a mano en la base.** `fotos` lista los archivos fallidos y los objetos sin registro, y no borra nada. Una carga en curso también aparece sin registro hasta que se confirma: volvé a mirar más tarde. El comando no anota quién lo usó.
+
+### Acceso de quien pidió la tarea
+
+Antes de confirmar, el trabajador mira si esa persona sigue activa en la agencia. `INMORURAL_REVALIDAR_ACCESO` decide qué hace si no:
+
+| Valor | Qué hace |
+|---|---|
+| `sombra`, por defecto | Confirma igual y registra «La revalidación en sombra habría frenado una tarea» |
+| `activa` | No confirma y la deja en `revision` |
+
+Antes de pasar a `activa`, contá esos registros: una foto es de la inmobiliaria aunque se haya ido quien la subió.
+
+### Latido
+
+El trabajador registra «La cola avanza» una vez por minuto, y deja de hacerlo si una tarea supera su plazo sin terminar.
 
 ## Almacén de fotos
 
@@ -195,7 +223,7 @@ Cada objeto va en `<agencia>/<archivo>/<revisión de origen>/original` o `.../co
 - **Huérfanos:** si la base no confirma una carga, el objeto queda sin registro. Para verlos:
 
   ```bash
-  docker compose -f infra/compose.yml exec -T worker python -c "from uuid import UUID; from inmorural_comun.base import Grupo, crear_motor; from inmorural_comun.almacen import AlmacenS3; from inmorural_worker.fotos import huerfanos; print(*huerfanos(Grupo(crear_motor(), conexiones=1, cola=0, solo_lectura=False), AlmacenS3.desde_entorno(), UUID('<agencia>')), sep='\n')"
+  docker compose -f infra/compose.yml exec -T worker python -m inmorural_worker.recuperacion fotos <agencia>
   ```
 
   Una carga en curso también aparece hasta que se confirma: antes de borrar, esperá unos minutos y volvé a mirar. No se borran solos.
