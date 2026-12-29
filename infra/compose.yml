@@ -208,6 +208,8 @@ services:
 
   api:
     <<: *endurecido
+    # Una foto de 50 MP decodificada llega a unos 600 MB.
+    mem_limit: 1g
     image: inmorural-api:${INMORURAL_VERSION:-local}
     build: *api
     environment:
@@ -235,6 +237,8 @@ services:
 
   worker:
     <<: *endurecido
+    # Una foto de 50 MP decodificada llega a unos 600 MB.
+    mem_limit: 1g
     image: inmorural-worker:${INMORURAL_VERSION:-local}
     build:
       context: ..

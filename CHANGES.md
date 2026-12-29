@@ -121,7 +121,7 @@ Cada etapa termina en algo que se puede probar. Ninguna entrega depende de otra 
 |---|---|---|
 | 1. Base (terminada) | C-01, C-02, C-03, C-04, C-05 | Ingresar y elegir inmobiliaria |
 | 2. Primera respuesta (terminada) | C-06, C-07, C-08, C-09, C-14 | Sumar usuarios, cargar una oferta, aprobarla y copiar la respuesta |
-| 3. Lo que ve el visitante | C-10 ✓, C-12 ✓, C-13, C-15 ✓, C-11a ✓, C-16 ✓, C-17 | Ficha pública con QR, catálogo con mapa, lotes y bajas; las fotos ya se guardan y procesan |
+| 3. Lo que ve el visitante | C-10 ✓, C-12 ✓, C-13, C-15 ✓, C-11a ✓, C-16 ✓, C-17 ✓ | Ficha pública con QR, catálogo con mapa, lotes y bajas; las fotos ya se guardan y procesan |
 | 4. Fotos, respuesta y límites | C-19a, C-11b, C-20, C-18a, C-18b, C-19b, C-18c | Fotos publicadas, respuesta completa entre dos teléfonos y objetivos de carga |
 | 5. Operación | C-22a, C-21, C-24a, C-22b, C-22c | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
 | 6. Cierre | C-24b, C-23, C-25 | Recuperación total, transición y versión final del piloto |

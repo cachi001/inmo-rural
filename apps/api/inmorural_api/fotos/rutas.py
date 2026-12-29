@@ -1,13 +1,15 @@
 """E07_01 a E07_05: recibir una foto, consultarla, ver su copia depurada, autorizarla y revocarla.
 
 El original queda en el almacén privado y nunca sale por la API: solo se sirve la copia que
-prepara el trabajador. Recibir guarda el objeto y después registra archivo, comando y tarea en la
-transacción del comando. Si esa transacción no se confirma, el objeto queda huérfano y lo
+prepara el trabajador. Recibir guarda el objeto sin ninguna transacción abierta, para que un
+almacén lento no ocupe las conexiones de escritura, y después registra archivo, comando y tarea en
+la transacción del comando. Si esa transacción no se confirma, el objeto queda huérfano y lo
 nombra `inmorural_worker.fotos.huerfanos`; repetir con la misma clave registra uno nuevo.
 """
 
 import json
 from hashlib import sha256
+from threading import BoundedSemaphore
 from typing import Annotated, Any
 from uuid import UUID, uuid4
 
@@ -52,17 +54,23 @@ LISTADOS = ("pendiente", "listo", "autorizado", "fallido")
 CON_COPIA = ("listo", "autorizado")
 DESDE = {"autorizar": ("listo",), "revocar": ("pendiente", "listo", "autorizado")}
 
+# Decodificar una foto grande ocupa cientos de MB: de a una, para no pasar el límite de memoria.
+TURNO = BoundedSemaphore(1)
+ESPERA_DE_TURNO = 10.0
+
 # Una sola vez por pedido: la carga y la lectura del cuerpo usan el mismo control.
 _puede_subir = exigir("E07_01")
 
 ARCHIVO = text(
     "SELECT id, tipo, bytes, estado, version FROM archivo WHERE agencia_id = :agencia AND id = :id"
 )
-BORRADOR = text(
+REVISION_DE_ORIGEN = (
     "SELECT r.estado, o.visibilidad, o.disponibilidad FROM revision r"
     " JOIN oferta o ON o.agencia_id = r.agencia_id AND o.id = r.oferta_id"
-    " WHERE r.agencia_id = :agencia AND r.id = :revision FOR SHARE OF r"
+    " WHERE r.agencia_id = :agencia AND r.id = :revision"
 )
+BORRADOR = text(REVISION_DE_ORIGEN)
+BORRADOR_TOMADO = text(f"{REVISION_DE_ORIGEN} FOR SHARE OF r")
 REGISTRAR = text(
     "INSERT INTO archivo (agencia_id, id, revision_origen_id, clave, tipo, bytes, actor_id)"
     " VALUES (:agencia, :id, :revision, :clave, :tipo, :bytes, :actor)"
@@ -140,9 +148,12 @@ async def _foto(request: Request, _: Annotated[Acceso, Depends(_puede_subir)]) -
     return bytes(recibido)
 
 
-def _verificar_borrador(conexion: Connection, acceso: Acceso, revision: UUID) -> None:
+def _verificar_borrador(
+    conexion: Connection, acceso: Acceso, revision: UUID, *, tomar: bool = False
+) -> None:
+    consulta = BORRADOR_TOMADO if tomar else BORRADOR
     fila = conexion.execute(
-        BORRADOR, {"agencia": acceso.agencia, "revision": revision}
+        consulta, {"agencia": acceso.agencia, "revision": revision}
     ).one_or_none()
     if fila is None:
         raise HTTPException(404)
@@ -156,19 +167,14 @@ def _recibir(
     conexion: Connection,
     acceso: Acceso,
     clave: UUID,
-    almacen: Almacen,
+    archivo: UUID,
     revision: UUID,
     contenido: bytes,
     tipo: Tipo,
 ) -> Hecho:
-    _verificar_borrador(conexion, acceso, revision)
-    archivo = uuid4()
+    # De nuevo y con la fila tomada: la revisión pudo cerrarse mientras llegaba el objeto.
+    _verificar_borrador(conexion, acceso, revision, tomar=True)
     objeto = clave_del_original(acceso.agencia, archivo, revision)
-    # Antes de registrar: un registro nunca apunta a un objeto que no llegó.
-    try:
-        almacen.guardar(objeto, contenido, tipo)
-    except Exception as error:
-        raise _no_disponible("El almacén no recibió la foto", error) from None
     conexion.execute(
         REGISTRAR,
         {
@@ -190,32 +196,68 @@ def _recibir(
     return Hecho(archivo, 1)
 
 
+def _reconocer(contenido: bytes) -> Tipo:
+    if not TURNO.acquire(timeout=ESPERA_DE_TURNO):
+        raise HTTPException(503, headers={"Retry-After": "1"})
+    try:
+        return tipo_real(contenido)
+    except ImagenDemasiadoGrande:
+        raise HTTPException(413) from None
+    except ImagenNoAdmitida:
+        raise HTTPException(415) from None
+    finally:
+        TURNO.release()
+
+
+def _guardar_original(
+    lectura: Lectura,
+    acceso: Acceso,
+    clave: UUID,
+    almacen: Almacen,
+    revision: UUID,
+    contenido: bytes,
+    tipo: Tipo,
+) -> UUID:
+    """Deja el objeto antes de registrar: un registro nunca apunta a uno que no llegó.
+
+    Una intención ya registrada no vuelve a subir nada: `ejecutar` devuelve lo que dejó.
+    """
+    archivo = uuid4()
+    with lectura.transaccion(agencia=acceso.agencia, persona=acceso.persona) as conexion:
+        intencion = {"agencia": acceso.agencia, "persona": acceso.persona, "clave": clave}
+        if conexion.execute(COMANDO, intencion).first() is not None:
+            return archivo
+        _verificar_borrador(conexion, acceso, revision)
+    try:
+        almacen.guardar(clave_del_original(acceso.agencia, archivo, revision), contenido, tipo)
+    except Exception as error:
+        raise _no_disponible("El almacén no recibió la foto", error) from None
+    return archivo
+
+
 @router.post("/archivos", operation_id="E07_01", status_code=201)
 def subir(
     acceso: Annotated[Acceso, Depends(_puede_subir)],
     contenido: Annotated[bytes, Depends(_foto)],
+    lectura: Lectura,
     escritura: Escritura,
     almacen: AlmacenPrivado,
     clave: ClaveDeIntento,
     revision: RevisionDeOrigen,
 ) -> Archivo:
-    try:
-        tipo = tipo_real(contenido)
-    except ImagenDemasiadoGrande:
-        raise HTTPException(413) from None
-    except ImagenNoAdmitida:
-        raise HTTPException(415) from None
+    tipo = _reconocer(contenido)
     # La revisión, el contenido y el destino: otra revisión con la misma clave da 409.
     partes = ["E07_01", str(acceso.agencia), str(revision), sha256(contenido).hexdigest()]
     huella = sha256(json.dumps(partes).encode()).hexdigest()
     try:
+        archivo = _guardar_original(lectura, acceso, clave, almacen, revision, contenido, tipo)
         return ejecutar(
             escritura,
             acceso,
             clave,
             Intencion("E07_01", 201, "foto_recibida", "archivo"),
             huella,
-            lambda conexion: _recibir(conexion, acceso, clave, almacen, revision, contenido, tipo),
+            lambda conexion: _recibir(conexion, acceso, clave, archivo, revision, contenido, tipo),
             lambda conexion, hecho: _leer(conexion, acceso, hecho.recurso_id),
         )
     except OperationalError:

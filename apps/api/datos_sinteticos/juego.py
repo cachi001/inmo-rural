@@ -83,7 +83,7 @@ ZONAS = {
 }
 
 
-WHATSAPP = {"norte": "2477 555 0110", "sur": "2657 555 0187"}
+WHATSAPP = {"norte": "2477 55 0110", "sur": "2657 55 0187"}
 
 
 def _agencia(clave: str) -> Agencia:
