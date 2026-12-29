@@ -40,6 +40,7 @@ docker compose -f infra/compose.yml exec base psql -U inmorural
 | `INMORURAL_ORIGENES` | vacío | Otros orígenes que pueden llamar a la API, separados por comas |
 | `INMORURAL_VERSION` | `local` | Etiqueta de las imágenes |
 | `INMORURAL_PUERTO_JAEGER` | 16686 | Puerto de Jaeger, cuando se abre |
+| `INMORURAL_PUERTO_GRAFANA` | 13000 | Puerto de Grafana, cuando se abre |
 
 `COMPOSE_PROJECT_NAME` es una variable propia de Docker, no del proyecto. Solo sirve si en **la misma computadora** querés correr dos copias a la vez sin que compartan datos.
 
@@ -248,15 +249,40 @@ Tiene que servir para operar y no identificar a una persona. Se agrega, en el mi
 
 Un servicio nuevo también se suma en `filter/conocidos` del Collector; si no, no se guarda nada suyo.
 
+### Tableros y alertas
+
+El Collector calcula métricas a partir de los registros y las trazas, sin cambios en la API ni en el trabajador. Prometheus las guarda 30 días y evalúa las alertas.
+
+Para ver los tableros, abrí Grafana en <http://127.0.0.1:13000>. Se cierra con Ctrl+C, igual que Jaeger, que se abre con el mismo comando:
+
+```powershell
+docker compose -f infra/compose.yml up visor
+```
+
+| Tablero | Qué muestra |
+|---|---|
+| Entrega | Estado, demora, errores y rutas más lentas |
+| Base de datos | Espera por una conexión y duración de las transacciones |
+| Tareas | Resultado y duración de las tareas en segundo plano |
+| Estado de la telemetría | Si el Collector entrega datos |
+
+Desde un registro, «Ver en Jaeger» abre su traza. Grafana es de solo lectura y no pide contraseña: solo se llega desde este equipo. En un servidor se entra por un túnel SSH. Los tableros se cambian en `infra/telemetria/grafana/tableros/`.
+
+Qué avisa, qué no y qué hacer en cada caso: [infra/alertas/README.md](alertas/README.md). **Los avisos todavía no salen de este equipo.**
+
 ### Memoria
 
-| Componente | Límite | Medido, con carga |
+| Componente | Límite | Máximo medido |
 |---|---|---|
-| Collector | 128 MB | 72 MB |
+| Collector | 128 MB | 67 MB |
 | Jaeger | 384 MB | 153 MB |
 | Loki | 384 MB | 109 MB |
+| Prometheus | 256 MB | 31 MB |
+| Alertmanager | 64 MB | 9 MB |
+| Receptor de avisos | 96 MB | 13 MB |
+| Grafana, solo si se abre | 512 MB | 320 MB |
 
-Suma unos 335 MB de uso y 896 MB de tope. Se midió en un equipo local, con 7.012 pedidos en 40 segundos y los almacenes casi vacíos: hay que repetirlo en el servidor, con datos de varios días.
+Sin Grafana suma unos 380 MB de uso y 1.312 MB de tope. Se midió en un equipo local, con unos 7.000 pedidos en un minuto y los almacenes casi vacíos. Jaeger y Loki conservan el máximo de la medición de C-03. Hay que repetirlo en el servidor, con datos de varios días.
 
 ## Controles
 
@@ -265,6 +291,7 @@ Son los mismos que corren en cada pull request. En Windows, desde Git Bash:
 ```bash
 bash infra/controles.sh python
 bash infra/controles.sh web
+bash infra/controles.sh alertas
 bash infra/controles.sh secretos
 bash infra/pruebas/integral.sh
 ```
@@ -272,6 +299,8 @@ bash infra/pruebas/integral.sh
 Sin argumentos corre todo. En GitHub va partida en dos controles a la vez, `integral.sh pruebas` e `integral.sh servicios`, y no corre si el cambio es solo de documentación.
 
 El último levanta un entorno temporal en los puertos 18080 y 18443, prueba caídas, persistencia, filtraciones y reversión, y lo borra. No toca tus datos.
+
+`alertas` dispara cada alerta con una API simulada, en unos 3 minutos y con el mismo cuidado.
 
 Si cambia el contrato, regenerá el cliente con `sh infra/generar-cliente.sh`.
 
@@ -365,7 +394,7 @@ Las imágenes se etiquetan con `INMORURAL_VERSION`; conviene usar el SHA del com
 bash infra/entregar.sh <version>
 ```
 
-Aplica las migraciones, deja listo el almacén de fotos, prueba la versión nueva sin enviarle pedidos y, si queda lista, reemplaza la actual. Si algo falla, la actual sigue atendiendo. El resultado se anota en `infra/entregas.log`, que no se versiona. Al final reinicia Collector, Jaeger y Loki; si eso falla, avisa y la versión queda en marcha.
+Aplica las migraciones, deja listo el almacén de fotos, prueba la versión nueva sin enviarle pedidos y, si queda lista, reemplaza la actual. Si algo falla, la actual sigue atendiendo. El resultado se anota en `infra/entregas.log`, que no se versiona. Al final reinicia la telemetría y las alertas; si eso falla, avisa y la versión queda en marcha.
 
 **Para volver atrás, usá el mismo comando con la versión anterior.** Los datos se conservan y el esquema no retrocede. El reemplazo deja el servicio sin responder por unos segundos: 9 y 17 en dos mediciones locales.
 

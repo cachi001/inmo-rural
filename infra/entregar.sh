@@ -45,8 +45,8 @@ servicios=(api worker web entrada)
 if c up --wait --no-build --no-deps "${servicios[@]}" > /dev/null 2>&1; then
   anotar entregada
   # Al final y sin rechazar: un problema al guardar registros no impide entregar.
-  c up -d --no-build --no-deps --force-recreate collector jaeger loki > /dev/null 2>&1 ||
-    echo "Aviso: la versión está en marcha, pero falló el reinicio de Collector, Jaeger o Loki" >&2
+  c up -d --no-build --no-deps --force-recreate collector jaeger loki prometheus alertmanager avisos > /dev/null 2>&1 ||
+    echo "Aviso: la versión está en marcha, pero falló el reinicio de la telemetría o de las alertas" >&2
 else
   anotar "falló al reemplazar"
   [ -n "$anterior" ] && INMORURAL_VERSION=$anterior docker compose -f infra/compose.yml up --wait --no-build --no-deps "${servicios[@]}"
