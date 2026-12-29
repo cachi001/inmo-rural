@@ -1,6 +1,8 @@
 /** La ubicación de una revisión, entre lo que guarda la API y lo que ve la persona. Sirve en el servidor y en el navegador. */
 import type { components } from "@inmorural/cliente";
 
+import { contornoDe, dichoDelTrazo, mismoTrazo, type Parcela, type Trazo, trazoDe } from "./contorno";
+
 export type Lugar = components["schemas"]["Lugar"];
 export type Precision = Lugar["precision"];
 /** Longitud y latitud, como en la API. */
@@ -12,8 +14,9 @@ export const CLAVES = ["privado", "publico", "entrada"] as const;
 export const PUNTOS: Record<Clave, { nombre: string; letra: string; detalle: string; marcado: string }> = {
   privado: { nombre: "Punto privado", letra: "A", detalle: "Dónde está el campo. Solo lo ve el equipo", marcado: "Marcado" },
   publico: { nombre: "Zona para el público", letra: "B", detalle: "Lo único que ve el visitante", marcado: "Marcada" },
-  entrada: { nombre: "Entrada", letra: "C", detalle: "La tranquera. Solo la ve el equipo", marcado: "Marcada" },
+  entrada: { nombre: "Entrada", letra: "C", detalle: "Por dónde se entra. Solo la ve el equipo", marcado: "Marcada" },
 };
+export const DETALLE_DEL_LOTE = "Dónde está el lote. Solo lo ve el equipo";
 
 /** Sin «exacta»: todavía no se puede publicar (C-13). */
 export const PRECISIONES = { cercania: "Cercanía", paraje: "Paraje", zona: "Zona", partido: "Partido" } as const;
@@ -28,7 +31,15 @@ export const dicha = (precision: Precision): string => PRECISION_DICHA[precision
 
 /** Lo que la persona escribe o marca, tal cual. */
 export type Escrito = { latitud: string; longitud: string };
-export type Marcas = { precision: Precision; escrito: Record<Clave, Escrito>; confirmada: boolean };
+export type Marcas = {
+  precision: Precision;
+  escrito: Record<Clave, Escrito>;
+  /** La entrada. */
+  confirmada: boolean;
+  trazo: Trazo;
+  /** Lo que se vende de un lote. */
+  fraccion: boolean;
+};
 
 const NUMERO = /^[-−]?\d{1,3}([.,]\d+)?$/;
 
@@ -54,7 +65,9 @@ export function puntoDe({ latitud, longitud }: Escrito): Par | undefined | null 
   return x === null || y === null ? null : [x, y];
 }
 
-export function marcasDe(lugar: Lugar): Marcas {
+export type Leida = { lugar: Lugar; parcela?: Parcela | undefined; area?: string | undefined };
+
+export function marcasDe(lugar: Lugar, parcela?: Parcela, area?: string): Marcas {
   const escrito = (punto: Lugar["entrada"]): Escrito => (punto ? escribir(punto.coordinates) : SIN_MARCAR);
   return {
     precision: lugar.precision,
@@ -64,8 +77,20 @@ export function marcasDe(lugar: Lugar): Marcas {
       entrada: escrito(lugar.entrada),
     },
     confirmada: lugar.confirmar_entrada,
+    trazo: trazoDe(parcela, area),
+    fraccion: parcela?.confirmar_fraccion ?? false,
   };
 }
+export const marcasLeidas = ({ lugar, parcela, area }: Leida): Marcas => marcasDe(lugar, parcela, area);
+
+/** Lo que se manda a E03_03. Solo se llama con el contorno cerrado o sin contorno. */
+export function parcelaDe({ trazo, fraccion }: Marcas): Parcela {
+  const contorno = contornoDe(trazo);
+  return { ...(contorno && { contorno, fuente: trazo.fuente }), confirmar_fraccion: fraccion };
+}
+
+export const mismaParcela = (una: Marcas, otra: Marcas): boolean =>
+  una.fraccion === otra.fraccion && mismoTrazo(una.trazo, otra.trazo);
 
 /** Lo que se manda, o qué puntos no se entienden. */
 export function lugarDe(marcas: Marcas): { lugar: Lugar } | { errores: Clave[] } {
@@ -137,14 +162,24 @@ export function diferencias(guardado: Marcas, mio: Marcas): { campo: string; gua
     const dicho = (p: Precision) => (p === "exacta" ? "Exacta" : PRECISIONES[p]);
     filas.push({ campo: "Cómo se describe la zona", guardado: dicho(guardado.precision), mio: dicho(mio.precision) });
   }
+  if (!mismoTrazo(guardado.trazo, mio.trazo)) {
+    const [antes, ahora] = [dichoDelTrazo(guardado.trazo), dichoDelTrazo(mio.trazo)];
+    // Dos dibujos que miden lo mismo pueden estar en otro lugar.
+    filas.push({ campo: "Contorno", guardado: antes === ahora ? "Otro dibujo de la misma medida" : antes, mio: ahora });
+  }
+  if (guardado.fraccion !== mio.fraccion) {
+    const dicho = (si: boolean) => (si ? "Confirmada" : "Sin confirmar");
+    filas.push({ campo: "Fracción que se vende", guardado: dicho(guardado.fraccion), mio: dicho(mio.fraccion) });
+  }
   return filas;
 }
 
 /** El resultado de guardar. */
 export type Resultado =
-  | { tipo: "guardada"; version: number; lugar: Lugar }
-  | { tipo: "conflicto"; version: number; lugar: Lugar }
-  | { tipo: "error"; mensaje: string; repetible?: true };
+  | ({ tipo: "guardada"; version: number } & Leida)
+  | ({ tipo: "conflicto"; version: number } & Leida)
+  /** Con `avance`, los puntos quedaron guardados y el contorno o la confirmación no. */
+  | { tipo: "error"; mensaje: string; repetible?: true; avance?: { version: number } & Leida };
 
 export const SIN_CONFIRMAR: Resultado = {
   tipo: "error",
@@ -157,6 +192,10 @@ const MOTIVOS_422: Record<string, string> = {
   entrada_respaldada: "El propietario ya dio permiso para esa entrada: no se puede mover en este borrador.",
   permiso_precision: "Falta el permiso del propietario para la ubicación exacta.",
   revision_no_editable: "Esta versión ya se envió o se cerró. Volvé a cargar la página.",
+  contorno_invalido: "El contorno se cruza o es demasiado chico. Corregilo o borralo.",
+  contorno_extenso: "El contorno es demasiado grande. Revisalo.",
+  fraccion_solo_lote: "Solo se confirma la fracción de un lote.",
+  lugar_previo: "Primero guardá la ubicación.",
   oferta_cerrada: "La propiedad está vendida, alquilada o retirada: ya no se cambia.",
 };
 

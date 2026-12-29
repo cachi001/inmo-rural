@@ -6,25 +6,32 @@ from uuid import UUID, uuid4
 from fastapi import HTTPException
 from sqlalchemy import Connection, Row, text
 
+from inmorural_api.lotes.modelos import Contorno, Parcela
 from inmorural_api.ubicacion.modelos import GeografiaPublica, Lugar, Punto, Ubicacion
 
+# Los del contorno: un centímetro, la misma grilla con que se guarda.
+DECIMALES = 7
+
 UBICACION = text(
-    "SELECT o.version, u.precision, ST_X(u.punto_privado) AS privado_x,"
+    "SELECT o.version, u.precision, ST_X(u.punto_privado) AS privado_x,"  # noqa: S608
     " ST_Y(u.punto_privado) AS privado_y, ST_X(u.punto_publico) AS publico_x,"
     " ST_Y(u.punto_publico) AS publico_y, ST_X(u.entrada) AS entrada_x,"
     " ST_Y(u.entrada) AS entrada_y, coalesce(u.permitir_llegada, false) AS permitir_llegada,"
-    " u.entrada_confirmada_en IS NOT NULL AS confirmada FROM revision r"
+    " u.entrada_confirmada_en IS NOT NULL AS confirmada,"
+    f" ST_AsGeoJSON(u.contorno, {DECIMALES}, 0) AS contorno, u.fuente, u.area_calculada_m2,"
+    " coalesce(u.fraccion_confirmada, false) AS fraccion_confirmada FROM revision r"
     " JOIN oferta o ON o.agencia_id = r.agencia_id AND o.id = r.oferta_id"
     " LEFT JOIN ubicacion u ON u.agencia_id = r.agencia_id AND u.revision_id = r.id"
     " WHERE r.agencia_id = :agencia AND r.oferta_id = :oferta AND r.id = :revision"
 )
 
-# Sin la confirmación, la llegada ni el permiso de precisión: se verifican en cada revisión.
+# Sin las confirmaciones, la llegada ni el permiso de precisión: se verifican en cada revisión.
 COPIAR = text(
     "INSERT INTO ubicacion (agencia_id, id, revision_id, precision, punto_privado, punto_publico,"
-    " entrada) SELECT u.agencia_id, :id, n.id,"
+    " entrada, contorno, fuente, area_calculada_m2) SELECT u.agencia_id, :id, n.id,"
     " CASE WHEN u.precision = 'exacta' THEN 'zona' ELSE u.precision END, u.punto_privado,"
-    " CASE WHEN u.precision <> 'exacta' THEN u.punto_publico END, u.entrada FROM revision n"
+    " CASE WHEN u.precision <> 'exacta' THEN u.punto_publico END, u.entrada, u.contorno,"
+    " u.fuente, u.area_calculada_m2 FROM revision n"
     " JOIN revision a ON a.agencia_id = n.agencia_id AND a.oferta_id = n.oferta_id"
     " AND a.numero = n.numero - 1"
     " JOIN ubicacion u ON u.agencia_id = a.agencia_id AND u.revision_id = a.id"
@@ -53,7 +60,23 @@ def leer(conexion: Connection, agencia: UUID, oferta: UUID, revision: UUID) -> U
         confirmar_entrada=fila.confirmada,
         **{nombre: valor for nombre, valor in puntos.items() if valor is not None},
     )
-    return Ubicacion(revision_id=revision, lugar=lugar, version_oferta=fila.version)
+    parcela = None
+    if fila.contorno is not None:
+        parcela = Parcela(
+            contorno=Contorno.model_validate_json(fila.contorno),
+            fuente=fila.fuente,
+            confirmar_fraccion=fila.fraccion_confirmada,
+        )
+    elif fila.fraccion_confirmada:
+        parcela = Parcela(confirmar_fraccion=True)
+    area = fila.area_calculada_m2
+    return Ubicacion(
+        revision_id=revision,
+        lugar=lugar,
+        parcela=parcela,
+        area_calculada_m2=None if area is None else f"{area:.4f}",
+        version_oferta=fila.version,
+    )
 
 
 def copiar_de_la_anterior(conexion: Connection, agencia: UUID, revision: UUID) -> None:

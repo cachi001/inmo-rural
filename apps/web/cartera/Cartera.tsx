@@ -44,7 +44,7 @@ export function filtrar(
   const buscado = sinAcentos(texto.trim());
   return filas.filter(
     (f) =>
-      (!buscado || sinAcentos(`${f.nombre} ${f.referencia} ${f.paraje}`).includes(buscado)) &&
+      (!buscado || sinAcentos(`${f.nombre} ${f.referencia} ${f.paraje} ${f.loteo ?? ""}`).includes(buscado)) &&
       (!tipo || f.tipo === tipo) &&
       (!estado || f.estado.grupo === estado),
   );
@@ -144,7 +144,7 @@ export function Cartera({ slug, filas }: { slug: string; filas: readonly Fila[] 
                       </Link>
                       <div className={`${estilos.muted} ${estilos.small}`}>
                         <Icono nombre="lugar" />
-                        {[f.referencia.toUpperCase(), f.paraje].filter(Boolean).join(" · ")}
+                        {[f.referencia.toUpperCase(), f.loteo ?? f.paraje].filter(Boolean).join(" · ")}
                       </div>
                     </td>
                     <td>
