@@ -569,7 +569,7 @@ def test_sin_tipos_registrados_no_toma_tareas(
     monkeypatch.setenv("INMORURAL_WORKER_ESTADO", str(tmp_path / "estado"))
     id_, detener = pedir(grupos, agencias[0]), Event()
     with ThreadPoolExecutor(1) as hilos:
-        corriendo = hilos.submit(principal.ejecutar, trabajador.motor, detener, 0.05)
+        corriendo = hilos.submit(principal.ejecutar, trabajador.motor, detener, 0.05, {})
         time.sleep(0.5)
         detener.set()
         corriendo.result(timeout=10)
@@ -590,9 +590,9 @@ def test_se_agrega_a_una_base_con_datos(
         assert migrar(motor, anterior) == "0002"
         with administrador.begin() as conexion:
             sembrar(conexion, perfil="responsable")
-        assert migrar(motor) == "0011"
+        assert migrar(motor) == "0012"
         # La versión anterior sigue aceptando la base, y repetir no cambia nada.
-        assert migrar(motor, anterior) == "0011"
+        assert migrar(motor, anterior) == "0012"
     with administrador.connect() as conexion:
         assert conexion.scalar(text("SELECT count(*) FROM oferta")) == 1
         assert conexion.scalar(text("SELECT count(*) FROM trabajo")) == 0
