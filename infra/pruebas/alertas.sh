@@ -91,6 +91,10 @@ c up -d --no-build --no-deps prometheus > /dev/null 2>&1 || falla "Prometheus no
 sleep 15
 [ -z "$(avisos)" ] && ok "sin fallas no llega ningún aviso" || falla "llegaron avisos sin fallas: $(avisos)"
 
+# Un contador que no se acumula queda en 1, y las alertas y los tableros no ven los casos siguientes.
+completas=$(en_red <<< 'console.log(+/tareas_completas_total\{.* (\d+)\n/.exec(await (await fetch("http://collector:8889/metrics")).text())?.[1])')
+[ "$completas" -gt 1 ] 2> /dev/null && ok "los contadores se acumulan" || falla "el contador de tareas quedó en $completas"
+
 echo "3. Demora, errores, tarea en revisión y web caída (${SECONDS} s)"
 etapa lenta,errores,revision,sin-web
 con_fallas=$desde
