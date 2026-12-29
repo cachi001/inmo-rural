@@ -23,8 +23,8 @@ done
 # Crea las claves que sume la versión nueva; las existentes se conservan.
 c run --rm --no-deps -T preparacion || rechazar "falló el paso preparacion"
 # La versión en uso sigue atendiendo: las migraciones tienen que ser compatibles con ella.
-c up --wait --no-build base > /dev/null 2>&1 || rechazar "la base no está lista"
-for paso in usuarios migraciones; do
+c up --wait --no-build base almacen > /dev/null 2>&1 || rechazar "la base o el almacén no están listos"
+for paso in usuarios migraciones almacen-preparacion; do
   c run --rm --no-deps -T "$paso" || rechazar "falló el paso $paso"
 done
 

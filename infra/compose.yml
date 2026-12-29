@@ -15,6 +15,10 @@ x-telemetria: &telemetria
   OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
   INMORURAL_VERSION: ${INMORURAL_VERSION:-local}
 
+x-almacen: &almacen
+  INMORURAL_ALMACEN_URL: http://almacen:3900
+  INMORURAL_ALMACEN_CUBETA: inmorural-fotos
+
 x-imagen-api: &api
   context: ..
   dockerfile: infra/imagenes/python.Dockerfile
@@ -43,7 +47,11 @@ services:
       - claves_clerk_gestion:/claves/clerk_gestion
       - claves_clerk_web:/claves/clerk_web
       - claves_clerk_ensayo:/claves/clerk_ensayo
+      - claves_almacen:/claves/almacen
+      - claves_almacen_api:/claves/almacen_api
+      - claves_almacen_trabajador:/claves/almacen_trabajador
       - trazas:/almacenes/trazas
+      - archivos:/almacenes/archivos
 
   base:
     image: postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4
@@ -160,12 +168,50 @@ services:
       preparacion: { condition: service_completed_successfully }
     restart: "no"
 
+  # Almacén privado de fotos, compatible con S3. Sin puertos publicados ni lectura anónima: lo
+  # usan solo la API y el trabajador, cada uno con su clave. Detalle en infra/README.md.
+  almacen:
+    <<: *endurecido
+    image: dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
+    user: "10001:10001"
+    volumes:
+      - ./almacen/garage.toml:/etc/garage.toml:ro
+      - claves_almacen:/run/almacen:ro
+      - archivos:/var/lib/garage
+    networks: [datos]
+    mem_limit: 256m
+    depends_on:
+      preparacion: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 5s
+      timeout: 4s
+      start_period: 20s
+      retries: 5
+
+  # Asigna el nodo, crea la cubeta e importa las claves de la API y del trabajador, y termina.
+  almacen-preparacion:
+    <<: *endurecido
+    image: python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
+    user: "10001:10001"
+    command: ["python", "/preparar.py"]
+    healthcheck: { disable: true }
+    volumes:
+      - ./almacen/preparar.py:/preparar.py:ro
+      - claves_almacen:/run/almacen:ro
+      - claves_almacen_api:/run/claves/api:ro
+      - claves_almacen_trabajador:/run/claves/trabajador:ro
+    networks: [datos]
+    depends_on:
+      almacen: { condition: service_healthy }
+    restart: "no"
+
   api:
     <<: *endurecido
     image: inmorural-api:${INMORURAL_VERSION:-local}
     build: *api
     environment:
-      <<: *telemetria
+      <<: [*telemetria, *almacen]
       INMORURAL_BASE_USUARIO: inmorural_api
       INMORURAL_ORIGENES: ${INMORURAL_ORIGENES:-}
       # Desde qué sitios puede venir una sesión de Clerk.
@@ -176,6 +222,7 @@ services:
       INMORURAL_EXIGIR_SEGUNDO_FACTOR: ${INMORURAL_EXIGIR_SEGUNDO_FACTOR:-no}
     volumes:
       - claves_api:/run/secrets:ro
+      - claves_almacen_api:/run/almacen:ro
       - claves_plataforma:/run/claves/plataforma:ro
       - claves_clerk_api:/run/clerk:ro
       # La clave secreta de Clerk, aparte: con ella se puede tomar cualquier cuenta.
@@ -184,6 +231,7 @@ services:
     depends_on:
       administrador: { condition: service_completed_successfully }
       migraciones: { condition: service_completed_successfully }
+      almacen-preparacion: { condition: service_completed_successfully }
 
   worker:
     <<: *endurecido
@@ -193,12 +241,15 @@ services:
       dockerfile: infra/imagenes/python.Dockerfile
       target: worker
     environment:
-      <<: *telemetria
+      <<: [*telemetria, *almacen]
       INMORURAL_BASE_USUARIO: inmorural_trabajador
-    volumes: ["claves_trabajador:/run/secrets:ro"]
+      # Solo para la verificación integral: arranca sin tomar tareas.
+      INMORURAL_TRABAJADOR_SIN_TAREAS: ${INMORURAL_TRABAJADOR_SIN_TAREAS:-0}
+    volumes: ["claves_trabajador:/run/secrets:ro", "claves_almacen_trabajador:/run/almacen:ro"]
     networks: [datos, telemetria]
     depends_on:
       migraciones: { condition: service_completed_successfully }
+      almacen-preparacion: { condition: service_completed_successfully }
 
   web:
     <<: *endurecido
@@ -297,6 +348,7 @@ networks:
 
 volumes:
   datos:
+  archivos:
   trazas:
   registros:
   claves_base:
@@ -309,3 +361,6 @@ volumes:
   claves_clerk_gestion:
   claves_clerk_web:
   claves_clerk_ensayo:
+  claves_almacen:
+  claves_almacen_api:
+  claves_almacen_trabajador:

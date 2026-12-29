@@ -56,3 +56,8 @@ pythonpath = ["apps/api/pruebas", "apps/api"]
 addopts = "--tb=short --import-mode=importlib --strict-markers -m 'not integracion'"
 filterwarnings = ["error"]
 markers = ["integracion: necesita un PostGIS real"]
+
+# boto3 no publica sus tipos: el adaptador (`inmorural_comun.almacen`) los acota.
+[[tool.mypy.overrides]]
+module = ["boto3", "boto3.*", "botocore", "botocore.*"]
+ignore_missing_imports = true

@@ -8,16 +8,18 @@ from threading import Event, Thread
 from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
 
+from inmorural_comun.almacen import AlmacenS3
 from inmorural_comun.base import CupoAgotado, Grupo, base_responde, crear_motor
 from inmorural_comun.telemetria import datos_del_error, iniciar, registro
 from inmorural_worker.cola import Tareas, atender_la_siguiente
 from inmorural_worker.estado import anotar
+from inmorural_worker.fotos import PrepararCopia
 
 SEGUNDOS_ENTRE_CONTROLES = 5.0
 # Docker corta a los 10 s. Una tarea que no termine antes se retoma al vencer su plazo.
 SEGUNDOS_PARA_TERMINAR = 5.0
-# Cada tipo se suma cuando existe. El primero llega en C-11.
-TAREAS: Tareas = {}
+# Cada tipo se suma cuando existe. El almacén lee sus claves recién en el primer uso.
+TAREAS: Tareas = {"preparar_copia": PrepararCopia(AlmacenS3.desde_entorno())}
 
 
 def procesar(

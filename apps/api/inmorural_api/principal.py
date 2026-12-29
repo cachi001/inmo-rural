@@ -15,6 +15,7 @@ from inmorural_api.db.grupos import Grupos
 from inmorural_api.errores import instalar_errores
 from inmorural_api.registro import registrar_modulos
 from inmorural_api.telemetria import TrazarPedidos
+from inmorural_comun.almacen import AlmacenS3
 from inmorural_comun.secretos import SecretoFaltante
 from inmorural_comun.telemetria import iniciar, registro
 
@@ -35,6 +36,8 @@ async def ciclo_de_vida(app: FastAPI) -> AsyncIterator[None]:
             app.state.grupos = Grupos.abrir()
             app.state.clerk = ConfiguracionClerk.leer()
             app.state.cuentas = abrir_cuentas(app.state.clerk.emisor)
+            # Lee sus claves en el primer uso: sin almacén, la API atiende lo demás.
+            app.state.almacen = AlmacenS3.desde_entorno()
         except SecretoFaltante as error:
             # El registro descarta el texto del error: sin esto no se sabe cuál falta.
             registro.error("Falta un secreto obligatorio", secreto=error.nombre)
