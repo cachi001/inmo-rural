@@ -202,11 +202,11 @@ Antes de confirmar, el trabajador mira si esa persona sigue activa en la agencia
 | `sombra`, por defecto | Confirma igual y registra «La revalidación en sombra habría frenado una tarea» |
 | `activa` | No confirma y la deja en `revision` |
 
-Antes de pasar a `activa`, contá esos registros: una foto es de la inmobiliaria aunque se haya ido quien la subió.
+Antes de pasar a `activa`, mirá cuántas fueron en el tablero **Tareas**: una foto es de la inmobiliaria aunque se haya ido quien la subió.
 
 ### Latido
 
-El trabajador registra «La cola avanza» una vez por minuto, y deja de hacerlo si una tarea supera su plazo sin terminar.
+El trabajador registra «La cola avanza» una vez por minuto, y deja de hacerlo si una tarea supera su plazo sin terminar. A los 5 minutos avisa [TrabajadorDetenido](alertas/README.md#trabajadordetenido).
 
 ## Almacén de fotos
 
@@ -291,7 +291,7 @@ docker compose -f infra/compose.yml up visor
 |---|---|
 | Entrega | Estado, demora, errores y rutas más lentas |
 | Base de datos | Espera por una conexión y duración de las transacciones |
-| Tareas | Resultado y duración de las tareas en segundo plano |
+| Tareas | Resultado y duración de las tareas en segundo plano, latido de la cola y lo que habría frenado la revalidación |
 | Estado de la telemetría | Si el Collector entrega datos |
 
 Desde un registro, «Ver en Jaeger» abre su traza. Grafana es de solo lectura y no pide contraseña: solo se llega desde este equipo. En un servidor se entra por un túnel SSH. Los tableros se cambian en `infra/telemetria/grafana/tableros/`.

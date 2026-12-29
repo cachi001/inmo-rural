@@ -311,3 +311,86 @@ tests:
       - eval_time: 20m
         alertname: EscriturasLentas
         exp_alerts: []
+  - name: La cola avanza, se detiene y vuelve
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_cola_latidos_total{service_name="inmorural-trabajador"}', values: '1x3 2x3 3x3 4x3 5x3 6x3 7x3 8x3 9x3 10x3 10x40 11x3 12x3 13x3 14x3 15x3 16x3 17x3 18x3' }
+      - { series: 'up{job="collector", instance="c"}', values: '1x200' }
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: TrabajadorDetenido
+        exp_alerts:
+          - exp_labels: { severidad: alta }
+            exp_annotations:
+              resumen: Las tareas en segundo plano no avanzan
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#trabajadordetenido
+      - eval_time: 23m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+  - name: Un latido perdido no avisa
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_cola_latidos_total{service_name="inmorural-trabajador"}', values: '1x3 2x3 3x3 4x3 5x3 5x3 6x3 7x3 8x3 9x3 10x3 11x3 12x3 13x3' }
+      - { series: 'up{job="collector", instance="c"}', values: '1x100' }
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+  - name: El trabajador no arrancó nunca
+    interval: 15s
+    input_series:
+      - { series: 'up{job="collector", instance="c"}', values: '1x100' }
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: TrabajadorDetenido
+        exp_alerts:
+          - exp_labels: { severidad: alta }
+            exp_annotations:
+              resumen: Las tareas en segundo plano no avanzan
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#trabajadordetenido
+  - name: Sin Collector avisa SinTelemetria y no la cola
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_cola_latidos_total{service_name="inmorural-trabajador"}', values: '1x3 2x3 3x3 4x3 5x3 stale' }
+      - { series: 'up{job="collector", instance="c"}', values: '1x20 0x60' }
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 18m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+  - name: Reiniciar el Collector no avisa
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_cola_latidos_total{service_name="inmorural-trabajador"}', values: '1x3 2x3 3x3 4x3 5x3 6x3 7x3 8x3 9x3 10x3 stale _x4 1x3 2x3 3x3 4x3 5x3 6x3 7x3 8x3 9x3 10x3' }
+      - { series: 'up{job="collector", instance="c"}', values: '1x200' }
+    alert_rule_test:
+      - eval_time: 11m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: TrabajadorDetenido
+        exp_alerts: []

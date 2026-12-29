@@ -28,8 +28,8 @@
 ## 5. Medidas, después de unir el PR 44
 
 - [x] 5.1 Escribir la especificación de la alerta y las medidas, y verificarla con `openspec validate --strict`
-- [ ] 5.2 Contar el latido y agregar `TrabajadorDetenido` con su procedimiento, y verificar el control `alertas`
-- [ ] 5.3 Sumar el latido y lo frenado en sombra al tablero de tareas, y verificar que toda métrica citada existe
+- [x] 5.2 Contar el latido y agregar `TrabajadorDetenido` con su procedimiento, y verificar el control `alertas`
+- [x] 5.3 Sumar el latido y lo frenado en sombra al tablero de tareas, y verificar que toda métrica citada existe
 
 ## 6. Cierre
 
