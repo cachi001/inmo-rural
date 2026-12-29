@@ -3,7 +3,7 @@
 ## 1. Antes de programar
 
 - [x] 1.1 Aprobar propuesta y [maquetas](mockups/README.md)
-- [ ] 1.2 Avisar a `m7` (C-13) la regla de elegibilidad y a `m2` (C-16) el cambio en `csp.ts` y `proxy.ts`; verificar que no haya objeciones
+- [x] 1.2 Avisar a `m7` (C-13) la regla de elegibilidad y a `m2` (C-16) el cambio en `csp.ts` y `proxy.ts`; verificar que no haya objeciones
 
 ## 2. Base
 
