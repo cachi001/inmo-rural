@@ -51,5 +51,6 @@ def catalogo(
     return PaginaFicha(
         items=[_ficha(fila) for fila in pagina],
         siguiente=cursor_de(slug, busqueda, pagina[-1].referencia) if hay_mas else None,
-        sin_punto=filas[0].sin_punto,
+        # Sin ventana la base no las cuenta y da 0, que no es una cuenta.
+        sin_punto=None if busqueda.bbox is None else filas[0].sin_punto,
     )
