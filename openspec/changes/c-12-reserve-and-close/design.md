@@ -20,7 +20,7 @@
 
 ### Técnicas
 
-4. **Migración `0011`** con las tres tablas, seguridad por fila e índice único parcial de reserva activa. Permisos mínimos para la API: `reserva` consulta, alta y cambio solo de estado y resolución; `cierre` consulta, alta y cambio de versión; `importe_cierre` solo consulta y alta, para que el historial no se pueda reescribir.
+4. **Migración `0009`** con las tres tablas, seguridad por fila e índice único parcial de reserva activa. Permisos mínimos para la API: `reserva` consulta, alta y cambio solo de estado y resolución; `cierre` consulta, alta y cambio de versión; `importe_cierre` solo consulta y alta, para que el historial no se pueda reescribir.
 5. **Un solo orden de bloqueo:** primero la oferta (`FOR UPDATE`) y se compara `X-Version-Esperada`, como en C-08. La reserva activa y el cierre único quedan además garantizados por la base.
 6. **Versiones:** reservar, liberar y cerrar suben `oferta.version` y `version_comercial`, para que C-19 descarte preparaciones viejas. Corregir un importe sube solo `cierre.version`, que es la versión esperada de E05_07.
 7. **Estados no admitidos:** 422 con códigos (`ReglaIncumplida`), según la tabla de E05. Lo que la tabla no enumera se rechaza.
@@ -36,7 +36,7 @@
 
 ## Migration Plan
 
-La `0009` y la `0010` están reservadas por trabajo que todavía no está en el repositorio remoto (indicado por Giuliano Espejo, 2026-12-28). Mientras falten, en esta rama la `0011` sigue a la `0008` para poder probarla. Cuando lleguen a `develop`, se actualiza la rama, la `0011` pasa a seguir a la `0010` y se repiten las pruebas. C-12 no se une antes que ellas.
+La migración es la `0009` y sigue a la `0008`, la última de `develop`. Se había numerado `0011` para dejar lugar a otras fichas, pero no había nada de ellas en el repositorio remoto; se renumeró en la revisión del PR 29 (2026-12-28). Quien una después toma el número siguiente.
 
 Solo agrega tablas. La bajada las borra y es para bases de ensayo.
 

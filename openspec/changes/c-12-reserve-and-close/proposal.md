@@ -30,7 +30,7 @@ Ninguna. Reutiliza `comandos-repetibles` y `aislamiento-agencias` sin cambiar su
 
 ## Impact
 
-- **Base:** migración `0011` (la `0009` y la `0010` ya están tomadas por otras fichas) con `reserva`, `cierre` e `importe_cierre`, con seguridad por fila.
+- **Base:** migración `0009` con `reserva`, `cierre` e `importe_cierre`, con seguridad por fila.
 - **API:** E05_01 a E05_08 en `apps/api/inmorural_api/disponibilidad/`. La matriz de permisos ya las incluye. El contrato no cambia.
 - **Web:** `apps/web/disponibilidad/`.
 - **Fuera de la zona de la ficha:** `apps/web/cartera/` (acciones en el detalle y estado) y `apps/web/revision/` (decisión 1).

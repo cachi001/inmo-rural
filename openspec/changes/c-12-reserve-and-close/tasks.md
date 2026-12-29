@@ -2,7 +2,7 @@
 
 ## 1. Base de datos
 
-- [x] 1.1 Escribir la migración `0011` (`reserva`, `cierre`, `importe_cierre`, seguridad por fila, permisos) y ajustar las pruebas que fijan `0008`; verificar subida y bajada en `test_migraciones.py`
+- [x] 1.1 Escribir la migración `0009` (`reserva`, `cierre`, `importe_cierre`, seguridad por fila, permisos) y ajustar las pruebas que fijan `0008`; verificar subida y bajada en `test_migraciones.py`
 - [x] 1.2 Probar contra PostgreSQL con dos inmobiliarias la reserva activa única, el cierre único y que el historial de importes no se puede modificar
 
 ## 2. API de disponibilidad
@@ -26,7 +26,7 @@
 
 ## 5. Integración y entrega
 
-- [ ] 5.0 Con la `0009` y la `0010` en `develop`, actualizar la rama, hacer que la `0011` siga a la `0010` y verificar una sola cadena con `test_migraciones.py`
+- [x] 5.0 Numerar la migración a continuación de la última de `develop` y verificar una sola cadena con `test_migraciones.py`
 - [x] 5.1 Correr `infra/pruebas/integral.sh` y `controles.sh web`
 - [x] 5.2 Actualizar `CHANGES.md`, el traspaso y `metricas.md`
 

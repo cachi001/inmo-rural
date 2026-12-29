@@ -6,8 +6,7 @@ Solo agrega.
 
 from alembic import op
 
-revision = "0011"
-# 0009 y 0010 son de otras fichas: cuando estén en develop, esta pasa a seguir a 0010.
+revision = "0009"
 down_revision = "0008"
 branch_labels = None
 depends_on = None

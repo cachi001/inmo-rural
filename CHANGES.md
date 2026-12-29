@@ -500,7 +500,7 @@ Orden sugerido según la prioridad; no refleja duraciones.
   - `knowledge-base/12_pantallas_y_navegacion.md`
 
 ### [C-12] `reserve-and-close`
-- **Estado**: `[ ]` construida y verificada; espera las migraciones 0009 y 0010 en `develop`
+- **Estado**: `[ ]` construida y verificada; falta unir el PR 29
 - **Responsable**: m7
 - **Resultado**: Una oferta reservada o cerrada deja de ofrecerse
 - **Zona**: apps/api/disponibilidad/, apps/web/disponibilidad/
