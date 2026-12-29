@@ -104,3 +104,7 @@ En marcha, el trabajador registra `Copia preparada` con `duracion_ms`, un dato n
 - **Perfil de color.** La copia no conserva el perfil ICC. Una foto con un perfil amplio puede verse con otros colores. Se puede convertir a sRGB más adelante.
 - **Evidencia de la revocación.** El modelo guarda la evidencia de la autorización (`derecho`), no la de la revocación. Se exige, pero solo queda la actividad `foto_revocada`.
 - **Una sola réplica.** Garage corre con un nodo y sin replicación. Los respaldos del volumen `archivos` entran con C-21.
+
+## UI Mockups
+
+Decision: no (no UI), 2026-12-29. La ficha no toca `apps/web`; la pantalla de fotos es de C-11b.

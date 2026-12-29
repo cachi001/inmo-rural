@@ -17,7 +17,9 @@ LIMITE_DE_BYTES = 10 * 1024 * 1024
 # Una foto de 48 MP entra; un archivo chico que se descomprime en gigabytes, no.
 MAXIMO_DE_PIXELES = 50_000_000
 CALIDAD_JPEG = 88
-FORMATOS: dict[str, Tipo] = {"JPEG": "image/jpeg", "PNG": "image/png"}
+ADMITIDOS = ("JPEG", "PNG")
+# MPO es un JPEG con imágenes extra (retrato o HDR de algunos celulares): vale la primera.
+FORMATOS: dict[str, Tipo] = {"JPEG": "image/jpeg", "MPO": "image/jpeg", "PNG": "image/png"}
 MODOS = {"image/jpeg": ("L", "RGB"), "image/png": ("L", "LA", "RGB", "RGBA")}
 FALLAS = (OSError, SyntaxError, ValueError, Image.DecompressionBombError)
 
@@ -36,7 +38,7 @@ def _abrir(contenido: bytes) -> tuple[Image.Image, Tipo]:
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
-            imagen = Image.open(BytesIO(contenido), formats=list(FORMATOS))
+            imagen = Image.open(BytesIO(contenido), formats=ADMITIDOS)
     except Image.DecompressionBombWarning, Image.DecompressionBombError:
         raise ImagenDemasiadoGrande from None
     except FALLAS:
@@ -63,6 +65,10 @@ def depurar(contenido: bytes) -> tuple[bytes, Tipo]:
     imagen, tipo = _abrir(contenido)
     # Primero se aplica la orientación: después se pierde con el resto de los metadatos.
     imagen = ImageOps.exif_transpose(imagen)
+    if imagen.mode.startswith("I;16"):
+        # `convert` recorta a 255 en lugar de escalar y la foto sale blanca: se toma el byte alto.
+        altos = imagen.tobytes("raw", "I;16B")[0::2]
+        imagen = Image.frombytes("L", imagen.size, altos)
     if imagen.mode not in MODOS[tipo]:
         transparente = tipo == "image/png" and (
             "A" in imagen.getbands() or "transparency" in imagen.info
