@@ -8,7 +8,7 @@ export type Evento = Esquemas["EventoEditorial"];
 export type Permiso = Esquemas["PermisoDifusion"];
 export type Accion = Esquemas["DecidirRevision"]["accion"];
 
-export type Tono = "ok" | "no" | "rev";
+export type Tono = "ok" | "no" | "rev" | "off";
 export type Fila = { texto: string; tono: Tono; estado: string };
 
 /** Los faltantes que la API puede nombrar, agrupados como los ve la persona. */
@@ -25,6 +25,7 @@ const GRUPOS: { texto: string; dicho: string; codigos: readonly string[]; listo:
   { texto: "Fracción confirmada", dicho: "la fracción confirmada", codigos: ["fraccion_confirmada"], listo: "Lista" },
   { texto: "Datos por resolver", dicho: "los datos por resolver", codigos: ["pendientes_sin_resolver"], listo: "Listos" },
   { texto: "Tipo de propiedad", dicho: "un tipo que se publique en el piloto", codigos: ["tipo_fuera_piloto"], listo: "Listo" },
+  { texto: "Ubicación", dicho: "una ubicación aproximada", codigos: ["ubicacion_exacta"], listo: "Lista" },
   { texto: "Disponible", dicho: "que esté disponible", codigos: ["no_disponible"], listo: "Sí" },
 ];
 
@@ -34,6 +35,7 @@ const ESTADO_DE: Record<string, string> = {
   total_fuera_rango: "Fuera de rango",
   tipo_fuera_piloto: "No admitido",
   no_disponible: "No",
+  ubicacion_exacta: "Exacta",
 };
 
 /** Una reservada también se corrige y se aprueba: sigue reservada, así que no le falta estar disponible (C-12). */
@@ -41,7 +43,12 @@ export const sinReserva = (faltantes: readonly string[], reservada: boolean): st
   faltantes.filter((f) => !(reservada && f === "no_disponible"));
 
 /** La lista «Antes de publicar». Sin faltantes (la regla no respondió) no hay lista. */
-export function antesDePublicar(faltantes: readonly string[], permiso: Permiso | undefined): Fila[] {
+export function antesDePublicar(
+  faltantes: readonly string[],
+  permiso: Permiso | undefined,
+  /** Si se marcó una zona. Sin decirlo, no se muestra. */
+  zona?: boolean,
+): Fila[] {
   const filas = GRUPOS.flatMap(({ texto, codigos, listo, siempre }): Fila[] => {
     const falta = codigos.find((c) => faltantes.includes(c));
     if (!falta) return siempre ? [{ texto, tono: "ok", estado: listo }] : [];
@@ -49,6 +56,8 @@ export function antesDePublicar(faltantes: readonly string[], permiso: Permiso |
   });
   const otros = faltantes.filter((f) => !GRUPOS.some((g) => g.codigos.includes(f)));
   if (otros.length > 0) filas.push({ texto: "Otros datos", tono: "no", estado: "Falta" });
+  if (zona) filas.push({ texto: "Zona en el mapa", tono: "ok", estado: "Lista" });
+  else if (zona === false) filas.push({ texto: "Zona en el mapa (opcional)", tono: "off", estado: "Sin marcar" });
   filas.push(filaDePermiso(permiso));
   return filas;
 }
@@ -105,6 +114,7 @@ const MOTIVOS_422: Record<string, string> = {
   revision_no_editable: "Esta revisión ya no es un borrador. Volvé a cargar la página.",
   revision_no_enviada: "Esta revisión no está enviada. Volvé a cargar la página.",
   oferta_cerrada: "La propiedad está vendida, alquilada o retirada: ya no se publica.",
+  ubicacion_exacta: "Tiene una ubicación exacta, que todavía no se puede publicar.",
   confirmada_en: "La fecha del permiso no puede ser futura.",
 };
 

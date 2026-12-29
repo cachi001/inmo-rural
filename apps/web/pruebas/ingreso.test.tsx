@@ -3,6 +3,7 @@ import { expect, test, vi } from "vitest";
 
 import { clavePublicable, origenDeClerk } from "../comun/clerk";
 import { politicaDeContenido } from "../comun/csp";
+import { ORIGEN_DEL_MAPA } from "../ubicacion/mapaBase";
 import { esPrivada } from "../comun/rutas";
 import { consultarSesion } from "../ingreso/consultarSesion";
 import { Panel } from "../ingreso/Panel";
@@ -22,11 +23,14 @@ const pedidoQueResponde = (cuerpo: unknown, status = 200) =>
 test("solo las rutas privadas admiten la dirección de Clerk, sin estilos en línea", () => {
   expect(["/ingresar", "/ingresar/factor-one", "/panel", "/administracion/registrar"].every(esPrivada)).toBe(true);
   expect(["/", "/registrar", "/panelistas", "/p/panel"].some(esPrivada)).toBe(false);
-  const privada = politicaDeContenido("abc", origenDeClerk(CLAVE));
+  const privada = politicaDeContenido("abc", { clerk: origenDeClerk(CLAVE), mapa: ORIGEN_DEL_MAPA });
   expect(privada).toContain("connect-src 'self' https://ejemplo.clerk.accounts.dev");
   expect(privada).not.toContain("unsafe");
   expect(privada).toContain("script-src 'self' 'nonce-abc' 'strict-dynamic';");
-  expect(politicaDeContenido("abc")).not.toContain("clerk");
+  expect(privada).toMatch(/img-src [^;]*https:\/\/wms\.ign\.gob\.ar/);
+  expect(privada).toMatch(/connect-src [^;]*https:\/\/wms\.ign\.gob\.ar/);
+  // Las páginas públicas no habilitan ni la sesión ni el mapa.
+  expect(politicaDeContenido("abc")).not.toMatch(/clerk|ign\.gob/);
 });
 
 test("sin clave publicable se detiene y dice cuál falta", () => {

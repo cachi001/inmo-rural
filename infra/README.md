@@ -61,7 +61,7 @@ El arranque crea los usuarios de la base y aplica las migraciones antes de inici
 
 | Usuario | Quién lo usa | Conexiones |
 |---|---|---|
-| `inmorural` | Superusuario. Solo la preparación y la consulta manual | Lo que queda libre |
+| `inmorural` | Superusuario. Solo la preparación (usuarios y extensión PostGIS) y la consulta manual | Lo que queda libre |
 | `inmorural_migraciones` | Migraciones y datos sintéticos | 3 |
 | `inmorural_api` | API | 22 |
 | `inmorural_trabajador` | Trabajador | 2 |
@@ -99,6 +99,24 @@ El superusuario ve todo. Para comprobar el aislamiento, no uses `psql -U inmorur
 2. Toda tabla nueva lleva `agencia_id`, seguridad por fila activada y forzada, su política y sus permisos. Si falta la protección, las pruebas la nombran y fallan.
 3. Primero agregá y en una entrega posterior quitá: la versión anterior tiene que seguir funcionando.
 4. Para modificar datos existentes, recorré las agencias y fijá cada una. Sin agencia fijada, el cambio no alcanza ninguna fila y **no da error**.
+
+### Permiso para una ubicación exacta
+
+Lo registra quien opera el servidor, cuando un encargado ya verificó la constancia del propietario. No hay pantalla ni ruta. La revisión tiene que ser un borrador con la entrada marcada.
+
+La constancia (el folio, no el documento) entra por la entrada estándar, para que no quede en el historial. El comando la espera; terminá con Ctrl+D (en PowerShell, Ctrl+Z y Enter):
+
+```bash
+docker compose -f infra/compose.yml exec -T api python -m inmorural_api.ubicacion.permiso alta \
+  --agencia <id> --revision <id> --persona <id de persona del encargado> --version <versión de la oferta> \
+  --clave <uuid nuevo> --desde 2027-01-01T00:00:00-03:00 --hasta 2027-07-01T00:00:00-03:00
+```
+
+Para darlo de baja, `baja` con los mismos datos, sin fechas y con el motivo en lugar de la constancia. La baja es definitiva: para volver a respaldar hace falta otra revisión.
+
+- Si no llega la respuesta, repetí con **la misma clave**: no se registra dos veces.
+- Responde la versión nueva de la oferta o el motivo del rechazo, nunca coordenadas ni la constancia.
+- Una ubicación exacta se puede guardar, pero no publicar hasta C-13.
 
 ### Presupuesto de conexiones
 

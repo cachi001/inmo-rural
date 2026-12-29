@@ -60,6 +60,10 @@ def aplicar(conexion: Connection, claves: dict[str, str]) -> None:
     base = conexion.scalar(text("SELECT quote_ident(current_database())"))
     conexion.exec_driver_sql(f"REVOKE ALL ON DATABASE {base} FROM PUBLIC")
     conexion.exec_driver_sql("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
+    # Solo el superusuario la puede instalar. La imagen la trae en la base inicial, no en otras.
+    # Instalarla tarda más que el límite de una consulta.
+    conexion.exec_driver_sql("SET LOCAL statement_timeout = '60s'")
+    conexion.exec_driver_sql("CREATE EXTENSION IF NOT EXISTS postgis WITH SCHEMA public")
     for usuario, maximo in MAXIMO_DE_CONEXIONES.items():
         if usuario not in existentes:
             conexion.exec_driver_sql(f"CREATE ROLE {usuario}")

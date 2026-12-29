@@ -34,6 +34,7 @@ from inmorural_api.revision.modelos import (
     ReciboRelevo,
     VistaPrevia,
 )
+from inmorural_api.ubicacion.consultas import publica
 
 
 def _sin_cache(response: Response) -> None:
@@ -62,7 +63,9 @@ OFERTA = text(
 )
 REVISION = text(
     "SELECT r.id, r.numero, r.estado, r.titulo, r.zona, r.precio_tipo, r.importe, r.base,"
-    " r.ofrecida_m2, r.cubierta_m2, r.pendientes, i.tipo FROM revision r"
+    " r.ofrecida_m2, r.cubierta_m2, r.pendientes, i.tipo, u.precision AS ubicacion_precision"
+    " FROM revision r"
+    " LEFT JOIN ubicacion u ON u.agencia_id = r.agencia_id AND u.revision_id = r.id"
     " JOIN oferta o ON o.agencia_id = r.agencia_id AND o.id = r.oferta_id"
     " JOIN inmueble i ON i.agencia_id = o.agencia_id AND i.id = o.inmueble_id"
     " WHERE r.agencia_id = :agencia AND r.oferta_id = :oferta AND r.id = :revision"
@@ -71,7 +74,9 @@ REVISION = text(
 PREVIA = text(
     "SELECT r.*, i.tipo, o.version AS version_oferta, o.referencia, o.operacion,"
     " o.disponibilidad, a.nombre AS agencia_nombre, a.slug AS agencia_slug,"
-    " a.contacto AS agencia_contacto FROM revision r"
+    " a.contacto AS agencia_contacto, u.precision AS ubicacion_precision,"
+    " ST_X(u.punto_publico) AS ubicacion_x, ST_Y(u.punto_publico) AS ubicacion_y FROM revision r"
+    " LEFT JOIN ubicacion u ON u.agencia_id = r.agencia_id AND u.revision_id = r.id"
     " JOIN oferta o ON o.agencia_id = r.agencia_id AND o.id = r.oferta_id"
     " JOIN inmueble i ON i.agencia_id = o.agencia_id AND i.id = o.inmueble_id"
     " JOIN agencia a ON a.id = r.agencia_id"
@@ -113,6 +118,8 @@ def _datos(fila: Row[Any]) -> faltantes.Datos:
         titulo=fila.titulo,
         zona=fila.zona,
         pendientes=list(fila.pendientes or []),
+        # La lectura pública y la respuesta copiable no traen esta columna o nunca es exacta.
+        exacta=getattr(fila, "ubicacion_precision", None) == "exacta",
     )
 
 
@@ -244,6 +251,7 @@ def _ficha(fila: Row[Any]) -> Ficha:
         descripcion=fila.descripcion,
         destacados=fila.destacados,
         imagenes=[],
+        ubicacion=publica(fila),
         estado="disponible",
     )
 

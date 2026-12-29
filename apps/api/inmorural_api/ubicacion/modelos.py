@@ -1,0 +1,51 @@
+"""Lo que entra y sale de E03_01 y E03_02, y lo poco que ve el público."""
+
+from typing import Annotated, Literal, Self
+from uuid import UUID
+
+from pydantic import Field, StrictBool, model_validator
+
+from inmorural_api.ofertas.modelos import Modelo, Pedido
+
+Aproximada = Literal["cercania", "paraje", "zona", "partido"]
+Longitud = Annotated[float, Field(strict=True, ge=-180, le=180)]
+Latitud = Annotated[float, Field(strict=True, ge=-90, le=90)]
+
+
+class Punto(Pedido):
+    type: Literal["Point"]
+    coordinates: tuple[Longitud, Latitud]
+
+
+class Lugar(Pedido):
+    precision: Aproximada | Literal["exacta"]
+    punto_privado: Punto | None = None
+    punto_publico: Punto | None = None
+    entrada: Punto | None = None
+    permitir_llegada: StrictBool
+    confirmar_entrada: StrictBool
+
+    @model_validator(mode="after")
+    def exacta_con_entrada_confirmada(self) -> Self:
+        if self.permitir_llegada and self.precision != "exacta":
+            raise ValueError("la llegada pide precisión exacta")
+        if self.precision == "exacta" and not self.confirmar_entrada:
+            raise ValueError("la exacta pide confirmar la entrada")
+        if self.confirmar_entrada and self.entrada is None:
+            raise ValueError("no hay entrada para confirmar")
+        return self
+
+
+class Ubicacion(Modelo):
+    """Para el equipo de la agencia. El contorno llega con C-15."""
+
+    revision_id: UUID
+    lugar: Lugar
+    version_oferta: int
+
+
+class GeografiaPublica(Modelo):
+    """Lo único que sale de la agencia. Sin lugar para el punto privado ni la entrada."""
+
+    precision: Aproximada
+    punto: Punto

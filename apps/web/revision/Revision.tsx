@@ -24,6 +24,8 @@ export type Props = {
   /** Sin faltantes, la regla RN08 no respondió. */
   faltantes: readonly string[] | undefined;
   devolucion?: { quien: string; motivo?: string };
+  /** Si la revisión tiene una zona marcada en el mapa. */
+  zona?: boolean;
   datos: ReactNode;
   historial: ReactNode;
 };
@@ -585,7 +587,7 @@ export function Revision(props: Props) {
           {props.datos}
         </div>
         <div>
-          <AntesDePublicar filas={faltantes ? antesDePublicar(faltantes, permiso) : undefined} />
+          <AntesDePublicar filas={faltantes ? antesDePublicar(faltantes, permiso, props.zona) : undefined} />
           {cajaDePermiso}
           {props.historial}
         </div>

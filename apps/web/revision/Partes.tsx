@@ -4,7 +4,7 @@ import p from "../cartera/panel.module.css";
 import type { Fila, Linea } from "./datos";
 import e from "./revision.module.css";
 
-const TONO = { ok: p.ok, rev: p.rev, no: e.no } as const;
+const TONO = { ok: p.ok, rev: p.rev, no: e.no, off: p.off } as const;
 
 export function Estado({ tono, children }: { tono: keyof typeof TONO; children: ReactNode }) {
   return <span className={`${p.st} ${TONO[tono]}`}>{children}</span>;

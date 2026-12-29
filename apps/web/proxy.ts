@@ -4,11 +4,12 @@ import { type NextFetchEvent, type NextRequest, NextResponse } from "next/server
 import { clavePublicable, origenDeClerk } from "./comun/clerk";
 import { politicaDeContenido } from "./comun/csp";
 import { esPrivada } from "./comun/rutas";
+import { ORIGEN_DEL_MAPA } from "./ubicacion/mapaBase";
 import { fichaDe, PAGINA_SIN_SERVICIO, sinServicio } from "./publico/disponible";
 
-function conPolitica(request: NextRequest, clerk?: string): NextResponse {
+function conPolitica(request: NextRequest, extras?: Parameters<typeof politicaDeContenido>[1]): NextResponse {
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
-  const politica = politicaDeContenido(nonce, clerk);
+  const politica = politicaDeContenido(nonce, extras);
   const cabeceras = new Headers(request.headers);
   // Next.js lee el nonce desde esta cabecera y lo aplica a sus scripts.
   cabeceras.set("Content-Security-Policy", politica);
@@ -20,7 +21,7 @@ function conPolitica(request: NextRequest, clerk?: string): NextResponse {
 
 // Solo lee la sesión. El control de acceso está en cada página y, sobre todo, en la API.
 const conSesion = clerkMiddleware(
-  (_auth, request) => conPolitica(request, origenDeClerk(clavePublicable())),
+  (_auth, request) => conPolitica(request, { clerk: origenDeClerk(clavePublicable()), mapa: ORIGEN_DEL_MAPA }),
   // Sin esto, quien no tiene sesión termina en la página alojada por Clerk.
   () => ({ publishableKey: clavePublicable(), signInUrl: "/ingresar" }),
 );

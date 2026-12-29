@@ -1,0 +1,43 @@
+/* Ubicación, como en la maqueta aprobada de C-10. Lo común viene de cartera/panel.module.css. */
+.columnas{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.columnas > *{min-width:0}
+.mapa{position:relative;height:560px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#e9ece8}
+.mapa.chico{height:220px;margin-top:12px}
+.lienzo{position:absolute;inset:0}
+.guia{position:absolute;left:12px;top:12px;right:60px;z-index:2;pointer-events:none}
+.guia span{display:inline-block;background:#181818;color:#fff;border-radius:8px;padding:8px 12px;font-size:13px}
+.credito{position:absolute;right:0;bottom:0;z-index:2;background:rgb(255 255 255/.88);padding:3px 8px;font-size:11px;color:#3f3f3f}
+.sinMapa{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+.sinMapa p{margin:6px 0 14px}
+.pin{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 8px rgb(0 0 0/.4);color:#fff;font-weight:700;font-size:13px}
+.privado{background:#181818}
+.publico{background:#0d6b40}
+.entrada{background:#ffb545;color:#2b1a00}
+.puntos{border:0}
+.puntos legend{font-size:16px;font-weight:700;margin-bottom:4px}
+.punto{border-top:1px solid var(--line);padding:12px 0}
+.punto:first-of-type{border-top:0}
+.punto > .elegir{display:grid;grid-template-columns:30px 1fr auto;gap:12px;align-items:center;cursor:pointer;min-height:44px;font-weight:400;margin:0}
+.elegir > input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+.elegir > .pin{box-shadow:none;border:0}
+.elegir b{display:block;font-size:14px}
+.elegir small{color:var(--muted);font-size:13px}
+.punto:has(> .elegir > input:checked){background:var(--soft);margin:0 -10px;padding:12px 10px;border-radius:10px;border-top-color:transparent}
+.punto:has(> .elegir > input:focus-visible){outline:2px solid #181818}
+.coordenadas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.enlace{grid-column:1/-1;justify-self:start;background:none;border:0;min-height:44px;color:var(--ink);text-decoration:underline;font-size:13px;cursor:pointer}
+.error{color:#8c1d17;font-size:14px;margin-top:4px;padding:10px 0}
+.punto > .confirma{display:flex;gap:10px;align-items:center;font-weight:400;font-size:14px;margin:8px 0 0 42px;min-height:44px}
+.confirma > input{flex:none;width:18px;height:18px;min-height:0;padding:0;accent-color:#1c6b40}
+.aparte{margin:8px 0 0 42px}
+.intro{margin-bottom:8px}
+.zona{margin-top:14px}
+.visita{display:flex;gap:12px;align-items:center;font-size:14px}
+.nota{margin-top:6px}
+.bajo{margin-top:10px}
+a.subrayado.subrayado,.bajo a{text-decoration:underline}
+@media(max-width:899px){
+ .columnas{display:flex;flex-direction:column;align-items:stretch}
+ .mapa{height:320px}
+ .mapa.chico{height:200px}
+}

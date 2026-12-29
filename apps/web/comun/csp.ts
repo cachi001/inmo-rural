@@ -1,17 +1,18 @@
 /**
  * Política de contenido con un valor único por pedido para los scripts de Next.js.
- * Las rutas privadas suman la dirección de Clerk. Los formularios son propios, así que
+ * Las rutas privadas suman la dirección de Clerk y la del mapa: se pasa de una a otra sin volver a
+ * cargar la página, así que la política tiene que servir para todas. Los formularios son propios, así que
  * no se habilitan estilos en línea.
  */
-export function politicaDeContenido(nonce: string, clerk?: string): string {
-  const conClerk = (base: string, extra: string): string => (clerk ? `${base} ${extra}` : base);
+export function politicaDeContenido(nonce: string, { clerk, mapa }: { clerk?: string | undefined; mapa?: string } = {}): string {
+  const sumar = (...partes: (string | false | undefined)[]): string => partes.filter(Boolean).join(" ");
   return [
     "default-src 'self'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
     "style-src 'self'",
-    conClerk("img-src 'self' data:", "https://img.clerk.com"),
+    sumar("img-src 'self' data:", clerk && "https://img.clerk.com", mapa),
     "font-src 'self'",
-    conClerk("connect-src 'self'", `${clerk} https://*.protect.clerk.com:*`),
+    sumar("connect-src 'self'", clerk && `${clerk} https://*.protect.clerk.com:*`, mapa),
     ...(clerk
       ? [
           "worker-src 'self' blob:",

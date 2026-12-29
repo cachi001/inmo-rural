@@ -15,6 +15,7 @@ from inmorural_api.ofertas.modelos import (
     Precio,
     Texto,
 )
+from inmorural_api.ubicacion.modelos import GeografiaPublica
 
 AccionDeRevision = Literal["enviar", "aprobar", "rechazar", "reemplazar_borrador"]
 AccionEditorial = Literal[
@@ -24,7 +25,7 @@ URL = Annotated[str, StringConstraints(pattern=r"^https://")]
 
 
 class Ficha(Modelo):
-    """Cómo se vería la oferta publicada. Sin ubicación ni fotos: llegan con C-10 y C-11."""
+    """Cómo se vería la oferta publicada. Sin fotos: llegan con C-11."""
 
     referencia: str
     agencia: str
@@ -43,6 +44,7 @@ class Ficha(Modelo):
     descripcion: str | None = None
     destacados: list[str] | None = None
     imagenes: list[URL]
+    ubicacion: GeografiaPublica | None = None
     estado: Literal["disponible"]
 
 
