@@ -73,7 +73,7 @@ esperar_registro() { # descripción, trace_id, texto
 
 echo "1. Arranque limpio (${SECONDS} s)"
 c --profile ensayo build --quiet
-c up --wait > /dev/null 2>&1 || falla "los servicios no quedaron listos"
+salida=$(c up --wait 2>&1) || { echo "$salida" | tail -n 15; falla "los servicios no quedaron listos"; }
 ok "todos los servicios quedaron listos"
 contiene "extensión espacial disponible" "$(sql 'SELECT postgis_lib_version()')" "3.6"
 igual "la API está lista" "$(codigo "$sitio/salud/listo")" 200

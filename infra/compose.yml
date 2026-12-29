@@ -349,7 +349,15 @@ services:
     <<: *endurecido
     image: inmorural-web:${INMORURAL_VERSION:-local}
     entrypoint: ["node", "/etc/avisos.mjs"]
-    healthcheck: { disable: true }
+    # Solo admite POST: un 405 confirma que atiende. Sin control de salud, `up --wait` falla en
+    # Compose 2.38, el de GitHub.
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080').then((r)=>process.exit(r.status===405?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      start_interval: 2s
+      retries: 3
     volumes: ["./alertas/avisos.mjs:/etc/avisos.mjs:ro"]
     networks: [almacenes]
     mem_limit: 96m
