@@ -89,6 +89,10 @@ patrones=(); for k in "${claves[@]}"; do patrones+=(-e "$k"); done
 secreta_de_clerk=$(c exec -T web cat /run/secrets/clerk_clave_secreta)
 privada_de_ensayo=$(c run --rm --no-deps -T --entrypoint sh preparacion -c 'sed -n 5p /claves/clerk_ensayo/clerk_clave_privada' 2> /dev/null)
 patrones+=(-e "$secreta_de_clerk" -e "$privada_de_ensayo")
+# shellcheck disable=SC2016 # las rutas son del contenedor
+mapfile -t del_almacen < <(c run --rm --no-deps -T --entrypoint sh preparacion -c 'for f in almacen/rpc_secret almacen/admin_token almacen_api/almacen_clave_secreta almacen_trabajador/almacen_clave_secreta; do cat /claves/$f; echo; done' | grep .)
+igual "el almacén tiene sus cuatro claves distintas" "$(printf '%s\n' "${del_almacen[@]}" | sort -u | grep -c .)" 4
+for k in "${del_almacen[@]}"; do patrones+=(-e "$k"); done
 buscar_clave() { # en los archivos, la configuración y el historial de una imagen
   docker run --rm --network none --user root --entrypoint grep "$1" -rlsF --exclude-dir=proc --exclude-dir=sys "${patrones[@]}" / || true
   (docker inspect "$1"; docker history --no-trunc "$1") | grep -F "${patrones[@]}" || true
@@ -107,6 +111,10 @@ igual "la web arranca con sus dos claves de Clerk" "$(c exec -T web sh -c 'tr "\
 no_contiene "que no quedan en la configuración del contenedor" "$(docker inspect "$(c ps -q web)")" "$secreta_de_clerk"
 donde_esta() { c exec -T "$1" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys -e "$1" /' sh "$secreta_de_clerk" || true; }
 igual "el trabajador no tiene la clave secreta de Clerk" "$(donde_esta worker)" ""
+# shellcheck disable=SC2016 # la variable es del contenedor
+del_almacen_en() { c exec -T "$1" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys -e "$1" /' sh "$2" || true; }
+igual "la API tiene solo su clave del almacén" "$(del_almacen_en api "${del_almacen[3]}")$(del_almacen_en api "${del_almacen[1]}")" ""
+igual "el trabajador tiene solo la suya" "$(del_almacen_en worker "${del_almacen[2]}")$(del_almacen_en worker "${del_almacen[1]}")" ""
 igual "la API la tiene solo en su volumen" "$(donde_esta api)" /run/clerk-gestion/clerk_clave_secreta
 c run --rm --no-deps preparacion > /dev/null 2>&1
 igual "repetir la preparación conserva las claves" "$(leer_claves)" "$(printf '%s\n' "${claves[@]}")"
@@ -130,6 +138,7 @@ docker run --rm --network "${COMPOSE_PROJECT_NAME}_datos" -e INMORURAL_BASE_USUA
   -v "${COMPOSE_PROJECT_NAME}_claves_base:/run/secrets:ro" -v "${COMPOSE_PROJECT_NAME}_claves_migraciones:/run/claves/migraciones:ro" \
   -v "${COMPOSE_PROJECT_NAME}_claves_api:/run/claves/api:ro" -v "${COMPOSE_PROJECT_NAME}_claves_trabajador:/run/claves/trabajador:ro" \
   -v "${COMPOSE_PROJECT_NAME}_claves_plataforma:/run/claves/plataforma:ro" \
+  -v "${COMPOSE_PROJECT_NAME}_claves_almacen_api:/run/almacen:ro" \
   inmorural-pruebas pytest -q -m integracion -p no:cacheprovider
 c up --wait --no-deps worker > /dev/null 2>&1
 
@@ -190,12 +199,61 @@ no_contiene "la portada no lo admite" "$(pedir -D - -o /dev/null "$sitio/")" "id
 no_contiene "el panel sin sesión no se muestra" "$(codigo "$sitio/panel")" 200
 no_contiene "los registros no guardan el token" "$(c logs 2>&1)" "$token"
 
+echo "   Fotos privadas (${SECONDS} s)"
+marca=METADATO-DE-ENSAYO
+foto() { # bytes de un JPEG inventado con la marca en EXIF; el tamaño, en megapíxeles
+  c exec -T api python - "$marca" "${1:-1}" << 'PY'
+import sys
+from io import BytesIO
+from PIL import Image
+lado = int((float(sys.argv[2]) * 1e6) ** 0.5)
+exif = Image.Exif()
+exif[0x010E] = sys.argv[1]
+salida = BytesIO()
+Image.effect_noise((lado, lado), 40).convert("RGB").save(salida, "JPEG", quality=95, exif=exif)
+sys.stdout.buffer.write(salida.getvalue())
+PY
+}
+norte=$(sql "SELECT id FROM agencia WHERE slug = 'ensayo-norte'")
+borrador=$(sql "SELECT id FROM revision WHERE agencia_id = '$norte' AND estado = 'borrador' LIMIT 1")
+de_fotos="$sitio/api/v1/agencias/$norte/archivos"
+subir() { pedir -X POST -H "Authorization: Bearer $token" -H "Idempotency-Key: $1" -H "X-Revision-Id: $borrador" -H 'Content-Type: image/jpeg' --data-binary @- -w '\n%{http_code}' "$de_fotos"; }
+subida=$(foto 8 | subir "$(cat /proc/sys/kernel/random/uuid)")
+igual "una foto de 8 MP entra por la entrada" "$(echo "$subida" | tail -n 1)" 201
+archivo=$(echo "$subida" | head -n 1 | grep -oE '"id":"[^"]+"' | cut -d'"' -f4)
+esperar "el trabajador deja la copia lista" listo sql "SELECT estado FROM archivo WHERE id = '$archivo'"
+contiene "y mide cuánto tardó" "$(c logs --no-log-prefix worker)" '"mensaje": "Copia preparada"'
+copia=$(pedir -H "Authorization: Bearer $token" -D - -o /dev/null "$de_fotos/$archivo/contenido" | tr -d '\r' | tr '[:upper:]' '[:lower:]')
+contiene "la copia se ve" "$copia" " 200"
+contiene "como JPEG" "$copia" "content-type: image/jpeg"
+contiene "sin guardarse en el camino" "$copia" "cache-control: no-store"
+no_contiene "y sin la marca del original" "$(pedir -H "Authorization: Bearer $token" "$de_fotos/$archivo/contenido" | tr -d '\0')" "$marca"
+original=$(sql "SELECT clave FROM archivo WHERE id = '$archivo'")
+sin_firma() { c exec -T api python -c "import sys, urllib.request, urllib.error
+try:
+    urllib.request.urlopen(sys.argv[1], timeout=5)
+    print(200)
+except urllib.error.HTTPError as error:
+    print(error.code)" "$1"; }
+igual "el original no se lee sin firma" "$(sin_firma "http://almacen:3900/inmorural-fotos/$original")" 403
+igual "la cubeta no se lista sin firma" "$(sin_firma "http://almacen:3900/inmorural-fotos")" 403
+igual "la administración del almacén pide su token" "$(sin_firma "http://almacen:3903/v2/GetClusterStatus")" 403
+c exec -T web node -e "require('node:net').connect(3900,'almacen').on('connect',()=>process.exit(0)).on('error',()=>process.exit(3));setTimeout(()=>process.exit(3),3000)" \
+  && falla "la web llegó al almacén" || ok "la web no llega al almacén"
+# La entrada puede cortar el envío al ver el tamaño: curl avisa, y alcanza con la respuesta.
+enorme=$(head -c 12000000 /dev/zero | subir "$(cat /proc/sys/kernel/random/uuid)" 2> /dev/null || true)
+igual "más de 10 MiB se rechaza en la entrada" "$(echo "$enorme" | tail -n 1)" 413
+contiene "con el formato del contrato" "$enorme" '"code":"demasiado_grande"'
+
 echo "6. Persistencia (${SECONDS} s)"
 sql "CREATE TABLE ensayo_persistencia (dato text); INSERT INTO ensayo_persistencia VALUES ('se conserva')"
 c up --wait --force-recreate --no-deps api > /dev/null 2>&1
 igual "el dato sigue al recrear la API" "$(sql 'SELECT dato FROM ensayo_persistencia')" "se conserva"
 c up --wait --force-recreate --no-deps base > /dev/null 2>&1
 igual "el dato sigue al recrear la base" "$(sql 'SELECT dato FROM ensayo_persistencia')" "se conserva"
+c up --wait --force-recreate --no-deps almacen > /dev/null 2>&1
+token=$(firmar vendedor-norte)
+igual "la foto sigue al recrear el almacén" "$(codigo -H "Authorization: Bearer $token" "$de_fotos/$archivo/contenido")" 200
 
 echo "7. Base caída y recuperada (${SECONDS} s)"
 esperar "la API está lista antes de la caída" 200 codigo "$sitio/salud/listo"
@@ -288,6 +346,9 @@ contiene "los registros se guardan 14 días" "$(consultar <<< "console.log(await
 contiene "con el borrado activo" "$(consultar <<< "console.log(await(await fetch('http://loki:3100/config')).text())")" "retention_enabled: true"
 
 echo "   Tarea en segundo plano (${SECONDS} s)"
+# La tarea de ensayo no tiene foto: el trabajador en marcha no la toma mientras dura la prueba.
+export INMORURAL_TRABAJADOR_SIN_TAREAS=1
+c up --wait --no-deps --force-recreate worker > /dev/null 2>&1
 comando=$(sql "INSERT INTO comando (agencia_id, id, persona_id, clave, operacion, firma, estado)
   SELECT agencia_id, gen_random_uuid(), persona_id, gen_random_uuid(), 'E02_01', 'ensayo', 'pendiente' FROM membresia
   WHERE agencia_id = (SELECT id FROM agencia WHERE slug = 'ensayo-norte') LIMIT 1 RETURNING id")
@@ -353,6 +414,8 @@ class Ensayo:
 assert atender_la_siguiente(Grupo(crear_motor(), conexiones=1, cola=0, solo_lectura=False), {"preparar_copia": Ensayo()})
 PY
 igual "y la retoma en un segundo intento" "$(sql "SELECT estado || ' ' || intentos FROM trabajo WHERE id = '$tarea'")" "completo 2"
+unset INMORURAL_TRABAJADOR_SIN_TAREAS
+c up --wait --no-deps --force-recreate worker > /dev/null 2>&1
 
 echo "   Recolección caída y recuperada (${SECONDS} s)"
 c stop -t 5 collector > /dev/null 2>&1

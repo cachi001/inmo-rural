@@ -5,12 +5,13 @@ umask 077
 entrada=/claves/entrada
 
 umask 022
-mkdir -p /almacenes/trazas /claves/base /claves/migraciones /claves/api /claves/trabajador /claves/plataforma "$entrada" \
-  /claves/clerk_api /claves/clerk_gestion /claves/clerk_web /claves/clerk_ensayo
+mkdir -p /almacenes/trazas /almacenes/archivos /claves/base /claves/migraciones /claves/api /claves/trabajador /claves/plataforma "$entrada" \
+  /claves/clerk_api /claves/clerk_gestion /claves/clerk_web /claves/clerk_ensayo \
+  /claves/almacen /claves/almacen_api /claves/almacen_trabajador
 umask 077
 chmod 755 /claves/*
-# Jaeger no usa root y su imagen no trae esta carpeta.
-chown 10001:10001 /almacenes/trazas
+# Jaeger y el almacén no usan root, y sus imágenes no traen estas carpetas.
+chown 10001:10001 /almacenes/trazas /almacenes/archivos
 
 # Una clave por usuario de la base. Cada volumen se monta solo en el servicio que la usa.
 for usuario in base migraciones api trabajador plataforma; do
@@ -24,6 +25,35 @@ for usuario in base migraciones api trabajador plataforma; do
   chmod 444 "$carpeta/nueva"
   mv "$carpeta/nueva" "$carpeta/base_clave"
   echo "Clave de $usuario: creada"
+done
+
+# Almacén de fotos: el secreto entre sus nodos y el token de administración son solo suyos y de
+# su preparación; Garage rechaza un secreto que otros pueden leer. La API y el trabajador
+# tienen una clave cada uno, que la preparación del almacén importa.
+for nombre in rpc_secret admin_token; do
+  if [ -s "/claves/almacen/$nombre" ]; then
+    echo "Almacén, $nombre: se conserva"
+    continue
+  fi
+  openssl rand -hex 32 > "/claves/almacen/nueva"
+  chown 10001:10001 /claves/almacen/nueva
+  chmod 400 /claves/almacen/nueva
+  mv /claves/almacen/nueva "/claves/almacen/$nombre"
+  echo "Almacén, $nombre: creado"
+done
+for servicio in api trabajador; do
+  carpeta=/claves/almacen_$servicio
+  if [ -s "$carpeta/almacen_clave_id" ] && [ -s "$carpeta/almacen_clave_secreta" ]; then
+    echo "Clave del almacén para $servicio: se conserva"
+    continue
+  fi
+  # Garage solo importa identificadores con este formato.
+  printf 'GK%s' "$(openssl rand -hex 12)" > "$carpeta/id.nuevo"
+  openssl rand -hex 32 | tr -d '\n' > "$carpeta/secreta.nueva"
+  chmod 444 "$carpeta/id.nuevo" "$carpeta/secreta.nueva"
+  mv "$carpeta/secreta.nueva" "$carpeta/almacen_clave_secreta"
+  mv "$carpeta/id.nuevo" "$carpeta/almacen_clave_id"
+  echo "Clave del almacén para $servicio: creada"
 done
 
 # Sin claves de Clerk, el entorno arranca con unas de ensayo generadas acá: nadie puede ingresar
