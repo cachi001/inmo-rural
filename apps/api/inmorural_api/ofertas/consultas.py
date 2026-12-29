@@ -31,9 +31,11 @@ SELECT o.id, o.inmueble_id, o.referencia, o.operacion, o.version, o.disponibilid
   o.visibilidad, o.version_comercial, o.revision_publica_id, o.origen_id,
   t.id AS revision_trabajo_id, i.tipo AS r_tipo, r.estado AS r_estado, r.titulo AS r_titulo,
   r.zona AS r_zona, r.ofrecida_m2 AS r_ofrecida_m2, r.cubierta_m2 AS r_cubierta_m2,
-  r.precio_tipo, r.importe, r.moneda, r.base
+  r.precio_tipo, r.importe, r.moneda, r.base, l.codigo AS r_loteo,
+  i.numero_lote AS r_numero_lote
 FROM oferta o
 JOIN inmueble i ON i.agencia_id = o.agencia_id AND i.id = o.inmueble_id
+LEFT JOIN inmueble l ON l.agencia_id = i.agencia_id AND l.id = i.conjunto_id
 LEFT JOIN revision t ON t.agencia_id = o.agencia_id AND t.oferta_id = o.id
   AND t.estado IN ('borrador', 'en_revision')
 LEFT JOIN LATERAL (
@@ -82,6 +84,8 @@ def oferta(fila: Fila) -> Oferta:
         zona=fila["r_zona"],
         ofrecida_m2=_decimal(fila["r_ofrecida_m2"], 4),
         cubierta_m2=_decimal(fila["r_cubierta_m2"], 4),
+        loteo=fila["r_loteo"],
+        numero_lote=fila["r_numero_lote"],
         precio=_precio(fila) if con_revision else None,
     )
     propios = {c: fila[c] for c in Oferta.model_fields if c != "resumen"}
