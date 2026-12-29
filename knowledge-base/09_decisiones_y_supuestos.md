@@ -54,7 +54,7 @@ El usuario, 2026-12-28. La cuenta de administración se crea sola (M14). El regi
 
 Aprobado el 2026-12-29 (confirmado por Emiliano). El detalle está en [CHANGES.md](../CHANGES.md).
 
-- Lo pendiente pasa a 21 entregas: C-11 en dos, C-18 en tres, C-19, C-22 y C-24 en dos o tres, y C-00 para las once referencias.
+- Lo pendiente pasa a 20 entregas: C-11 en dos, C-18 en tres, C-19, C-22 y C-24 en dos o tres.
 - Algunas comprobaciones pasan a una entrega posterior, para que nadie espere solo para probar un caso.
 - No hay revisor fijo: toma el PR el primero libre, nunca su autor, y corrige lo que encuentra.
 - «Unida» destraba a las siguientes; a `main` pasa solo lo «cerrado».

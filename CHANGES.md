@@ -4,7 +4,7 @@
 > Cada ficha agrupa trabajos del backlog de R14-S6 y **lleva varias sesiones**: quien la toma la puede dividir en pasos propios, pero nadie continúa sobre una tarea sin terminar.
 > **Leer este archivo antes de empezar un item.**
 
-El 2026-12-29 se reorganizó lo pendiente para que el equipo trabaje en paralelo ([decisión](knowledge-base/09_decisiones_y_supuestos.md)): 21 entregas, 764 h sin reestimar, y seis pueden empezar el primer día. La cadena más larga es de 214 h; sirve para comparar, no para prometer fechas. El cálculo supone una entrega a la vez por persona, sin revisiones ni imprevistos, y unas 8 h de prueba compartida en C-25, sin medir.
+El 2026-12-29 se reorganizó lo pendiente para que el equipo trabaje en paralelo ([decisión](knowledge-base/09_decisiones_y_supuestos.md)): 20 entregas, 747 h sin reestimar, y seis pueden empezar el primer día. La cadena más larga es de 214 h; sirve para comparar, no para prometer fechas. El cálculo supone una entrega a la vez por persona, sin revisiones ni imprevistos, y unas 8 h de prueba compartida en C-25, sin medir.
 
 ## Comprobaciones que pasan a otra entrega
 
@@ -88,7 +88,7 @@ Cruces previstos entre entregas que van a la vez:
 | m3 | Matías | Base de datos | C-17, C-18a, C-18c | 96 |
 | m4 | Juan Cruz | Back-end 2 | C-15, C-21, C-24b | 107 |
 | m5 | Juani | Front-end 2 | C-11a, C-11b | 106 |
-| m6 | Nesheen | DevOps | C-22a, C-00, C-20 | 90 |
+| m6 | Nesheen | DevOps | C-22a, C-20 | 73 |
 | m7 | Giuliano | Back-end 1 | C-13, C-18b, C-22c | 107 |
 
 Las 78 h de C-25 figuran en quien la cierra, aunque las pruebas se reparten.
@@ -123,7 +123,7 @@ Cada etapa termina en algo que se puede probar. Ninguna entrega depende de otra 
 | 2. Primera respuesta (terminada) | C-06, C-07, C-08, C-09, C-14 | Sumar usuarios, cargar una oferta, aprobarla y copiar la respuesta |
 | 3. Lo que ve el visitante | C-10 ✓, C-12 ✓, C-13, C-15, C-11a, C-16, C-17 | Ficha pública con QR, catálogo con mapa, lotes y bajas; las fotos ya se guardan y procesan |
 | 4. Fotos, respuesta y límites | C-19a, C-11b, C-20, C-18a, C-18b, C-19b, C-18c | Fotos publicadas, respuesta completa entre dos teléfonos y objetivos de carga |
-| 5. Operación | C-22a, C-00, C-21, C-24a, C-22b, C-22c | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
+| 5. Operación | C-22a, C-21, C-24a, C-22b, C-22c | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
 | 6. Cierre | C-24b, C-23, C-25 | Recuperación total, transición y versión final del piloto |
 
 De `develop` a `main` se pasa al cerrar una etapa, por pull request, cuando:
@@ -146,13 +146,11 @@ Las tandas ordenan la lectura. Cada entrega arranca apenas está lo que ella nec
 | Tanda | Emiliano | Gianfranco | Matías | Juan Cruz | Juani | Nesheen | Giuliano |
 |---|---|---|---|---|---|---|---|
 | 4 |  | C-16 | C-17 | C-15 | C-11a | C-22a | C-13 |
-| 5 | C-19a |  | C-18a |  | C-11b | C-00, C-20 | C-18b |
+| 5 | C-19a |  | C-18a |  | C-11b | C-20 | C-18b |
 | 6 | C-19b |  | C-18c |  |  |  |  |
 | 7 | C-22b | C-24a |  | C-21 |  |  | C-22c |
 | 8 |  | C-23 |  | C-24b |  |  |  |
 | 9 | C-25 | C-25 | C-25 | C-25 | C-25 | C-25 | C-25 |
-
-C-00 no espera a nadie, pero va después de C-22a porque es de la misma persona.
 
 El primer día empiezan seis. Emiliano arranca con C-19a cuando están C-13 y C-16, y mientras tanto revisa PR y cuida el contrato. No hay trabajo para que los siete programen sin parar: fotos, respuesta y operación van en cadena. En los huecos se revisa, se prueba y se prepara la maqueta siguiente.
 
@@ -167,8 +165,7 @@ Horas contadas desde el arranque. **Margen** es cuánto se puede atrasar sin mov
 | C-11a Fotos: guardar y procesar | Juani | 0 | 50 | ninguno |
 | C-16 Ficha pública y QR | Gianfranco | 0 | 39 | 11 |
 | C-17 Catálogo con filtros y mapa | Matías | 0 | 48 | 2 |
-| C-22a Paneles y alertas | Nesheen | 0 | 24 | 16 |
-| C-00 Las once referencias reales | Nesheen | 24 | 41 | 16 |
+| C-22a Paneles y alertas | Nesheen | 0 | 24 | 33 |
 | C-19a Respuesta: armar | Emiliano | 45 | 72 | 9 |
 | C-18a Acceso y vigencia del QR | Matías | 48 | 69 | 12 |
 | C-18b Velocidad de búsqueda | Giuliano | 48 | 80 | 10 |
@@ -205,7 +202,6 @@ flowchart LR
   C17["C-17 Catálogo con filtros y mapa · 48 h"]
   C19a["C-19a Respuesta: armar · 27 h"]
   C22a["C-22a Paneles y alertas · 24 h"]
-  C00["C-00 Las once referencias reales · 17 h"]
   C11b["C-11b Fotos: pantalla y publicación · 56 h"]
   C20["C-20 Recuperar trabajos · 49 h"]
   C18a["C-18a Acceso y vigencia del QR · 21 h"]
@@ -248,7 +244,6 @@ flowchart LR
   C18c --> C22c
   C20 --> C22c
   C22a --> C22c
-  C00 --> C24b
   C21 --> C24b
   C24a --> C24b
   C21 --> C23
@@ -266,7 +261,6 @@ flowchart LR
 
 | Decisión | Sin ella no se cierra | Responsable | Fecha |
 |---|---|---|---|
-| D01, once referencias | C-00, C-24b | (TBD) | (TBD) |
 | D02 y proveedor de fotos | C-11a, C-22c | (TBD) | (TBD) |
 | Respuesta del IGN sobre el mapa | Publicar C-16 y C-17 | (TBD) | (TBD) |
 | D07, canales y responsables | C-24a, C-24b | (TBD) | (TBD) |
@@ -406,8 +400,7 @@ D04 y D05 están aprobadas.
   - Búsqueda y lectura de inmuebles y ofertas internas
   - Operaciones de la API: ET_01, E02_01, E02_02, E02_03, E02_04, E02_05, E02_06, E02_08, E02_09
   - Backlog S6: B18, B20, B21, B03, B05 (111 h sin reestimar)
-  - Pendiente: D01
-  - D04 aprobada el 2026-12-28 (M17 y M18)
+  -   - D04 aprobada el 2026-12-28 (M17 y M18)
   - La cartera reemplaza la pantalla provisoria de `/panel/<inmobiliaria>`
   - Se difunden campos, lotes y casas (M10, revisado el 2026-12-28)
   - Casas: superficie cubierta, y terreno aparte y opcional; precio total o «a consultar», nunca por hectárea
@@ -458,7 +451,7 @@ D04 y D05 están aprobadas.
   - D05 aprobada el 2026-12-28 (M20)
   - D04 aprobada el 2026-12-28 (M17 y M18)
   - Respecto de S6: De B28, la ubicación, la fracción y las fotos en la vista previa pasan a C-10, C-15 y C-11
-  - Respecto de S6: B29 pide las referencias decididas (B01): se construye con datos sintéticos; las reales las define el equipo después
+  - Respecto de S6: B29 se construye con datos sintéticos
 - **Depende de**: C-05, C-06, C-07
 - **Entrega a otros**: Revisión vigente y publicada que se puede consultar. Frena a: C-09, C-10, C-12, C-13, C-15, C-17, C-20, C-24b
 - **Governance**: ALTO
@@ -576,7 +569,7 @@ D04 y D05 están aprobadas.
   - Operaciones de la API: E02_13
   - Backlog S6: B06, B07, B32 (45 h sin reestimar)
   - Respecto de S6: B32 pide la descarga de fotos (B27): se comprueba en C-11b
-  - Respecto de S6: B06 pide las referencias decididas (B01): se construye con datos sintéticos
+  - Se construye con datos sintéticos
 - **Depende de**: C-08, C-10, C-12
 - **Frena a**: C-19a, C-11b, C-18a, C-18b, C-19b
 - **Governance**: CRITICO
@@ -848,25 +841,6 @@ D04 y D05 están aprobadas.
   - `knowledge-base/14_seguridad_y_datos_personales.md`
   - `knowledge-base/entrega/C-03.md`
 
-### [C-00] `pilot-references`
-- **Estado**: `[ ]` pendiente
-- **Responsable**: m6
-- **Resultado**: Las once están verificadas u ocultas con motivo
-- **Zona**: docs/operacion/
-- **Scope**:
-  - Elegir las once referencias y anotar fuente, fecha, responsable, vigencia, precio y permiso o motivo de bloqueo
-  - El campo de 188 ha y todo dato contradictorio quedan ocultos hasta confirmarse
-  - Los datos reales no entran al repositorio
-  - Backlog S6: B01 (17 h sin reestimar). No tenía ficha
-  - Pendiente: D01; quién tiene el contacto con Romero (TBD)
-- **Depende de**: ninguna
-- **Frena a**: C-24b
-- **Governance**: ALTO
-- **Leer antes**:
-  - `knowledge-base/06_funcionalidades.md`
-  - `knowledge-base/09_decisiones_y_supuestos.md`
-  - `knowledge-base/14_seguridad_y_datos_personales.md`
-
 ### [C-21] `backup-and-restore`
 - **Estado**: `[ ]` pendiente
 - **Responsable**: m4
@@ -952,12 +926,11 @@ D04 y D05 están aprobadas.
 - **Resultado**: Las bajas se hacen en dos canales y se puede volver atrás
 - **Zona**: docs/operacion/, pruebas/transicion/
 - **Scope**:
-  - Conciliar las once referencias con su fuente verificada
   - Repetir alta, cambio, baja y vuelta al circuito manual
   - No todo es código
   - Backlog S6: B56, B60b (37 h sin reestimar)
-  - Pendiente: D01, D07
-- **Depende de**: C-00, C-08, C-21, C-24a
+  - Pendiente: D07
+- **Depende de**: C-08, C-21, C-24a
 - **Frena a**: C-25
 - **Governance**: MEDIO
 - **Leer antes**:
@@ -1004,4 +977,3 @@ D04 y D05 están aprobadas.
   - `knowledge-base/05_reglas_de_negocio.md`
   - `knowledge-base/11_cambios_sobre_r14s6.md`
   - `knowledge-base/14_seguridad_y_datos_personales.md`
-

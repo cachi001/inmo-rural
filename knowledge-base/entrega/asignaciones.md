@@ -1,6 +1,6 @@
 # Quién hace qué
 
-Quedan **21 entregas** y somos **7**. El detalle de cada una está en [CHANGES.md](../../CHANGES.md).
+Quedan **20 entregas** y somos **7**. El detalle de cada una está en [CHANGES.md](../../CHANGES.md).
 
 ## Si recién llegás
 
@@ -15,7 +15,7 @@ Cloná el repositorio, abrí tu asistente (Claude Code o Codex) en la carpeta y 
 | m3 | Matías | @MatyAlts | Base de datos | C-17, C-18a, C-18c |
 | m4 | Juan Cruz | @JuanCruzRobledo | Back-end 2 | C-15, C-21, C-24b |
 | m5 | Juani | @JuaniSarmiento | Front-end 2 | C-11a, C-11b |
-| m6 | Nesheen | @Nesheen | DevOps | C-22a, C-00, C-20 |
+| m6 | Nesheen | @Nesheen | DevOps | C-22a, C-20 |
 | m7 | Giuliano | @Giuliano-Espejo | Back-end 1 | C-13, C-18b, C-22c |
 
 El perfil dice qué cuida cada uno en todo el proyecto y no frena ninguna unión. Sale de las entregas asignadas, no de la especialidad de cada persona: hay que confirmarlo.
@@ -33,7 +33,6 @@ Una entrega empieza cuando **todas** las de «Necesita» están unidas a `develo
 | 4 | C-17 `catalog-filters-and-map` | El visitante filtra y ve lista y mapa | Matías | nada pendiente |
 | 4 | C-22a `dashboards-and-alerts` | Una demora o una falla avisa a tiempo | Nesheen | nada pendiente |
 | 5 | C-19a `response-composition` | Se arma una respuesta completa sin destinatario | Emiliano | C-13, C-16 |
-| 5 | C-00 `pilot-references` | Las once están verificadas u ocultas con motivo | Nesheen | nada pendiente |
 | 5 | C-11b `private-photos-publishing` | Las fotos autorizadas se ven y las revocadas no | Juani | C-11a, C-13, C-15, C-16, C-17 |
 | 5 | C-20 `task-recovery` | Un corte no repite efectos | Nesheen | C-11a |
 | 5 | C-18a `public-access-and-qr-checks` | Un enlace o QR viejo nunca muestra algo dado de baja | Matías | C-13, C-16 |
@@ -44,7 +43,7 @@ Una entrega empieza cuando **todas** las de «Necesita» están unidas a `develo
 | 7 | C-24a `commercial-circuit-and-guide` | El circuito completo funciona en dos teléfonos | Gianfranco | C-11b, C-15, C-18b, C-19b, C-20 |
 | 7 | C-22b `partial-failures` | Si algo falla, el resto sigue y se pasa a manual a tiempo | Emiliano | C-17, C-18c, C-19b, C-20, C-22a |
 | 7 | C-22c `load-and-queue-recovery` | Una inmobiliaria saturada no frena a otra | Giuliano | C-18c, C-20, C-22a |
-| 8 | C-24b `transition-and-rollback` | Las bajas se hacen en dos canales y se puede volver atrás | Juan Cruz | C-00, C-21, C-24a |
+| 8 | C-24b `transition-and-rollback` | Las bajas se hacen en dos canales y se puede volver atrás | Juan Cruz | C-21, C-24a |
 | 8 | C-23 `integral-recovery` | Se recupera todo junto sin republicar lo revocado | Gianfranco | C-21, C-22a, C-22b, C-22c |
 | 9 | C-25 `regression-and-candidate` | Una versión aceptada con toda su evidencia | Todos; cierra Emiliano | C-15, C-23, C-24b |
 
@@ -59,7 +58,6 @@ flowchart LR
   C17["C-17 Matías"]
   C19a["C-19a Emiliano"]
   C22a["C-22a Nesheen"]
-  C00["C-00 Nesheen"]
   C11b["C-11b Juani"]
   C20["C-20 Nesheen"]
   C18a["C-18a Matías"]
@@ -102,7 +100,6 @@ flowchart LR
   C18c --> C22c
   C20 --> C22c
   C22a --> C22c
-  C00 --> C24b
   C21 --> C24b
   C24a --> C24b
   C21 --> C23
