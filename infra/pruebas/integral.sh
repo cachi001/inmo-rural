@@ -217,8 +217,10 @@ PY
 norte=$(sql "SELECT id FROM agencia WHERE slug = 'ensayo-norte'")
 borrador=$(sql "SELECT id FROM revision WHERE agencia_id = '$norte' AND estado = 'borrador' LIMIT 1")
 de_fotos="$sitio/api/v1/agencias/$norte/archivos"
+# En el contenedor: Git Bash no tiene /proc/sys/kernel/random/uuid.
+nueva_clave() { c exec -T api python -c 'import uuid; print(uuid.uuid4())'; }
 subir() { pedir -X POST -H "Authorization: Bearer $token" -H "Idempotency-Key: $1" -H "X-Revision-Id: $borrador" -H 'Content-Type: image/jpeg' --data-binary @- -w '\n%{http_code}' "$de_fotos"; }
-subida=$(foto 8 | subir "$(cat /proc/sys/kernel/random/uuid)")
+subida=$(foto 8 | subir "$(nueva_clave)")
 igual "una foto de 8 MP entra por la entrada" "$(echo "$subida" | tail -n 1)" 201
 archivo=$(echo "$subida" | head -n 1 | grep -oE '"id":"[^"]+"' | cut -d'"' -f4)
 esperar "el trabajador deja la copia lista" listo sql "SELECT estado FROM archivo WHERE id = '$archivo'"
@@ -241,7 +243,7 @@ igual "la administración del almacén pide su token" "$(sin_firma "http://almac
 c exec -T web node -e "require('node:net').connect(3900,'almacen').on('connect',()=>process.exit(0)).on('error',()=>process.exit(3));setTimeout(()=>process.exit(3),3000)" \
   && falla "la web llegó al almacén" || ok "la web no llega al almacén"
 # La entrada puede cortar el envío al ver el tamaño: curl avisa, y alcanza con la respuesta.
-enorme=$(head -c 12000000 /dev/zero | subir "$(cat /proc/sys/kernel/random/uuid)" 2> /dev/null || true)
+enorme=$(head -c 12000000 /dev/zero | subir "$(nueva_clave)" 2> /dev/null || true)
 igual "más de 10 MiB se rechaza en la entrada" "$(echo "$enorme" | tail -n 1)" 413
 contiene "con el formato del contrato" "$enorme" '"code":"demasiado_grande"'
 
