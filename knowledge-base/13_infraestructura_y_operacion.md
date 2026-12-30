@@ -53,7 +53,7 @@ Cruce entre agencias, dato privado expuesto, precio incorrecto u oferta retirada
 4. Conciliar bajas y resultados inciertos antes de reabrir. Nada revocado vuelve a publicarse.
 
 ### Manual
-La planilla y los dos canales de ensayo, cada uno con titular y suplente. Ver B60a, B60b y AC3.
+[Guía de canales y vuelta a la planilla](../docs/operacion/canales.md), con sus dos planillas. Los canales y sus bajas están en la pantalla «Canales» (C-24a). El retorno se ensaya en C-24b (B60b, AC3).
 
 ### Alertas y tableros
 Según la [propuesta de observabilidad](../Definitiva/11-Propuesta-observabilidad.md), sin Sentry.

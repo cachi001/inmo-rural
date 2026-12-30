@@ -60,6 +60,7 @@ Definitiva manda salvo que [11](../../../knowledge-base/11_cambios_sobre_r14s6.m
 - Decision: yes (2026-12-29)
 - Mockups: [mockups/](mockups/README.md)
 - Approval: approved (2026-12-30, by user)
+- Visual verify: passed (2026-12-30, [mockups/verify/](mockups/verify/README.md)), con diferencias menores
 - Preview: rendered (2026-12-30, `mockups/previews/`, 390x844 y 1440x900)
 - Referencia: [maquetas de C-04](../archive/2026-12-27-c-04-auth-clerk-authz/mockups/index.html), pantalla `disponibilidad`
 
