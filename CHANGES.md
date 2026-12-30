@@ -122,7 +122,7 @@ Cada etapa termina en algo que se puede probar. Ninguna entrega depende de otra 
 | 1. Base (terminada) | C-01, C-02, C-03, C-04, C-05 | Ingresar y elegir inmobiliaria |
 | 2. Primera respuesta (terminada) | C-06, C-07, C-08, C-09, C-14 | Sumar usuarios, cargar una oferta, aprobarla y copiar la respuesta |
 | 3. Lo que ve el visitante (terminada) | C-10 ✓, C-12 ✓, C-13 ✓, C-15 ✓, C-11a ✓, C-16 ✓, C-17 ✓ | Ficha pública con QR, catálogo con mapa, lotes y bajas; las fotos ya se guardan y procesan |
-| 4. Fotos, respuesta y límites | C-19a ✓, C-11b ✓, C-20 ✓, C-18a, C-18b ✓, C-19b, C-18c | Fotos publicadas, respuesta completa entre dos teléfonos y objetivos de carga |
+| 4. Fotos, respuesta y límites | C-19a ✓, C-11b ✓, C-20 ✓, C-18a, C-18b ✓, C-19b, C-18c | Fotos publicadas, respuesta completa entre dos teléfonos, objetivos de carga, portada y visor 3D |
 | 5. Operación | C-22a ✓, C-21, C-24a, C-22b, C-22c | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
 | 6. Cierre | C-24b, C-23, C-25 | Recuperación total, transición y versión final del piloto |
 
@@ -235,16 +235,9 @@ flowchart LR
 | D07, canales y responsables | C-24a, C-24b | (TBD) | (TBD) |
 | D08, pérdida y caída aceptables | C-21, C-22b, C-23, C-25 | (TBD) | (TBD) |
 | D12 | C-25 | (TBD) | (TBD) |
+| Proveedor de imágenes del visor 3D y qué ve el visitante | C-19b | (TBD) | (TBD) |
 
 D04 y D05 están aprobadas.
-
-## Pedido y todavía sin ficha
-
-- **B61, B63 y B64, tramo final del piloto (62 h).** Confirmar si siguen en el alcance.
-- Portada pública, «Nosotros», «Sumá tu inmobiliaria», menú y pie.
-- Visor 3D del terreno: falta elegir el proveedor de imágenes y si el visitante ve la ubicación exacta.
-
----
 
 ## ETAPA 1 — Base (terminada)
 
@@ -753,12 +746,15 @@ D04 y D05 están aprobadas.
 - **Estado**: `[ ]` pendiente
 - **Responsable**: m1
 - **Resultado**: Un cambio desde otro teléfono bloquea la copia
-- **Zona**: apps/api/inmorural_api/respuesta/, apps/web/respuesta/
+- **Zona**: apps/api/inmorural_api/respuesta/, apps/web/respuesta/, apps/web/app/(sitio)/, apps/web/inicio/, apps/web/app/registrar/, apps/web/visor/, apps/web/publico/, apps/web/comun/csp.ts
 - **Scope**:
   - Revalidar entre dos dispositivos antes de copiar
   - Conciliar por ET_01 un resultado incierto
   - Pruebas: reserva, retiro o precio cambiado bloquean la copia
   - Operaciones de la API: E04_06
+  - Portada pública, «Nosotros», «Sumá tu inmobiliaria», menú y pie, como en las maquetas de C-04; la portada reemplaza la pantalla provisoria
+  - Visor 3D del terreno («Recorrido 3D» desde la ficha), sin mostrar el punto privado sin permiso ni en ofertas ocultas o retiradas; esta parte es de nivel CRITICO
+  - Pendiente: proveedor de imágenes del visor (la maqueta usa Esri, lo aprobado es Argenmap) y qué ve el visitante
   - Backlog S6: B38 (25 h sin reestimar)
   - Respecto de S6: B38 pide B91: los cupos se comprueban en C-22b
 - **Depende de**: C-12, C-13, C-18a, C-19a
