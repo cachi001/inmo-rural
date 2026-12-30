@@ -77,3 +77,17 @@ jobs:
       - run: bash infra/pruebas/integral.sh "$GRUPO"
         env:
           GRUPO: ${{ matrix.grupo }}
+
+  respaldos:
+    name: respaldos
+    needs: cambios
+    if: ${{ !cancelled() && needs.cambios.outputs.plataforma != 'false' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: bash infra/respaldos/ensayo.sh

@@ -62,7 +62,7 @@ El arranque crea los usuarios de la base y aplica las migraciones antes de inici
 
 | Usuario | Quién lo usa | Conexiones |
 |---|---|---|
-| `inmorural` | Superusuario. Solo la preparación (usuarios y extensión PostGIS) y la consulta manual | Lo que queda libre |
+| `inmorural` | Superusuario. La preparación (usuarios y extensión PostGIS), los respaldos y la consulta manual | Lo que queda libre |
 | `inmorural_migraciones` | Migraciones y datos sintéticos | 3 |
 | `inmorural_api` | API | 22 |
 | `inmorural_trabajador` | Trabajador | 2 |
@@ -254,7 +254,7 @@ Cada objeto va en `<agencia>/<archivo>/<revisión de origen>/original` o `.../co
   Una carga en curso también aparece hasta que se confirma: antes de borrar, esperá unos minutos y volvé a mirar. No se borran solos.
 - **Otro proveedor:** el adaptador usa solo `PutObject`, `GetObject`, `DeleteObject` y `ListObjectsV2`. Para cambiarlo alcanza con `INMORURAL_ALMACEN_URL`, `INMORURAL_ALMACEN_CUBETA`, `INMORURAL_ALMACEN_REGION` y las dos claves en `/run/almacen` (`almacen_clave_id` y `almacen_clave_secreta`).
 - **Sin almacén**, la API y el trabajador arrancan igual: leen sus claves en el primer uso. Una carga o una copia sin almacén da 503; la tarea se reintenta.
-- **Respaldos:** el volumen `archivos` todavía no entra en los respaldos (C-21).
+- **Respaldos:** la base y las fotos se copian cifradas fuera del servidor cuando se carga un destino: [`respaldos/README.md`](respaldos/README.md).
 
 ## Registros y trazas
 
