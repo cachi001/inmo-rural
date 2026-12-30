@@ -42,6 +42,9 @@ export function alCopiar(estado: number, cuerpo: { texto?: string; version: numb
   return falla(estado);
 }
 
+/** El saludo lo pone el navegador: la API no lo recibe ni lo guarda. */
+export const conSaludo = (texto: string): string => `Hola.\n${texto}`;
+
 /** «Vigente hasta las 15:40», en hora argentina. */
 export function vigenteHasta(venceEn: string): string {
   const hora = new Intl.DateTimeFormat("es-AR", {
