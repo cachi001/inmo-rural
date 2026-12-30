@@ -48,9 +48,9 @@ Aprobados por el usuario el 26 de diciembre de 2026. **Donde difieran de `Defini
 | Punto | Queda así |
 |---|---|
 | Qué decide (D12-01) | RN08 solo dice si faltan los datos mínimos de un campo, una casa o un lote. No aprueba ni publica: lo hace el encargado |
-| Con qué se prueba (D12-02) | Con los [18 casos](../Definitiva/laboratorio-zen/vigente-S6/). Falta que Romero confirme que reflejan cómo trabaja; se pide antes de cerrar C-25 |
+| Con qué se prueba (D12-02) | Con los [18 casos](../Definitiva/laboratorio-zen/vigente-S6/). Son 9 (Z01 a Z09) repetidos para dos inmobiliarias: a Romero alcanza con mostrarle los 9. Falta que confirme que reflejan cómo trabaja; se pide antes de cerrar C-25 |
 | Resultados distintos (D12-03) | En el piloto hay una sola regla para todas las inmobiliarias. Un resultado distinto con los mismos datos es un error y frena el cambio |
-| Si falla (D12-04) | No se puede enviar ni aprobar hasta que se arregle. Ocultar, proteger, retirar y rechazar siguen disponibles |
+| Si falla (D12-04) | No se puede enviar, aprobar, volver a mostrar ni abrir la vista previa hasta que se arregle. Ocultar, proteger, retirar y rechazar siguen disponibles. Se arregla volviendo a la versión anterior de la API |
 
 No hay lotes de reglas por inmobiliaria: se acepta la versión de la API que lleva la función. Cuando vuelva ZEN, D12 se revisa.
 
