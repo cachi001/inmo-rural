@@ -36,6 +36,11 @@ function registro(mensaje) {
   const logRecords = [{ timeUnixNano: `${Date.now()}000000`, body: { stringValue: mensaje }, attributes: [dato("telefono", SENUELO)] }];
   return enviar("logs", { resourceLogs: [{ resource: recurso("inmorural-trabajador"), scopeLogs: [{ logRecords }] }] });
 }
+// En un solo envío, como los junta la API: cuentas sueltas del mismo instante se pierden.
+function rechazos(cupos) {
+  const logRecords = cupos.map((cupo) => ({ timeUnixNano: `${Date.now()}000000`, body: { stringValue: "Cupo agotado" }, attributes: [dato("cupo", cupo), dato("telefono", SENUELO)] }));
+  return enviar("logs", { resourceLogs: [{ resource: recurso("inmorural-api"), scopeLogs: [{ logRecords }] }] });
+}
 function tramos(servicio, lista) {
   const ahora = Date.now();
   const spans = lista.map(({ name, kind, ms, error, datos }) => ({
@@ -79,6 +84,7 @@ setInterval(() => {
   tramos("inmorural-trabajador", [{ name: "tarea", kind: 5, ms: 80, datos: [] }, etapa("base.transaccion")]);
   registro("Tarea completa");
   if (!modos.has("sin-latido")) registro("La cola avanza");
+  if (modos.has("sin-cupo")) rechazos(["bajas", ...Array(5).fill("catalogo")]);
   if (modos.has("errores")) {
     registro("Una tarea falló y se va a reintentar");
     registro("El intento ya no estaba vigente y no se confirmó");
