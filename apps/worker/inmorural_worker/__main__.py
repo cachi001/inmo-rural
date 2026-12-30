@@ -11,7 +11,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from inmorural_comun.almacen import AlmacenS3
 from inmorural_comun.base import CupoAgotado, Grupo, base_responde, crear_motor
 from inmorural_comun.telemetria import datos_del_error, iniciar, registro
-from inmorural_worker.cola import Tareas, atender_la_siguiente
+from inmorural_worker.cola import Tareas, Vuelta, atender_la_siguiente
 from inmorural_worker.cola.acceso import Revalidacion, desde_entorno
 from inmorural_worker.estado import anotar
 from inmorural_worker.fotos import PrepararCopia
@@ -35,14 +35,16 @@ def procesar(
 ) -> None:
     """Atiende tareas hasta que se pida detener. Corre aparte del control de estado."""
     grupo = Grupo(motor, conexiones=1, cola=0, solo_lectura=False)
+    vuelta = Vuelta()
     try:
         while not detener.is_set():
             try:
-                atendida = atender_la_siguiente(grupo, tareas, modo)
+                atender_la_siguiente(grupo, tareas, modo, vuelta)
                 latido.vuelta()
+                seguir = vuelta.encontro  # Puede haber otra lista, aunque esta no se haya tomado.
             except SQLAlchemyError, CupoAgotado:
-                atendida = False  # El control de estado informa la caída.
-            if not atendida:
+                seguir = False  # El control de estado informa la caída.
+            if not seguir:
                 detener.wait(espera)
     except Exception as error:
         # La informa el hilo principal: un hilo que falla solo mostraría el texto del error.

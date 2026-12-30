@@ -2,6 +2,8 @@
 
 Quien toma una tarea tiene un plazo. Al vencer, otro puede retomarla con un número
 de intento mayor, y el anterior ya no confirma. Los plazos usan la hora de la base.
+
+Las agencias con tareas listas se turnan: lo que una acumula no demora a las demás (C-22c).
 """
 
 from collections.abc import Mapping
@@ -51,7 +53,16 @@ class ResultadoIncierto(Exception):
     """La tarea no puede saber si tuvo efecto: no se reintenta, la revisa una persona."""
 
 
-BUSCAR = text("SELECT agencia, trabajo FROM proximo_trabajo()")
+@dataclass
+class Vuelta:
+    """Por dónde va la vuelta entre agencias. Vive en memoria: al reiniciar, empieza de nuevo."""
+
+    ultima: UUID | None = None
+    # Si la última búsqueda encontró una tarea, aunque no la haya podido tomar.
+    encontro: bool = False
+
+
+BUSCAR = text("SELECT agencia, trabajo FROM proximo_trabajo(CAST(:ultima AS uuid))")
 # Las condiciones se vuelven a comprobar si otro cambió la fila mientras se esperaba.
 TOMAR = text("""
 UPDATE trabajo SET estado = 'procesando', intentos = intentos + 1,
@@ -98,13 +109,23 @@ def tomar(grupo: Grupo, agencia: UUID, id: UUID) -> Trabajo | None:
 
 
 def atender_la_siguiente(
-    grupo: Grupo, tareas: Tareas, modo: Revalidacion = Revalidacion.SOMBRA
+    grupo: Grupo,
+    tareas: Tareas,
+    modo: Revalidacion = Revalidacion.SOMBRA,
+    vuelta: Vuelta | None = None,
 ) -> bool:
-    """Atiende la tarea más antigua que esté disponible. Devuelve `False` si no tomó ninguna."""
+    """Atiende la tarea lista más antigua de la agencia que sigue en la vuelta.
+
+    Devuelve `False` si no tomó ninguna.
+    """
+    vuelta = vuelta or Vuelta()
+    vuelta.encontro = False
     with grupo.transaccion() as conexion:
-        hallada = conexion.execute(BUSCAR).one_or_none()
+        hallada = conexion.execute(BUSCAR, {"ultima": vuelta.ultima}).one_or_none()
     if hallada is None:
         return False
+    # Antes de tomarla: una agencia cuyas tareas fallan o están agotadas también gasta su turno.
+    vuelta.ultima, vuelta.encontro = hallada.agencia, True
     trabajo = tomar(grupo, hallada.agencia, hallada.trabajo)
     if trabajo is None:
         return False

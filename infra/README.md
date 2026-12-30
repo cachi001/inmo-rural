@@ -199,7 +199,7 @@ Si no se puede saber si hubo efecto, la tarea lanza `ResultadoIncierto`. Un tipo
 | `completo` | Terminó, con un solo efecto |
 | `revision` | Agotó sus intentos (5 al empezar), su resultado es incierto o quien la pidió perdió el acceso. No se reintenta sola |
 
-Busca con `proximo_trabajo()`, la única lectura entre agencias: devuelve el identificador de la agencia y el de la tarea, y solo la puede usar el trabajador. Registrar un tipo en `TAREAS` alcanza para que empiece a atenderlo.
+Busca con `proximo_trabajo(ultima)`, la única lectura entre agencias: devuelve el identificador de la agencia y el de la tarea, y solo la puede usar el trabajador. **Las agencias con tareas listas se turnan** (C-22c): sigue la que viene después de la última atendida, y dentro de cada una va primero la tarea más antigua. Así, lo que una acumula no demora a las demás. El trabajador recuerda la última en memoria; al reiniciarse, la vuelta empieza de nuevo. `proximo_trabajo()`, sin argumento, es la de la versión anterior y queda para la entrega. Registrar un tipo en `TAREAS` alcanza para que empiece a atenderlo.
 
 ### Resolver lo que quedó a medias
 
