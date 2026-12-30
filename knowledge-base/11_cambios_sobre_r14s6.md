@@ -27,6 +27,7 @@ Aprobados por el usuario el 26 de diciembre de 2026. **Donde difieran de `Defini
 | M21 | La ficha pública suma uso actual, acceso, agua, mejoras, WhatsApp y correo de la inmobiliaria, todos opcionales | Contrato de la API; C-16 | Aprobado el 29 de diciembre de 2026 |
 | M22 | El resumen de cada oferta de la cartera suma el loteo y el número de lote, para distinguir lotes con el mismo número. La superficie de un lote se carga y se muestra en m² | Contrato de la API; C-15 | Aprobado el 29 de diciembre de 2026 |
 | M23 | Cada tarea en segundo plano tiene su propio límite de intentos (`trabajo.tope`), que un reintento manual amplía sin reiniciar el contador. La revalidación del acceso empieza en modo sombra. La comparación de RN08 en sombra (B82) espera a que vuelva ZEN | Modelo de datos, migración 0016; C-20 | Aprobado el 29 de diciembre de 2026 por `m6` |
+| M24 | Cierra D12 sin motor externo: ver abajo | [RN08](05_reglas_de_negocio.md), C-07 y C-25; no cambia código | Aprobado el 29 de diciembre de 2026 por `m2` |
 
 ## M18 en detalle
 
@@ -39,6 +40,17 @@ Aprobados por el usuario el 26 de diciembre de 2026. **Donde difieran de `Defini
 | Fotos (D04-07) | Se puede publicar solo con texto. Si se revoca la portada, la foto deja de verse y la publicación sigue |
 | Quién aprueba (D04-08) | El encargado aprueba cada versión. Mientras revisa un cambio, el enlace muestra la última aprobada; si hay un riesgo, se corta |
 
+## M24 en detalle
+
+| Punto | Queda así |
+|---|---|
+| Qué decide (D12-01) | RN08 solo dice si faltan los datos mínimos de un campo, una casa o un lote. No aprueba ni publica: lo hace el encargado |
+| Con qué se prueba (D12-02) | Con los [18 casos](../Definitiva/laboratorio-zen/vigente-S6/). Falta que Romero confirme que reflejan cómo trabaja; se pide antes de cerrar C-25 |
+| Resultados distintos (D12-03) | En el piloto hay una sola regla para todas las inmobiliarias. Un resultado distinto con los mismos datos es un error y frena el cambio |
+| Si falla (D12-04) | No se puede enviar ni aprobar hasta que se arregle. Ocultar, proteger, retirar y rechazar siguen disponibles |
+
+No hay lotes de reglas por inmobiliaria: se acepta la versión de la API que lleva la función. Cuando vuelva ZEN, D12 se revisa.
+
 ## M6 en detalle
 
 La función recibe `tipo`, `medidaApta` y `fraccionConfirmada`, y devuelve `decision` y `faltantes` como hoy: [esquemas y 18 casos](../Definitiva/laboratorio-zen/vigente-S6/). Si falla o devuelve algo incoherente, la acción dependiente responde 503.
@@ -50,4 +62,4 @@ Los laboratorios se conservan. Falta revisar, tarea por tarea, qué se posterga 
 | B75, B76, B77, B78 | Empaquetado, versiones por agencia, modelado y reversión |
 | B81, B82 | Revalidación ante cambios de versión y modo sombra |
 | PR20, PR30, PR32, PR33 | Pruebas que dependen del motor |
-| D12 | Qué se acepta si no hay lotes de reglas |
+| D12 | Resuelto en M24 |
