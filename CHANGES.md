@@ -124,7 +124,7 @@ Cada etapa termina en algo que se puede probar. Ninguna entrega depende de otra 
 | 3. Lo que ve el visitante (terminada) | C-10 ✓, C-12 ✓, C-13 ✓, C-15 ✓, C-11a ✓, C-16 ✓, C-17 ✓ | Ficha pública con QR, catálogo con mapa, lotes y bajas; las fotos ya se guardan y procesan |
 | 4. Fotos, respuesta y límites | C-19a ✓, C-11b ✓, C-20 ✓, C-18a ✓, C-18b ✓, C-19b ✓, C-18c ✓ | Fotos publicadas, respuesta completa entre dos teléfonos, objetivos de carga, portada y visor 3D |
 | 5. Operación | C-22a ✓, C-21 ✓, C-24a ✓, C-22b ✓, C-22c ✓ | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
-| 6. Cierre | C-24b ✓, C-23 ✓, C-25 | Recuperación total, transición y versión final del piloto |
+| 6. Cierre | C-24b ✓, C-23 ✓, C-25 ✓ | Recuperación total, transición y versión final del piloto |
 
 De `develop` a `main` se pasa al cerrar una etapa, por pull request, cuando:
 
@@ -919,7 +919,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/15_desarrollo_y_pruebas.md`
 
 ### [C-25] `regression-and-candidate`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m1
 - **Resultado**: Una versión aceptada con toda su evidencia
 - **Zona**: pruebas/regresion/
