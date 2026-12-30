@@ -83,7 +83,7 @@ El WAL o las fotos llevan más de 10 minutos sin salir, la copia base tiene más
 
 1. `docker compose -f infra/compose.yml logs --tail 50 respaldo base`.
 2. Comprobá que el almacenamiento externo responda y que sus claves sigan vigentes.
-3. `docker compose -f infra/compose.yml up -d respaldo`.
+3. `docker compose -f infra/compose.yml up -d respaldo` y después `docker compose -f infra/compose.yml restart respaldo`: el segundo hace que vuelva a leer el destino y las claves.
 4. Mirá el disco: mientras no se archiva, el WAL se acumula. No borres archivos de `pg_wal`.
 
 ## Qué no avisa todavía

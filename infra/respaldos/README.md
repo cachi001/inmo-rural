@@ -38,6 +38,8 @@ bash infra/respaldos/configurar.sh claves ~/.inmorural/respaldo/claves.env
 4. **Guardá `claves.env` fuera del servidor**, junto con una copia del destino. Sin ellas las copias no se pueden leer y no hay forma de recuperarlas.
 5. Mirá `docker compose -f infra/compose.yml logs respaldo`: tiene que decir «Copia base completa».
 
+Para cambiar el destino o renovar sus claves, volvé a correr `configurar.sh destino`: reinicia el servicio `respaldo`, que solo lee esos datos al arrancar.
+
 Un destino guarda los respaldos de **una** instalación. Para otra, o para una reinstalada, usá otra cubeta.
 
 ## Un entorno que ya estaba en marcha

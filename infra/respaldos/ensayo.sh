@@ -128,6 +128,8 @@ while [ $SECONDS -lt $fin ]; do
 done
 # La foto borrada en origen sigue anotada: su copia del destino tiene que alcanzar para restaurar.
 
+[ "$(docker inspect -f '{{.RestartCount}}' "$(o ps -q respaldo)")" = 0 ] && ok "el servicio de respaldo no se cayó" || falla "el servicio de respaldo se cayó y volvió a arrancar"
+
 echo "6. Se pierde el servidor (${SECONDS} s)"
 perdida_en=$(sql 'SELECT extract(epoch FROM clock_timestamp())::bigint')
 o kill > /dev/null 2>&1

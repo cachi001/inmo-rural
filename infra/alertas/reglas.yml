@@ -113,14 +113,16 @@ groups:
 
   - name: respaldos
     rules:
-      # La tercera parte avisa si el servicio se calló: el Collector conserva su último valor.
+      # La tercera parte avisa si el servicio se calló. Busca su último informe en los 30 días que
+      # guarda Prometheus: el Collector lo olvida al día, o al recrearse, y la alerta se apagaría.
+      # Sin destino configurado nunca informó y no avisa.
       - alert: RespaldoDetenido
         expr: |
           max(inmorural_respaldo_atraso_seconds{parte=~"base|fotos"}) > scalar(inmorural:umbral_respaldo_segundos)
           or
           max(inmorural_respaldo_atraso_seconds{parte="copia"}) > scalar(inmorural:umbral_copia_base_segundos)
           or
-          time() - max(inmorural_respaldo_informado_seconds) > scalar(inmorural:umbral_respaldo_segundos)
+          time() - max(max_over_time(inmorural_respaldo_informado_seconds[30d])) > scalar(inmorural:umbral_respaldo_segundos)
         for: 1m
         labels: { severidad: critica }
         annotations:

@@ -47,3 +47,11 @@ El sistema MUST avisar cuando el archivado o las copias dejan de salir.
 #### Scenario: El destino no responde
 - **WHEN** no se puede archivar durante 10 minutos
 - **THEN** se dispara una alerta con su procedimiento, sin datos personales
+
+#### Scenario: El servicio sigue caído
+- **WHEN** el servicio de respaldo lleva más de un día sin informar
+- **THEN** la alerta sigue activa
+
+#### Scenario: Cambia el destino o su clave
+- **WHEN** se carga un destino nuevo con el comando de configuración
+- **THEN** la base y el servicio de respaldo usan el mismo

@@ -13,6 +13,8 @@ case "$accion" in
   destino)
     [ -f "$archivo" ] || { echo "No existe $archivo" >&2; exit 1; }
     c run --rm --build -T claves-respaldo cargar < "$archivo"
+    # El servicio lee el destino al arrancar; la base, en cada archivo.
+    [ -z "$(c ps -q respaldo)" ] || c restart respaldo
     ;;
   claves)
     [ ! -e "$archivo" ] || { echo "$archivo ya existe: no se pisa" >&2; exit 1; }

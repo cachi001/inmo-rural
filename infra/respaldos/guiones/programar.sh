@@ -49,15 +49,22 @@ copiar_base() {
     anotar "Copia base diferencial"
     pgbackrest backup --type=diff --start-fast || return 1
   fi
-  ultima_copia > /tmp/copia
+  # Por un archivo aparte: `informar` nunca lo encuentra a medio escribir.
+  ultima_copia > /tmp/copia.nueva && [ -s /tmp/copia.nueva ] && mv /tmp/copia.nueva /tmp/copia
+}
+
+anotado() { # archivo -> su contenido, o el inicio del servicio si falta o está vacío
+  leido=$(cat "$1" 2> /dev/null)
+  echo "${leido:-$inicio}"
 }
 
 # Cuánto lleva sin salir cada parte, en segundos, para las alertas de infra/alertas/.
 informar() {
   ahora=$(date +%s)
   pendiente=$(sql "SELECT coalesce(extract(epoch FROM now() - min(modification))::bigint, 0) FROM pg_ls_archive_statusdir() WHERE name LIKE '%.ready'") || return 1
-  fotos=$((ahora - $(cat /tmp/fotos 2> /dev/null || echo "$inicio")))
-  copia=$((ahora - $(cat /tmp/copia 2> /dev/null || echo "$inicio")))
+  # Un valor vacío acá sería un error aritmético, que termina el script aunque haya `|| true`.
+  fotos=$((ahora - $(anotado /tmp/fotos)))
+  copia=$((ahora - $(anotado /tmp/copia)))
   jq -nc --arg t "${ahora}000000000" --argjson ahora "$ahora" \
     --argjson base "$pendiente" --argjson fotos "$fotos" --argjson copia "$copia" '
     def punto(v; parte): {timeUnixNano: $t, asInt: (v | tostring),
