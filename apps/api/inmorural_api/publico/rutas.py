@@ -67,9 +67,9 @@ def _leer(conexion: Connection, slug: str, referencia: str) -> Row[Any] | Antece
     """La fila de una ficha que se puede mostrar, o el antecedente. Si no, 404 o 410."""
     fila = conexion.execute(FICHA, {"slug": slug, "referencia": referencia}).one_or_none()
     if fila is None:
-        raise HTTPException(404)
+        raise HTTPException(404, headers=SIN_CACHE)
     if fila.situacion == "retirada":
-        raise HTTPException(410)
+        raise HTTPException(410, headers=SIN_CACHE)
     if fila.situacion == "antecedente":
         return Antecedente(
             referencia=fila.referencia,
@@ -77,11 +77,11 @@ def _leer(conexion: Connection, slug: str, referencia: str) -> Row[Any] | Antece
             mensaje=AVISOS[fila.disponibilidad],
         )
     if fila.titulo is None:
-        raise HTTPException(404)
+        raise HTTPException(404, headers=SIN_CACHE)
     calculado = faltantes.total(_datos(fila))
     # Una ficha con total fuera de rango no se entrega (PR11).
     if calculado is not None and calculado > faltantes.TOPE:
-        raise HTTPException(404)
+        raise HTTPException(404, headers=SIN_CACHE)
     return fila
 
 
@@ -207,12 +207,12 @@ def imagen(
     with lectura.transaccion() as conexion:
         # Lo mismo que la ficha: retirada da 410, y reservada o cerrada no tiene fotos.
         if isinstance(_leer(conexion, slug, referencia), Antecedente):
-            raise HTTPException(404)
+            raise HTTPException(404, headers=SIN_CACHE)
         foto = conexion.execute(
             IMAGEN, {"slug": slug, "referencia": referencia, "archivo": archivoId}
         ).one_or_none()
     if foto is None:
-        raise HTTPException(404)
+        raise HTTPException(404, headers=SIN_CACHE)
     try:
         copia = almacen.leer(foto.copia)
     except Exception as error:

@@ -58,7 +58,19 @@ const pedido = (metodo, ms, codigo) => ({
 });
 const etapa = (name, error) => ({ name, kind: 1, ms: 3, error, datos: [] });
 
+// Como el servicio `respaldo`: cuánto lleva sin salir cada parte.
+function respaldo(segundos) {
+  const t = `${Date.now()}000000`;
+  const punto = (v, parte) => ({ timeUnixNano: t, asInt: String(v), attributes: parte ? [dato("parte", parte)] : [] });
+  const metrics = [
+    { name: "inmorural.respaldo.atraso", unit: "s", gauge: { dataPoints: ["base", "fotos", "copia"].map((p) => punto(segundos, p)) } },
+    { name: "inmorural.respaldo.informado", unit: "s", gauge: { dataPoints: [punto(Math.floor(Date.now() / 1000))] } },
+  ];
+  return enviar("metrics", { resourceMetrics: [{ resource: recurso("inmorural-respaldo"), scopeMetrics: [{ metrics }] }] });
+}
+
 setInterval(() => {
+  respaldo(modos.has("sin-respaldo") ? 200000 : 0);
   const lenta = modos.has("lenta");
   const lista = [etapa("base.espera"), etapa("base.transaccion"), etapa("base.transaccion", modos.has("errores"))];
   for (let i = 0; i < 5; i++) lista.push(pedido("GET", lenta ? 1200 : 40, 200), pedido("POST", lenta ? 2200 : 60, 201));

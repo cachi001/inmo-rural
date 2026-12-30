@@ -62,7 +62,7 @@ El arranque crea los usuarios de la base y aplica las migraciones antes de inici
 
 | Usuario | Quién lo usa | Conexiones |
 |---|---|---|
-| `inmorural` | Superusuario. Solo la preparación (usuarios y extensión PostGIS) y la consulta manual | Lo que queda libre |
+| `inmorural` | Superusuario. La preparación (usuarios y extensión PostGIS), los respaldos y la consulta manual | Lo que queda libre |
 | `inmorural_migraciones` | Migraciones y datos sintéticos | 3 |
 | `inmorural_api` | API | 22 |
 | `inmorural_trabajador` | Trabajador | 2 |
@@ -123,9 +123,11 @@ Para darlo de baja, `baja` con los mismos datos, sin fechas y con el motivo en l
 
 | Parte | Por réplica | Máximo, con dos réplicas |
 |---|---|---|
-| API: lectura | 5 | 10 |
-| API: escritura | 3 | 6 |
-| API: ficha pública, sin sesión | 2 | 4 |
+| API: lecturas del panel | 4 | 8 |
+| API: guardados, cargas de fotos y cuentas | 2 | 4 |
+| API: bajas, reservas y cierres | 1 | 2 |
+| API: catálogo y ficha, sin sesión | 2 | 4 |
+| API: fotos públicas | 1 | 2 |
 | API: control de estado | 1 | 2 |
 | API: administración | 1 | 2 |
 | Trabajador | 1 | 2 |
@@ -134,7 +136,28 @@ Para darlo de baja, `baja` con los mismos datos, sin fechas y con el motivo en l
 
 La base admite 40, así que quedan 11 para administrar. Es la suma de los máximos: no se volvió a medir desde que se sumó la ficha pública. La medición anterior, con un máximo de 25, dio 27 en uso contando la propia. Durante un cambio de versión sin carga, el pico fue de 5.
 
-Hasta 10 pedidos esperan una conexión de cada grupo, durante 2 segundos como máximo. El resto recibe un 429. Los números están en `apps/api/inmorural_api/db/grupos.py`, `usuarios.py` y `infra/compose.yml`; se cambian juntos.
+Los números están en `apps/api/inmorural_api/db/grupos.py`, `usuarios.py` y `infra/compose.yml`; se cambian juntos.
+
+### Cupos por inmobiliaria
+
+Antes de ocupar un hilo o una conexión, cada pedido espera su turno. Ninguna inmobiliaria ocupa más de la mitad de un tipo, y ninguna persona más de la mitad de lo que le toca a su inmobiliaria. Al liberarse un lugar, pasa la que menos tiene en curso. El exceso recibe un 429 con `Retry-After`.
+
+| Tipo | En curso (por inmobiliaria) | En espera (por inmobiliaria) | Plazo |
+|---|---|---|---|
+| Catálogo y ficha | 2 (1) | 40 (20) | 2 s |
+| Fotos públicas | 4 (2) | 60 (30) | 5 s |
+| Lecturas del panel | 4 (2) | 120 (60) | 5 s |
+| Guardados | 2 (1) | 20 (10) | 2 s |
+| Bajas: ocultar, proteger, mostrar, retirar, reservar, cerrar, y autorizar o revocar una foto | 1 | 20 (10) | 2 s |
+| Cargas de fotos, contadas antes de recibir el archivo | 10 (5) | — | — |
+| Análisis de una foto cargada | 1 | 10 (5) | 10 s, y da 503 |
+| Altas y contraseñas, que esperan a Clerk | 1 | 6 (3) | 15 s |
+| Consultas y estado de agencias, de plataforma | 1 | 20 (10) | 2 s |
+
+- Los números son por réplica, provisorios hasta medir en el servidor definitivo, y están en `apps/api/inmorural_api/limites/tipos.py`.
+- Una operación nueva cae en lecturas o guardados según su método. Si no pide sesión, hay que sumarla a `SIN_SESION`: una prueba lo controla.
+- NGINX admite 100 pedidos a la vez por dirección de origen (`infra/entrada/`).
+- Los rechazos se cuentan por tipo en `inmorural_cupos_rechazados_total`, sin decir de qué inmobiliaria son. La alerta la define C-22b.
 
 ## Agregar un módulo
 
@@ -221,7 +244,7 @@ Las fotos viven en un almacén privado compatible con S3: [Garage](https://garag
 Cada objeto va en `<agencia>/<archivo>/<revisión de origen>/original` o `.../copia`. La API guarda el original y la base registra solo la clave. El trabajador deja la copia sin metadatos, y **la API sirve solo la copia**: el original no tiene ruta.
 
 - **Límite:** 10 MiB por foto, JPEG o PNG reales. La entrada admite hasta 11 MB solo en la carga de fotos, la de la API y la de la pantalla del panel (`/panel/<inmobiliaria>/fotos`, C-11b); el resto sigue en 1 MB.
-- **Fotos publicadas (C-11b):** la ficha pública no lleva direcciones del almacén. Cada foto se pide a la API (`/api/v1/publico/<inmobiliaria>/ofertas/<ref>/imagenes/<archivo>`, E04_03), que en cada pedido vuelve a comprobar que la ficha siga publicada y disponible y la foto autorizada, y responde la copia con `no-store` y sin redirigir. Revocar, ocultar, retirar, reservar o que venza el permiso de una ubicación exacta cortan también los enlaces que ya circulaban. Las fotos esperan turno en una cola propia (40) sobre las conexiones públicas, así una galería o una página del catálogo no dejan sin lugar a la ficha.
+- **Fotos publicadas (C-11b):** la ficha pública no lleva direcciones del almacén. Cada foto se pide a la API (`/api/v1/publico/<inmobiliaria>/ofertas/<ref>/imagenes/<archivo>`, E04_03), que en cada pedido vuelve a comprobar que la ficha siga publicada y disponible y la foto autorizada, y responde la copia con `no-store` y sin redirigir. Revocar, ocultar, retirar, reservar o que venza el permiso de una ubicación exacta cortan también los enlaces que ya circulaban. Las fotos tienen su propio cupo y su propia conexión, así una galería o una página del catálogo no dejan sin lugar a la ficha.
 - **Huérfanos:** si la base no confirma una carga, el objeto queda sin registro. Para verlos:
 
   ```bash
@@ -231,7 +254,7 @@ Cada objeto va en `<agencia>/<archivo>/<revisión de origen>/original` o `.../co
   Una carga en curso también aparece hasta que se confirma: antes de borrar, esperá unos minutos y volvé a mirar. No se borran solos.
 - **Otro proveedor:** el adaptador usa solo `PutObject`, `GetObject`, `DeleteObject` y `ListObjectsV2`. Para cambiarlo alcanza con `INMORURAL_ALMACEN_URL`, `INMORURAL_ALMACEN_CUBETA`, `INMORURAL_ALMACEN_REGION` y las dos claves en `/run/almacen` (`almacen_clave_id` y `almacen_clave_secreta`).
 - **Sin almacén**, la API y el trabajador arrancan igual: leen sus claves en el primer uso. Una carga o una copia sin almacén da 503; la tarea se reintenta.
-- **Respaldos:** el volumen `archivos` todavía no entra en los respaldos (C-21).
+- **Respaldos:** la base y las fotos se copian cifradas fuera del servidor cuando se carga un destino: [`respaldos/README.md`](respaldos/README.md).
 
 ## Registros y trazas
 
