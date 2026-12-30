@@ -14,7 +14,7 @@ from inmorural_api.catalogo.filtros import FiltroInvalido, cursor_de, valores
 from inmorural_api.catalogo.modelos import Busqueda, PaginaFicha
 from inmorural_api.db.grupos import LecturaPublica
 from inmorural_api.ofertas.modelos import Slug
-from inmorural_api.revision.rutas import _ficha
+from inmorural_api.revision.rutas import _ficha, imagen_publica
 
 router = APIRouter(prefix="/publico", tags=["E04"])
 
@@ -25,6 +25,9 @@ CATALOGO = text(
     " CAST(:max_total AS numeric), CAST(:max_ha AS numeric), :moneda, :oeste, :sur, :este,"
     " :norte, :despues_de, :cuantas)"
 )
+
+# Aparte de la búsqueda, para no cambiar su plan: una consulta por página (C-18b).
+PORTADAS = text("SELECT referencia, archivo_id FROM portadas_publicas(:slug, :referencias)")
 
 
 @router.get("/{slug}/ofertas", operation_id="E04_01", response_model_exclude_none=True)
@@ -43,13 +46,19 @@ def catalogo(
         ) from None
     with lectura.transaccion() as conexion:
         filas = conexion.execute(CATALOGO, parametros).all()
-    if not filas:
-        raise HTTPException(404)
-    ofertas = [fila for fila in filas if fila.referencia is not None]
-    pagina = ofertas[: busqueda.limite]
-    hay_mas = len(ofertas) > len(pagina)
+        if not filas:
+            raise HTTPException(404)
+        ofertas = [fila for fila in filas if fila.referencia is not None]
+        pagina = ofertas[: busqueda.limite]
+        hay_mas = len(ofertas) > len(pagina)
+        portadas: dict[str, list[str]] = {}
+        if pagina:
+            referencias = [fila.referencia for fila in pagina]
+            for portada in conexion.execute(PORTADAS, {"slug": slug, "referencias": referencias}):
+                direccion = imagen_publica(slug, portada.referencia, portada.archivo_id)
+                portadas[portada.referencia] = [direccion]
     return PaginaFicha(
-        items=[_ficha(fila) for fila in pagina],
+        items=[_ficha(fila, portadas.get(fila.referencia, [])) for fila in pagina],
         siguiente=cursor_de(slug, busqueda, pagina[-1].referencia) if hay_mas else None,
         # Sin ventana la base no las cuenta y da 0, que no es una cuenta.
         sin_punto=None if busqueda.bbox is None else filas[0].sin_punto,

@@ -21,6 +21,24 @@ function Bloque({ titulo, children }: { titulo: string; children: ReactNode }) {
   );
 }
 
+/** Las fotos en orden, con la portada primero. Las sirve la API, que revalida cada una al pedirla. */
+function Galeria({ titulo, imagenes }: { titulo: string; imagenes: readonly string[] }) {
+  if (imagenes.length === 0) return null;
+  return (
+    <section className={e.galeria} aria-label="Fotos">
+      {imagenes.map((src, i) => (
+        <img
+          key={src}
+          src={src}
+          alt={i === 0 ? `${titulo}, portada` : `${titulo}, foto ${i + 1} de ${imagenes.length}`}
+          className={i === 0 ? e.portada : undefined}
+          loading={i === 0 ? "eager" : "lazy"}
+        />
+      ))}
+    </section>
+  );
+}
+
 function Consultar({ ficha }: { ficha: Ficha }) {
   const consulta = consultaDe(ficha);
   if (!consulta) {
@@ -41,7 +59,7 @@ function Consultar({ ficha }: { ficha: Ficha }) {
   );
 }
 
-/** La ficha de una oferta publicada y disponible. Sin fotos: llegan con C-11b. */
+/** La ficha de una oferta publicada y disponible, con sus fotos (C-11b). */
 export function FichaPublica({ ficha }: { ficha: Ficha }) {
   const vista = vistaDe(ficha);
   const punto = ficha.ubicacion?.punto?.coordinates;
@@ -67,6 +85,7 @@ export function FichaPublica({ ficha }: { ficha: Ficha }) {
             <Imprimir />
           </div>
         </div>
+        <Galeria titulo={ficha.titulo} imagenes={ficha.imagenes} />
         <div className={e.columnas}>
           <div>
             {ficha.descripcion && (

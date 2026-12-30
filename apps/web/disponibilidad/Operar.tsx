@@ -408,7 +408,7 @@ export function BotonDeImporte({ cierre, vigente }: { cierre: Sobre; vigente?: s
   );
 }
 
-export type Enlace = { texto: string; detalle: string; href: string; icono: "editar" | "aprobar" };
+export type Enlace = { texto: string; detalle: string; href: string; icono: "editar" | "aprobar" | "foto" };
 
 /** Una sola acción va en un botón; más de una, en «Acciones». */
 export function Acciones({
