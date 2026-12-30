@@ -16,7 +16,7 @@
 | Alta | ¿Qué proveedor de VPS? | Despliegue, respaldos y costo | Equipo |
 | Alta | ¿Cuántas personas desarrollan? | Roadmap y equipo | Equipo |
 | Media | ¿Qué hacer con señal débil, según la medición? | Diseño de la respuesta | Equipo |
-| Media | D06 a D08, D10, D12 y D17 | Sprints posteriores | Según [decisiones](../Definitiva/09-Decisiones-pendientes.md) |
+| Media | D06 a D08, D10 y D17 | Sprints posteriores | Según [decisiones](../Definitiva/09-Decisiones-pendientes.md) |
 | Media | Políticas de seguridad por fila para plataforma y trabajador | B12 | Responsable técnico |
 | Media | Condiciones comerciales del mapa del IGN | Producción | Equipo |
 | Media | Ley 25.326 y retención de datos | Datos reales | Profesional |
