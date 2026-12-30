@@ -2,7 +2,7 @@
 
 Para el encargado y para quienes están a cargo de un canal. Un canal es un sitio donde también se anuncia, como un portal o una red social. InmoRural no se conecta con ellos: cada aviso se baja a mano.
 
-> Sigue lo acordado en [D07](../../knowledge-base/09_decisiones_y_supuestos.md#d07-canales-y-responsables). Falta definir lo marcado (TBD).
+> Sigue lo acordado en [D07](../../knowledge-base/09_decisiones_y_supuestos.md#d07-canales-y-responsables).
 
 ## Lo que se usa
 
@@ -64,7 +64,7 @@ Hace falta cuando la propiedad se reserva, se vende, se alquila, se oculta o se 
 | El canal está bloqueado | El encargado asigna a otra persona |
 | Se cayó la reserva | La propiedad vuelve a ofrecerse. Si después se reserva de nuevo, pide otra baja |
 
-**Si no responde ninguno de los dos:** avisá al encargado. El sistema no manda avisos: las vencidas solo se ven en «Canales», así que hay que mirarla. El plazo corre también de noche y los feriados. **Horario de atención:** (TBD).
+**Si no responde ninguno de los dos:** avisá al encargado. El sistema no manda avisos: las vencidas solo se ven en «Canales», así que hay que mirarla. El plazo corre también de noche y los feriados. **Horario de atención:** de lunes a viernes, de 9 a 18, salvo que la inmobiliaria fije otro.
 
 ## Si el sistema no anda
 
@@ -78,7 +78,7 @@ Pasá a la planilla antes de los [30 minutos](../../knowledge-base/13_infraestru
 
 ## Volver al sistema
 
-1. Esperá la confirmación de (TBD) de que el sistema está recuperado.
+1. Esperá la confirmación del administrador de la plataforma de que el sistema está recuperado.
 2. **Cargá primero las bajas:** reservas, ventas, alquileres y retiros del registro manual.
 3. Confirmá en «Canales» las bajas que hiciste, con la constancia que anotaste. El plazo que muestra el sistema corre desde que cargaste la baja, no desde que ocurrió: la hora real es la del registro manual. Si falta bajar algún aviso, contá el plazo desde esa hora y hacelo primero.
 4. Después cargá los cambios y, al final, las altas.

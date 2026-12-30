@@ -228,7 +228,7 @@ Cada decisión la toma quien tiene la ficha que la necesita primero. Cuando se d
 |---|---|---|---|---|
 | D02 y proveedor de fotos | Dónde se guardan las fotos y con qué datos y ubicaciones de prueba se mide la carga | C-11a, C-22c | Giuliano (m7) | (TBD) |
 | Respuesta del IGN sobre el mapa | En qué condiciones se puede usar el mapa en producción | Publicar C-16 y C-17 | Gianfranco (m2) y Matías (m3) | (TBD) |
-| D07, canales y responsables | Quién controla cada canal y cuánto puede tardar, qué prueba una baja externa y cómo se vuelve a la planilla. Decidida: [D07](knowledge-base/09_decisiones_y_supuestos.md#d07-canales-y-responsables). Faltan el horario de atención y la conformidad de Romero | C-24a, C-24b | Gianfranco (m2) y Juan Cruz (m4) | 2026-12-30 |
+| D07, canales y responsables | Quién controla cada canal y cuánto puede tardar, qué prueba una baja externa y cómo se vuelve a la planilla. Decidida: [D07](knowledge-base/09_decisiones_y_supuestos.md#d07-canales-y-responsables) | C-24a, C-24b | Gianfranco (m2) y Juan Cruz (m4) | 2026-12-30 |
 | D08, pérdida y caída aceptables | Cuánto trabajo se puede perder, cuánto puede estar detenido y qué se recupera junto | C-21, C-22b, C-23, C-25 | Juan Cruz (m4) | (TBD) |
 | D12 | Qué decide el motor de reglas en la prueba y qué pasa si falla. Decidida: [M26](knowledge-base/11_cambios_sobre_r14s6.md#m26-en-detalle). Falta que Romero confirme los casos | C-25 | Gianfranco (m2) | 2026-12-29 |
 | Visor 3D | Resuelto: imagen de Esri con clave (si no, IGN y Sentinel-2); el visitante ve el contorno solo con permiso de exacta | C-19b | Emiliano (m1) | Resuelto el 2026-12-30 |
@@ -834,7 +834,6 @@ D04 y D05 están aprobadas.
   - Guía manual y planilla de control
   - Comprobar la respuesta contra el catálogo (viene de C-19a)
   - Backlog S6: B39, B60a (32 h sin reestimar)
-  - Pendiente: horario de atención y conformidad de Romero (D07)
 - **Depende de**: C-11b, C-15, C-18b, C-19b, C-20
 - **Frena a**: C-24b
 - **Governance**: MEDIO
@@ -892,7 +891,6 @@ D04 y D05 están aprobadas.
   - Repetir alta, cambio, baja y vuelta al circuito manual
   - No todo es código
   - Backlog S6: B60b (12 h sin reestimar)
-  - Pendiente: horario de atención y conformidad de Romero (D07)
 - **Depende de**: C-08, C-21, C-24a
 - **Frena a**: C-25
 - **Governance**: MEDIO
