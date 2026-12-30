@@ -104,14 +104,18 @@ export function Responder({ slug, ofertas, inicial }: { slug: string; ofertas: r
 
   async function copiar() {
     if (!preparacion) return;
+    const mio = turno.current;
     setOcupado("copiar");
     setPendiente(undefined);
     const pedido = pedirSalida(preparacion);
     const copiado = copiarAlTocar(pedido.then((r) => (r.tipo === "copiar" ? { ...r, texto: conSaludo(r.texto) } : r)));
     const r = await pedido;
     setOcupado(undefined);
-    if (rechazada(r, () => void copiar())) return;
-    if (await copiado) {
+    // Si mientras tanto eligió otra propiedad, la respuesta de la anterior no se muestra bajo la nueva.
+    if (mio !== turno.current || rechazada(r, () => void copiar())) return;
+    const salio = await copiado;
+    if (mio !== turno.current) return;
+    if (salio) {
       setPreparacion({ ...preparacion, texto: r.texto, version: r.version });
       setFalla(undefined);
       setPaso("copiada");
