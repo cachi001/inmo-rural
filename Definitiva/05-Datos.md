@@ -476,5 +476,6 @@ Los invariantes usan los campos existentes de comando, actividad, revision y pre
 | recurso_id | uuid | No |  | Archivo de la misma agencia verificado por el trabajador. No aceptar otros tipos de recurso. |
 | estado | text | No |  | pendiente, procesando, completo o revision. |
 | intentos | integer | No |  | Número de concesión creciente. Inicia en cero y aumenta en cada adquisición, incluso tras una expiración. |
+| tope | integer | No |  | Límite de intentos. Inicia en cinco. Reintentar a mano lo amplía, sin reiniciar intentos. |
 | disponible_en | timestamptz | No |  | Fecha del próximo intento o vencimiento de la concesión si está procesando. |
 | creado_en | timestamptz | No |  | Instante de alta asignado por el servidor. |

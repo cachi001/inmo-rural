@@ -398,6 +398,7 @@ Table trabajo {
   recurso_id uuid [not null, note: 'Archivo de la misma agencia verificado por el trabajador. No aceptar otros tipos de recurso.']
   estado text [not null, note: 'pendiente, procesando, completo o revision.']
   intentos integer [not null, note: 'Número de concesión creciente. Inicia en cero y aumenta en cada adquisición, incluso tras una expiración.']
+  tope integer [not null, note: 'Límite de intentos. Inicia en cinco. Reintentar a mano lo amplía, sin reiniciar intentos.']
   disponible_en timestamptz [not null, note: 'Fecha del próximo intento o vencimiento de la concesión si está procesando.']
   creado_en timestamptz [not null, note: 'Instante de alta asignado por el servidor.']
   indexes {

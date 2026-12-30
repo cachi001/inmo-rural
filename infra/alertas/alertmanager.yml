@@ -11,6 +11,6 @@ receivers:
       - url: http://avisos:8080/
         send_resolved: true
 inhibit_rules:
-  # Con la API caída, la demora y los errores son su consecuencia.
+  # Con la API o la base caídas, la demora, los errores y la cola detenida son su consecuencia.
   - source_matchers: ['alertname="ApiNoDisponible"']
-    target_matchers: ['alertname=~"LecturasLentas|EscriturasLentas|ErroresDeLaApi"']
+    target_matchers: ['alertname=~"LecturasLentas|EscriturasLentas|ErroresDeLaApi|TrabajadorDetenido"']

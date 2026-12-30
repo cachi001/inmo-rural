@@ -84,6 +84,20 @@ groups:
           responsable: (TBD)
           suplente: (TBD)
           procedimiento: infra/alertas/README.md#tareaenrevision
+      # Avisa a los 5 minutos: la ventana más la espera. Sin Collector no hay latidos que contar,
+      # y de eso avisa SinTelemetria.
+      - alert: TrabajadorDetenido
+        expr: |
+          (sum(increase(inmorural_cola_latidos_total[2m])) or vector(0)) == 0
+          and on ()
+          up{job="collector"} == 1
+        for: 3m
+        labels: { severidad: alta }
+        annotations:
+          resumen: Las tareas en segundo plano no avanzan
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#trabajadordetenido
 
   - name: telemetria
     rules:
