@@ -28,6 +28,8 @@ pytestmark = pytest.mark.integracion
 
 REFERENCIA = "la-misma"
 MOTIVO = "Lo pidió el propietario"
+# Lo que una copia guardada podría seguir mostrando después de un cambio.
+SIN_CACHE = {200, 404, 410}
 
 
 class Almacen:
@@ -125,12 +127,15 @@ class Enlace:
         r = self.sesion.cliente.get(
             f"/api/v1/publico/{slug}/ofertas/{referencia}", follow_redirects=False
         )
-        if r.status_code == 200:
+        if r.status_code in SIN_CACHE:
             assert r.headers["cache-control"] == "no-store"
         return r
 
     def abrir_foto(self) -> Any:  # noqa: ANN401
-        return self.sesion.cliente.get(self.foto, follow_redirects=False)
+        r = self.sesion.cliente.get(self.foto, follow_redirects=False)
+        if r.status_code in SIN_CACHE:
+            assert r.headers["cache-control"] == "no-store"
+        return r
 
 
 @pytest.fixture
