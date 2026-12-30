@@ -70,7 +70,7 @@ Cargá la skill que corresponda antes de escribir código. Las reglas resumidas 
 
 ## Roadmap
 
-[CHANGES.md](CHANGES.md) tiene 32 fichas: C-01 a C-25, con C-11, C-18, C-19, C-22 y C-24 partidas en letras. Doce están hechas. El avance y los responsables se llevan en ClickUp. Antes de empezar una ficha, leé sus dependencias, su zona y su «Leer antes».
+[CHANGES.md](CHANGES.md) tiene 32 fichas: C-01 a C-25, con C-11, C-18, C-19, C-22 y C-24 partidas en letras. Diecinueve están hechas. El avance y los responsables se llevan en ClickUp. Antes de empezar una ficha, leé sus dependencias, su zona y su «Leer antes».
 
 ## Reglas duras
 
