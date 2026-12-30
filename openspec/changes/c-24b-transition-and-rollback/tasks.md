@@ -16,6 +16,7 @@
 - [x] 3.2 Repetir alta, cambio y baja, con una baja sin comprobante
 - [x] 3.3 Detener el sistema, seguir en la planilla, volver y comparar
 - [x] 3.4 Completar el acta
+- [ ] 3.5 Que una persona repita el ensayo siguiendo la guía y llenando las planillas a mano
 
 ## 4. Cierre
 
