@@ -44,6 +44,10 @@ server {
   proxy_connect_timeout 3s;
   proxy_read_timeout 30s;
   limit_conn origen 100;
+  # Menos que los 21 lugares de un nombre: un origen no llega a la mitad del catálogo.
+  limit_conn catalogos 20;
+  # Deja pasar una galería de 30.
+  limit_conn fotos 40;
   set $destino_api http://api:8000;
   set $destino_web http://web:3000;
 
