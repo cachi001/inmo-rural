@@ -47,4 +47,4 @@ Según la [propuesta](../Definitiva/11-Propuesta-observabilidad.md): módulo com
 
 ## Recuperación
 
-Una sola instalación: si el servidor cae, todo se detiene. Objetivos en [13](13_infraestructura_y_operacion.md); falta aceptarlos en D08.
+Una sola instalación: si el servidor cae, todo se detiene. Objetivos en [13](13_infraestructura_y_operacion.md); aceptados en D08, falta medirlos.

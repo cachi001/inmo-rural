@@ -44,7 +44,7 @@ Emiliano las aprobó el 2026-12-27.
 | D02 | Las pruebas usan datos inventados; la privacidad de la ubicación se prueba con puntos ficticios separados de cualquier propiedad real; antes de cambiar servicios o datos se verifica y ensaya; cada versión se entrega con vuelta atrás y mediciones |
 | D03 | La agencia de ensayo usa una marca autorizada y un canal de prueba; un invitado entra al activarse su vínculo; el asesor prepara y el responsable decide; el soporte se asigna con límites |
 
-Los tiempos y la cantidad de intentos de la cola (C-05) quedan en los valores propuestos hasta medirlos. D08 sigue abierta.
+Los tiempos y la cantidad de intentos de la cola (C-05) quedan en los valores propuestos hasta medirlos.
 
 ## Cuentas y registro
 
@@ -85,3 +85,17 @@ Acordado el 2026-12-30 entre `m2` y `m4`, en el [PR 52](https://github.com/cachi
 5. Se reabre cuando la planilla y el sistema coinciden. Nada dado de baja vuelve a ofrecerse.
 
 No espera la conformidad de Romero: por [M15](11_cambios_sobre_r14s6.md), el proyecto no depende de aprobaciones de terceros. Si una inmobiliaria pide otra cosa, se revisa.
+
+## D08: pérdida y caída aceptables
+
+Decidida por `m1` el 2026-12-30, con los valores propuestos. Figuraba a cargo de `m4`, que no participó.
+
+| Punto | Qué queda definido |
+|---|---|
+| Pérdida de datos (D08-01) | Hasta 15 minutos. Siempre se concilian las bajas y los resultados inciertos |
+| Paso a manual (D08-02) | Dentro de los 30 minutos desde que se detecta la falla |
+| Recuperación integral (D08-02) | Dentro de las 4 horas en horario de atención |
+| Qué vuelve junto (D08-03) | Base, fotos, permisos, cola y la regla RN08 |
+| Corte al confirmar (D08-04) | Se consulta y concilia el intento; no se crea uno nuevo |
+
+Falta medir los tres tiempos en el servidor definitivo y fijar el horario de atención.

@@ -123,8 +123,8 @@ Cada etapa termina en algo que se puede probar. Ninguna entrega depende de otra 
 | 2. Primera respuesta (terminada) | C-06, C-07, C-08, C-09, C-14 | Sumar usuarios, cargar una oferta, aprobarla y copiar la respuesta |
 | 3. Lo que ve el visitante (terminada) | C-10 ✓, C-12 ✓, C-13 ✓, C-15 ✓, C-11a ✓, C-16 ✓, C-17 ✓ | Ficha pública con QR, catálogo con mapa, lotes y bajas; las fotos ya se guardan y procesan |
 | 4. Fotos, respuesta y límites | C-19a ✓, C-11b ✓, C-20 ✓, C-18a ✓, C-18b ✓, C-19b ✓, C-18c ✓ | Fotos publicadas, respuesta completa entre dos teléfonos, objetivos de carga, portada y visor 3D |
-| 5. Operación | C-22a ✓, C-21 ✓, C-24a, C-22b ✓, C-22c ✓ | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
-| 6. Cierre | C-24b, C-23, C-25 | Recuperación total, transición y versión final del piloto |
+| 5. Operación | C-22a ✓, C-21 ✓, C-24a ✓, C-22b ✓, C-22c ✓ | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
+| 6. Cierre | C-24b ✓, C-23 ✓, C-25 | Recuperación total, transición y versión final del piloto |
 
 De `develop` a `main` se pasa al cerrar una etapa, por pull request, cuando:
 
@@ -229,7 +229,7 @@ Cada decisión la toma quien tiene la ficha que la necesita primero. Cuando se d
 | D02 y proveedor de fotos | Dónde se guardan las fotos y con qué datos y ubicaciones de prueba se mide la carga | C-11a, C-22c | Giuliano (m7) | Datos y límites del ensayo: 2026-12-30. Proveedor: Garage en el servidor propio, decidido por Emiliano (m1) el 2026-12-30 |
 | Respuesta del IGN sobre el mapa | En qué condiciones se puede usar el mapa en producción | Publicar C-16 y C-17 | Gianfranco (m2) y Matías (m3) | (TBD) |
 | D07, canales y responsables | Quién controla cada canal y cuánto puede tardar, qué prueba una baja externa y cómo se vuelve a la planilla. Decidida: [D07](knowledge-base/09_decisiones_y_supuestos.md#d07-canales-y-responsables) | C-24a, C-24b | Gianfranco (m2) y Juan Cruz (m4) | 2026-12-30 |
-| D08, pérdida y caída aceptables | Cuánto trabajo se puede perder, cuánto puede estar detenido y qué se recupera junto | C-21, C-22b, C-23, C-25 | Juan Cruz (m4) | (TBD) |
+| D08, pérdida y caída aceptables | Cuánto trabajo se puede perder, cuánto puede estar detenido y qué se recupera junto | C-21, C-22b, C-23, C-25 | Juan Cruz (m4) | Decidida por Emiliano (m1) el 2026-12-30: [D08](knowledge-base/09_decisiones_y_supuestos.md#d08-pérdida-y-caída-aceptables) |
 | D12 | Qué decide el motor de reglas en la prueba y qué pasa si falla. Decidida: [M26](knowledge-base/11_cambios_sobre_r14s6.md#m26-en-detalle). Falta que Romero confirme los casos | C-25 | Gianfranco (m2) | 2026-12-29 |
 | Visor 3D | Resuelto: imagen de Esri con clave (si no, IGN y Sentinel-2); el visitante ve el contorno solo con permiso de exacta | C-19b | Emiliano (m1) | Resuelto el 2026-12-30 |
 
@@ -824,7 +824,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/entrega/C-12.md`
 
 ### [C-24a] `commercial-circuit-and-guide`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` cerrada por `m1` el 2026-12-30 sin el recorrido en dos teléfonos reales con dos inmobiliarias y que otra persona siga la guía
 - **Responsable**: m2
 - **Resultado**: El circuito completo funciona en dos teléfonos
 - **Zona**: apps/api/inmorural_api/canales/, apps/web/canales/, docs/operacion/
@@ -883,7 +883,7 @@ D04 y D05 están aprobadas.
 ## ETAPA 6 — Cierre
 
 ### [C-24b] `transition-and-rollback`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` cerrada por `m1` el 2026-12-30 sin el ensayo repetido por una persona llenando las planillas a mano; lo hizo un asistente
 - **Responsable**: m4
 - **Resultado**: Las bajas se hacen en dos canales y se puede volver atrás
 - **Zona**: docs/operacion/, pruebas/transicion/
@@ -901,7 +901,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/12_pantallas_y_navegacion.md`
 
 ### [C-23] `integral-recovery`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]` cerrada por `m1` el 2026-12-30 sin el ensayo con dos encargados reales y en el servidor definitivo, y la revisión de `m4` sobre `infra/respaldos/`. D08 la decidió `m1`
 - **Responsable**: m2
 - **Resultado**: Se recupera todo junto sin republicar lo revocado
 - **Zona**: pruebas/recuperacion/
@@ -910,7 +910,6 @@ D04 y D05 están aprobadas.
   - Conciliar bajas y revocaciones antes de reabrir
   - Probar las colas después de fallas parciales (viene de C-22c)
   - Backlog S6: B94 (28 h sin reestimar)
-  - Pendiente: D08
 - **Depende de**: C-07, C-21, C-22a, C-22b, C-22c
 - **Frena a**: C-25
 - **Governance**: CRITICO
