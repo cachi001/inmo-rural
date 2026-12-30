@@ -80,6 +80,9 @@ connectors:
       inmorural.tareas.revision:
         description: Tareas que necesitan a una persona
         conditions: ['log.body == "Una tarea quedó en revisión"']
+      inmorural.cola.latidos:
+        description: Una vez por minuto mientras la cola avanza
+        conditions: ['log.body == "La cola avanza"']
 
 exporters:
   # La lee Prometheus. Conserva un día lo que no cambia, para no reiniciar los contadores.

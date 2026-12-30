@@ -24,7 +24,7 @@ La API o la base no responden desde hace 2 minutos.
 4. Si empezó con una entrega, [volvé a la versión anterior](../README.md#cambiar-de-versión-y-volver-atrás).
 5. Si no se recupera enseguida, pasá al [procedimiento manual](../../knowledge-base/13_infraestructura_y_operacion.md#operación-e-incidentes).
 
-Mientras está activa no llegan los avisos de demora ni de errores: son su consecuencia.
+Mientras está activa no llegan los avisos de demora, de errores ni de cola detenida: son su consecuencia.
 
 ## WebNoDisponible
 
@@ -56,9 +56,18 @@ Una tarea agotó sus intentos, o no se sabe si tuvo efecto. **No la repitas sin 
 
 1. En **Tareas**, mirá «Avisos del trabajador» y copiá el `comando`.
 2. `docker compose -f infra/compose.yml run --rm buscar <comando>` muestra el pedido y sus intentos.
-3. Corregí la causa. Volver a poner la tarea en marcha llega con C-20.
+3. Corregí la causa y [devolvé la tarea a la cola](../README.md#resolver-lo-que-quedó-a-medias).
 
 **«Normalizada» no quiere decir resuelta:** solo que pasaron 15 minutos sin otro caso. La tarea sigue en revisión hasta que alguien la atienda.
+
+## TrabajadorDetenido
+
+La cola no avanza desde hace unos 5 minutos. El sitio anda, pero las fotos nuevas no quedan listas. Puede pasar con el contenedor en marcha, si una tarea quedó trabada.
+
+1. `docker compose -f infra/compose.yml ps worker`: mirá si está en marcha.
+2. `docker compose -f infra/compose.yml logs --since 15m worker`: buscá el último error o la última «Tarea tomada» sin terminar.
+3. `docker compose -f infra/compose.yml restart worker`. No se pierde nada: otro intento retoma la tarea cuando vence su plazo.
+4. Si empezó con una entrega, [volvé a la versión anterior](../README.md#cambiar-de-versión-y-volver-atrás).
 
 ## SinTelemetria
 
@@ -72,7 +81,7 @@ No llegan métricas desde hace 5 minutos. **Las demás alertas no funcionan.**
 
 | Falla | Quién lo cubre |
 |---|---|
-| Trabajador detenido, o tareas que esperan demasiado | C-20 |
+| Tareas que esperan demasiado con la cola en marcha | Sin ficha asignada |
 | NGINX, Prometheus o el servidor entero caídos | Un control externo, al elegir el servidor |
 | Cupos por agencia | C-18c y C-22b |
 | Respaldos | C-21 |

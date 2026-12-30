@@ -275,6 +275,30 @@ enorme=$(head -c 12000000 /dev/zero | subir "$clave_2" 2> /dev/null || true)
 igual "más de 10 MiB se rechaza en la entrada" "$(echo "$enorme" | tail -n 1)" 413
 contiene "con el formato del contrato" "$enorme" '"code":"demasiado_grande"'
 
+echo "   Almacén caído y recuperado (${SECONDS} s)"
+# La foto llega con el trabajador detenido, y el almacén cae antes de que la tome.
+c stop worker > /dev/null 2>&1
+clave_3=$(nueva_clave)
+subida=$(foto 1 | subir "$clave_3")
+archivo_2=$(echo "$subida" | head -n 1 | grep -oE '"id":"[^"]+"' | cut -d'"' -f4)
+c stop almacen > /dev/null 2>&1
+# Con `start`, Compose también arrancaría el almacén.
+c up -d --no-deps worker > /dev/null 2>&1
+igual "el almacén está detenido" "$(c ps --status running --services | grep -cx almacen || true)" 0
+de_la_foto="FROM trabajo WHERE recurso_id = '$archivo_2'"
+esperar "sin almacén, la tarea falla y espera" "pendiente 1" sql "SELECT estado || ' ' || intentos $de_la_foto"
+igual "y la foto sigue pendiente" "$(sql "SELECT estado FROM archivo WHERE id = '$archivo_2'")" pendiente
+c up --wait --no-deps almacen > /dev/null 2>&1
+sql "UPDATE trabajo SET disponible_en = now() WHERE recurso_id = '$archivo_2'" > /dev/null
+esperar "al volver, el trabajador la completa" "completo 2" sql "SELECT estado || ' ' || intentos $de_la_foto"
+igual "y la foto queda lista" "$(sql "SELECT estado FROM archivo WHERE id = '$archivo_2'")" listo
+recuperar() { c exec -T worker python -m inmorural_worker.recuperacion "$@" 2>&1 || true; }
+sql "UPDATE trabajo SET estado = 'revision' WHERE recurso_id = '$archivo_2'" > /dev/null
+contiene "el comando lista lo que quedó en revisión" "$(recuperar tareas "$norte")" "recurso $archivo_2"
+contiene "y lo devuelve a la cola" "$(recuperar reintentar "$norte" "$(sql "SELECT id $de_la_foto")")" "La tarea volvió a la cola"
+esperar "que lo atiende sin cambiar la foto" "completo 3 listo" sql "SELECT t.estado || ' ' || t.intentos || ' ' || a.estado FROM trabajo t JOIN archivo a ON a.id = t.recurso_id WHERE a.id = '$archivo_2'"
+contiene "y lista las fotos a medias" "$(recuperar fotos "$norte")" "Fallidas: 0"
+
 echo "6. Persistencia (${SECONDS} s)"
 sql "CREATE TABLE ensayo_persistencia (dato text); INSERT INTO ensayo_persistencia VALUES ('se conserva')"
 c up --wait --force-recreate --no-deps api > /dev/null 2>&1

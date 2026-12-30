@@ -21,6 +21,7 @@
 - El punto privado, la zona pública, la entrada y el contorno son independientes (SRID 4326).
 - Una sola reserva activa por oferta; claves de idempotencia contra repeticiones.
 - El cambio, el comando, la actividad y el trabajo se confirman en una misma transacción.
+- El número de intento de un trabajo nunca vuelve atrás. Reintentar a mano amplía su límite (`tope`).
 - Nunca se sirve la foto original.
 
 ## Datos iniciales

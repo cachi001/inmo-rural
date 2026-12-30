@@ -50,14 +50,17 @@ for alerta in $alertas; do
   grep -q "README.md#${alerta,,}$" infra/alertas/reglas.yml || falla "$alerta no enlaza a su procedimiento"
 done
 ok "cada alerta tiene prueba y procedimiento"
+# shellcheck disable=SC2016 # las comillas invertidas son de la consulta de Loki
 while read -r mensaje; do
   grep -rqF "\"$mensaje\"" apps/worker/inmorural_worker || falla "el trabajador no escribe «$mensaje»"
-done < <(sed -nE "s/.*log\.body == \"([^\"]+)\".*/\1/p" infra/telemetria/collector.yaml)
+done < <(sed -nE "s/.*log\.body == \"([^\"]+)\".*/\1/p" infra/telemetria/collector.yaml; sed -nE 's/.*\|= `([^`]+)`.*/\1/p' infra/telemetria/grafana/tableros/*.json)
 ok "los mensajes que se cuentan existen en el trabajador"
 
 echo "2. Arranque (${SECONDS} s)"
 # Las mismas reglas, en segundos. La prueba con tiempo simulado cubre los plazos reales.
 acortar_plazos "$temporal" "$rapido"
+# Solo acá, donde el simulador late dos veces por segundo; el trabajador real, una por minuto.
+sed -i -E 's/latidos_total\[2m\]/latidos_total[5s]/; s/for: 3m/for: 3s/' "$temporal/alertas/reglas.yml"
 node=$(grep -oE 'node:[^ ]+@sha256:[0-9a-f]+' infra/imagenes/web.Dockerfile)
 docker pull --quiet "$node" > /dev/null
 docker tag "$node" "inmorural-web:$INMORURAL_VERSION"
@@ -91,17 +94,21 @@ c up -d --no-build --no-deps prometheus > /dev/null 2>&1 || falla "Prometheus no
 sleep 15
 [ -z "$(avisos)" ] && ok "sin fallas no llega ningún aviso" || falla "llegaron avisos sin fallas: $(avisos)"
 
-echo "3. Demora, errores, tarea en revisión y web caída (${SECONDS} s)"
-etapa lenta,errores,revision,sin-web
+# Un contador que no se acumula queda en 1, y las alertas y los tableros no ven los casos siguientes.
+completas=$(en_red <<< 'console.log(+/tareas_completas_total\{.* (\d+)\n/.exec(await (await fetch("http://collector:8889/metrics")).text())?.[1])')
+[ "$completas" -gt 1 ] 2> /dev/null && ok "los contadores se acumulan" || falla "el contador de tareas quedó en $completas"
+
+echo "3. Demora, errores, tarea en revisión, cola detenida y web caída (${SECONDS} s)"
+etapa lenta,errores,revision,sin-web,sin-latido
 con_fallas=$desde
-llega activa LecturasLentas EscriturasLentas ErroresDeLaApi TareaEnRevision WebNoDisponible
+llega activa LecturasLentas EscriturasLentas ErroresDeLaApi TareaEnRevision WebNoDisponible TrabajadorDetenido
 leer_tableros='const fs=require("fs");const l=[];for(const a of fs.readdirSync("/t"))for(const p of JSON.parse(fs.readFileSync("/t/"+a)).panels)for(const t of p.targets)if(t.datasource.type==="prometheus")l.push({origen:a+" · "+p.title,consulta:t.expr});console.log(JSON.stringify(l))'
 contenido=$(docker run --rm --network none -v "$aqui/infra/telemetria/grafana/tableros:/t:ro" "$node" node -e "$leer_tableros")
 consultas() { docker run --rm -i --network "${COMPOSE_PROJECT_NAME}_almacenes" -v "$aqui/infra/pruebas/consultas.mjs:/q.mjs:ro" "$node" node /q.mjs; }
 citadas=$(consultas <<< "$contenido") && ok "todo lo citado existe. $citadas" || falla "se cita algo inexistente: $citadas"
 consultas <<< '[{"origen":"inventada","consulta":"rate(inmorural_no_existe_total[5m])"}]' > /dev/null && falla "no detectó una métrica inventada" || ok "una métrica inventada hace fallar el control"
 etapa normal
-llega normalizada LecturasLentas EscriturasLentas ErroresDeLaApi WebNoDisponible
+llega normalizada LecturasLentas EscriturasLentas ErroresDeLaApi WebNoDisponible TrabajadorDetenido
 # Es un hecho puntual y se apaga sola: en un equipo lento, antes de volver a la normalidad.
 desde=$con_fallas
 llega normalizada TareaEnRevision
@@ -126,10 +133,10 @@ activas() { # las que Prometheus tiene que mostrar, en orden
   done
   falla "se esperaban activas $1 y están $obtenidas"
 }
-modo sin-api,lenta,errores
-activas ApiNoDisponible,ErroresDeLaApi,EscriturasLentas,LecturasLentas
+modo sin-api,lenta,errores,sin-latido
+activas ApiNoDisponible,ErroresDeLaApi,EscriturasLentas,LecturasLentas,TrabajadorDetenido
 sleep 4 # el tiempo de sobra para que Alertmanager las entregue, si no las omitiera
-grep -qE 'Lentas|ErroresDeLaApi' <<< "$(nuevos)" && falla "llegaron las consecuencias" || ok "las consecuencias no se avisan"
+grep -qE 'Lentas|ErroresDeLaApi|TrabajadorDetenido' <<< "$(nuevos)" && falla "llegaron las consecuencias" || ok "las consecuencias no se avisan"
 modo sin-api
 activas ApiNoDisponible
 etapa normal
@@ -141,6 +148,7 @@ c stop -t 3 collector > /dev/null 2>&1
 llega activa SinTelemetria
 c start collector > /dev/null 2>&1
 llega normalizada SinTelemetria
+grep -q TrabajadorDetenido <<< "$(nuevos)" && falla "sin Collector se avisó además la cola" || ok "sin Collector no se avisa la cola"
 
 echo "6. Privacidad, etiquetas y tableros (${SECONDS} s)"
 guardado=$(en_red "$senuelo" << 'JS'

@@ -66,6 +66,7 @@ setInterval(() => {
   tramos("inmorural-api", lista);
   tramos("inmorural-trabajador", [{ name: "tarea", kind: 5, ms: 80, datos: [] }, etapa("base.transaccion")]);
   registro("Tarea completa");
+  if (!modos.has("sin-latido")) registro("La cola avanza");
   if (modos.has("errores")) {
     registro("Una tarea falló y se va a reintentar");
     registro("El intento ya no estaba vigente y no se confirmó");

@@ -249,6 +249,8 @@ services:
       INMORURAL_BASE_USUARIO: inmorural_trabajador
       # Solo para la verificación integral: arranca sin tomar tareas.
       INMORURAL_TRABAJADOR_SIN_TAREAS: ${INMORURAL_TRABAJADOR_SIN_TAREAS:-0}
+      # `sombra` solo anota las tareas de quien perdió el acceso; `activa` las frena.
+      INMORURAL_REVALIDAR_ACCESO: ${INMORURAL_REVALIDAR_ACCESO:-sombra}
     volumes: ["claves_trabajador:/run/secrets:ro", "claves_almacen_trabajador:/run/almacen:ro"]
     networks: [datos, telemetria]
     depends_on:

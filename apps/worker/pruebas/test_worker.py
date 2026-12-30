@@ -15,6 +15,7 @@ from inmorural_comun.base import crear_motor
 from inmorural_worker import __main__ as principal
 from inmorural_worker.cola import Tareas
 from inmorural_worker.estado import VIGENCIA_EN_SEGUNDOS, anotar, archivo_de_estado, esta_listo
+from inmorural_worker.latido import SEGUNDOS_ENTRE_LATIDOS, VIGENCIA_DE_UNA_VUELTA, Latido
 
 
 @pytest.fixture
@@ -40,13 +41,17 @@ else:
     CORTE, OPCIONES = signal.SIGTERM, 0
 
 
-def lanzar(tmp_path: Path) -> subprocess.Popen[str]:
-    entorno = os.environ | {
-        "INMORURAL_SECRETOS": str(tmp_path),
-        "INMORURAL_BASE_USUARIO": "inmorural_trabajador",
-        "INMORURAL_BASE_SERVIDOR": "127.0.0.1",
-        "INMORURAL_BASE_PUERTO": "1",
-    }
+def lanzar(tmp_path: Path, **mas: str) -> subprocess.Popen[str]:
+    entorno = (
+        os.environ
+        | mas
+        | {
+            "INMORURAL_SECRETOS": str(tmp_path),
+            "INMORURAL_BASE_USUARIO": "inmorural_trabajador",
+            "INMORURAL_BASE_SERVIDOR": "127.0.0.1",
+            "INMORURAL_BASE_PUERTO": "1",
+        }
+    )
     return subprocess.Popen(
         [sys.executable, "-m", "inmorural_worker"],
         env=entorno,
@@ -134,3 +139,33 @@ def test_una_falla_que_lo_detiene_no_muestra_su_texto(
     salida = "".join(capsys.readouterr())
     assert "3515550199" not in salida
     assert '"error.type": "RuntimeError"' in salida
+
+
+def test_un_modo_desconocido_no_arranca_y_nombra_la_variable(estado: Path, tmp_path: Path) -> None:
+    (tmp_path / "base_clave").write_text("clave-de-prueba", encoding="utf-8")
+    proceso = lanzar(tmp_path, INMORURAL_REVALIDAR_ACCESO="si")
+    salida, _ = proceso.communicate(timeout=15)
+    assert proceso.returncode == 1
+    assert "INMORURAL_REVALIDAR_ACCESO" in salida
+    assert not estado.exists()
+
+
+def test_el_latido_se_corta_si_la_cola_se_traba(capsys: pytest.CaptureFixture[str]) -> None:
+    ahora = 0.0
+    latido = Latido(lambda: ahora)
+
+    def avisa() -> bool:
+        capsys.readouterr()
+        latido.avisar()
+        return "La cola avanza" in capsys.readouterr().out
+
+    assert not avisa()  # Todavía no dio ninguna vuelta.
+    latido.vuelta()
+    assert avisa()
+    assert not avisa()  # Uno por minuto.
+    ahora = SEGUNDOS_ENTRE_LATIDOS
+    assert avisa()
+    ahora = VIGENCIA_DE_UNA_VUELTA  # Una tarea superó su plazo sin terminar.
+    assert not avisa()
+    latido.vuelta()
+    assert avisa()
