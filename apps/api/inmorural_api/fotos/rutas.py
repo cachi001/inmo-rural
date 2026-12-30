@@ -9,11 +9,11 @@ nombra `inmorural_worker.fotos.huerfanos`; repetir con la misma clave registra u
 
 import json
 from hashlib import sha256
-from threading import BoundedSemaphore
 from typing import Annotated, Any
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
+from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import Connection, Row, text
 from sqlalchemy.exc import DBAPIError, OperationalError
 
@@ -22,10 +22,13 @@ from inmorural_api.db.grupos import Escritura, Lectura
 from inmorural_api.errores import Conflicto, ReglaIncumplida
 from inmorural_api.fotos import asociar
 from inmorural_api.fotos.modelos import Archivo, PaginaArchivo, PermisoArchivo
+from inmorural_api.limites.tipos import ANALISIS
+from inmorural_api.limites.turnos import Turnos
 from inmorural_api.ofertas.comandos import Hecho, Intencion, ejecutar, firma
 from inmorural_api.ofertas.modelos import VERSION_MAXIMA
 from inmorural_api.trabajos import encolar
 from inmorural_comun.almacen import Almacen, clave_del_original
+from inmorural_comun.base import CupoAgotado, Grupo
 from inmorural_comun.imagenes import (
     LIMITE_DE_BYTES,
     ImagenDemasiadoGrande,
@@ -54,10 +57,6 @@ SIN_CACHE = {"Cache-Control": "no-store"}
 LISTADOS = ("pendiente", "listo", "autorizado", "fallido")
 CON_COPIA = ("listo", "autorizado")
 DESDE = {"autorizar": ("listo",), "revocar": ("pendiente", "listo", "autorizado")}
-
-# Decodificar una foto grande ocupa cientos de MB: de a una, para no pasar el límite de memoria.
-TURNO = BoundedSemaphore(1)
-ESPERA_DE_TURNO = 10.0
 
 # Una sola vez por pedido: la carga y la lectura del cuerpo usan el mismo control.
 _puede_subir = exigir("E07_01")
@@ -197,17 +196,23 @@ def _recibir(
     return Hecho(archivo, 1)
 
 
-def _reconocer(contenido: bytes) -> Tipo:
-    if not TURNO.acquire(timeout=ESPERA_DE_TURNO):
-        raise HTTPException(503, headers={"Retry-After": "1"})
+def _analisis(request: Request) -> Turnos:
+    turnos: Turnos = request.app.state.grupos.turnos[ANALISIS.nombre]
+    return turnos
+
+
+async def _reconocer(turnos: Turnos, agencia: UUID, contenido: bytes) -> Tipo:
+    """Espera su turno sin ocupar un hilo: recién lo usa para decodificar."""
     try:
-        return tipo_real(contenido)
+        async with turnos.tomar(str(agencia)):
+            return await run_in_threadpool(tipo_real, contenido)
+    except CupoAgotado:
+        registro.warning("Cupo agotado", cupo=ANALISIS.nombre)
+        raise HTTPException(503, headers={"Retry-After": "1"}) from None
     except ImagenDemasiadoGrande:
         raise HTTPException(413) from None
     except ImagenNoAdmitida:
         raise HTTPException(415) from None
-    finally:
-        TURNO.release()
 
 
 def _guardar_original(
@@ -237,7 +242,7 @@ def _guardar_original(
 
 
 @router.post("/archivos", operation_id="E07_01", status_code=201)
-def subir(
+async def subir(
     acceso: Annotated[Acceso, Depends(_puede_subir)],
     contenido: Annotated[bytes, Depends(_foto)],
     lectura: Lectura,
@@ -245,8 +250,24 @@ def subir(
     almacen: AlmacenPrivado,
     clave: ClaveDeIntento,
     revision: RevisionDeOrigen,
+    analisis: Annotated[Turnos, Depends(_analisis)],
 ) -> Archivo:
-    tipo = _reconocer(contenido)
+    tipo = await _reconocer(analisis, acceso.agencia, contenido)
+    return await run_in_threadpool(
+        _guardar, lectura, escritura, acceso, clave, almacen, revision, contenido, tipo
+    )
+
+
+def _guardar(
+    lectura: Grupo,
+    escritura: Grupo,
+    acceso: Acceso,
+    clave: UUID,
+    almacen: Almacen,
+    revision: UUID,
+    contenido: bytes,
+    tipo: Tipo,
+) -> Archivo:
     # La revisión, el contenido y el destino: otra revisión con la misma clave da 409.
     partes = ["E07_01", str(acceso.agencia), str(revision), sha256(contenido).hexdigest()]
     huella = sha256(json.dumps(partes).encode()).hexdigest()

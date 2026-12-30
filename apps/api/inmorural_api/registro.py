@@ -12,6 +12,8 @@ from types import ModuleType
 from fastapi import APIRouter, FastAPI
 from fastapi.routing import APIRoute
 
+from inmorural_api.limites.entrada import TURNO
+
 PREFIJO = "/api/v1"
 
 
@@ -54,6 +56,7 @@ def registrar_modulos(app: FastAPI, paquete: ModuleType) -> list[str]:
                 raise ModuloInvalido(modulo, f"la operación {ruta.operation_id} está repetida")
             rutas_vistas |= claves
             operaciones_vistas.add(ruta.operation_id)
-        app.include_router(router, prefix=PREFIJO)
+        # El turno va antes que los controles de cada operación.
+        app.include_router(router, prefix=PREFIJO, dependencies=[TURNO])
         registrados.append(modulo)
     return registrados
