@@ -1,3 +1,5 @@
+import { BajasPorCanal } from "../../../../../../canales/BajasPorCanal";
+import { bajasDe } from "../../../../../../canales/cargar";
 import { exigirAcceso, exigirPropiedad } from "../../../../../../cartera/acceso";
 import { Detalle } from "../../../../../../cartera/Detalle";
 import { comercial } from "../../../../../../disponibilidad/cargar";
@@ -27,9 +29,11 @@ export default async function PaginaDePropiedad({
   const { oferta, revision } = propiedad;
   const pedido = (await searchParams).aviso;
   const aviso = typeof pedido === "string" && Object.hasOwn(AVISOS, pedido) ? AVISOS[pedido] : undefined;
-  const [editorial, movimientos] = await Promise.all([
+  const [editorial, movimientos, bajas] = await Promise.all([
     revision ? publicacion(api, oferta.id) : undefined,
     comercial(api, oferta, acceso.perfil),
+    // Un borrador nunca se ofreció, y el colaborador no lleva este control.
+    acceso.perfil !== "colaborador" && oferta.visibilidad !== "borrador" ? bajasDe(api, oferta.id) : undefined,
   ]);
   const situacion = editorial ? await situacionDe(api, oferta, editorial.eventos) : {};
   return (
@@ -40,6 +44,16 @@ export default async function PaginaDePropiedad({
       perfil={acceso.perfil}
       comercial={movimientos}
       situacion={situacion}
+      bajas={
+        bajas && (
+          <BajasPorCanal
+            bajas={bajas}
+            seOfrece={oferta.visibilidad === "publicada" && oferta.disponibilidad === "disponible"}
+            slug={slug}
+            ahora={new Date().toISOString()}
+          />
+        )
+      }
       {...(editorial && {
         nombres: editorial.nombres,
         publicacion: (
