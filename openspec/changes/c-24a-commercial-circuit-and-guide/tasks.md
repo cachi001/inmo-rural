@@ -4,7 +4,7 @@
 
 - [x] 1.1 Aprobar la propuesta, las decisiones 1 a 6 y las maquetas
 - [x] 1.2 Comprobar que C-11b, C-15, C-18b, C-19b y C-20 estén unidas, actualizar la rama y repasar la propuesta contra lo unido
-- [ ] 1.3 Acordar D07 en el PR 52
+- [x] 1.3 Acordar D07 en el PR 52
 - [x] 1.4 Registrar el cambio en `knowledge-base/11_cambios_sobre_r14s6.md`
 - [ ] 1.5 Definir dónde se hace el recorrido con dos teléfonos
 
@@ -37,5 +37,5 @@
 
 ## 6. Integración
 
-- [ ] 6.1 Correr `controles.sh`; la verificación integral la corre `plataforma`
-- [ ] 6.2 Escribir el traspaso y avisar a C-24b
+- [x] 6.1 Correr `controles.sh`; la verificación integral la corre `plataforma`
+- [x] 6.2 Escribir el traspaso y avisar a C-24b

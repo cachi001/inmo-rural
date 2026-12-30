@@ -2,7 +2,7 @@
 
 Para el encargado y para quienes están a cargo de un canal. Un canal es un sitio donde también se anuncia, como un portal o una red social. InmoRural no se conecta con ellos: cada aviso se baja a mano.
 
-> **Provisoria.** Usa la propuesta de D07, sin acordar todavía. Falta definir lo marcado (TBD).
+> Sigue lo acordado en [D07](../../knowledge-base/09_decisiones_y_supuestos.md#d07-canales-y-responsables).
 
 ## Lo que se usa
 
@@ -12,12 +12,12 @@ Para el encargado y para quienes están a cargo de un canal. Un canal es un siti
 | Copia para trabajar sin el sistema | [planilla-de-control.csv](planilla-de-control.csv) |
 | Lo que se hizo mientras el sistema no andaba | [registro-manual.csv](registro-manual.csv) |
 
-Las dos planillas se abren con Excel o con Hojas de cálculo. Las guarda (TBD) en (TBD). No lleves ahí nombres, teléfonos ni datos de clientes.
+Las dos planillas se abren con Excel o con Hojas de cálculo. Las guarda el encargado en una carpeta compartida a la que también llega el suplente y que no depende del servidor de InmoRural. No lleves ahí nombres, teléfonos ni datos de clientes.
 
 ## Preparar un canal
 
 1. El encargado entra a «Canales» y toca «Agregar canal».
-2. Carga el nombre, el titular, el suplente y el plazo. Provisorio: 24 horas corridas.
+2. Carga el nombre, el titular, el suplente y el plazo. Son 24 horas corridas, salvo que el encargado ponga otro.
 3. Revisa a mano los avisos viejos de ese sitio: el sistema solo controla lo que deja de ofrecerse desde ese momento.
 4. Copia el canal en la planilla de control.
 
@@ -41,7 +41,10 @@ Hay dos lugares y un canal no se borra: para usar otro sitio se le cambia el nom
 
 1. Primero se cambia y se aprueba en InmoRural.
 2. Después se corrige en cada canal donde esté.
-3. Si no lo podés corregir enseguida, bajá el aviso.
+3. Anotá la fecha en la columna «Corregido el» de la planilla, en la fila de cada canal.
+4. Si no lo podés corregir enseguida, bajá el aviso.
+
+Para aprobar el cambio, el sistema pide volver a confirmar el permiso del propietario.
 
 El sistema no controla los cambios: solo las bajas.
 
@@ -64,21 +67,29 @@ Hace falta cuando la propiedad se reserva, se vende, se alquila, se oculta o se 
 | El canal está bloqueado | El encargado asigna a otra persona |
 | Se cayó la reserva | La propiedad vuelve a ofrecerse. Si después se reserva de nuevo, pide otra baja |
 
-**Horario y a quién avisar si no responde ninguno de los dos:** (TBD).
+**Si no responde ninguno de los dos:** avisá al encargado. El sistema no manda avisos: las vencidas solo se ven en «Canales», así que hay que mirarla. El plazo corre también de noche y los feriados. **Horario de atención:** de lunes a viernes, de 9 a 18, salvo que la inmobiliaria fije otro.
 
 ## Si el sistema no anda
+
+Tampoco anda el sitio público: quien lo abre ve un error.
 
 Pasá a la planilla antes de los [30 minutos](../../knowledge-base/13_infraestructura_y_operacion.md#límites-de-recuperación).
 
 1. Anotá la hora en el registro manual.
 2. Dejá de ofrecer todo lo que no puedas confirmar. Ante la duda, no se ofrece.
 3. No publiques avisos nuevos.
-4. Anotá cada alta, cambio y baja en el registro manual, con quién y cuándo.
+4. Anotá cada alta, cambio y baja en el registro manual, con quién y cuándo. En «Detalle», lo que el sistema va a pedir al cargarlo:
+
+   | Si es | Anotá |
+   |---|---|
+   | Venta o alquiler | La fecha y si hay respaldo fuera del sistema |
+   | Ocultar o retirar | El motivo |
+   | Cambio de precio | El precio nuevo y la constancia del permiso del propietario |
 5. Seguí bajando avisos y anotá la constancia en la planilla de control.
 
 ## Volver al sistema
 
-1. Esperá la confirmación de (TBD) de que el sistema está recuperado.
+1. Esperá la confirmación del administrador de la plataforma de que el sistema está recuperado.
 2. **Cargá primero las bajas:** reservas, ventas, alquileres y retiros del registro manual.
 3. Confirmá en «Canales» las bajas que hiciste, con la constancia que anotaste. El plazo que muestra el sistema corre desde que cargaste la baja, no desde que ocurrió: la hora real es la del registro manual. Si falta bajar algún aviso, contá el plazo desde esa hora y hacelo primero.
 4. Después cargá los cambios y, al final, las altas.

@@ -59,3 +59,29 @@ Aprobado el 2026-12-29 (confirmado por Emiliano). El detalle está en [CHANGES.m
 - No hay revisor fijo: toma el PR el primero libre, nunca su autor, y corrige lo que encuentra.
 - «Unida» destraba a las siguientes; a `main` pasa solo lo «cerrado».
 - El consumo de tokens se registra y ya no frena el cierre ni el archivado.
+
+## D07: canales y responsables
+
+Acordado el 2026-12-30 entre `m2` y `m4`, en el [PR 52](https://github.com/cachi001/inmo-rural/pull/52). Un canal es un sitio externo donde también se anuncia una propiedad. La pantalla es [M27](11_cambios_sobre_r14s6.md) y los pasos están en la [guía](../docs/operacion/canales.md).
+
+| Punto | Queda así |
+|---|---|
+| Diferencias (D07-01) | Si la planilla y el sistema no coinciden, la propiedad no se ofrece hasta aclararlo. Ante la duda vale la baja |
+| Responsables (D07-02) | Cada canal tiene un titular y un suplente distintos. Si falta uno, el canal queda bloqueado: no se anuncia nada nuevo y sus bajas siguen pendientes |
+| Plazo (D07-02) | 24 horas corridas desde que la propiedad deja de ofrecerse, también fuera del horario de atención. Se puede cambiar por canal |
+| Si no responden (D07-02) | Vencido el plazo se ocupa también el suplente. Si no responde ninguno de los dos, se avisa al encargado. El sistema no manda avisos: las vencidas solo se ven en «Canales» |
+| Qué obliga a bajar el aviso | Una reserva, una venta, un alquiler, ocultar o retirar. Mientras está reservada no se ofrece |
+| Horario de atención | De lunes a viernes, de 9 a 18. Es para avisar y responder: el plazo de 24 horas corre igual fuera de él. Lo fijó `m2` y cada inmobiliaria lo puede cambiar |
+| Prueba de una baja (D07-03) | Una constancia escrita por canal: qué se comprobó, quién y cuándo. Bajarla en el sistema no cuenta como baja en el canal. Sin constancia, sigue pendiente |
+| Canales | Por ahora dos de ensayo, «Portal de ensayo» y «Redes de ensayo». Los reales, con sus responsables, los define cada inmobiliaria |
+| Planilla (D07-04) | La guarda el encargado en una carpeta compartida a la que también llega el suplente y que no depende de nuestro servidor |
+
+**Pasar a la planilla y volver (D07-04):**
+
+1. Si el sistema no se recupera, se pasa a la planilla antes de los [30 minutos](13_infraestructura_y_operacion.md#límites-de-recuperación) y se anota la hora.
+2. Se deja de ofrecer todo lo que no se pueda confirmar.
+3. Las altas, los cambios y las bajas se anotan en la planilla, con quién y cuándo.
+4. El administrador de la plataforma avisa que el sistema se recuperó. Al volver, primero se cargan las bajas y después lo demás.
+5. Se reabre cuando la planilla y el sistema coinciden. Nada dado de baja vuelve a ofrecerse.
+
+No espera la conformidad de Romero: por [M15](11_cambios_sobre_r14s6.md), el proyecto no depende de aprobaciones de terceros. Si una inmobiliaria pide otra cosa, se revisa.
