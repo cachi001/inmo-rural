@@ -13,6 +13,7 @@ export function Ventana({
   boton,
   peligro,
   apagado,
+  soloCerrar,
   ocupado,
   error,
   children,
@@ -24,6 +25,8 @@ export function Ventana({
   boton: string;
   peligro?: true;
   apagado?: boolean;
+  /** Un aviso: el único botón cierra. */
+  soloCerrar?: true;
   ocupado: boolean;
   /** Lo que no es de un campo. */
   error?: ReactNode;
@@ -70,9 +73,11 @@ export function Ventana({
           </p>
         )}
         <div className={r.pie}>
-          <button type="button" className={`${p.btn} ${p.sec}`} disabled={ocupado} onClick={alCerrar}>
-            Cancelar
-          </button>
+          {!soloCerrar && (
+            <button type="button" className={`${p.btn} ${p.sec}`} disabled={ocupado} onClick={alCerrar}>
+              Cancelar
+            </button>
+          )}
           <button type="submit" className={`${p.btn} ${peligro ? r.peligro : ""}`} disabled={ocupado || apagado}>
             {ocupado ? "Un momento…" : boton}
           </button>

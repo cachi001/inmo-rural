@@ -43,6 +43,13 @@ export function Marco({
           <span>Por aprobar</span>
         </Seccion>
       )}
+      {/* El colaborador no lleva el control de los canales; la API lo rechaza. */}
+      {acceso.perfil !== "colaborador" && (
+        <Seccion href={`${base}/canales`} segmento="canales">
+          <Icono nombre="canales" />
+          <span>Canales</span>
+        </Seccion>
+      )}
       {/* La API rechaza la lista de usuarios para el colaborador. */}
       {acceso.perfil !== "colaborador" && (
         <Seccion href={`${base}/usuarios`} segmento="usuarios">
