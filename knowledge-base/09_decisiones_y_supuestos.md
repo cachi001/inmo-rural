@@ -60,19 +60,22 @@ Aprobado el 2026-12-29 (confirmado por Emiliano). El detalle está en [CHANGES.m
 - «Unida» destraba a las siguientes; a `main` pasa solo lo «cerrado».
 - El consumo de tokens se registra y ya no frena el cierre ni el archivado.
 
-## D07: canales y responsables (propuesta)
+## D07: canales y responsables
 
-**Sin acordar.** La propone `m2` el 2026-12-29 y la decide con `m4`. Hasta entonces, C-24a y C-24b la usan solo como valor provisorio. Un canal es un sitio externo donde también se anuncia una propiedad.
+Acordado el 2026-12-30 entre `m2` y `m4`, en el [PR 52](https://github.com/cachi001/inmo-rural/pull/52). Un canal es un sitio externo donde también se anuncia una propiedad. La pantalla es [M27](11_cambios_sobre_r14s6.md) y los pasos están en la [guía](../docs/operacion/canales.md).
 
-| Punto | Propuesta |
+| Punto | Queda así |
 |---|---|
 | Diferencias (D07-01) | Si la planilla y el sistema no coinciden, la propiedad no se ofrece hasta aclararlo. Ante la duda vale la baja |
 | Responsables (D07-02) | Cada canal tiene un titular y un suplente distintos. Si falta uno, el canal queda bloqueado: no se anuncia nada nuevo y sus bajas siguen pendientes |
-| Plazo (D07-02) | 24 horas desde que la propiedad deja de ofrecerse. Si se vence, se ocupa también el suplente |
+| Plazo (D07-02) | 24 horas corridas desde que la propiedad deja de ofrecerse, también fuera del horario de atención. Se puede cambiar por canal |
+| Si no responden (D07-02) | Vencido el plazo se ocupa también el suplente. Si no responde ninguno de los dos, se avisa al encargado. El sistema no manda avisos: las vencidas solo se ven en «Canales» |
+| Qué obliga a bajar el aviso | Una reserva, una venta, un alquiler, ocultar o retirar. Mientras está reservada no se ofrece |
 | Prueba de una baja (D07-03) | Una constancia escrita por canal: qué se comprobó, quién y cuándo. Bajarla en el sistema no cuenta como baja en el canal. Sin constancia, sigue pendiente |
-| Vuelta a la planilla (D07-04) | Ver abajo |
+| Canales | Por ahora dos de ensayo, «Portal de ensayo» y «Redes de ensayo». Los reales, con sus responsables, los define cada inmobiliaria |
+| Planilla (D07-04) | La guarda el encargado en una carpeta compartida a la que también llega el suplente y que no depende de nuestro servidor |
 
-**Pasar a la planilla y volver:**
+**Pasar a la planilla y volver (D07-04):**
 
 1. Si el sistema no se recupera, se pasa a la planilla antes de los [30 minutos](13_infraestructura_y_operacion.md#límites-de-recuperación) y se anota la hora.
 2. Se deja de ofrecer todo lo que no se pueda confirmar.
@@ -80,10 +83,4 @@ Aprobado el 2026-12-29 (confirmado por Emiliano). El detalle está en [CHANGES.m
 4. Al volver, primero se cargan las bajas y después lo demás.
 5. Se reabre cuando la planilla y el sistema coinciden. Nada dado de baja vuelve a ofrecerse.
 
-**Falta definir (TBD):**
-
-- Los dos canales de ensayo, y el titular y el suplente de cada uno.
-- Si una reserva también obliga a bajar el aviso. Se sugiere que sí: mientras está reservada no se ofrece.
-- El horario de atención, y si las 24 horas corren también fuera de él.
-- Quién guarda la planilla y dónde.
-- La conformidad de Romero.
+**Queda pendiente (TBD):** el horario de atención y la conformidad de Romero.
