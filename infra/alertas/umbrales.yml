@@ -1,0 +1,14 @@
+# Los límites de las alertas. Son PROVISORIOS: C-22b los ajusta con D08.
+# Los tres primeros salen de knowledge-base/13. El mínimo de pedidos es propuesto.
+groups:
+  - name: umbrales
+    rules:
+      - record: inmorural:umbral_lectura_segundos
+        expr: vector(0.8)
+      - record: inmorural:umbral_escritura_segundos
+        expr: vector(1.5)
+      - record: inmorural:umbral_errores_proporcion
+        expr: vector(0.01)
+      # Con menos pedidos en 5 minutos, uno solo lento o fallido no avisa.
+      - record: inmorural:minimo_de_pedidos
+        expr: vector(20)

@@ -1,12 +1,13 @@
 """E04_02 y E04_03: la ficha que abre quien recibe el enlace, y sus fotos. Sin sesión y sin caché.
 
-La lee una función acotada de la base (`ficha_publica_completa`), con columnas fijas de una
-agencia activa. Oculta, borrador o inexistente dan 404; retirada, 410 sin contenido; reservada,
-vendida o alquilada, un antecedente sin datos comerciales (decisión 5 de C-09).
+Qué se ve lo decide una sola regla de la base (`situacion_publica`). Oculta, borrador, inexistente
+o exacta sin permiso vigente dan 404; retirada, 410 sin contenido; reservada, vendida o alquilada,
+un antecedente sin datos comerciales (decisión 5 de C-09). El contenido sale de otra función
+acotada, en la misma consulta.
 
 Cada foto se sirve por la API y no por el almacén: en cada pedido se vuelve a comprobar la
-publicación, la disponibilidad, la revisión publicada y el permiso de la foto (`imagen_publica`).
-Así una revocación o una baja cortan también un enlace que ya circulaba (K02 de C-11b).
+publicación, la disponibilidad, la revisión publicada, el permiso de precisión y el de la foto
+(`imagen_publica`). Así una revocación o una baja cortan también un enlace que ya circulaba.
 """
 
 from typing import Annotated, Any
@@ -15,11 +16,12 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Path, Request, Response
 from sqlalchemy import Connection, Row, text
 
-from inmorural_api.db.grupos import LecturaPublica
+from inmorural_api.db.grupos import LecturaDeImagenes, LecturaPublica
 from inmorural_api.ofertas.modelos import Slug
 from inmorural_api.publico.modelos import Antecedente, VistaPublica
 from inmorural_api.revision import faltantes
 from inmorural_api.revision.rutas import _datos, _ficha, imagen_publica
+from inmorural_api.ubicacion.consultas import geografia
 from inmorural_comun.almacen import Almacen
 from inmorural_comun.telemetria import datos_del_error, registro
 
@@ -34,7 +36,10 @@ router = APIRouter(prefix="/publico", tags=["E04"], dependencies=[Depends(_sin_c
 
 # `pendientes` no sale de la base: la ficha ya se aprobó sin pendientes y solo hace falta para
 # calcular el total.
-FICHA = text("SELECT *, '[]'::jsonb AS pendientes FROM ficha_publica_completa(:slug, :referencia)")
+FICHA = text(
+    "SELECT f.*, s.*, '[]'::jsonb AS pendientes FROM situacion_publica(:slug, :referencia) s"
+    " CROSS JOIN ficha_publica_completa(:slug, :referencia) f"
+)
 IMAGENES = text("SELECT archivo_id FROM imagenes_publicas(:slug, :referencia)")
 IMAGEN = text("SELECT tipo, copia FROM imagen_publica(:slug, :referencia, :archivo)")
 
@@ -48,11 +53,11 @@ AVISOS = {
 def _leer(conexion: Connection, slug: str, referencia: str) -> Row[Any] | Antecedente:
     """La fila de una ficha que se puede mostrar, o el antecedente. Si no, 404 o 410."""
     fila = conexion.execute(FICHA, {"slug": slug, "referencia": referencia}).one_or_none()
-    if fila is None or fila.visibilidad in ("borrador", "oculta"):
+    if fila is None:
         raise HTTPException(404)
-    if fila.visibilidad == "retirada":
+    if fila.situacion == "retirada":
         raise HTTPException(410)
-    if fila.disponibilidad != "disponible":
+    if fila.situacion == "antecedente":
         return Antecedente(
             referencia=fila.referencia,
             estado=fila.disponibilidad,
@@ -78,7 +83,11 @@ def ficha_publica(
         if isinstance(fila, Antecedente):
             return fila
         fotos = conexion.scalars(IMAGENES, {"slug": slug, "referencia": referencia}).all()
-    return _ficha(fila, [imagen_publica(slug, referencia, f) for f in fotos])
+    lugar = geografia(
+        fila.lugar_precision, fila.lugar_x, fila.lugar_y, fila.llegada_x, fila.llegada_y
+    )
+    imagenes = [imagen_publica(slug, referencia, f) for f in fotos]
+    return _ficha(fila, imagenes).model_copy(update={"ubicacion": lugar})
 
 
 def _almacen(request: Request) -> Almacen:
@@ -96,7 +105,7 @@ def imagen(
     slug: Annotated[Slug, Path()],
     referencia: Annotated[Slug, Path()],
     archivoId: UUID,
-    lectura: LecturaPublica,
+    lectura: LecturaDeImagenes,
     almacen: Annotated[Almacen, Depends(_almacen)],
 ) -> Response:
     """Solo la copia depurada de una foto vigente de la ficha publicada. Nunca redirige."""

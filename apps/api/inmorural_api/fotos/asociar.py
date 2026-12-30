@@ -3,7 +3,7 @@
 El orden de la lista es el de la ficha y la primera es la portada (RN14). Solo se asocia una foto
 autorizada de la misma oferta y agencia, aunque venga de otra revisión de esa oferta. Una revisión
 enviada o aprobada no cambia sus fotos; la única excepción es revocar, que alcanza a todas las
-revisiones. La base hace cumplir lo mismo con disparadores (migración 0016).
+revisiones. La base hace cumplir lo mismo con disparadores (migración 0018).
 """
 
 from uuid import UUID

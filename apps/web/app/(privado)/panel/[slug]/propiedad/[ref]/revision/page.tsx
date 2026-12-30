@@ -75,6 +75,7 @@ export default async function PaginaDeRevision({ params }: { params: Promise<{ s
             lugar={lugar}
             paraje={revision.contenido.zona}
             enlace={enlace}
+            faltantes={previa === "sin_servicio" ? undefined : previa.faltantes}
           />
           <div className={p.box}>
             <h2>Datos a publicar</h2>

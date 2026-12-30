@@ -67,6 +67,19 @@ export function Fotos({ archivos, fotos, encargada, destino }: Props) {
   const [fallo, setFallo] = useState<string>();
   const [listo, setListo] = useState<string>();
 
+  // La API cambió la oferta (revocar lo hace): se toma su versión sin perder el orden sin guardar.
+  // Si las fotos guardadas ya no son las que se creía, se muestran las de la API.
+  const deLaApi = destino?.oferta.version ?? 0;
+  const [versionVista, setVersionVista] = useState(deLaApi);
+  if (versionVista !== deLaApi) {
+    setVersionVista(deLaApi);
+    setVersion(deLaApi);
+    if (fotos.join() !== guardado.join()) {
+      setOrden(fotos);
+      setGuardado(fotos);
+    }
+  }
+
   const editable = !destino || (destino.revision.estado === "borrador" && !destino.cerrada);
   const cambiado = orden.join() !== guardado.join();
   const todos = [...archivos, ...subidas.filter((s) => !archivos.some((a) => a.id === s.id))];
@@ -126,6 +139,8 @@ export function Fotos({ archivos, fotos, encargada, destino }: Props) {
       if (accion === "revocar") {
         setOrden((antes) => quitar(antes, archivo.id));
         setGuardado((antes) => quitar(antes, archivo.id));
+        // Una recién subida quedaba acá con su estado viejo, como si siguiera pendiente.
+        setSubidas((antes) => antes.filter((a) => a.id !== archivo.id));
       }
     }
   };

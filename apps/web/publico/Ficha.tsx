@@ -8,6 +8,7 @@ import { AVISO_RETIRADA, caracteristicasDe, superficieDe, vistaDe } from "./dato
 import { Hoja } from "./Hoja";
 import { Codigo, Inmobiliaria } from "./Partes";
 import e from "./publico.module.css";
+import { UbicacionExacta } from "./UbicacionExacta";
 
 const rutaDe = (ficha: Ficha) => new URL(ficha.url).pathname;
 
@@ -63,6 +64,7 @@ export function FichaPublica({ ficha }: { ficha: Ficha }) {
   const vista = vistaDe(ficha);
   const punto = ficha.ubicacion?.punto?.coordinates;
   const [longitud, latitud] = punto ?? [];
+  const exacta = ficha.ubicacion?.precision === "exacta";
   const conSuperficie = Boolean(ficha.tipo === "casa" ? ficha.cubierta_m2 : ficha.ofrecida_m2);
   return (
     <>
@@ -110,7 +112,12 @@ export function FichaPublica({ ficha }: { ficha: Ficha }) {
                 </ul>
               </Bloque>
             )}
-            {longitud !== undefined && latitud !== undefined && (
+            {exacta && (
+              <Bloque titulo="Ubicación">
+                <UbicacionExacta ficha={ficha} />
+              </Bloque>
+            )}
+            {!exacta && longitud !== undefined && latitud !== undefined && (
               <Bloque titulo="Ubicación">
                 <Mapa chico alPublico puntos={{ publico: [longitud, latitud] }} sinMapa="El resto de la ficha se puede usar igual." />
                 <p className={`muted ${e.chica} ${e.nota}`}>

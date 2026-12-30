@@ -31,7 +31,7 @@ Derivada de los recorridos de [03 Módulos](../Definitiva/03-Modulos.md). Las pa
 - **Vista en el panel:** las miniaturas son la copia depurada (E07_04), pedida por la web con la sesión del servidor. El original no se muestra nunca.
 - **Pendiente:** el contrato no filtra las fotos por propiedad (E07_02), así que «Cargadas y sin usar» muestra las de toda la inmobiliaria. Una de otra propiedad la rechaza la API al guardar.
 
-La ficha pública muestra las fotos en ese orden, con la portada grande. Sin fotos, sigue siendo una ficha de texto.
+La ficha pública muestra las fotos en ese orden, con la portada grande. Sin fotos, sigue siendo una ficha de texto. En el catálogo, cada tarjeta lleva la portada arriba, como en la maqueta de C-04; sin fotos queda solo el texto. El mapa no lleva fotos.
 
 **Entrada propuesta para R y O en el teléfono:** la cartera, con buscador por referencia, porque la tarea central es responder.
 

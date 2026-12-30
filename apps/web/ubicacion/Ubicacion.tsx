@@ -443,7 +443,7 @@ export function Ubicacion({
   } else if (exacta) {
     aviso = (
       <Aviso titulo="Es una ubicación exacta">
-        <p>Todavía no se puede publicar ni cambiar desde esta pantalla.</p>
+        <p>Se publica mientras el permiso del propietario esté vigente. No se cambia desde esta pantalla.</p>
       </Aviso>
     );
   } else if (publicada && encargado) {

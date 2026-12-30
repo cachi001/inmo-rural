@@ -110,6 +110,8 @@ function Resultados({ slug, busqueda, pagina }: { slug: string; busqueda: Busque
 function Propiedad({ tarjeta }: { tarjeta: Tarjeta }) {
   return (
     <a className={e.tarjeta} href={tarjeta.href}>
+      {/* Decorativa: el título que sigue ya nombra la propiedad. */}
+      {tarjeta.portada && <img className={e.portada} src={tarjeta.portada} alt="" loading="lazy" decoding="async" />}
       <span className={e.clase}>{tarjeta.clase}</span>
       <h2>{tarjeta.titulo}</h2>
       <p className={e.tenue}>{tarjeta.zona}</p>

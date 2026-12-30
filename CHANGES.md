@@ -121,9 +121,9 @@ Cada etapa termina en algo que se puede probar. Ninguna entrega depende de otra 
 |---|---|---|
 | 1. Base (terminada) | C-01, C-02, C-03, C-04, C-05 | Ingresar y elegir inmobiliaria |
 | 2. Primera respuesta (terminada) | C-06, C-07, C-08, C-09, C-14 | Sumar usuarios, cargar una oferta, aprobarla y copiar la respuesta |
-| 3. Lo que ve el visitante | C-10 ✓, C-12 ✓, C-13, C-15 ✓, C-11a ✓, C-16 ✓, C-17 | Ficha pública con QR, catálogo con mapa, lotes y bajas; las fotos ya se guardan y procesan |
-| 4. Fotos, respuesta y límites | C-19a, C-11b, C-20, C-18a, C-18b, C-19b, C-18c | Fotos publicadas, respuesta completa entre dos teléfonos y objetivos de carga |
-| 5. Operación | C-22a, C-21, C-24a, C-22b, C-22c | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
+| 3. Lo que ve el visitante | C-10 ✓, C-12 ✓, C-13 ✓, C-15 ✓, C-11a ✓, C-16 ✓, C-17 ✓ | Ficha pública con QR, catálogo con mapa, lotes y bajas; las fotos ya se guardan y procesan |
+| 4. Fotos, respuesta y límites | C-19a, C-11b, C-20, C-18a, C-18b ✓, C-19b, C-18c | Fotos publicadas, respuesta completa entre dos teléfonos y objetivos de carga |
+| 5. Operación | C-22a ✓, C-21, C-24a, C-22b, C-22c | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
 | 6. Cierre | C-24b, C-23, C-25 | Recuperación total, transición y versión final del piloto |
 
 De `develop` a `main` se pasa al cerrar una etapa, por pull request, cuando:
@@ -557,7 +557,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/04_modelo_de_datos.md`
 
 ### [C-13] `hide-and-withdraw`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m7
 - **Resultado**: Lo oculto o retirado no se ve
 - **Zona**: apps/api/inmorural_api/visibilidad/, apps/web/visibilidad/, apps/api/inmorural_api/publico/
@@ -765,7 +765,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/entrega/C-09.md`
 
 ### [C-18b] `catalog-indexes`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m7
 - **Resultado**: La búsqueda cumple los tiempos
 - **Zona**: apps/api/inmorural_api/catalogo/, apps/api/inmorural_api/db/
@@ -824,7 +824,7 @@ D04 y D05 están aprobadas.
 ## ETAPA 5 — Operación
 
 ### [C-22a] `dashboards-and-alerts`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m6
 - **Resultado**: Una demora o una falla avisa a tiempo
 - **Zona**: infra/alertas/, infra/telemetria/

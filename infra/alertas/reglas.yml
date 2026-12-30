@@ -1,0 +1,98 @@
+# Cuándo se avisa. Los límites están en umbrales.yml y qué hacer, en README.md.
+# Cada alerta tiene su prueba en pruebas/reglas.yml.
+groups:
+  - name: servicio
+    rules:
+      # `last_over_time`: si cae el Collector, una falla ya avisada no se da por resuelta enseguida.
+      - alert: ApiNoDisponible
+        expr: max(last_over_time(httpcheck_status{http_url="http://api:8000/salud/listo", http_status_class="2xx"}[10m])) == 0
+        for: 2m
+        labels: { severidad: critica }
+        annotations:
+          resumen: La API o la base no responden
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#apinodisponible
+      - alert: WebNoDisponible
+        expr: max(last_over_time(tcpcheck_status_ratio{tcpcheck_endpoint="web:3000"}[10m])) == 0
+        for: 2m
+        labels: { severidad: critica }
+        annotations:
+          resumen: La web no responde
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#webnodisponible
+
+  - name: velocidad
+    rules:
+      - alert: LecturasLentas
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route=~"/.+", http_route!~"/salud/.*"}[5m])))
+            > scalar(inmorural:umbral_lectura_segundos)
+          and
+          sum(increase(inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route=~"/.+", http_route!~"/salud/.*"}[5m]))
+            >= scalar(inmorural:minimo_de_pedidos)
+        for: 5m
+        labels: { severidad: media }
+        annotations:
+          resumen: Las lecturas de la API superan el límite de demora
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#lecturaslentas
+      - alert: EscriturasLentas
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method=~"POST|PUT|PATCH|DELETE", http_route=~"/.+"}[5m])))
+            > scalar(inmorural:umbral_escritura_segundos)
+          and
+          sum(increase(inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method=~"POST|PUT|PATCH|DELETE", http_route=~"/.+"}[5m]))
+            >= scalar(inmorural:minimo_de_pedidos)
+        for: 5m
+        labels: { severidad: media }
+        annotations:
+          resumen: Las escrituras de la API superan el límite de demora
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#escrituraslentas
+      - alert: ErroresDeLaApi
+        expr: |
+          sum(rate(inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_response_status_code=~"5..", http_route!~"/salud/.*"}[5m]))
+            / sum(rate(inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_route!~"/salud/.*"}[5m]))
+            >= scalar(inmorural:umbral_errores_proporcion)
+          and
+          sum(increase(inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_route!~"/salud/.*"}[5m]))
+            >= scalar(inmorural:minimo_de_pedidos)
+        for: 5m
+        labels: { severidad: media }
+        annotations:
+          resumen: La API responde con demasiados errores
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#erroresdelaapi
+
+  - name: tareas
+    rules:
+      # `increase` no ve el primer caso, porque la serie nace en 1. La segunda parte detecta la
+      # serie que aparece, también después de reiniciar el Collector.
+      - alert: TareaEnRevision
+        expr: |
+          sum(increase(inmorural_tareas_revision_total[15m])) > 0
+          or
+          sum(max_over_time((inmorural_tareas_revision_total unless inmorural_tareas_revision_total offset 1m)[15m:30s])) > 0
+        labels: { severidad: alta }
+        annotations:
+          resumen: Una tarea en segundo plano necesita a una persona
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#tareaenrevision
+
+  - name: telemetria
+    rules:
+      - alert: SinTelemetria
+        expr: up{job="collector"} == 0 or absent(up{job="collector"})
+        for: 5m
+        labels: { severidad: alta }
+        annotations:
+          resumen: No llegan métricas, y las demás alertas no funcionan
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#sintelemetria

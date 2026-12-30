@@ -2,8 +2,9 @@
 
 Solo quien la preparó la ve y la usa. La vigencia se calcula al leer, sin escribir: vence a los
 30 minutos o cuando cambia lo publicado (versión comercial, revisión pública, visibilidad,
-disponibilidad o agencia). Así las operaciones que suben `version_comercial` la invalidan sin
-tocar este módulo (decisiones 1, 2 y 4 de C-09). Nunca se registra el texto ni el enlace.
+disponibilidad, agencia o permiso de la ubicación exacta). Así las operaciones que suben
+`version_comercial` la invalidan sin tocar este módulo (decisiones 1, 2 y 4 de C-09).
+Nunca se registra el texto ni el enlace.
 """
 
 from typing import Annotated, Any, cast
@@ -27,6 +28,7 @@ from inmorural_api.respuesta.modelos import (
 )
 from inmorural_api.revision import faltantes
 from inmorural_api.revision.rutas import _datos, sitio
+from inmorural_api.ubicacion.consultas import sin_permiso
 
 
 def _sin_cache(response: Response) -> None:
@@ -42,9 +44,10 @@ VIGENCIA = "30 minutes"
 
 # Lo publicado de la oferta, para decidir si se puede preparar y armar el texto.
 OFERTA = text(
-    "SELECT o.referencia, o.operacion, o.visibilidad, o.disponibilidad, o.version_comercial,"
+    "SELECT o.referencia, o.operacion, o.visibilidad, o.disponibilidad, o.version_comercial,"  # noqa: S608
     " o.revision_publica_id, i.tipo, a.slug AS agencia_slug, r.titulo, r.zona, r.precio_tipo,"
-    " r.importe, r.moneda, r.base, r.ofrecida_m2, r.cubierta_m2, r.pendientes"
+    " r.importe, r.moneda, r.base, r.ofrecida_m2, r.cubierta_m2, r.pendientes,"
+    f" {sin_permiso('r.agencia_id', 'r.id')} AS sin_permiso_exacto"
     " FROM oferta o JOIN inmueble i ON i.agencia_id = o.agencia_id AND i.id = o.inmueble_id"
     " JOIN agencia a ON a.id = o.agencia_id"
     " LEFT JOIN revision r ON r.agencia_id = o.agencia_id AND r.oferta_id = o.id"
@@ -54,20 +57,20 @@ OFERTA = text(
 
 # La preparación propia y lo que hace falta para revalidarla. `vigente` compara con lo que la
 # oferta tiene publicado ahora; el texto sale de la revisión guardada en la preparación.
-PREPARACION = """
+PREPARACION = f"""
 SELECT p.id, p.version, p.estado, p.vence_en, p.version_oferta, o.referencia, o.operacion,
   i.tipo, a.slug AS agencia_slug, r.titulo, r.zona, r.precio_tipo, r.importe, r.moneda, r.base,
   r.ofrecida_m2, r.cubierta_m2, r.pendientes,
   p.vence_en > now() AND o.visibilidad = 'publicada' AND o.disponibilidad = 'disponible'
     AND o.version_comercial = p.version_oferta AND o.revision_publica_id = p.revision_id
-    AND a.estado = 'activa' AS vigente
+    AND a.estado = 'activa' AND NOT {sin_permiso("p.agencia_id", "p.revision_id")} AS vigente
 FROM preparacion p
 JOIN oferta o ON o.agencia_id = p.agencia_id AND o.id = p.oferta_id
 JOIN inmueble i ON i.agencia_id = o.agencia_id AND i.id = o.inmueble_id
 JOIN agencia a ON a.id = p.agencia_id
 JOIN revision r ON r.agencia_id = p.agencia_id AND r.id = p.revision_id
 WHERE p.agencia_id = :agencia AND p.id = :id AND p.actor_id = :actor
-"""
+"""  # noqa: S608
 
 
 def _url(fila: Row[Any]) -> str:
@@ -137,6 +140,7 @@ def _preparar(conexion: Connection, acceso: Acceso, pedido: Preparar) -> Hecho:
         oferta.visibilidad == "publicada"
         and oferta.disponibilidad == "disponible"
         and oferta.titulo is not None
+        and not oferta.sin_permiso_exacto
     )
     if elegible:
         calculado = faltantes.total(_datos(oferta))

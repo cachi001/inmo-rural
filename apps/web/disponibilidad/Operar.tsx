@@ -10,11 +10,12 @@ import { crearIntentos, type Intentos } from "../comun/intento";
 import { hoy } from "../revision/datos";
 import { Aviso } from "../revision/Partes";
 import r from "../revision/revision.module.css";
+import { type Accion as DeVisibilidad, NO_SE_HIZO, type Opcion } from "../visibilidad/datos";
+import { VentanaDeVisibilidad } from "../visibilidad/Ventanas";
 import { cerrarOferta, guardarImporte, liberarReserva, reservarOferta, volverAOfrecer } from "./acciones";
 import type { Sobre } from "./api";
 import {
   type Accion,
-  type Campo as NombreDeCampo,
   enDolares,
   errorDeFecha,
   leerVenta,
@@ -24,23 +25,14 @@ import {
   type Respuesta,
 } from "./datos";
 import d from "./disponibilidad.module.css";
+import { type Contexto, type DeVentana, type Envio, usarEnvio } from "./envio";
 import { Campo, Ventana } from "./Ventana";
 
-export type Contexto = {
-  slug: string;
-  oferta: Sobre & { referencia: string; operacion: Operacion; disponibilidad: string; visibilidad: string };
-  nombre: string;
-  encargado: boolean;
-  /** La reserva activa, si la hay. */
-  reservaId?: string;
-  /** Hay una revisión abierta: al cerrar ya no se puede publicar. */
-  sinAprobar?: boolean;
-};
-
-type Abierta = Accion | { importe: Sobre; vigente?: string };
+type Cualquiera = Accion | DeVisibilidad | "importe";
+type Abierta = Accion | DeVisibilidad | { importe: Sobre; vigente?: string };
 type Estado = Contexto & {
   abrir: (ventana: Abierta) => void;
-  conflicto: Accion | "importe" | undefined;
+  conflicto: Cualquiera | undefined;
 };
 
 const ContextoDeOperar = createContext<Estado | undefined>(undefined);
@@ -49,40 +41,6 @@ function usarOperar(): Estado {
   if (!estado) throw new Error("Falta <Operar>");
   return estado;
 }
-
-/** Viven en <Operar>, no en la ventana: cancelar después de un corte no pierde la clave. */
-type Envio = { intentos: () => Intentos; alResponder: (respuesta: Respuesta) => void; alDudar: () => void };
-
-/** Repite la clave mientras el pedido no se resolvió; si cambia lo que se manda, usa otra. */
-function usarEnvio({ intentos, alResponder, alDudar }: Envio) {
-  const [ocupado, setOcupado] = useState(false);
-  const [fallo, setFallo] = useState<{ mensaje: string; campo?: NombreDeCampo }>();
-  const enviar = async (cuerpo: unknown, pedir: (clave: string) => Promise<Respuesta>) => {
-    setOcupado(true);
-    setFallo(undefined);
-    let r: Respuesta;
-    try {
-      r = await pedir(intentos().para(cuerpo).clave);
-    } catch {
-      // Un corte de red: no se sabe si llegó, así que se reintenta con la misma clave.
-      r = { tipo: "error", mensaje: "No pudimos confirmar el cambio. Reintentá: no se va a repetir.", repetible: true };
-    }
-    setOcupado(false);
-    if (r.tipo === "error" && r.repetible) alDudar();
-    else intentos().cerrar();
-    if (r.tipo === "error") setFallo(r);
-    else alResponder(r);
-  };
-  const de = (campo: NombreDeCampo) => (fallo?.campo === campo ? fallo.mensaje : undefined);
-  /** Al corregir un campo, su error deja de valer. */
-  const alCambiar = (cambiar: (valor: string) => void) => (evento: { target: { value: string } }) => {
-    setFallo(undefined);
-    cambiar(evento.target.value);
-  };
-  return { ocupado, enviar, de, alCambiar, general: fallo?.campo ? undefined : fallo?.mensaje };
-}
-
-type DeVentana = { contexto: Contexto; envio: Envio; alCerrar: () => void };
 
 function Reservar({ contexto, envio, alCerrar }: DeVentana) {
   const { slug, oferta, nombre, encargado } = contexto;
@@ -329,17 +287,21 @@ export function Operar({ children, ...contexto }: Contexto & { children: ReactNo
   const [abierta, setAbierta] = useState<Abierta>();
   const [conflicto, setConflicto] = useState<Estado["conflicto"]>();
   const [listo, setListo] = useState<{ texto: string; vez: number }>();
-  const intentos = useRef(new Map<Accion | "importe", Intentos>());
+  const intentos = useRef(new Map<Cualquiera, Intentos>());
   const enDuda = useRef(false);
   const { slug, oferta } = contexto;
   const accion = typeof abierta === "string" ? abierta : abierta && "importe";
 
-  const HECHO: Record<Accion | "importe", string> = {
+  const HECHO: Record<Cualquiera, string> = {
     reservar: "Reservada",
     liberar: "Reserva liberada",
     cerrar: oferta.operacion === "venta" ? "Venta registrada" : "Alquiler registrado",
     importe: "Importe guardado",
     reofertar: "Borrador creado",
+    ocultar: "Ocultada",
+    mostrar: "Se ve de nuevo",
+    proteger_ubicacion: "Ubicación protegida",
+    retirar: oferta.visibilidad === "borrador" ? "Borrador descartado" : "Retirada",
   };
   const alResponder = (r: Respuesta) => {
     enDuda.current = false;
@@ -388,6 +350,10 @@ export function Operar({ children, ...contexto }: Contexto & { children: ReactNo
       {abierta === "liberar" && <Liberar {...comunes} />}
       {abierta === "cerrar" && <Cerrar {...comunes} />}
       {abierta === "reofertar" && <Reofertar {...comunes} />}
+      {(abierta === "ocultar" ||
+        abierta === "mostrar" ||
+        abierta === "proteger_ubicacion" ||
+        abierta === "retirar") && <VentanaDeVisibilidad key={abierta} accion={abierta} {...comunes} />}
       {typeof abierta === "object" && <Importe {...comunes} cierre={abierta.importe} vigente={abierta.vigente} />}
       {listo && (
         <p key={listo.vez} className={p.listo} role="status">
@@ -400,12 +366,25 @@ export function Operar({ children, ...contexto }: Contexto & { children: ReactNo
 
 /** Otra persona llegó antes: no se hizo nada y la página ya muestra cómo quedó. */
 export function AvisoDeConflicto({ siNo }: { siNo?: ReactNode }) {
-  const { conflicto, oferta } = usarOperar();
+  const { conflicto, oferta, reservo } = usarOperar();
   if (!conflicto) return siNo;
   if (conflicto === "reservar" && oferta.disponibilidad === "reservada") {
     return (
       <Aviso titulo="Otra persona la reservó antes">
         <p>Tu reserva no se hizo. Así quedó la propiedad.</p>
+      </Aviso>
+    );
+  }
+  if (conflicto in NO_SE_HIZO) {
+    const reservada = oferta.disponibilidad === "reservada";
+    return (
+      <Aviso titulo="La propiedad cambió mientras la mirabas">
+        <p>
+          {NO_SE_HIZO[conflicto as DeVisibilidad]}{" "}
+          {conflicto === "retirar" && reservada
+            ? `${reservo ?? "Otra persona"} la reservó recién: para retirarla, primero liberá la reserva.`
+            : "Así quedó: revisala y decidí de nuevo."}
+        </p>
       </Aviso>
     );
   }
@@ -432,7 +411,16 @@ export function BotonDeImporte({ cierre, vigente }: { cierre: Sobre; vigente?: s
 export type Enlace = { texto: string; detalle: string; href: string; icono: "editar" | "aprobar" | "foto" };
 
 /** Una sola acción va en un botón; más de una, en «Acciones». */
-export function Acciones({ acciones, enlaces }: { acciones: readonly Accion[]; enlaces: readonly Enlace[] }) {
+export function Acciones({
+  acciones,
+  enlaces,
+  opciones = [],
+}: {
+  acciones: readonly Accion[];
+  enlaces: readonly Enlace[];
+  /** Ocultar, mostrar, proteger y retirar (C-13): van después de una línea. */
+  opciones?: readonly Opcion[];
+}) {
   const { abrir, oferta } = usarOperar();
   const desplegable = useRef<HTMLDetailsElement>(null);
   const venta = oferta.operacion === "venta";
@@ -447,15 +435,16 @@ export function Acciones({ acciones, enlaces }: { acciones: readonly Accion[]; e
     },
     liberar: {
       texto: "Liberar la reserva",
-      detalle: oferta.visibilidad === "oculta" ? "Sigue oculta" : "Vuelve a estar disponible",
+      detalle: oferta.visibilidad === "oculta" ? "La propiedad sigue oculta" : "Vuelve a estar disponible",
       clase: d.peligro,
     },
     reofertar: { texto: "Volver a ofrecer", detalle: "Crea un borrador con otra referencia" },
   };
   const [unica] = acciones;
   const [enlace] = enlaces;
-  if (acciones.length + enlaces.length === 0) return null;
-  if (acciones.length + enlaces.length === 1) {
+  const cuantas = acciones.length + enlaces.length + opciones.length;
+  if (cuantas === 0) return null;
+  if (cuantas === 1 && opciones.length === 0) {
     if (unica) {
       return (
         <button type="button" className={p.btn} onClick={() => abrir(unica)}>
@@ -471,21 +460,28 @@ export function Acciones({ acciones, enlaces }: { acciones: readonly Accion[]; e
       )
     );
   }
+  const elegir = (ventana: Abierta) => {
+    if (desplegable.current) desplegable.current.open = false;
+    abrir(ventana);
+  };
+  // Mostrar es lo primero que se busca en una oculta.
+  const mostrar = opciones.filter((o) => o.accion === "mostrar" && !o.apagada);
+  const resto = opciones.filter((o) => !mostrar.includes(o));
+  const boton = (o: Opcion) => (
+    <button key={o.accion} type="button" disabled={o.apagada} onClick={() => elegir(o.accion)}>
+      <b className={o.peligro && d.peligro}>{o.texto}</b>
+      <small>{o.detalle}</small>
+    </button>
+  );
   return (
     <details ref={desplegable} className={`${p.acciones} ${r.decidir}`}>
       <summary className={p.btn}>
         Acciones <Icono nombre="abajo" />
       </summary>
       <div className={`${p.desp} ${r.arriba}`}>
+        {mostrar.map(boton)}
         {acciones.map((a) => (
-          <button
-            key={a}
-            type="button"
-            onClick={() => {
-              if (desplegable.current) desplegable.current.open = false;
-              abrir(a);
-            }}
-          >
+          <button key={a} type="button" onClick={() => elegir(a)}>
             <b className={TEXTOS[a].clase}>{TEXTOS[a].texto}</b>
             <small>{TEXTOS[a].detalle}</small>
           </button>
@@ -498,6 +494,8 @@ export function Acciones({ acciones, enlaces }: { acciones: readonly Accion[]; e
             <small>{e.detalle}</small>
           </Link>
         ))}
+        {resto.length > 0 && resto.length < cuantas && <hr />}
+        {resto.map(boton)}
       </div>
     </details>
   );

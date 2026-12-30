@@ -18,7 +18,7 @@ export default async function PaginaDeFotos({ params }: { params: Promise<{ slug
   const sueltas = (await Promise.all(faltan.map((id) => archivo(api, id)))).filter((a) => a !== undefined);
   return (
     <Fotos
-      key={`${revision.id}-${oferta.version}`}
+      key={revision.id}
       archivos={[...lista, ...sueltas]}
       fotos={fotos}
       encargada={acceso.perfil === "encargado"}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Los mismos controles que corre la integración. Desde la raíz:
-#   bash infra/controles.sh python | web | secretos
+#   bash infra/controles.sh python | web | alertas | secretos
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
 gitleaks=ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
@@ -11,6 +11,9 @@ case "${1:-}" in
   python | web)
     # Sin exportar la imagen: interesa que el control pase, no conservarla.
     docker build --progress=plain -f "infra/imagenes/$1.Dockerfile" --target controles --output type=cacheonly .
+    ;;
+  alertas)
+    bash infra/pruebas/alertas.sh
     ;;
   secretos)
     # El escáner tiene que detectar una clave ficticia; se arma acá para no guardarla en el repositorio.
@@ -27,7 +30,7 @@ case "${1:-}" in
       docker run --rm -i --entrypoint sh "$gitleaks" -c 'mkdir /tmp/codigo && tar xf - -C /tmp/codigo && gitleaks dir /tmp/codigo --config /tmp/codigo/.gitleaks.toml --no-banner --redact --verbose'
     ;;
   *)
-    echo "Uso: bash infra/controles.sh python | web | secretos" >&2
+    echo "Uso: bash infra/controles.sh python | web | alertas | secretos" >&2
     exit 2
     ;;
 esac

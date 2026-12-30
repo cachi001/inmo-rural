@@ -30,8 +30,9 @@ class Datos:
     titulo: str | None = None
     zona: str | None = None
     pendientes: list[str] = field(default_factory=list)
-    exacta: bool = False
     fraccion_confirmada: bool = False
+    # Es exacta y el permiso del propietario venció, se dio de baja o falta.
+    sin_permiso_exacto: bool = False
 
 
 def total(datos: Datos) -> Decimal | None:
@@ -70,9 +71,8 @@ def faltantes(datos: Datos, evaluar: Callable[..., rn08.Resultado] = rn08.evalua
         lista.append("zona")
     if datos.pendientes:
         lista.append("pendientes_sin_resolver")
-    # Hasta C-13 no hay cómo ocultar de inmediato una exacta publicada (decisión 1 de C-10).
-    if datos.exacta:
-        lista.append("ubicacion_exacta")
+    if datos.sin_permiso_exacto:
+        lista.append("permiso_precision")
     calculado = total(datos)
     if calculado is not None and calculado > TOPE:
         lista.append("total_fuera_rango")
