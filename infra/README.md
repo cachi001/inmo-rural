@@ -125,7 +125,7 @@ Para darlo de baja, `baja` con los mismos datos, sin fechas y con el motivo en l
 |---|---|---|
 | API: lecturas del panel | 4 | 8 |
 | API: guardados, cargas de fotos y cuentas | 2 | 4 |
-| API: bajas y reservas | 1 | 2 |
+| API: bajas, reservas y cierres | 1 | 2 |
 | API: catálogo y ficha, sin sesión | 2 | 4 |
 | API: fotos públicas | 1 | 2 |
 | API: control de estado | 1 | 2 |
@@ -148,7 +148,7 @@ Antes de ocupar un hilo o una conexión, cada pedido espera su turno. Ninguna in
 | Fotos públicas | 4 (2) | 60 (30) | 5 s |
 | Lecturas del panel | 4 (2) | 120 (60) | 5 s |
 | Guardados | 2 (1) | 20 (10) | 2 s |
-| Bajas y reservas: ocultar, proteger, mostrar, retirar y reservar | 1 | 20 (10) | 2 s |
+| Bajas: ocultar, proteger, mostrar, retirar, reservar, cerrar, y autorizar o revocar una foto | 1 | 20 (10) | 2 s |
 | Cargas de fotos, contadas antes de recibir el archivo | 10 (5) | — | — |
 | Análisis de una foto cargada | 1 | 10 (5) | 10 s, y da 503 |
 | Altas y contraseñas, que esperan a Clerk | 1 | 6 (3) | 15 s |

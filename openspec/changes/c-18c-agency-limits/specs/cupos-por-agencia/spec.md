@@ -26,11 +26,11 @@ La API SHALL limitar cuántos pedidos simultáneos atiende y deja en espera por 
 - **THEN** responden todas, sin 429
 
 ### Requirement: Bajas y reservas con capacidad propia
-Ocultar, proteger la ubicación, retirar y reservar SHALL tener capacidad propia, incluida la comprobación del permiso. Ningún otro tipo de pedido MUST ocuparla.
+Ocultar, proteger la ubicación, retirar, reservar, cerrar y autorizar o revocar una foto SHALL tener capacidad propia, incluida la comprobación del permiso. Ningún otro tipo de pedido MUST ocuparla.
 
 #### Scenario: Retirar con todo lo demás agotado
 - **WHEN** A tiene agotados el catálogo, las fotos, las lecturas, los guardados y la carga de fotos
-- **THEN** A retira una oferta y reserva otra dentro de 1,5 segundos
+- **THEN** A retira una oferta, reserva otra, cierra otra que estaba disponible y revoca una foto, todo dentro de 1,5 segundos
 
 #### Scenario: Muchas bajas de una inmobiliaria
 - **WHEN** A acumula bajas hasta agotar su cupo

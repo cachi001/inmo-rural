@@ -238,12 +238,16 @@ def test_una_saturada_puede_retirar_y_la_otra_trabaja(
     (de_baja, foto_de_a), (a_reservar, _) = (
         publicar(a, referencia, administrador) for referencia in ("de-baja", "a-reservar")
     )
+    a_cerrar, _ = publicar(a, "a-cerrar", administrador)
+    _, a_revocar = publicar(a, "con-foto-a-revocar", administrador)
     _, foto_de_b = publicar(b, "de-b", administrador)
     borrador = str(b.oferta("borrador-de-b")["id"])
     revision = str(b.guardar(borrador, 1, COMPLETO)["id"])
     otro = str(a.oferta("borrador-de-a")["id"])
     revision_de_a = str(a.guardar(otro, 1, COMPLETO)["id"])
-    version, version_a_reservar = (a.leer(x)["version"] for x in (de_baja, a_reservar))
+    version, version_a_reservar, version_a_cerrar = (
+        a.leer(x)["version"] for x in (de_baja, a_reservar, a_cerrar)
+    )
     slug_a, slug_b = (slug_de(x, administrador) for x in (a, b))
     publico = "/api/v1/publico"
     propios: dict[Tipo, Callable[[], Any]] = {
@@ -264,8 +268,22 @@ def test_una_saturada_puede_retirar_y_la_otra_trabaja(
             {"confirmado": True},
             version=version_a_reservar,
         )
+        # Sin reserva previa: si se rechazara, lo vendido seguiría publicado.
+        cierre = a.pedir(
+            "POST",
+            f"/ofertas/{a_cerrar}/cierres",
+            {"tipo": "venta", "fecha": "2026-12-27T15:00:00Z"},
+            version=version_a_cerrar,
+        )
+        revocada = a.pedir(
+            "POST",
+            f"/archivos/{a_revocar}/permiso",
+            {"accion": "revocar", "evidencia": "Lo pidió el propietario"},
+            version=1,
+        )
         demora = time.monotonic() - inicio
-        assert (retiro.status_code, reserva.status_code) == (200, 200), reserva.text
+        for r in (retiro, reserva, cierre, revocada):
+            assert r.status_code == 200, r.text
         assert demora < BAJA_COMO_MUCHO
         # La otra inmobiliaria hace de todo.
         assert cliente.get(f"{publico}/{slug_b}/ofertas").json()["items"]

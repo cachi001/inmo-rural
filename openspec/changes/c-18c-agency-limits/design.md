@@ -34,14 +34,14 @@ Reproducido en la API real el 2026-12-29: con 45 fotos lentas, una baja no termi
 | Fotos públicas | comparten las 2 → 1 | 4 (2) | 60 (30) | 5 s |
 | Lecturas del panel | 5 → 4 | 4 (2) | 120 (60) | 5 s |
 | Guardados | 3 → 2 | 2 (1) | 20 (10) | 2 s |
-| Bajas y reservas | — → 1 | 1 | 20 (10) | 2 s |
+| Bajas, reservas, cierres y permiso de fotos | — → 1 | 1 | 20 (10) | 2 s |
 | Control de estado | 1 → 1 | — | — | — |
 | **Total** | **11 → 11** | | | |
 
    Las fotos admiten más pedidos en curso que conexiones porque casi todo el tiempo es la lectura del almacén. Los 30 lugares de espera por inmobiliaria son una galería entera (RN14).
 4. **Cada tipo usa solo sus conexiones, permiso incluido.** `exigir(operacion)` toma el tipo de la operación. Así una lectura lenta no retiene el permiso de una baja.
 5. **Turnos alternados.** Al liberarse un lugar pasa la inmobiliaria que menos tiene en curso y, a igualdad, la que hace más que no pasa. Sin esto, 10 bajas de A demoran todas la primera de B.
-6. **E02_13 entera va a la capacidad reservada**, incluso `mostrar`: la acción viene en el cuerpo y el turno se toma antes de leerlo. Los cierres y la liberación de una reserva siguen en guardados: no dejan nada publicado de más.
+6. **E02_13 entera va a la capacidad reservada**, incluso `mostrar`: la acción viene en el cuerpo y el turno se toma antes de leerlo. Los cierres (E05_04) y el permiso de una foto (E07_05) también: una propiedad publicada y disponible se cierra sin reservarla antes, y una foto revocada sigue a la vista hasta que se guarda el cambio. La liberación de una reserva sigue en guardados: rechazarla no deja nada publicado de más.
 7. **A quién se cuenta.** En lo público, la dirección web pedida. En el panel, la inmobiliaria de la ruta, recién con la sesión verificada (no usa la base). Una persona ocupa como máximo la mitad del cupo de una inmobiliaria: sin eso, alguien de B podría agotar el de A con pedidos que terminan en 404.
 8. **Cargas de fotos.** Hasta 10 a la vez, 5 por inmobiliaria, contadas antes de recibir el archivo: acota también la memoria. El análisis sigue de a uno, con plazo de 10 s y turnos alternados. Los pasos con la base usan el cupo de guardados.
 9. **El turno termina antes de enviar la respuesta**, para que una conexión lenta del visitante no lo retenga.
@@ -51,19 +51,20 @@ Reproducido en la API real el 2026-12-29: con 45 fotos lentas, una baja no termi
 
 ## Cambios al programar
 
-Posteriores a la aprobación de la propuesta. Confirmados por `m3` el 2026-12-29.
+Posteriores a la aprobación de la propuesta. Los cuatro primeros, confirmados por `m3` el 2026-12-29.
 
 1. **Lecturas del panel: 120 en espera y 5 s**, en vez de 40 y 2 s. Una persona abre en el panel una galería de 30 fotos, y con 40 le tocaban 11 lugares.
 2. **Altas y contraseñas, tipo propio.** Esperan a Clerk y ya iban de a una. Dentro de los guardados, un Clerk lento ocupaba el único lugar de esa inmobiliaria.
 3. **Plataforma, tipo propio**, para lo que hace el administrador sin una inmobiliaria de por medio.
 4. **Las rutas no declaran su tipo.** Sale de una tabla por operación y, si no figura, del método. El turno se agrega solo al registrar cada módulo, así que no se puede olvidar. La prueba de la decisión 11 comprueba eso.
+5. **Cierres y permiso de fotos, con las bajas.** Lo sumó `m2` en la revisión del PR 54: la propuesta los dejaba en guardados (decisión 6).
 
 ## Risks / Trade-offs
 
 - [Una inmobiliaria sola usa la mitad de las conexiones aunque la otra mitad esté libre] → Es lo que garantiza lugar a la otra. El ensayo de C-18b mide si sigue cumpliendo los 800 ms.
 - [Menos conexiones para lecturas y guardados] → Se mide el p95 del panel antes y después. Si empeora fuera del objetivo, se frena y se decide.
 - [Tres inmobiliarias saturadas a la vez agotan un tipo] → El piloto tiene dos. Las bajas quedan aparte igual.
-- [Muchas direcciones web inventadas ocupan lugares del catálogo] → Siguen dentro del máximo total, y NGINX limita por origen.
+- [Muchas direcciones web inventadas ocupan lugares del catálogo] → Siguen dentro del máximo total, pero NGINX no lo evita: admite 100 pedidos por origen y el catálogo tiene 42 lugares, así que un solo origen puede llenarlo. Ajustar esos números queda para C-22b.
 - [Un error al devolver el turno lo pierde] → Pruebas con excepción, cancelación y plazo vencido que comprueban que queda en cero.
 
 ## Migration Plan

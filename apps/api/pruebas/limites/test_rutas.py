@@ -61,6 +61,8 @@ def test_la_tabla_coincide_con_las_rutas(app: FastAPI) -> None:
     assert {o for o, (metodo, _, _) in rutas.items() if tipo_de(o, metodo) is BAJAS} == {
         "E02_13",
         "E05_02",
+        "E05_04",
+        "E07_05",
     }
 
 

@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Escrituras con cupo reservado
-La API MUST separar los cupos de lectura y escritura, y reservar una conexión para bajas y reservas. Cada tipo de pedido MUST usar solo sus conexiones, también al comprobar el permiso.
+La API MUST separar los cupos de lectura y escritura, y reservar una conexión para bajas, reservas, cierres y permiso de fotos. Cada tipo de pedido MUST usar solo sus conexiones, también al comprobar el permiso.
 
 #### Scenario: Lecturas agotadas
 - **WHEN** las consultas ocupan todo el cupo de lectura

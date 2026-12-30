@@ -46,13 +46,17 @@ PLATAFORMA = Tipo("plataforma", en_curso=1, en_espera=20)
 
 TIPOS = (CATALOGO, FOTOS, LECTURAS, GUARDADOS, BAJAS, CARGAS, ANALISIS, CUENTAS, PLATAFORMA)
 
-# Ocultar, proteger, mostrar y retirar son una sola operación; la acción viene en el cuerpo.
+# Las bajas sacan algo de lo publicado o lo reservan. Ocultar, proteger, mostrar y retirar
+# son una sola operación (E02_13), igual que autorizar y revocar una foto (E07_05): la acción viene
+# en el cuerpo.
 DE_CADA_OPERACION = {
     "E04_01": CATALOGO,
     "E04_02": CATALOGO,
     "E04_03": FOTOS,
     "E02_13": BAJAS,
     "E05_02": BAJAS,
+    "E05_04": BAJAS,
+    "E07_05": BAJAS,
     "E07_01": CARGAS,
     **dict.fromkeys(("E01_02", "E01_16", "E01_18", "E01_19", "E01_20", "E01_21"), CUENTAS),
     **dict.fromkeys(("E01_03", "E01_15", "E01_17"), PLATAFORMA),

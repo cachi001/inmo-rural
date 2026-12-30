@@ -26,7 +26,8 @@ CONEXIONES_DE_SONDA = 1
 # Lo que se lee sin sesión. Aparte: un pico de visitas no puede dejar sin lecturas al panel.
 CONEXIONES_PUBLICAS = 2
 CONEXIONES_DE_IMAGENES = 1
-# Ocultar, proteger, retirar y reservar, con su control de permiso. No la usa nada más.
+# Ocultar, proteger, retirar, reservar, cerrar y revocar una foto, con su control de permiso.
+# No la usa nada más.
 CONEXIONES_DE_BAJAS = 1
 CONEXIONES_POR_REPLICA = (
     CONEXIONES_DE_LECTURA

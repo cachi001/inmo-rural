@@ -9,7 +9,7 @@ Es el caso PR43 (B91): con las búsquedas de A agotadas, B consulta y A puede re
 ## What Changes
 
 - **Cupo por inmobiliaria y tipo de pedido:** catálogo y ficha, fotos públicas, lecturas del panel, guardados y carga de fotos. Ninguna usa más de la mitad de los lugares de cada tipo, en curso y en espera. El exceso recibe 429 con `Retry-After`.
-- **Capacidad propia para bajas y reservas** (E02_13 y E05_02), también para comprobar el permiso.
+- **Capacidad propia para bajas, reservas, cierres y permiso de fotos** (E02_13, E05_02, E05_04 y E07_05), también para comprobar el permiso.
 - **Las esperas dejan de ocupar hilos.** Se espera antes de tomar uno, con un plazo.
 - **Cada tipo usa solo sus conexiones**, permiso incluido. El total por réplica sigue en 11.
 - **Colas más largas**, porque esperar ya no cuesta un hilo: 20 visitas en el mismo instante dejan de recibir 429.
