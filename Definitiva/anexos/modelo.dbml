@@ -148,6 +148,7 @@ Table oferta {
   version_comercial bigint [not null, note: 'Contador de vigencia comercial. Una edición privada sin impacto público lo conserva.']
   origen_id uuid [null, note: 'Oferta anterior en una reoferta.']
   creado_en timestamptz [not null, note: 'Instante de alta asignado por el servidor.']
+  no_se_ofrece_desde timestamptz [null, note: 'Desde cuándo dejó de estar publicada y disponible. Lo mantiene la base y se vacía al volver a ofrecerse.']
   indexes {
     (agencia_id, visibilidad, disponibilidad, referencia)
     (agencia_id, id) [pk]
@@ -503,6 +504,45 @@ Ref: permiso_precision.agencia_id > agencia.id [delete: restrict, update: restri
 Ref: permiso_precision.(agencia_id, revision_id) > revision.(agencia_id, id) [delete: restrict, update: restrict]
 Ref: permiso_precision.(agencia_id, responsable_id) > membresia.(agencia_id, id) [delete: restrict, update: restrict]
 Ref: permiso_precision.(agencia_id, revocada_por) > membresia.(agencia_id, id) [delete: restrict, update: restrict]
+
+Table canal {
+  agencia_id uuid [not null, note: 'Agencia que anuncia en ese sitio.']
+  id uuid [not null, note: 'Identificador estable interno.']
+  version bigint [not null, note: 'Contador de concurrencia. Empieza en 1.']
+  numero integer [not null, note: 'Lugar 1 o 2. El piloto admite dos canales.']
+  nombre text [not null, note: '1 a 80 caracteres.']
+  titular_id uuid [not null, note: 'Encargado o vendedor que baja los avisos.']
+  suplente_id uuid [not null, note: 'Distinto del titular.']
+  plazo_horas integer [not null, note: 'Horas corridas, de 1 a 168.']
+  creado_en timestamptz [not null, note: 'Sólo cuentan las ofertas que dejan de ofrecerse después.']
+  indexes {
+    (agencia_id, id) [pk]
+    (agencia_id, numero) [unique]
+  }
+}
+Ref: canal.agencia_id > agencia.id [delete: restrict, update: restrict]
+Ref: canal.(agencia_id, titular_id) > membresia.(agencia_id, id) [delete: restrict, update: restrict]
+Ref: canal.(agencia_id, suplente_id) > membresia.(agencia_id, id) [delete: restrict, update: restrict]
+
+Table baja_canal {
+  agencia_id uuid [not null, note: 'Agencia de la oferta.']
+  id uuid [not null, note: 'Identificador estable interno.']
+  oferta_id uuid [not null, note: 'La que dejó de ofrecerse.']
+  canal_id uuid [not null, note: 'Dónde se bajó el aviso.']
+  desde timestamptz [not null, note: 'oferta.no_se_ofrece_desde de esta vez.']
+  resultado text [not null, note: 'retirada o no_publicada.']
+  constancia text [not null, note: 'Privada, de 1 a 500 caracteres. Sin datos de compradores. No se corrige ni se borra.']
+  actor_id uuid [not null, note: 'Titular o suplente que lo comprobó.']
+  creado_en timestamptz [not null, note: 'Instante asignado por el servidor.']
+  indexes {
+    (agencia_id, id) [pk]
+    (agencia_id, oferta_id, canal_id, desde) [unique]
+  }
+}
+Ref: baja_canal.agencia_id > agencia.id [delete: restrict, update: restrict]
+Ref: baja_canal.(agencia_id, oferta_id) > oferta.(agencia_id, id) [delete: restrict, update: restrict]
+Ref: baja_canal.(agencia_id, canal_id) > canal.(agencia_id, id) [delete: restrict, update: restrict]
+Ref: baja_canal.(agencia_id, actor_id) > membresia.(agencia_id, id) [delete: restrict, update: restrict]
 
 // S5 · Especificación lógica. No ejecutar como migración.
 // Al reemplazar, bloquear la oferta y cerrar la revisión editable como reemplazada antes de abrir su sucesora.

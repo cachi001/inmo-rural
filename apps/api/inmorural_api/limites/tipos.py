@@ -59,6 +59,7 @@ DE_CADA_OPERACION = {
     "E05_02": BAJAS,
     "E05_04": BAJAS,
     "E07_05": BAJAS,
+    "E09_05": BAJAS,
     "E07_01": CARGAS,
     **dict.fromkeys(("E01_02", "E01_16", "E01_18", "E01_19", "E01_20", "E01_21"), CUENTAS),
     **dict.fromkeys(("E01_03", "E01_15", "E01_17"), PLATAFORMA),
