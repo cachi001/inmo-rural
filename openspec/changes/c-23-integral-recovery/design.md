@@ -46,7 +46,9 @@ La restauración de C-21 vuelve por defecto a la última marca de fotos, unos 5 
 
 Lo que se perdió no está en ningún lado del servidor. La fuente es el encargado, con el registro manual de C-24a. Se le muestra todo lo que quedaría a la vista, no solo lo reciente, porque el sistema no puede saber qué falta.
 
-La lista se genera por inmobiliaria: ofertas publicadas con su disponibilidad y precio, fotos visibles, ubicaciones exactas vigentes, miembros activos y tareas pendientes. El administrador confirma las inmobiliarias activas. Cada renglón se marca «sigue» o «se dio de baja», con quién y cuándo.
+La lista se genera por inmobiliaria: ofertas publicadas y ocultas con su situación y precio, fotos autorizadas y ubicaciones exactas vigentes de las disponibles, reservadas y ocultas, miembros activos y tareas pendientes.
+
+**Corregido en la revisión del PR 64 (2026-12-30):** al principio se listaban solo las fotos y ubicaciones de lo que se estaba ofreciendo. Una foto revocada de una reservada u oculta no aparecía, y volvía al liberarla o al mostrarla. El administrador confirma las inmobiliarias activas. Cada renglón se marca «sigue» o «se dio de baja», con quién y cuándo.
 
 - **Alternativa, registro externo de bajas:** copiar cada baja, en el momento, a otro servidor. Automatiza la conciliación, pero suma un servicio y obliga a elegir qué pasa si no responde: frenar la baja, que es peor, o perderla igual. No se propone para dos inmobiliarias. Conviene reverlo si crecen.
 
@@ -54,7 +56,8 @@ La lista se genera por inmobiliaria: ofertas publicadas con su disponibilidad y 
 
 `infra/recuperacion/reabrir.sh` lee las listas marcadas y las compara con la base **en ese momento**:
 
-- cada elemento visible tiene un «sigue», y cada «se dio de baja» ya no está visible;
+- cada elemento que se ve, o que podría volver a verse sin otra aprobación, tiene un «sigue»;
+- cada «se dio de baja» está cargado, aunque el elemento ya no se vea;
 - no apareció nada que no estuviera en la lista;
 - las fotos publicadas están en el almacén;
 - la migración y la versión de las imágenes son las esperadas, que también fija la regla RN08.

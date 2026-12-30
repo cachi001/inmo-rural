@@ -123,6 +123,8 @@ bash infra/recuperacion/recuperar.sh "$temporal/respaldos" "$temporal/claves" "$
 ! grep -q 'ensayo-sur' "$listas/ensayo-norte.csv" && ok "sin cruzarse" || falla "la lista de Norte nombra a Sur"
 rechaza "no se abre el panel sin un destino de respaldo nuevo" "Falta el destino de respaldo nuevo" bash infra/recuperacion/panel.sh "$listas"
 rechaza "ni se acepta el del servidor perdido" "es el de la instalación que se perdió" r run --rm --no-deps -T claves-respaldo cargar < "$temporal/respaldos"
+sed 's|^URL=.*|&/|' "$temporal/respaldos" > "$temporal/con-barra"
+rechaza "aunque se escriba distinto" "es el de la instalación que se perdió" r run --rm --no-deps -T claves-respaldo cargar < "$temporal/con-barra"
 r run --rm --no-deps -T claves-respaldo cargar < "$temporal/nuevos" > /dev/null
 rechaza "ni con las listas sin completar" "falta decidir" bash infra/recuperacion/panel.sh "$listas"
 rechaza "no se reabre sin pasar por el panel" "Primero hay que abrir el panel" bash infra/recuperacion/reabrir.sh "$listas"

@@ -82,6 +82,7 @@ def comprobar(motor: Engine, almacen: Almacen, anotados: Anotados) -> int:
     for i in r.inmobiliarias(motor):
         agencia = UUID(i.id)
         faltan += r.diferencias(anotados, [i, *r.lista(motor, i.inmobiliaria, agencia)])
+        faltan += r.sin_cargar(motor, i.inmobiliaria, agencia, anotados)
         faltan += r.fotos_ausentes(motor, almacen, i.inmobiliaria, agencia)
     return _avisar(faltan, "No se puede reabrir")
 

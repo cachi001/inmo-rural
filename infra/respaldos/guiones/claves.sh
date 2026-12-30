@@ -8,8 +8,8 @@ destino=/destino
 claves=/claves
 nombres="BASE_CLAVE:respaldo_base_clave FOTOS_CLAVE:respaldo_fotos_clave FOTOS_SAL:respaldo_fotos_sal"
 
-# Identifica un destino sin guardar sus claves.
-huella() { printf '%s|%s' "$1" "$2" | sha256sum | cut -d' ' -f1; }
+# Identifica un destino sin guardar sus claves. Una barra final o las mayúsculas no lo cambian.
+huella() { printf '%s|%s' "$(printf '%s' "${1%/}" | tr '[:upper:]' '[:lower:]')" "$2" | sha256sum | cut -d' ' -f1; }
 
 guardar() { # archivo, contenido
   printf '%s' "$2" > "$1.nuevo"

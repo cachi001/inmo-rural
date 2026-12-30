@@ -358,8 +358,82 @@ def copiar(sesion: Sesion, preparacion: str, clave: UUID) -> Any:  # noqa: ANN40
     )
 
 
-def test_una_exacta_con_el_permiso_retirado_frena_hasta_cargarlo(
+def reservar(sesion: Sesion, oferta: str) -> str:
+    version = sesion.leer(oferta)["version"]
+    ruta = f"/ofertas/{oferta}/reservas"
+    respuesta = sesion.pedir("POST", ruta, {"confirmado": True}, version=version)
+    hecho(respuesta)
+    return str(respuesta.json()["id"])
+
+
+def liberar(sesion: Sesion, oferta: str, reserva: str) -> None:
+    version = sesion.leer(oferta)["version"]
+    ruta = f"/ofertas/{oferta}/reservas/{reserva}/liberacion"
+    hecho(sesion.pedir("POST", ruta, {"motivo": "Se cayó la reserva"}, version=version))
+
+
+def visibilidad(sesion: Sesion, oferta: str, accion: str) -> None:
+    version = sesion.leer(oferta)["version"]
+    datos = {"accion": accion, "motivo": "Ensayo"}
+    hecho(sesion.pedir("POST", f"/ofertas/{oferta}/visibilidad", datos, version=version))
+
+
+def revocar(sesion: Sesion, foto: UUID) -> None:
+    datos = {"accion": "revocar", "evidencia": "Revocada antes de la caída"}
+    hecho(sesion.pedir("POST", f"/archivos/{foto}/permiso", datos, version=1))
+
+
+@pytest.mark.parametrize("caso", ["se reserva al conciliar", "ya reservada", "ya oculta"])
+def test_una_foto_revocada_no_vuelve_al_liberar_ni_al_mostrar(
+    caso: str,
+    motor: Engine,
+    almacen: Guardadas,
+    norte: Sesion,
+    marca: Path,
+    comando: Comando,
+) -> None:
+    """Los tres casos de la revisión del PR 64: hoy no se ve, pero volvería sin otra aprobación."""
+    oferta, foto = publicar_con_foto(motor, almacen, norte, "vuelve")
+    reserva = reservar(norte, oferta) if caso == "ya reservada" else None
+    if caso == "ya oculta":
+        visibilidad(norte, oferta, "ocultar")
+    lista = marcar(todo(motor), r.FOTO, foto)
+    if caso == "se reserva al conciliar":
+        reserva = reservar(norte, oferta)
+        # Lo que se conoce ahora de la oferta se vuelve a confirmar; la foto sigue como baja.
+        lista |= {k: v for k, v in todo(motor).items() if v.clase == r.OFERTA}
+
+    codigo, salida = comando("reabrir", lista)
+    assert (codigo, "foto VUELVE: se anotó como baja y todavía no se cargó" in salida) == (1, True)
+    assert salida.count("foto VUELVE") == 1
+    assert marca.exists()
+
+    revocar(norte, foto)
+    assert comando("reabrir", lista) == (0, "Lo público volvió a abrir\n")
+    if reserva:
+        liberar(norte, oferta, reserva)
+    else:
+        visibilidad(norte, oferta, "mostrar")
+    publico = f"/api/v1/publico/{slug(motor, norte)}/ofertas/vuelve"
+    assert norte.cliente.get(publico).json()["estado"] == "disponible"
+    assert norte.cliente.get(f"{publico}/imagenes/{foto}").status_code in (404, 410)
+
+
+def test_una_oculta_que_se_habia_retirado_no_se_puede_volver_a_mostrar(
     motor: Engine, norte: Sesion, marca: Path, comando: Comando
+) -> None:
+    oferta = publicar(norte, "oculta")
+    visibilidad(norte, oferta, "ocultar")
+    lista = marcar(todo(motor), r.OFERTA, oferta)
+    codigo, salida = comando("reabrir", lista)
+    assert (codigo, "oferta OCULTA: se anotó como baja" in salida) == (1, True)
+    visibilidad(norte, oferta, "retirar")
+    assert comando("reabrir", lista)[0] == 0
+
+
+@pytest.mark.parametrize("situacion", ["disponible", "reservada", "oculta", "protegida"])
+def test_una_exacta_con_el_permiso_retirado_frena_hasta_cargarlo(
+    situacion: str, motor: Engine, norte: Sesion, marca: Path, comando: Comando
 ) -> None:
     """El permiso se retira por comando (OP-P): acá se escribe lo mismo que deja en la base."""
     oferta, revision, version = lista_para_enviar(norte, norte, "exacta")
@@ -381,9 +455,19 @@ def test_una_exacta_con_el_permiso_retirado_frena_hasta_cargarlo(
     # La ubicación cambió: el permiso de difusión se confirma de nuevo.
     version = norte.permiso(oferta, revision, version).json()["version_oferta"]
     aprobar(norte, oferta, revision, version)
+    if situacion == "reservada":
+        reservar(norte, oferta)
+    if situacion == "oculta":
+        visibilidad(norte, oferta, "ocultar")
     lista = marcar(todo(motor), r.EXACTA, revision)
     codigo, salida = comando("reabrir", lista)
     assert (codigo, "ubicación exacta EXACTA: se anotó como baja" in salida) == (1, True)
+    if situacion == "protegida":
+        # Protegerla también la saca: la barrera no deja volver a mostrar esa revisión.
+        visibilidad(norte, oferta, "proteger_ubicacion")
+        lista |= {k: v for k, v in todo(motor).items() if v.clase == r.OFERTA}
+        assert comando("reabrir", lista)[0] == 0
+        return
     with motor.begin() as conexion:
         conexion.execute(
             text(

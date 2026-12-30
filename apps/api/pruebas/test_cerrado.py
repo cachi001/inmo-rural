@@ -11,7 +11,6 @@ from inmorural_api.recuperacion import (
     ACCESO,
     BAJA,
     COLUMNAS,
-    FOTO,
     OFERTA,
     SIGUE,
     ListaInvalida,
@@ -79,7 +78,7 @@ def test_si_no_se_puede_saber_queda_cerrado(
     assert conciliacion.en_conciliacion()
 
 
-def renglon(clase: str = OFERTA, estado: str = "disponible:1", **cambios: str) -> Renglon:
+def renglon(clase: str = OFERTA, estado: str = "publicada:disponible:1", **cambios: str) -> Renglon:
     datos = {"decision": SIGUE, "quien": "Encargada", "cuando": "14:10"} | cambios
     return Renglon("norte", clase, "CAMPO-1", "detalle", AGENCIA, estado, **datos)
 
@@ -95,17 +94,35 @@ def test_coincide_solo_lo_confirmado_tal_como_esta() -> None:
         (renglon(decision=""), "falta decidir"),
         (renglon(quien=""), "falta quién"),
         (renglon(cuando=""), "falta quién"),
-        (renglon(estado="disponible:0"), "cambió después"),
+        (renglon(estado="publicada:disponible:0"), "cambió después"),
         (renglon(decision=BAJA), "todavía no se cargó"),
     ):
         (falta,) = comparar(anotado, renglon())
         assert motivo in falta
 
 
-def test_una_baja_cargada_como_reserva_alcanza() -> None:
-    assert comparar(renglon(decision=BAJA), renglon(estado="reservada:1")) == []
-    # Una foto dada de baja no puede seguir a la vista de ninguna forma.
-    assert comparar(renglon(FOTO, "", decision=BAJA), renglon(FOTO, ""))
+def test_una_baja_cargada_deja_la_oferta_menos_a_la_vista() -> None:
+    disponible, reservada, vendida, oculta = (
+        "publicada:disponible:1",
+        "publicada:reservada:1",
+        "publicada:vendida:1",
+        "oculta:disponible:1",
+    )
+    for antes, ahora in (
+        (disponible, reservada),
+        (disponible, oculta),
+        (reservada, vendida),
+        (reservada, oculta),
+    ):
+        assert comparar(renglon(estado=antes, decision=BAJA), renglon(estado=ahora)) == []
+    # Seguir igual, o quedar más a la vista, no es haberla cargado.
+    for antes, ahora in (
+        (reservada, reservada),
+        (reservada, disponible),
+        (oculta, oculta),
+        (oculta, disponible),
+    ):
+        assert comparar(renglon(estado=antes, decision=BAJA), renglon(estado=ahora))
 
 
 def test_el_nombre_de_una_persona_no_sale_en_los_avisos() -> None:
@@ -116,7 +133,9 @@ def test_el_nombre_de_una_persona_no_sale_en_los_avisos() -> None:
 
 
 def test_la_planilla_va_y_vuelve_sin_formulas() -> None:
-    raro = Renglon("norte", OFERTA, "=1+1", "Título; con punto y coma", AGENCIA, "disponible:1")
+    raro = Renglon(
+        "norte", OFERTA, "=1+1", "Título; con punto y coma", AGENCIA, "publicada:disponible:1"
+    )
     texto = escribir([raro])
     assert "'=1+1" in texto
     # Excel suma una marca al principio, y varias listas pueden ir seguidas.

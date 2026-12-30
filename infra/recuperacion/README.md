@@ -52,7 +52,7 @@ echo "manual=$(date -u +%s)" >> ~/recuperacion/tiempos.txt
 Se abren con Excel. En cada renglón se completa **Decisión** (`sigue` o `baja`), **Quién** y **Cuándo**. Lo demás no se toca.
 
 - `_inmobiliarias.csv` lo marca la administración. La que no conteste va como `baja`: queda suspendida y no frena a las demás.
-- El de cada inmobiliaria lo marca su encargado, comparando con el registro manual. Están los accesos, las propiedades publicadas, las fotos y las ubicaciones exactas.
+- El de cada inmobiliaria lo marca su encargado, comparando con el registro manual. Están los accesos, las propiedades publicadas **y las ocultas**, y las fotos y ubicaciones exactas que tienen. Lo de una reservada u oculta hoy no se ve, pero volvería al liberarla o al mostrarla.
 - Ante la duda, `baja`.
 
 Para el paso siguiente alcanza con las inmobiliarias y los accesos.
@@ -90,7 +90,7 @@ Si algo no coincide, lo nombra y no abre. **No hay forma de forzarlo.**
 | Dice | Qué hacer |
 |---|---|
 | `falta decidir` o `falta quién` | Completar ese renglón |
-| `se anotó como baja y todavía no se cargó` | Cargarla en el panel |
+| `se anotó como baja y todavía no se cargó` | Cargarla en el panel. Una foto hay que revocarla, aunque la propiedad ya no se vea |
 | `cambió después de confirmarlo` o `no estaba en la lista` | Volver a pedir la lista y confirmarla (abajo) |
 | `falta en el almacén la foto` | Revocarla y cargarla de nuevo |
 | `Todavía no hay una copia completa` | Esperar unos minutos. Si sigue, mirar los registros de `respaldo` |

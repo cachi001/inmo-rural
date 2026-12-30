@@ -24,7 +24,7 @@ Quien opera el sistema MUST poder obtener, por inmobiliaria, todo lo que quedar�
 
 #### Scenario: Dos inmobiliarias
 - **WHEN** se genera la lista de una
-- **THEN** incluye sus ofertas publicadas, fotos visibles, ubicaciones exactas, miembros activos y tareas pendientes
+- **THEN** incluye sus ofertas publicadas y ocultas, las fotos y ubicaciones exactas que podrían volver a verse sin otra aprobación, los miembros activos y las tareas pendientes
 - **AND** nada de la otra
 
 #### Scenario: Datos personales
@@ -68,8 +68,13 @@ La reapertura MUST comparar las listas confirmadas con la base y rechazarse ante
 - **THEN** no se abre y se nombra cuál falta
 
 #### Scenario: Baja anotada y sin cargar
-- **WHEN** la lista dice que algo se dio de baja y en el sistema sigue visible
+- **WHEN** la lista dice que algo se dio de baja y en el sistema sigue habilitado, se vea hoy o no
 - **THEN** no se abre
+
+#### Scenario: Foto revocada de una propiedad que hoy no se ve
+- **WHEN** la propiedad está reservada u oculta en la copia, o se reserva durante la conciliación
+- **THEN** no se abre hasta revocar la foto
+- **AND** al liberar o mostrar la propiedad después, la foto no se ve
 
 #### Scenario: Algo cambió después de confirmar
 - **WHEN** aparece un elemento visible que no estaba en la lista
