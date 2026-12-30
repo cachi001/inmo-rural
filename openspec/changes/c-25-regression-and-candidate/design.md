@@ -2,7 +2,7 @@
 
 ## Context
 
-Los cuatro riesgos ya tienen pruebas con PostgreSQL real; faltaba saber cuáles responden a cada caso.
+Los cinco riesgos ya tienen pruebas con PostgreSQL real; faltaba saber cuáles responden a cada caso.
 
 ## Goals / Non-Goals
 

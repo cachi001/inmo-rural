@@ -102,4 +102,4 @@ Falta medir los tres tiempos en el servidor definitivo y fijar el horario de ate
 
 ## Alcance de la aceptación (C-25)
 
-Decidido por `m1` el 2026-12-30: se comprueban los riesgos que causan daño (separación entre inmobiliarias, datos privados, bajas y reservas). El resto de los 43 casos no condiciona la versión.
+Decidido por `m1` el 2026-12-30: se comprueban los riesgos que causan daño (separación entre inmobiliarias, datos privados, bajas, reservas y precios). El resto de los 43 casos no condiciona la versión.

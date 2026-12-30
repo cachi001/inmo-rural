@@ -7,7 +7,7 @@ Comprobar sobre una versión candidata que los fallos graves están cubiertos po
 ## ADDED Requirements
 
 ### Requirement: Riesgos graves con prueba
-La separación entre inmobiliarias, los datos privados, las bajas y las reservas MUST tener pruebas identificadas en `apps/api/pruebas/casos_de_aceptacion.md`.
+La separación entre inmobiliarias, los datos privados, las bajas, las reservas y los precios MUST tener pruebas identificadas en `apps/api/pruebas/casos_de_aceptacion.md`.
 
 #### Scenario: Una prueba citada desaparece
 - **WHEN** se renombra o borra una prueba citada

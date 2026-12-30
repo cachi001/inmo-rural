@@ -230,7 +230,7 @@ Cada decisión la toma quien tiene la ficha que la necesita primero. Cuando se d
 | Respuesta del IGN sobre el mapa | En qué condiciones se puede usar el mapa en producción | Publicar C-16 y C-17 | Gianfranco (m2) y Matías (m3) | (TBD) |
 | D07, canales y responsables | Quién controla cada canal y cuánto puede tardar, qué prueba una baja externa y cómo se vuelve a la planilla. Decidida: [D07](knowledge-base/09_decisiones_y_supuestos.md#d07-canales-y-responsables) | C-24a, C-24b | Gianfranco (m2) y Juan Cruz (m4) | 2026-12-30 |
 | D08, pérdida y caída aceptables | Cuánto trabajo se puede perder, cuánto puede estar detenido y qué se recupera junto | C-21, C-22b, C-23, C-25 | Juan Cruz (m4) | Decidida por Emiliano (m1) el 2026-12-30: [D08](knowledge-base/09_decisiones_y_supuestos.md#d08-pérdida-y-caída-aceptables) |
-| D12 | Qué decide el motor de reglas en la prueba y qué pasa si falla. Decidida: [M26](knowledge-base/11_cambios_sobre_r14s6.md#m26-en-detalle). Falta que Romero confirme los casos | C-25 | Gianfranco (m2) | 2026-12-29 |
+| D12 | Qué decide el motor de reglas en la prueba y qué pasa si falla. Decidida: [M26](knowledge-base/11_cambios_sobre_r14s6.md#m26-en-detalle) | C-25 | Gianfranco (m2) | 2026-12-29 |
 | Visor 3D | Resuelto: imagen de Esri con clave (si no, IGN y Sentinel-2); el visitante ve el contorno solo con permiso de exacta | C-19b | Emiliano (m1) | Resuelto el 2026-12-30 |
 
 D04 y D05 están aprobadas.
@@ -924,7 +924,7 @@ D04 y D05 están aprobadas.
 - **Resultado**: Una versión aceptada con toda su evidencia
 - **Zona**: pruebas/regresion/
 - **Scope**:
-  - Comprobar sobre una misma versión los riesgos graves: separación entre inmobiliarias, datos privados, bajas que no reaparecen y reservas únicas ([casos](apps/api/pruebas/casos_de_aceptacion.md))
+  - Comprobar sobre una misma versión los riesgos graves: separación entre inmobiliarias, datos privados, bajas que no reaparecen, reservas únicas y precios ([casos](apps/api/pruebas/casos_de_aceptacion.md))
   - El resto de los 43 casos queda fuera de esta aceptación (decidido por `m1` el 2026-12-30)
   - Backlog S6: B09, B57, B59
 - **Depende de**: C-14, C-15, C-23, C-24b

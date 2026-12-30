@@ -1,6 +1,6 @@
 # Riesgos que se comprueban antes de aceptar una versión
 
-Alcance acordado el 2026-12-30. Las pruebas están en `apps/api/pruebas/` y corren con PostgreSQL real; `apps/api/pruebas/test_casos_de_aceptacion.py` controla que sigan existiendo.
+Alcance acordado el 2026-12-30. Las pruebas están en `apps/api/pruebas/`, salvo las que empiezan con `web/` o `packages/`; `apps/api/pruebas/test_casos_de_aceptacion.py` controla que sigan existiendo.
 
 ## Una inmobiliaria no ve datos de otra
 
@@ -39,4 +39,43 @@ Alcance acordado el 2026-12-30. Las pruebas están en `apps/api/pruebas/` y corr
 | PR05 dos reservas | `db/test_disponibilidad.py::dos_reservas_a_la_vez` |
 | PR06 confirmación perdida | `db/test_disponibilidad.py::repetir_despues_de_otro_cambio_devuelve_lo_mismo`<br>`db/test_cola.py::repetir_la_intencion_no_duplica` |
 
+## El precio no sale mal
+
+| Caso | Prueba |
+|---|---|
+| H01 cierre multiplicado por cien | `web/cartera.test.ts::lee importes argentinos y rechaza los ambiguos`<br>`web/disponibilidad.test.tsx::lee el importe como se escribe acá y explica lo que no entiende`<br>`db/test_disponibilidad.py::importe_con_correcciones`<br>`db/test_disponibilidad.py::la_base_rechaza_importes_invalidos` |
+| PR11 y H02 precio por hectárea | `db/test_catalogo.py::tope_por_hectarea_y_los_dos_juntos`<br>`db/test_catalogo.py::tope_total_exacto_y_sin_convertir`<br>`test_faltantes.py::el_total_redondea_mitad_hacia_arriba` |
+| Precio en la ficha y la respuesta | `test_texto_respuesta.py::precio_total_y_a_consultar`<br>`web/respuesta.test.tsx::la ficha muestra precio total, por hectárea y superficie en hectáreas` |
+
 Además, `pruebas/recuperacion/ensayo.sh` destruye el servidor, recupera y comprueba que lo dado de baja no vuelva.
+
+## Fuera de esta aceptación
+
+No condicionan la versión. La prueba indicada corre igual con las demás, pero no se revisó si cubre el caso entero.
+
+| Caso | Prueba |
+|---|---|
+| PR02 último responsable | `db/test_equipo.py::no_se_quita_al_ultimo_encargado`<br>`db/test_equipo.py::dos_encargados_se_quitan_a_la_vez` |
+| PR03 cambios sin publicar | `acceso/test_enlaces.py::un_cambio_rechazado_conserva_lo_publicado` |
+| PR07 nueva oferta e historial | `db/test_disponibilidad.py::reofertar_una_vendida` |
+| PR09 parcela sin validar | `db/test_lotes.py::un_lote_se_publica_solo_con_la_fraccion_confirmada` |
+| PR21 mínimos y permisos | `db/test_revision.py::con_faltantes_no_hay_ficha_ni_transicion`<br>`test_faltantes.py::precio_pendiente_nombre_zona_y_pendientes_frenan` |
+| PR22 denegación y salida segura | `db/test_visibilidad.py::rn08_caida_no_impide_ocultar`<br>`test_faltantes.py::si_rn08_falla_la_accion_no_sigue` |
+| PR24 paridad del filtro | `db/test_catalogo.py::mas_de_50_hectareas`<br>`db/test_catalogo.py::no_reemplaza_una_medida_por_otra` |
+| PR30 modo sombra del motor | No aplica: ZEN fuera del piloto (M6, M23) |
+| PR32 promoción de lotes del motor | No aplica: ZEN fuera del piloto (M6) |
+| PR33 entrega defectuosa | `infra/pruebas/integral.sh` comprueba la vuelta a la versión anterior |
+| PR35 exportador fuera de servicio | `packages/comun/pruebas/test_telemetria.py::sin_destino_no_demora_ni_acumula` |
+| PR37 atomicidad | `db/test_cola.py::se_guarda_con_el_cambio_o_no_se_guarda` |
+| PR38 concesión vencida | `db/test_cola.py::un_intento_vencido_no_confirma`<br>`db/test_fotos.py::c09_un_intento_vencido_no_confirma_y_queda_una_copia` |
+| PR41 ventana espacial | `db/test_catalogo.py::la_ventana_solo_mira_la_zona_publica`<br>`db/test_catalogo_velocidad.py::una_ventana_usa_el_indice_espacial` |
+| PR42 cursor y topes | `db/test_catalogo.py::101_ofertas_sin_huecos_ni_repetidas`<br>`db/test_catalogo.py::un_cursor_no_sirve_en_otra_busqueda` |
+| PR43 agencia saturada | `limites/test_agencia_saturada.py::una_saturada_puede_retirar_y_la_otra_trabaja` |
+| PR44 guardia y métricas | `infra/pruebas/alertas.sh` |
+| PR45 carga interrumpida | `apps/api/pruebas/carga/ensayo_de_colas.py` |
+| AC1 funciones aplazadas fuera de servicio | Sin prueba |
+| AC2 salida sin pedido | `db/test_respuesta.py::n04_sin_destinatario_ni_campos_extra` |
+| AC3 planilla y canal manual | `db/test_transicion.py::volver_de_la_planilla_no_reactiva_nada`<br>`db/test_canales.py::vence_sin_confirmarse_sola` |
+| AC4 crear, configurar y suspender | `db/test_plataforma.py::suspender_corta_solo_esa_inmobiliaria_y_reactivar_la_devuelve` |
+| AC5 alta y baja de integrantes | `db/test_equipo.py::sumar_a_alguien_sin_cuenta`<br>`db/test_equipo.py::el_cambio_rige_en_el_pedido_siguiente` |
+| AC6 inventario y tipos no publicables | `db/test_ofertas.py::un_loteo_no_se_ofrece`<br>`db/test_ofertas.py::cada_agencia_usa_sus_referencias` |
