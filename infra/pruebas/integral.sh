@@ -56,6 +56,11 @@ esperar() { # descripción, valor esperado, comando...
   done
   falla "$texto (esperado «$esperado», obtenido «$obtenido»)"
 }
+juntos() { # cuántos, ruta: los códigos distintos de esos pedidos a la vez
+  # shellcheck disable=SC2016 # las variables son del contenedor
+  c exec -T entrada sh -c 'n=$1; shift; url=$1; shift; set --; while [ "$n" -gt 0 ]; do set -- "$@" -o /dev/null "$url"; n=$((n - 1)); done
+    curl -sS -Z --parallel-immediate --parallel-max 100 --max-time 15 --cacert /run/claves/certificado.pem --resolve inmorural.localhost:8443:127.0.0.1 -w "%{http_code}\n" "$@"' sh "$1" "$sitio$2" | sort -u | paste -sd' ' -
+}
 titulo_visible() { pedir "$sitio/" | grep -oE 'El servicio está funcionando|No pudimos conectarnos' | head -n 1; }
 
 # Consulta los almacenes desde su red. El código llega por la entrada estándar.
@@ -98,6 +103,29 @@ ajeno=$(pedir -D - -o /dev/null -H 'Origin: https://ajeno.example' "$sitio/salud
 no_contiene "origen ajeno sin autorización" "$ajeno" "access-control-allow-origin"
 igual "nombre desconocido rechazado" "$(c exec -T entrada curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1:8443/)" 421
 contiene "error con el formato del contrato" "$(pedir "$sitio/api/v1/no-existe")" '"code":"no_encontrado"'
+# Cien envíos sin terminar ocupan el límite de la dirección; el siguiente se rechaza.
+igual "treinta pedidos juntos, como una galería, pasan" "$(juntos 30 /salud/vivo)" 200
+# shellcheck disable=SC2016 # las variables son de Node
+exceso=$(c exec -T web node -e '
+const abrir = (texto) => new Promise((listo, falla) => {
+  const s = require("node:tls").connect({ host: "entrada", port: 8443, servername: "inmorural.localhost", rejectUnauthorized: false }, () => s.write(texto, () => listo(s)));
+  s.on("error", falla);
+});
+const pedido = (metodo, cabecera) => `${metodo} /api/v1/no-existe HTTP/1.1\r\nHost: inmorural.localhost\r\n${cabecera}\r\n\r\n`;
+const respuesta = async () => { let todo = ""; for await (const parte of await abrir(pedido("GET", "Connection: close"))) todo += parte; return todo; };
+(async () => {
+  const abiertos = await Promise.all(Array.from({ length: 100 }, () => abrir(pedido("POST", "Content-Length: 10"))));
+  await new Promise((r) => setTimeout(r, 1000));
+  console.log(await respuesta());
+  for (const s of abiertos) s.destroy();
+  await new Promise((r) => setTimeout(r, 1000));
+  console.log("después", (await respuesta()).split(" ")[1]);
+})().catch((e) => { console.log("sin respuesta", e.code); process.exit(1); });
+' | tr -d '\r' || true)
+contiene "el exceso de una dirección recibe un 429" "$exceso" " 429"
+contiene "con el formato del contrato" "$exceso" '"code":"demasiados_pedidos"'
+contiene "y cuándo volver a intentar" "$(echo "$exceso" | tr '[:upper:]' '[:lower:]')" "retry-after: 1"
+contiene "al terminar esos pedidos vuelve a entrar" "$exceso" "después 404"
 
 echo "4. Secretos (${SECONDS} s)"
 # shellcheck disable=SC2016 # la variable es del contenedor
@@ -384,6 +412,24 @@ for (const [nombre, id] of [["inmorural-api", "e"], ["ajeno", "f"]]) {
 }' "$senuelo"
 esperar_registro "el Collector guarda lo permitido de un envío directo" "$(printf 'e%.0s' {1..32})" "info directo http_route=/directo"
 contiene "y descarta un servicio desconocido" "$(buscar "$(printf 'f%.0s' {1..32})")" "Registros: 0"
+# Un catálogo pedido muchas veces a la vez: la API rechaza el exceso y el rechazo se cuenta.
+rechazos=''
+for _ in $(seq 1 10); do
+  rechazos=$(juntos 90 /api/v1/publico/ensayo-saturada/ofertas)
+  case "$rechazos" in *429*) break ;; esac
+done
+contiene "el exceso de una inmobiliaria recibe un 429" "$rechazos" 429
+rechazados=$(consultar <<'JS'
+const url = "http://prometheus:9090/api/v1/series?match[]=inmorural_cupos_rechazados_total";
+let series = [];
+for (let i = 0; i < 45 && !series.length; i++) {
+  series = (await (await fetch(url)).json()).data;
+  await new Promise((r) => setTimeout(r, 1000));
+}
+console.log(series.map((s) => `${s.cupo} ${s.exported_job} ${Object.keys(s).filter((k) => !["__name__", "job", "instance"].includes(k)).sort()}`).join());
+JS
+)
+igual "y se cuenta por tipo, sin decir de quién" "$rechazados" "catalogo inmorural-api cupo,exported_job"
 guardado=$(consultar "$senuelo" <<'JS'
 const leer = async (url) => (await fetch(url)).text();
 const desde = new URLSearchParams({ query: '{service_name=~".+"}', since: "24h", limit: "5000" });
