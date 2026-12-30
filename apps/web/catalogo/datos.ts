@@ -11,6 +11,8 @@ export type Tarjeta = {
   zona: string;
   superficie: string;
   precio: string;
+  /** La primera foto de la ficha, si tiene. */
+  portada: string | undefined;
   porHectarea: string | undefined;
   /** Longitud y latitud de la zona pública. Sin ella, está solo en la lista. */
   punto: [number, number] | undefined;
@@ -25,6 +27,7 @@ export function tarjetasDe(slug: string, pagina: Pagina): Tarjeta[] {
       clase: `${TIPOS[ficha.tipo]} · ${OPERACIONES[ficha.operacion]}`,
       titulo: ficha.titulo,
       zona: ficha.zona,
+      portada: ficha.imagenes[0],
       ...vistaDe(ficha),
       punto: longitud === undefined || latitud === undefined ? undefined : [longitud, latitud],
     };

@@ -10,6 +10,7 @@ from sqlalchemy import Connection, text
 from inmorural_api.auth.dependencias import Acceso, exigir
 from inmorural_api.db.grupos import Escritura, Lectura
 from inmorural_api.errores import Conflicto
+from inmorural_api.fotos import asociar
 from inmorural_api.ofertas import consultas
 from inmorural_api.ofertas.comandos import Hecho, Intencion, ejecutar, firma
 from inmorural_api.ofertas.modelos import (
@@ -250,9 +251,6 @@ def _guardar(
         raise Conflicto(actual.version)
     if actual.visibilidad == "retirada" or actual.disponibilidad in ("vendida", "alquilada"):
         raise HTTPException(422)
-    # Todavía no hay carga de fotos (C-11): ninguna puede pertenecer a esta oferta.
-    if edicion.fotos:
-        raise HTTPException(422)
     abierta = conexion.execute(
         text(
             "SELECT id, estado FROM revision WHERE agencia_id = :agencia AND oferta_id = :oferta"
@@ -263,6 +261,8 @@ def _guardar(
     # Una revisión enviada queda congelada hasta que se resuelva.
     if abierta is not None and abierta.estado == "en_revision":
         raise Conflicto(actual.version)
+    if edicion.fotos:
+        asociar.validar(conexion, acceso.agencia, oferta, edicion.fotos)
     valores = {**de_oferta, **_columnas(edicion, acceso.membresia)}
     if abierta is None:
         identificador = uuid4()
@@ -275,6 +275,9 @@ def _guardar(
             {**valores, "id": identificador},
         )
         copiar_de_la_anterior(conexion, acceso.agencia, identificador)
+        # Sin la lista, la revisión nueva sigue con las fotos de la anterior.
+        if edicion.fotos is None:
+            asociar.copiar_de_la_anterior(conexion, acceso.agencia, identificador)
     else:
         identificador = abierta.id
         conexion.execute(
@@ -284,6 +287,9 @@ def _guardar(
             ),
             {**valores, "id": identificador},
         )
+    # Con la lista, la revisión queda con esas fotos y en ese orden. Sin ella, no cambian.
+    if edicion.fotos is not None:
+        asociar.reemplazar(conexion, acceso.agencia, identificador, edicion.fotos)
     conexion.execute(
         text(
             "UPDATE oferta SET version = version + 1 WHERE agencia_id = :agencia AND id = :oferta"

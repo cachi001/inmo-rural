@@ -121,9 +121,9 @@ Cada etapa termina en algo que se puede probar. Ninguna entrega depende de otra 
 |---|---|---|
 | 1. Base (terminada) | C-01, C-02, C-03, C-04, C-05 | Ingresar y elegir inmobiliaria |
 | 2. Primera respuesta (terminada) | C-06, C-07, C-08, C-09, C-14 | Sumar usuarios, cargar una oferta, aprobarla y copiar la respuesta |
-| 3. Lo que ve el visitante | C-10 ✓, C-12 ✓, C-13, C-15 ✓, C-11a ✓, C-16 ✓, C-17 ✓ | Ficha pública con QR, catálogo con mapa, lotes y bajas; las fotos ya se guardan y procesan |
-| 4. Fotos, respuesta y límites | C-19a, C-11b, C-20, C-18a, C-18b, C-19b, C-18c | Fotos publicadas, respuesta completa entre dos teléfonos y objetivos de carga |
-| 5. Operación | C-22a, C-21, C-24a, C-22b, C-22c | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
+| 3. Lo que ve el visitante (terminada) | C-10 ✓, C-12 ✓, C-13 ✓, C-15 ✓, C-11a ✓, C-16 ✓, C-17 ✓ | Ficha pública con QR, catálogo con mapa, lotes y bajas; las fotos ya se guardan y procesan |
+| 4. Fotos, respuesta y límites | C-19a, C-11b ✓, C-20, C-18a, C-18b ✓, C-19b, C-18c | Fotos publicadas, respuesta completa entre dos teléfonos y objetivos de carga |
+| 5. Operación | C-22a ✓, C-21, C-24a, C-22b, C-22c | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
 | 6. Cierre | C-24b, C-23, C-25 | Recuperación total, transición y versión final del piloto |
 
 De `develop` a `main` se pasa al cerrar una etapa, por pull request, cuando:
@@ -189,7 +189,7 @@ C-11a → C-11b → C-24a → C-23 → C-25
 
 C-23 no necesita C-24a: se encadenan porque las dos son de Gianfranco.
 
-Un atraso en estas cinco atrasa el final.
+C-11a y C-11b ya están hechas. Un atraso en las otras tres atrasa el final.
 
 ### Árbol de dependencias
 
@@ -197,17 +197,9 @@ Solo lo pendiente, sin las dependencias ya implícitas. En rojo, el camino crít
 
 ```mermaid
 flowchart LR
-  C13["C-13 Ocultar y retirar · 45 h"]
-  C15["C-15 Terrenos y lotes · 41 h"]
-  C11a["C-11a Fotos: guardar y procesar · 50 h"]
-  C16["C-16 Ficha pública y QR · 39 h"]
-  C17["C-17 Catálogo con filtros y mapa · 48 h"]
   C19a["C-19a Respuesta: armar · 27 h"]
-  C22a["C-22a Paneles y alertas · 24 h"]
-  C11b["C-11b Fotos: pantalla y publicación · 56 h"]
   C20["C-20 Recuperar trabajos · 49 h"]
   C18a["C-18a Acceso y vigencia del QR · 21 h"]
-  C18b["C-18b Velocidad de búsqueda · 32 h"]
   C19b["C-19b Respuesta: vigencia · 25 h"]
   C18c["C-18c Cupos por inmobiliaria · 27 h"]
   C21["C-21 Respaldos y restauración · 29 h"]
@@ -217,35 +209,17 @@ flowchart LR
   C24b["C-24b Transición y vuelta atrás · 12 h"]
   C23["C-23 Recuperación total · 28 h"]
   C25["C-25 Cierre y versión final · 78 h"]
-  C13 --> C19a
-  C16 --> C19a
-  C11a --> C11b
-  C13 --> C11b
-  C15 --> C11b
-  C16 --> C11b
-  C17 --> C11b
-  C11a --> C20
-  C13 --> C18a
-  C16 --> C18a
-  C13 --> C18b
-  C17 --> C18b
   C18a --> C19b
   C19a --> C19b
   C18a --> C18c
-  C18b --> C18c
-  C11b --> C21
   C20 --> C21
-  C11b --> C24a
-  C18b --> C24a
   C19b --> C24a
   C20 --> C24a
   C18c --> C22b
   C19b --> C22b
   C20 --> C22b
-  C22a --> C22b
   C18c --> C22c
   C20 --> C22c
-  C22a --> C22c
   C21 --> C24b
   C24a --> C24b
   C21 --> C23
@@ -254,7 +228,7 @@ flowchart LR
   C23 --> C25
   C24b --> C25
   classDef critico fill:#fde2e1,stroke:#b03a2e,color:#111
-  class C11a,C11b,C24a,C23,C25 critico
+  class C24a,C23,C25 critico
 ```
 
 ---
@@ -557,7 +531,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/04_modelo_de_datos.md`
 
 ### [C-13] `hide-and-withdraw`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m7
 - **Resultado**: Lo oculto o retirado no se ve
 - **Zona**: apps/api/inmorural_api/visibilidad/, apps/web/visibilidad/, apps/api/inmorural_api/publico/
@@ -679,7 +653,7 @@ D04 y D05 están aprobadas.
 ## ETAPA 4 — Fotos, respuesta y límites
 
 ### [C-19a] `response-composition`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[ ]` en revisión ([PR 48](https://github.com/cachi001/inmo-rural/pull/48))
 - **Responsable**: m1
 - **Resultado**: Se arma una respuesta completa sin destinatario
 - **Zona**: apps/api/inmorural_api/respuesta/, apps/web/respuesta/
@@ -701,7 +675,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/entrega/C-09.md`
 
 ### [C-11b] `private-photos-publishing`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m5
 - **Resultado**: Las fotos autorizadas se ven y las revocadas no
 - **Zona**: apps/web/fotos/, apps/web/cartera/, apps/api/inmorural_api/fotos/, apps/api/inmorural_api/publico/, apps/web/publico/, apps/web/catalogo/, apps/api/inmorural_api/revision/, apps/web/revision/
@@ -725,7 +699,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/entrega/C-09.md`
 
 ### [C-20] `task-recovery`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[ ]` en revisión ([PR 46](https://github.com/cachi001/inmo-rural/pull/46))
 - **Responsable**: m6
 - **Resultado**: Un corte no repite efectos
 - **Zona**: apps/worker/inmorural_worker/recuperacion/, apps/worker/inmorural_worker/cola/
@@ -765,7 +739,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/entrega/C-09.md`
 
 ### [C-18b] `catalog-indexes`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m7
 - **Resultado**: La búsqueda cumple los tiempos
 - **Zona**: apps/api/inmorural_api/catalogo/, apps/api/inmorural_api/db/
@@ -824,7 +798,7 @@ D04 y D05 están aprobadas.
 ## ETAPA 5 — Operación
 
 ### [C-22a] `dashboards-and-alerts`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m6
 - **Resultado**: Una demora o una falla avisa a tiempo
 - **Zona**: infra/alertas/, infra/telemetria/

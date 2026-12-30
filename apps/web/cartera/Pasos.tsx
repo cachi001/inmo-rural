@@ -9,7 +9,7 @@ import estilos from "./panel.module.css";
 const SECCIONES = [
   ["Datos", "datos", "editar"],
   ["Ubicación", "lugar", "ubicacion"],
-  ["Fotos", "foto", undefined],
+  ["Fotos", "foto", "fotos"],
   ["Revisión", "tilde", "revision"],
 ] as const;
 
@@ -19,7 +19,7 @@ export function Pasos({
   base,
   cambiado,
 }: {
-  actual: "Datos" | "Ubicación";
+  actual: "Datos" | "Ubicación" | "Fotos";
   /** La dirección de la propiedad. Sin ella todavía no se guardó: no hay otra sección para abrir. */
   base: string | undefined;
   cambiado: boolean;

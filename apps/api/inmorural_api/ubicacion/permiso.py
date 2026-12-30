@@ -24,6 +24,7 @@ from inmorural_api.errores import Conflicto, ReglaIncumplida
 from inmorural_api.ofertas.comandos import Hecho, Intencion, ejecutar, firma
 from inmorural_api.ofertas.modelos import Pedido, Texto
 from inmorural_api.revision.rutas import _revision, _tomar
+from inmorural_api.visibilidad import barrera
 from inmorural_comun.base import CupoAgotado, Grupo, crear_motor
 from inmorural_comun.telemetria import datos_del_error
 
@@ -56,6 +57,14 @@ REVOCAR = text(
 )
 EXISTENTE = text(
     "SELECT revocada_en FROM permiso_precision"
+    " WHERE agencia_id = :agencia AND revision_id = :revision"
+)
+
+
+# El motivo del propietario queda en el permiso: el historial lo lee todo el equipo.
+MOTIVO_VISIBLE = "Baja del permiso del propietario."
+EXACTA = text(
+    "SELECT precision = 'exacta' FROM ubicacion"
     " WHERE agencia_id = :agencia AND revision_id = :revision"
 )
 
@@ -96,7 +105,7 @@ def _efecto(
 
     def aplicar(conexion: Connection) -> Hecho:
         oferta = _oferta(conexion, acceso, revision)
-        _tomar(conexion, acceso, oferta, version)
+        actual = _tomar(conexion, acceso, oferta, version)
         existente = conexion.execute(EXISTENTE, valores).one_or_none()
         if isinstance(pedido, Alta):
             if _revision(conexion, acceso, oferta, revision).estado != "borrador":
@@ -111,6 +120,14 @@ def _efecto(
             if existente.revocada_en is not None:
                 raise ReglaIncumplida(["permiso_revocado"])
             conexion.execute(REVOCAR, valores)
+            # Si respalda lo publicado, se oculta y se protege acá mismo. Lo retirado no se reabre.
+            if (
+                revision == actual.revision_publica_id
+                and actual.visibilidad != "retirada"
+                and conexion.scalar(EXACTA, valores)
+            ):
+                barrera.proteger(conexion, acceso, oferta, revision, version + 1, MOTIVO_VISIBLE)
+                return Hecho(revision, version + 1)
         conexion.execute(
             text(
                 "UPDATE oferta SET version = version + 1 WHERE agencia_id = :agencia AND id = :id"

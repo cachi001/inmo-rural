@@ -94,4 +94,4 @@ El Collector cuenta el latido desde su mensaje, como las demás tareas. Una aler
 1. La migración solo agrega: la columna con su valor por defecto y los permisos.
 2. Durante la entrega, la versión anterior sigue funcionando. Si tomara una tarea ya reintentada, la devolvería a `revision`: no repite efectos.
 3. Para volver atrás se usa la versión anterior y la columna queda sin uso.
-4. Su número se fija al unir: el PR 42 ya usa la `0016`.
+4. Quedó como `0019`, después de la `0018` de C-11b.

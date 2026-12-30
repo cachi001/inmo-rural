@@ -10,6 +10,8 @@ import { tipoDeError } from "../comun/permitidos";
 import { registro } from "../comun/registro";
 import { consultarSesion } from "../ingreso/consultarSesion";
 import { hoy, momentoDelDia } from "../revision/datos";
+import { cambiar } from "../visibilidad/api";
+import type { Accion as DeVisibilidad } from "../visibilidad/datos";
 import { cerrar, corregirImporte, liberar, reofertar, reservar, type Sobre } from "./api";
 import { errorDeFecha, leerVenta, type Operacion, type Respuesta } from "./datos";
 
@@ -76,6 +78,27 @@ export async function liberarReserva(
   const leido = leerMotivo(texto);
   if ("error" in leido) return leido.error;
   return ejecutar(slug, [oferta.id, reservaId, clave], (api) => liberar(api, oferta, reservaId, leido.motivo, clave));
+}
+
+const DE_VISIBILIDAD: readonly string[] = [
+  "ocultar",
+  "mostrar",
+  "proteger_ubicacion",
+  "retirar",
+] satisfies DeVisibilidad[];
+
+export async function cambiarVisibilidad(
+  slug: string,
+  oferta: Sobre,
+  accion: DeVisibilidad,
+  texto: string,
+  clave: string,
+): Promise<Respuesta> {
+  // La acción llega del navegador: el tipo no la comprueba.
+  if (!DE_VISIBILIDAD.includes(accion)) return { tipo: "error", mensaje: "Esa acción no existe." };
+  const leido = leerMotivo(texto);
+  if ("error" in leido) return leido.error;
+  return ejecutar(slug, [oferta.id, clave], (api) => cambiar(api, oferta, accion, leido.motivo, clave));
 }
 
 export async function cerrarOferta(

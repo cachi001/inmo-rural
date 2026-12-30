@@ -8,6 +8,7 @@ import { AVISO_RETIRADA, caracteristicasDe, superficieDe, vistaDe } from "./dato
 import { Hoja } from "./Hoja";
 import { Codigo, Inmobiliaria } from "./Partes";
 import e from "./publico.module.css";
+import { UbicacionExacta } from "./UbicacionExacta";
 
 const rutaDe = (ficha: Ficha) => new URL(ficha.url).pathname;
 
@@ -16,6 +17,24 @@ function Bloque({ titulo, children }: { titulo: string; children: ReactNode }) {
     <section className={e.bloque}>
       <h2>{titulo}</h2>
       {children}
+    </section>
+  );
+}
+
+/** Las fotos en orden, con la portada primero. Las sirve la API, que revalida cada una al pedirla. */
+function Galeria({ titulo, imagenes }: { titulo: string; imagenes: readonly string[] }) {
+  if (imagenes.length === 0) return null;
+  return (
+    <section className={e.galeria} aria-label="Fotos">
+      {imagenes.map((src, i) => (
+        <img
+          key={src}
+          src={src}
+          alt={i === 0 ? `${titulo}, portada` : `${titulo}, foto ${i + 1} de ${imagenes.length}`}
+          className={i === 0 ? e.portada : undefined}
+          loading={i === 0 ? "eager" : "lazy"}
+        />
+      ))}
     </section>
   );
 }
@@ -40,11 +59,12 @@ function Consultar({ ficha }: { ficha: Ficha }) {
   );
 }
 
-/** La ficha de una oferta publicada y disponible. Sin fotos: llegan con C-11b. */
+/** La ficha de una oferta publicada y disponible, con sus fotos (C-11b). */
 export function FichaPublica({ ficha }: { ficha: Ficha }) {
   const vista = vistaDe(ficha);
   const punto = ficha.ubicacion?.punto?.coordinates;
   const [longitud, latitud] = punto ?? [];
+  const exacta = ficha.ubicacion?.precision === "exacta";
   const conSuperficie = Boolean(ficha.tipo === "casa" ? ficha.cubierta_m2 : ficha.ofrecida_m2);
   return (
     <>
@@ -65,6 +85,7 @@ export function FichaPublica({ ficha }: { ficha: Ficha }) {
             <Imprimir />
           </div>
         </div>
+        <Galeria titulo={ficha.titulo} imagenes={ficha.imagenes} />
         <div className={e.columnas}>
           <div>
             {ficha.descripcion && (
@@ -91,7 +112,12 @@ export function FichaPublica({ ficha }: { ficha: Ficha }) {
                 </ul>
               </Bloque>
             )}
-            {longitud !== undefined && latitud !== undefined && (
+            {exacta && (
+              <Bloque titulo="Ubicación">
+                <UbicacionExacta ficha={ficha} />
+              </Bloque>
+            )}
+            {!exacta && longitud !== undefined && latitud !== undefined && (
               <Bloque titulo="Ubicación">
                 <Mapa chico alPublico puntos={{ publico: [longitud, latitud] }} sinMapa="El resto de la ficha se puede usar igual." />
                 <p className={`muted ${e.chica} ${e.nota}`}>

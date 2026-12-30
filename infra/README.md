@@ -220,7 +220,8 @@ Las fotos viven en un almacén privado compatible con S3: [Garage](https://garag
 
 Cada objeto va en `<agencia>/<archivo>/<revisión de origen>/original` o `.../copia`. La API guarda el original y la base registra solo la clave. El trabajador deja la copia sin metadatos, y **la API sirve solo la copia**: el original no tiene ruta.
 
-- **Límite:** 10 MiB por foto, JPEG o PNG reales. La entrada admite hasta 11 MB solo en la carga de fotos; el resto de la API sigue en 1 MB.
+- **Límite:** 10 MiB por foto, JPEG o PNG reales. La entrada admite hasta 11 MB solo en la carga de fotos, la de la API y la de la pantalla del panel (`/panel/<inmobiliaria>/fotos`, C-11b); el resto sigue en 1 MB.
+- **Fotos publicadas (C-11b):** la ficha pública no lleva direcciones del almacén. Cada foto se pide a la API (`/api/v1/publico/<inmobiliaria>/ofertas/<ref>/imagenes/<archivo>`, E04_03), que en cada pedido vuelve a comprobar que la ficha siga publicada y disponible y la foto autorizada, y responde la copia con `no-store` y sin redirigir. Revocar, ocultar, retirar, reservar o que venza el permiso de una ubicación exacta cortan también los enlaces que ya circulaban. Las fotos esperan turno en una cola propia (40) sobre las conexiones públicas, así una galería o una página del catálogo no dejan sin lugar a la ficha.
 - **Huérfanos:** si la base no confirma una carga, el objeto queda sin registro. Para verlos:
 
   ```bash

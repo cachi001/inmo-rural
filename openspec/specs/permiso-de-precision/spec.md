@@ -54,13 +54,39 @@ Con una constancia registrada, guardar otra entrada en la misma revisión MUST r
 - **WHEN** cualquier perfil guarda otra entrada, o la quita
 - **THEN** la respuesta es 422 con el código `entrada_respaldada`
 
-### Requirement: La exacta todavía no se publica
-Hasta que exista la protección de ubicación (C-13), una revisión con ubicación exacta MUST NOT poder enviarse, aprobarse ni mostrarse.
+### Requirement: Publicar una exacta con permiso vigente
+Enviar, aprobar o mostrar una revisión exacta MUST exigir un permiso ya iniciado, sin vencer y sin baja, según la hora del servidor.
 
-#### Scenario: Enviar o aprobar una exacta
-- **WHEN** se envía o aprueba una revisión exacta, aunque tenga permiso vigente
-- **THEN** la respuesta es 422 con el código `ubicacion_exacta`
+#### Scenario: Permiso vigente
+- **WHEN** se envía y se aprueba una exacta con permiso vigente
+- **THEN** queda publicada
 
-#### Scenario: Lectura pública
-- **WHEN** la revisión publicada figura como exacta por cualquier motivo
-- **THEN** la ficha no incluye ubicación
+#### Scenario: Permiso perdido antes de aprobar
+- **WHEN** el permiso vence o se da de baja entre el envío y la aprobación
+- **THEN** la respuesta es 422 con el código `permiso_precision` y no cambia nada
+
+### Requirement: Baja sobre lo publicado
+Dar de baja el permiso de la revisión publicada SHALL ocultar la oferta y poner la barrera en la misma operación, también con reserva activa y sin depender de RN08.
+
+#### Scenario: Baja de una publicada
+- **WHEN** se da de baja el permiso de la exacta publicada, aunque ya esté oculta
+- **THEN** la oferta queda oculta y protegida, con un solo cambio de versión
+
+#### Scenario: Baja de una retirada
+- **WHEN** se da de baja el permiso de una oferta retirada
+- **THEN** sigue retirada y su enlace sigue dando 410
+
+#### Scenario: Baja de un borrador
+- **WHEN** el permiso es de un borrador y lo publicado es otra revisión
+- **THEN** lo publicado no cambia
+
+### Requirement: Vencimiento por fecha
+Al llegar la fecha de fin, la exacta MUST dejar de verse sin esperar a ningún proceso, y MUST tratarse como protegida.
+
+#### Scenario: Reemplazar una vencida
+- **WHEN** se aprueba una versión aproximada sobre una publicada con el permiso vencido
+- **THEN** queda oculta y con la protección anotada en el historial, hasta que el encargado la muestre
+
+#### Scenario: Otra exacta sobre una vencida
+- **WHEN** se intenta aprobar otra exacta mientras la publicada está vencida
+- **THEN** la respuesta es 422

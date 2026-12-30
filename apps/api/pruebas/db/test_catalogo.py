@@ -6,7 +6,7 @@ aprobación se prueba en C-08.
 
 from collections.abc import Iterator
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from fastapi import FastAPI
@@ -29,6 +29,8 @@ ZONA = (-59.2, -37.3)
 # Los puntos privados quedan lejos de la zona pública, para notar si alguno se usa.
 PRIVADO = (-61.123456, -35.654321)
 HA = 10_000
+# Una ventana que cubre todo: `sin_punto` se cuenta solo cuando se pide una.
+TODO = "-180,-90,180,90"
 
 
 @pytest.fixture(scope="module")
@@ -55,7 +57,7 @@ class Cartera:
         self.agencia = agencia
         self.slug = f"ensayo-{agencia.id.hex[:12]}"
 
-    def sumar(self, referencia: str, **cambios: Any) -> None:  # noqa: ANN401
+    def sumar(self, referencia: str, **cambios: Any) -> UUID:  # noqa: ANN401
         valores: dict[str, Any] = {
             "a": self.agencia.id,
             "autor": self.agencia.membresia,
@@ -101,11 +103,19 @@ class Cartera:
                 " ST_SetSRID(ST_MakePoint(:px, :py), 4326),"
                 " ST_SetSRID(ST_MakePoint(CAST(:x AS float), CAST(:y AS float)), 4326),"
                 " CAST(:por AS uuid), CASE WHEN CAST(:por AS uuid) IS NOT NULL THEN now() END)",
+                # Una exacta se lista solo con el permiso del propietario vigente (C-13).
+                "INSERT INTO permiso_precision (agencia_id, revision_id, entrada, evidencia,"
+                " responsable_id, desde, hasta) SELECT u.agencia_id, u.revision_id, u.entrada,"
+                " 'Permiso inventado', :autor, now() - interval '1 day', now() + interval '1 day'"
+                " FROM ubicacion u WHERE u.agencia_id = :a AND u.revision_id = :revision"
+                " AND u.precision = 'exacta'",
                 "UPDATE revision SET estado = 'aprobada' WHERE agencia_id = :a AND id = :revision",
                 "UPDATE oferta SET visibilidad = :visibilidad, revision_publica_id = :revision"
                 " WHERE agencia_id = :a AND id = :oferta",
             ):
                 conexion.execute(text(orden), valores)
+        oferta: UUID = valores["oferta"]
+        return oferta
 
     def pedir(self, **filtros: Any) -> Any:  # noqa: ANN401
         return self.cliente.get(f"/api/v1/publico/{self.slug}/ofertas", params=filtros)
@@ -149,8 +159,11 @@ def test_solo_lo_publicado_y_disponible(cartera: Cartera, contrato: dict[str, An
     assert r.headers["cache-control"] == "no-store"
     validador(contrato, "PaginaFicha").validate(r.json())
     assert [i["referencia"] for i in r.json()["items"]] == ["visible"]
+    assert "sin_punto" not in r.json()
     # Tampoco se cuentan las que no se muestran.
-    assert r.json()["sin_punto"] == 0
+    con_ventana = cartera.pedir(bbox=TODO)
+    validador(contrato, "PaginaFicha").validate(con_ventana.json())
+    assert con_ventana.json()["sin_punto"] == 0
     assert "siguiente" not in r.json()
 
 
@@ -159,7 +172,7 @@ def test_cada_agencia_ve_lo_suyo(cartera: Cartera, ajena: Cartera) -> None:
     ajena.sumar("de-otra", punto=None)
     assert cartera.ver() == {"propia"}
     assert ajena.ver() == {"de-otra"}
-    assert cartera.pagina()["sin_punto"] == 0
+    assert cartera.pagina(bbox=TODO)["sin_punto"] == 0
 
 
 def test_dice_lo_mismo_que_la_ficha(cartera: Cartera, administrador: Engine) -> None:
@@ -177,7 +190,8 @@ def test_dice_lo_mismo_que_la_ficha(cartera: Cartera, administrador: Engine) -> 
 def test_sin_propiedades_no_es_lo_mismo_que_no_existir(
     cartera: Cartera, cliente: TestClient, administrador: Engine
 ) -> None:
-    assert cartera.pagina() == {"items": [], "sin_punto": 0}
+    assert cartera.pagina() == {"items": []}
+    assert cartera.pagina(bbox=TODO) == {"items": [], "sin_punto": 0}
     inexistente = cliente.get("/api/v1/publico/no-existe/ofertas")
     assert inexistente.status_code == 404
     cartera.sumar("visible")
@@ -214,9 +228,8 @@ def test_un_total_fuera_de_rango_no_aparece(cartera: Cartera) -> None:
     tope = "9999999999999999.99"
     cartera.sumar("justo", importe=tope, base="total", punto=None)
     cartera.sumar("pasado", importe=tope, base="ha", ofrecida=2 * HA, punto=None)
-    pagina = cartera.pagina()
-    assert [i["referencia"] for i in pagina["items"]] == ["justo"]
-    assert pagina["sin_punto"] == 1
+    assert cartera.ver() == {"justo"}
+    assert cartera.pagina(bbox=TODO) == {"items": [], "sin_punto": 1}
 
 
 # Filtros ---------------------------------------------------------------------------------
@@ -352,12 +365,16 @@ def test_101_ofertas_sin_huecos_ni_repetidas(cartera: Cartera) -> None:
         for numero in range(paginas):
             pagina = cartera.pagina(**filtros, **cursor)
             vistas += [i["referencia"] for i in pagina["items"]]
-            # El total sin zona es de la búsqueda, no de la página.
-            assert pagina["sin_punto"] == 51
+            assert "sin_punto" not in pagina
             assert ("siguiente" in pagina) == (numero < paginas - 1)
             cursor = {"cursor": pagina.get("siguiente", "")}
         assert len(vistas) == 101
         assert len(set(vistas)) == 101
+    # El total sin zona es de la búsqueda, no de la página.
+    pagina = cartera.pagina(tipo="campo", limite=10, bbox=TODO)
+    assert (len(pagina["items"]), pagina["sin_punto"]) == (10, 51)
+    pagina = cartera.pagina(tipo="campo", limite=10, bbox=TODO, cursor=pagina["siguiente"])
+    assert (len(pagina["items"]), pagina["sin_punto"]) == (10, 51)
 
 
 def test_las_ultimas_cargadas_van_primero(cartera: Cartera) -> None:
@@ -381,6 +398,79 @@ def test_un_cursor_no_sirve_en_otra_busqueda(cartera: Cartera, ajena: Cartera) -
         r = de.pedir(cursor=cursor, **filtros)
         assert r.status_code == 400
         assert r.json()["campos"] == ["cursor"]
+
+
+# Bajas -----------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def encargada(cliente: TestClient, firmante: Firmante, agencias: DosAgencias) -> Sesion:
+    return Sesion(cliente, firmante, agencias[0].id, agencias[0].persona)
+
+
+def dar_de_baja(encargada: Sesion, oferta: UUID, accion: str) -> None:
+    cuerpo = {"accion": accion, "motivo": "Motivo inventado"}
+    version = encargada.leer(str(oferta))["version"]
+    r = encargada.pedir("POST", f"/ofertas/{oferta}/visibilidad", cuerpo, version=version)
+    assert r.status_code == 200, r.text
+
+
+@pytest.mark.parametrize("accion", ["ocultar", "proteger_ubicacion", "retirar"])
+def test_una_baja_sale_de_la_lista_y_de_la_ventana(
+    cartera: Cartera, ajena: Cartera, encargada: Sesion, accion: str
+) -> None:
+    con_zona = cartera.sumar("con-zona")
+    sin_zona = cartera.sumar("sin-zona", punto=None)
+    cartera.sumar("queda")
+    ajena.sumar("con-zona")
+    assert cartera.ver() == {"con-zona", "sin-zona", "queda"}
+    assert cartera.ver(bbox=TODO) == {"con-zona", "queda"}
+    assert cartera.pagina(bbox=TODO)["sin_punto"] == 1
+    dar_de_baja(encargada, con_zona, accion)
+    assert cartera.ver() == {"sin-zona", "queda"}
+    assert cartera.ver(bbox=TODO) == {"queda"}
+    dar_de_baja(encargada, sin_zona, accion)
+    assert cartera.ver() == {"queda"}
+    assert cartera.pagina(bbox=TODO)["sin_punto"] == 0
+    # La de la otra agencia, con la misma referencia, sigue.
+    assert ajena.ver() == ajena.ver(bbox=TODO) == {"con-zona"}
+
+
+@pytest.mark.parametrize(
+    "cambio",
+    [
+        "hasta = now()",
+        "revocada_en = now(), revocada_por = responsable_id, motivo_revocacion = 'Inventado'",
+    ],
+)
+def test_sin_permiso_vigente_no_se_lista_ni_se_cuenta(
+    cartera: Cartera, ajena: Cartera, administrador: Engine, cambio: str
+) -> None:
+    for de in (cartera, ajena):
+        de.sumar("exacta", precision="exacta")
+        assert de.ver() == {"exacta"}
+        assert de.pagina(bbox=TODO)["sin_punto"] == 1
+    with administrador.begin() as conexion:
+        conexion.execute(
+            text(f"UPDATE permiso_precision SET {cambio} WHERE agencia_id = :a"),  # noqa: S608
+            {"a": cartera.agencia.id},
+        )
+    assert cartera.pagina() == {"items": []}
+    assert cartera.pagina(bbox=TODO) == {"items": [], "sin_punto": 0}
+    assert ajena.ver() == {"exacta"}
+
+
+def test_una_baja_entre_dos_paginas_no_saltea_ni_repite(
+    cartera: Cartera, encargada: Sesion
+) -> None:
+    ofertas = {f"p-{n}": cartera.sumar(f"p-{n}") for n in range(5)}
+    primera = cartera.pagina(limite=2)
+    assert [i["referencia"] for i in primera["items"]] == ["p-4", "p-3"]
+    dar_de_baja(encargada, ofertas["p-3"], "ocultar")
+    segunda = cartera.pagina(limite=2, cursor=primera["siguiente"])
+    assert [i["referencia"] for i in segunda["items"]] == ["p-2", "p-1"]
+    tercera = cartera.pagina(limite=2, cursor=segunda["siguiente"])
+    assert [i["referencia"] for i in tercera["items"]] == ["p-0"]
 
 
 # Mapa y ubicación ------------------------------------------------------------------------
@@ -426,7 +516,10 @@ def test_la_funcion_es_acotada(administrador: Engine) -> None:
         ).one()
     assert fila.duenio == "inmorural_funciones"
     assert fila.prosecdef
-    assert fila.proconfig == ["search_path=pg_catalog, pg_temp"]
+    assert fila.proconfig == [
+        "search_path=pg_catalog, pg_temp",
+        "plan_cache_mode=force_custom_plan",
+    ]
     assert fila.api
     assert not fila.trabajador
     assert not {n for n in fila.proargnames if "privado" in n or "entrada" in n}

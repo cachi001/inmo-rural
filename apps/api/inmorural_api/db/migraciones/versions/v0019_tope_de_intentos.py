@@ -5,8 +5,8 @@ Correspondencia: `Definitiva/anexos/modelo.dbml`, tabla `trabajo`. Solo agrega.
 
 from alembic import op
 
-revision = "0016"
-down_revision = "0015"
+revision = "0019"
+down_revision = "0018"
 branch_labels = None
 depends_on = None
 
