@@ -12,12 +12,13 @@
 
 ## 3. Ensayo
 
-- [ ] 3.1 Cargar las once referencias y los dos canales, y conciliar con la planilla
-- [ ] 3.2 Repetir alta, cambio y baja, con una baja sin comprobante
-- [ ] 3.3 Detener el sistema, seguir en la planilla, volver y comparar
-- [ ] 3.4 Completar el acta
+- [x] 3.1 Cargar las once referencias y los dos canales, y conciliar con la planilla
+- [x] 3.2 Repetir alta, cambio y baja, con una baja sin comprobante
+- [x] 3.3 Detener el sistema, seguir en la planilla, volver y comparar
+- [x] 3.4 Completar el acta
+- [ ] 3.5 Que una persona repita el ensayo siguiendo la guía y llenando las planillas a mano
 
 ## 4. Cierre
 
-- [ ] 4.1 Corregir la guía y las planillas según el acta
-- [ ] 4.2 Correr `controles.sh` y escribir el traspaso con tiempo y consumo
+- [x] 4.1 Corregir la guía y las planillas según el acta
+- [x] 4.2 Correr `controles.sh` y escribir el traspaso con tiempo y consumo
