@@ -132,6 +132,11 @@ La decisión es de `m7`, según `CHANGES.md`. **Son límites para este ensayo, n
 2. Para volver atrás se usa la versión anterior, sin tocar la base.
 3. Quitar la función vieja queda para una entrega posterior.
 
+## Después de la revisión del PR 61
+
+- El ensayo exige que sus etapas ocurran. No son límites de D02: comprueban que se probó algo.
+- Aviso `TareaDemorada`: el trabajador anota la espera al tomar la tarea. Se descartó una métrica leída de la base, porque pide otra función y una migración. Límite provisorio de 5 minutos, a confirmar con D08. Se deja de tener como fuera de alcance.
+
 ## UI Mockups
 
 - Decision: no (no UI), 2026-12-30

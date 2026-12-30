@@ -83,6 +83,9 @@ connectors:
       inmorural.tareas.vencidas:
         description: Intentos que perdieron su plazo
         conditions: ['log.body == "El intento ya no estaba vigente y no se confirmó"']
+      inmorural.tareas.demoradas:
+        description: Tareas que esperaron demasiado antes de que las tomaran
+        conditions: ['log.body == "Una tarea esperó demasiado"']
       inmorural.tareas.revision:
         description: Tareas que necesitan a una persona
         conditions: ['log.body == "Una tarea quedó en revisión"']

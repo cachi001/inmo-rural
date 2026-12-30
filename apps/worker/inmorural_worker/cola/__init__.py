@@ -23,6 +23,8 @@ SEGUNDOS_POR_INTENTO = 120
 SEGUNDOS_ANTES_DE_REINTENTAR = (30, 120, 600, 1800)
 # El tope inicial de cada tarea, igual que en la base. Reintentar a mano suma otros tantos.
 MAXIMO_DE_INTENTOS = len(SEGUNDOS_ANTES_DE_REINTENTAR) + 1
+# Cuánto puede llevar lista sin que nadie la tome antes de avisar. A confirmar con D08.
+SEGUNDOS_DE_ESPERA_PARA_AVISAR = 300
 
 
 @dataclass(frozen=True)
@@ -63,6 +65,11 @@ class Vuelta:
 
 
 BUSCAR = text("SELECT agencia, trabajo FROM proximo_trabajo(CAST(:ultima AS uuid))")
+# Cuánto lleva lista. Se mide antes de tomarla, porque al tomarla cambia la hora.
+ESPERA = text("""
+SELECT CAST(extract(epoch FROM clock_timestamp() - disponible_en) AS float8)
+FROM trabajo WHERE id = :id
+""")
 # Las condiciones se vuelven a comprobar si otro cambió la fila mientras se esperaba.
 TOMAR = text("""
 UPDATE trabajo SET estado = 'procesando', intentos = intentos + 1,
@@ -96,6 +103,7 @@ def tomar(grupo: Grupo, agencia: UUID, id: UUID) -> Trabajo | None:
     """Toma la tarea si está disponible. Devuelve `None` si otro llegó antes."""
     valores = {"id": id, "plazo": SEGUNDOS_POR_INTENTO}
     with grupo.transaccion(agencia=agencia) as conexion:
+        espera = conexion.scalar(ESPERA, {"id": id})
         fila = conexion.execute(TOMAR, valores).one_or_none()
         agotada = None if fila else conexion.execute(AGOTAR, valores).one_or_none()
     if agotada:
@@ -104,6 +112,13 @@ def tomar(grupo: Grupo, agencia: UUID, id: UUID) -> Trabajo | None:
             agencia=agencia,
             comando=agotada.comando_id,
             intento=agotada.intentos,
+        )
+    if fila and espera is not None and espera > SEGUNDOS_DE_ESPERA_PARA_AVISAR:
+        registro.warning(
+            "Una tarea esperó demasiado",
+            agencia=agencia,
+            comando=fila.comando_id,
+            intento=fila.intentos,
         )
     return Trabajo(*fila) if fila else None
 

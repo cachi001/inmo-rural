@@ -39,6 +39,13 @@ Con un trabajador congelado hasta después de su plazo, otro MUST retomar su tar
 - **WHEN** el almacén guarda varias copias sin que llegue su respuesta
 - **THEN** se reintentan con su espera, ninguna pasa de cinco intentos y quedan completas
 
+### Requirement: Las etapas tienen que ocurrir
+El ensayo MUST fallar si no se retoma la tarea del trabajador congelado, si ese trabajador no informa que su intento ya no vale o si no se pierde ninguna respuesta.
+
+#### Scenario: Una etapa no ocurre
+- **WHEN** el congelado o la pérdida de respuestas no llegan a suceder
+- **THEN** el ensayo termina con error y nombra lo que faltó
+
 ### Requirement: Ensayo aislado y sin datos reales
 El ensayo MUST usar una base descartable y datos inventados, y MUST borrar lo que creó aunque termine con error. Su informe MUST NOT incluir identificadores de agencias, personas ni fotos.
 

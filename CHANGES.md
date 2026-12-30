@@ -226,7 +226,7 @@ Cada decisión la toma quien tiene la ficha que la necesita primero. Cuando se d
 
 | Decisión | Qué hay que decidir | Sin ella no se cierra | Decide | Fecha |
 |---|---|---|---|---|
-| D02 y proveedor de fotos | Dónde se guardan las fotos y con qué datos y ubicaciones de prueba se mide la carga | C-11a, C-22c | Giuliano (m7) | Datos y límites del ensayo: 2026-12-30. Proveedor: (TBD) |
+| D02 y proveedor de fotos | Dónde se guardan las fotos y con qué datos y ubicaciones de prueba se mide la carga | C-11a, C-22c | Giuliano (m7) | Datos y límites del ensayo: 2026-12-30. Proveedor: Garage en el servidor propio, decidido por Emiliano (m1) el 2026-12-30 |
 | Respuesta del IGN sobre el mapa | En qué condiciones se puede usar el mapa en producción | Publicar C-16 y C-17 | Gianfranco (m2) y Matías (m3) | (TBD) |
 | D07, canales y responsables | Quién controla cada canal y cuánto puede tardar, qué prueba una baja externa y cómo se vuelve a la planilla | C-24a, C-24b | Gianfranco (m2) y Juan Cruz (m4) | (TBD) |
 | D08, pérdida y caída aceptables | Cuánto trabajo se puede perder, cuánto puede estar detenido y qué se recupera junto | C-21, C-22b, C-23, C-25 | Juan Cruz (m4) | (TBD) |

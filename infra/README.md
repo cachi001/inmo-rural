@@ -229,7 +229,7 @@ Antes de pasar a `activa`, mirá cuántas fueron en el tablero **Tareas**: una f
 
 ### Latido
 
-El trabajador registra «La cola avanza» una vez por minuto, y deja de hacerlo si una tarea supera su plazo sin terminar. A los 5 minutos avisa [TrabajadorDetenido](alertas/README.md#trabajadordetenido).
+El trabajador registra «La cola avanza» una vez por minuto, y deja de hacerlo si una tarea supera su plazo sin terminar. A los 5 minutos avisa [TrabajadorDetenido](alertas/README.md#trabajadordetenido). Si una tarea llevaba lista más de 5 minutos cuando la toma, lo anota y avisa [TareaDemorada](alertas/README.md#tareademorada).
 
 ## Almacén de fotos
 

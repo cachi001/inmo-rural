@@ -84,6 +84,19 @@ groups:
           responsable: (TBD)
           suplente: (TBD)
           procedimiento: infra/alertas/README.md#tareaenrevision
+      # El trabajador lo anota al tomar una tarea que llevaba lista más de 5 minutos. Con la cola
+      # parada no toma ninguna: de eso avisa TrabajadorDetenido.
+      - alert: TareaDemorada
+        expr: |
+          sum(increase(inmorural_tareas_demoradas_total[15m])) > 0
+          or
+          sum(max_over_time((inmorural_tareas_demoradas_total unless inmorural_tareas_demoradas_total offset 1m)[15m:30s])) > 0
+        labels: { severidad: media }
+        annotations:
+          resumen: Las tareas en segundo plano están esperando más de 5 minutos
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#tareademorada
       # Avisa a los 5 minutos: la ventana más la espera. Sin Collector no hay latidos que contar,
       # y de eso avisa SinTelemetria.
       - alert: TrabajadorDetenido

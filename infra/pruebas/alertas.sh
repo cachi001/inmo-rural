@@ -99,9 +99,9 @@ completas=$(en_red <<< 'console.log(+/tareas_completas_total\{.* (\d+)\n/.exec(a
 [ "$completas" -gt 1 ] 2> /dev/null && ok "los contadores se acumulan" || falla "el contador de tareas quedó en $completas"
 
 echo "3. Demora, errores, tarea en revisión, cola detenida y web caída (${SECONDS} s)"
-etapa lenta,errores,revision,sin-web,sin-latido,sin-respaldo,sin-cupo
+etapa lenta,errores,revision,demorada,sin-web,sin-latido,sin-respaldo,sin-cupo
 con_fallas=$desde
-llega activa LecturasLentas EscriturasLentas ErroresDeLaApi TareaEnRevision WebNoDisponible TrabajadorDetenido RespaldoDetenido BajaSinCupo MuchosRechazosPorCupo
+llega activa LecturasLentas EscriturasLentas ErroresDeLaApi TareaEnRevision WebNoDisponible TrabajadorDetenido RespaldoDetenido BajaSinCupo MuchosRechazosPorCupo TareaDemorada
 leer_tableros='const fs=require("fs");const l=[];for(const a of fs.readdirSync("/t"))for(const p of JSON.parse(fs.readFileSync("/t/"+a)).panels)for(const t of p.targets)if(t.datasource.type==="prometheus")l.push({origen:a+" · "+p.title,consulta:t.expr});console.log(JSON.stringify(l))'
 contenido=$(docker run --rm --network none -v "$aqui/infra/telemetria/grafana/tableros:/t:ro" "$node" node -e "$leer_tableros")
 consultas() { docker run --rm -i --network "${COMPOSE_PROJECT_NAME}_almacenes" -v "$aqui/infra/pruebas/consultas.mjs:/q.mjs:ro" "$node" node /q.mjs; }
@@ -111,7 +111,7 @@ etapa normal
 llega normalizada LecturasLentas EscriturasLentas ErroresDeLaApi WebNoDisponible TrabajadorDetenido RespaldoDetenido MuchosRechazosPorCupo
 # Es un hecho puntual y se apaga sola: en un equipo lento, antes de volver a la normalidad.
 desde=$con_fallas
-llega normalizada TareaEnRevision BajaSinCupo
+llega normalizada TareaEnRevision BajaSinCupo TareaDemorada
 # El contador tiene que subir: si queda en 1, la segunda tarea trabada no avisa.
 modo revision
 for _ in $(seq 40); do

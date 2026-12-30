@@ -1,6 +1,6 @@
 # Alertas: qué hacer con cada aviso
 
-Los avisos llegan hoy a un receptor local, para probar. **Nadie los recibe en un teléfono ni por correo:** falta elegir el canal, el responsable y el suplente.
+Los avisos llegan hoy a un receptor local, para probar. **Nadie los recibe en un teléfono ni por correo:** En el piloto no se conectan; más adelante van a ser por Sentry (decidido el 30 de diciembre de 2026). El responsable y el suplente se eligen entonces.
 
 ```powershell
 docker compose -f infra/compose.yml logs avisos
@@ -60,6 +60,16 @@ Una tarea agotó sus intentos, o no se sabe si tuvo efecto. **No la repitas sin 
 
 **«Normalizada» no quiere decir resuelta:** solo que pasaron 15 minutos sin otro caso. La tarea sigue en revisión hasta que alguien la atienda.
 
+## TareaDemorada
+
+Alguna tarea llevaba lista más de 5 minutos cuando el trabajador la tomó. La cola avanza, pero no da abasto: las fotos tardan en quedar listas.
+
+1. En **Tareas**, mirá «Avisos del trabajador»: cuántas inmobiliarias aparecen. Las que tienen tareas en espera se turnan, así que una sola cargando mucho solo se demora a sí misma.
+2. `docker compose -f infra/compose.yml logs --since 15m worker`: buscá intentos que fallan o que vencen.
+3. Si es una carga grande, no hay que hacer nada: se vacía sola.
+
+También avisa una vez al reactivar una inmobiliaria suspendida que tenía tareas pendientes. El límite está en `SEGUNDOS_DE_ESPERA_PARA_AVISAR` del trabajador, no en `umbrales.yml`.
+
 ## TrabajadorDetenido
 
 La cola no avanza desde hace unos 5 minutos. El sitio anda, pero las fotos nuevas no quedan listas. Puede pasar con el contenedor en marcha, si una tarea quedó trabada.
@@ -106,7 +116,6 @@ Más de 50 rechazos de un tipo en 5 minutos. El aviso dice el tipo (`cupo`) y no
 
 | Falla | Quién lo cubre |
 |---|---|
-| Tareas que esperan demasiado con la cola en marcha | Sin ficha asignada |
 | NGINX, Prometheus o el servidor entero caídos | Un control externo, al elegir el servidor |
 | Proveedor del mapa o de identidad caído | Se detecta a mano: [guía de fallas](../../pruebas/fallas/README.md) |
 
