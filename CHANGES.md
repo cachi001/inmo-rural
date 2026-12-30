@@ -236,7 +236,7 @@ Cada decisión la toma quien tiene la ficha que la necesita primero. Cuando se d
 | Respuesta del IGN sobre el mapa | En qué condiciones se puede usar el mapa en producción | Publicar C-16 y C-17 | Gianfranco (m2) y Matías (m3) | (TBD) |
 | D07, canales y responsables | Quién controla cada canal y cuánto puede tardar, qué prueba una baja externa y cómo se vuelve a la planilla | C-24a, C-24b | Gianfranco (m2) y Juan Cruz (m4) | (TBD) |
 | D08, pérdida y caída aceptables | Cuánto trabajo se puede perder, cuánto puede estar detenido y qué se recupera junto | C-21, C-22b, C-23, C-25 | Juan Cruz (m4) | (TBD) |
-| D12 | Qué decide el motor de reglas en la prueba y qué pasa si falla | C-25 | Emiliano (m1) | (TBD) |
+| D12 | Qué decide el motor de reglas en la prueba y qué pasa si falla | C-25 | Gianfranco (m2) | (TBD) |
 | Visor 3D | Qué proveedor de imágenes se usa (la maqueta usa Esri, lo aprobado es Argenmap) y qué ve el visitante | C-19b | Emiliano (m1) | (TBD) |
 
 D04 y D05 están aprobadas.
