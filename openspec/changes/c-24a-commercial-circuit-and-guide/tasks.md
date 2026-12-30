@@ -37,5 +37,5 @@
 
 ## 6. Integración
 
-- [ ] 6.1 Correr `controles.sh`; la verificación integral la corre `plataforma`
-- [ ] 6.2 Escribir el traspaso y avisar a C-24b
+- [x] 6.1 Correr `controles.sh`; la verificación integral la corre `plataforma`
+- [x] 6.2 Escribir el traspaso y avisar a C-24b
