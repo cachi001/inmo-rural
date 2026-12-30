@@ -65,6 +65,12 @@ server {
     error_page 502 503 504 = @api_no_disponible;
     proxy_pass $destino_api;
   }
+  # La pantalla de fotos sube por la web, que pasa la foto a la API con la sesión del servidor.
+  location ~ ^/panel/[^/]+/fotos$ {
+    client_max_body_size 11m;
+    error_page 413 = @demasiado_grande;
+    proxy_pass $destino_web;
+  }
   location /salud/ {
     error_page 502 503 504 = @api_no_disponible;
     proxy_pass $destino_api;

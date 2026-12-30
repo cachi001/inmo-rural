@@ -1,6 +1,6 @@
 # Quién hace qué
 
-Quedan **20 entregas** y somos **7**. El detalle de cada una está en [CHANGES.md](../../CHANGES.md).
+Quedan **12 entregas** y somos **7**. El detalle de cada una está en [CHANGES.md](../../CHANGES.md).
 
 ## Si recién llegás
 
@@ -47,7 +47,7 @@ Una entrega empieza cuando **todas** las de «Necesita» están unidas a `develo
 | 8 | C-23 `integral-recovery` | Se recupera todo junto sin republicar lo revocado | Gianfranco | C-21, C-22a, C-22b, C-22c |
 | 9 | C-25 `regression-and-candidate` | Una versión aceptada con toda su evidencia | Todos; cierra Emiliano | C-15, C-23, C-24b |
 
-Las tandas 1 a 3 (C-01 a C-10, C-12 y C-14) están hechas.
+Las tandas 1 a 4 están hechas (C-01 a C-10, C-11a, C-12 a C-17 y C-22a), y de la 5, C-11b y C-18b. En revisión: C-19a y C-20.
 
 ```mermaid
 flowchart LR
@@ -111,7 +111,7 @@ flowchart LR
 
 ## Lo que conviene saber
 
-- El primer día empiezan seis: C-13, C-15, C-11a, C-16, C-17 y C-22a.
+- C-18a ya tiene todo lo que necesita y puede empezar.
 - La cadena más larga es C-11a → C-11b → C-24a → C-23 → C-25. Un atraso ahí atrasa todo.
 - C-13 y C-17 acuerdan antes la regla para ocultar ofertas. C-13 y C-15 cambian `revision/faltantes.py`.
 - C-11a, C-13 y C-15 agregan migraciones: quien une segundo renumera la suya sobre la última.

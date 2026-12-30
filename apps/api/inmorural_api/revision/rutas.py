@@ -16,6 +16,7 @@ from sqlalchemy import Connection, Row, text
 from inmorural_api.auth.dependencias import Acceso, exigir
 from inmorural_api.db.grupos import Escritura, Lectura
 from inmorural_api.errores import Conflicto, ReglaIncumplida
+from inmorural_api.fotos import asociar
 from inmorural_api.ofertas import consultas
 from inmorural_api.ofertas.comandos import Hecho, Intencion, ejecutar, firma
 from inmorural_api.ofertas.modelos import (
@@ -95,6 +96,20 @@ EVENTO = text(
     " :version)"
 )
 
+# Las fotos de la revisión que todavía se pueden mostrar, con la portada primero.
+FOTOS_DE_LA_PREVIA = text(
+    "SELECT f.archivo_id FROM foto_revision f"
+    " JOIN archivo a ON a.agencia_id = f.agencia_id AND a.id = f.archivo_id"
+    " WHERE f.agencia_id = :agencia AND f.revision_id = :revision AND a.estado = 'autorizado'"
+    " ORDER BY f.posicion"
+)
+# Antes de aprobar: todas autorizadas y en lugares consecutivos desde la portada.
+FOTOS_EN_ORDEN = text(
+    "SELECT count(*) = coalesce(max(f.posicion), 0) AND coalesce(bool_and(a.estado = 'autorizado'),"
+    " true) FROM foto_revision f JOIN archivo a ON a.agencia_id = f.agencia_id"
+    " AND a.id = f.archivo_id WHERE f.agencia_id = :agencia AND f.revision_id = :revision"
+)
+
 RELEVO = text(
     "SELECT r.id AS reemplazada, s.id AS sucesora FROM comando c"
     " JOIN actividad a ON a.agencia_id = c.agencia_id AND a.comando_id = c.id"
@@ -112,6 +127,11 @@ def sitio() -> str:
     if not base.startswith("https://"):
         raise ValueError("INMORURAL_SITIO tiene que empezar con https://")
     return base
+
+
+def imagen_publica(slug: str, referencia: str, archivo: UUID) -> str:
+    """La dirección de E04_03. En la vista previa es la que tendrá al publicarse."""
+    return f"{sitio()}/api/v1/publico/{slug}/ofertas/{referencia}/imagenes/{archivo}"
 
 
 def _datos(fila: Row[Any]) -> faltantes.Datos:
@@ -239,7 +259,7 @@ def confirmar_difusion(
 # E02_11 ---------------------------------------------------------------------------------
 
 
-def _ficha(fila: Row[Any]) -> Ficha:
+def _ficha(fila: Row[Any], imagenes: list[str]) -> Ficha:
     precio = consultas._precio(fila._mapping)
     calculado = faltantes.total(_datos(fila)) if isinstance(precio, Monto) else None
     return Ficha(
@@ -265,7 +285,7 @@ def _ficha(fila: Row[Any]) -> Ficha:
         acceso=fila.acceso,
         agua=fila.agua,
         mejoras=fila.mejoras,
-        imagenes=[],
+        imagenes=imagenes,
         ubicacion=publica(fila),
         estado="disponible",
     )
@@ -286,8 +306,12 @@ def vista_previa(
         fila = conexion.execute(
             PREVIA, {"agencia": acceso.agencia, "oferta": ofertaId, "revision": revisionId}
         ).one_or_none()
+        fotos = conexion.scalars(
+            FOTOS_DE_LA_PREVIA, {"agencia": acceso.agencia, "revision": revisionId}
+        ).all()
     if fila is None:
         raise HTTPException(404)
+    imagenes = [imagen_publica(fila.agencia_slug, fila.referencia, f) for f in fotos]
     lista = faltantes.faltantes(_datos(fila))
     # La ficha muestra una oferta que se puede ofrecer: reservada o cerrada no se proyecta.
     if fila.disponibilidad != "disponible":
@@ -296,7 +320,7 @@ def vista_previa(
         revision_id=revisionId,
         version_oferta=fila.version_oferta,
         faltantes=lista,
-        ficha=None if lista else _ficha(fila),
+        ficha=None if lista else _ficha(fila, imagenes),
     )
 
 
@@ -398,6 +422,9 @@ def _decidir(
             raise ReglaIncumplida(["revision_no_enviada"])
         _comprobar_contenido(fila)
         _comprobar_difusion(conexion, acceso, fila.id)
+        en_orden = conexion.scalar(FOTOS_EN_ORDEN, {"agencia": acceso.agencia, "revision": fila.id})
+        if not en_orden:
+            raise ReglaIncumplida(["fotos"])
         nueva = _respetar_barrera(conexion, acceso, oferta, actual, fila, nueva)
         de_oferta["version"] = nueva
         # La aprobada anterior queda como antecedente; la nueva la sucede.
@@ -429,6 +456,7 @@ def _decidir(
         if fila.estado != "borrador":
             raise ReglaIncumplida(["revision_no_editable"])
         _estado(conexion, acceso, fila.id, "reemplazada", pedido.motivo)
+        sucesora = uuid4()
         # Solo el contenido editorial: el permiso de difusión no pasa a la sucesora.
         conexion.execute(
             text(
@@ -439,10 +467,12 @@ def _decidir(
             {
                 "agencia": acceso.agencia,
                 "id": fila.id,
-                "sucesora": uuid4(),
+                "sucesora": sucesora,
                 "autor": acceso.membresia,
             },
         )
+        # Las fotos también son contenido: la sucesora sigue con las mismas.
+        asociar.copiar_de_la_anterior(conexion, acceso.agencia, sucesora)
         conexion.execute(
             text("UPDATE oferta SET version = :version WHERE agencia_id = :agencia AND id = :id"),
             de_oferta,

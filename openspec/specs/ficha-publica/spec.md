@@ -7,11 +7,15 @@ Lo que ve sin sesión quien recibe el enlace de una oferta: la ficha, los avisos
 ## Requirements
 
 ### Requirement: Ficha por agencia y referencia
-El sistema SHALL mostrar, sin sesión, la ficha de una oferta publicada y disponible de una agencia activa en `/<agencia>/<referencia>`: agencia, estado, título, zona, precio con su unidad, medidas, características y destacados informados, ubicación pública y contacto, todavía sin fotos. La respuesta MUST llevar `Cache-Control: no-store`.
+El sistema SHALL mostrar, sin sesión, la ficha de una oferta publicada y disponible de una agencia activa en `/<agencia>/<referencia>`: agencia, estado, título, zona, precio con su unidad, medidas, características y destacados informados, ubicación pública, contacto y las fotos en orden con la portada primero. Sin fotos, se muestra el resto igual. La respuesta MUST llevar `Cache-Control: no-store`.
 
 #### Scenario: Oferta publicada
 - **WHEN** alguien abre el enlace de una oferta publicada y disponible
 - **THEN** ve la ficha con su contacto y la `url` es la misma que va en la respuesta copiable
+
+#### Scenario: Con fotos
+- **WHEN** la revisión publicada tiene fotos autorizadas
+- **THEN** la ficha las muestra en orden, la primera como portada, cada una con texto alternativo
 
 #### Scenario: Datos sin informar
 - **WHEN** falta una característica opcional o la zona en el mapa

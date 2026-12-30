@@ -52,6 +52,11 @@ REVISION = text(
     " LEFT JOIN autorizacion a ON a.agencia_id = r.agencia_id AND a.revision_id = r.id"
     " WHERE r.agencia_id = :agencia AND r.oferta_id = :oferta AND r.id = :revision"
 )
+# Las fotos de una revisión, con la portada primero. Una revocada ya no está asociada.
+FOTOS = text(
+    "SELECT archivo_id FROM foto_revision WHERE agencia_id = :agencia AND revision_id = :revision"
+    " ORDER BY posicion"
+)
 
 
 def _decimal(valor: Decimal | None, decimales: int) -> str | None:
@@ -122,6 +127,10 @@ def leer_oferta(conexion: Connection, agencia: UUID, identificador: UUID) -> Ofe
     return oferta(fila)
 
 
+def fotos(conexion: Connection, agencia: UUID, revision: UUID) -> list[UUID]:
+    return list(conexion.scalars(FOTOS, {"agencia": agencia, "revision": revision}))
+
+
 def leer_revision(
     conexion: Connection, agencia: UUID, identificador: UUID, revision: UUID
 ) -> Revision:
@@ -139,6 +148,8 @@ def leer_revision(
     medidas = ("ofrecida_m2", "terreno_m2", "cubierta_m2")
     datos: dict[str, Any] = {campo: fila[campo] for campo in [*textos, "destacados", "pendientes"]}
     datos |= {medida: _decimal(fila[medida], 4) for medida in medidas}
+    # Sin fotos no se informa la lista, igual que los demás campos vacíos.
+    datos["fotos"] = fotos(conexion, agencia, revision) or None
     contenido = Edicion.model_construct(precio=_precio(fila), **datos)
     autorizacion = None
     if fila["a_decision"] is not None:

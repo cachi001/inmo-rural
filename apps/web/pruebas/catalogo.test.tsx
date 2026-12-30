@@ -185,6 +185,17 @@ test("el mapa acompaña a la lista y dice cuántas no tienen zona", () => {
   expect(html).toContain('type="hidden" name="mapa" value="1"');
 });
 
+test("cada tarjeta muestra su portada, y sin fotos queda solo el texto", () => {
+  const portada = "https://inmorural.localhost/api/v1/publico/algarrobos/ofertas/la-024/imagenes/1";
+  const con = ficha({ imagenes: [portada] });
+  const html = renderToStaticMarkup(
+    <Catalogo slug="algarrobos" inmobiliaria="Los Algarrobos" busqueda={leerBusqueda({})} pagina={pagina([con, sinZona])} />,
+  );
+  expect(html.match(/<img[^>]*>/g)).toHaveLength(1);
+  expect(html).toContain(`src="${portada}"`);
+  expect(html).toContain('loading="lazy"');
+});
+
 test("los textos cuentan bien", () => {
   expect([cuenta(1, false), cuenta(25, true)]).toEqual(["1 propiedad", "Página con 25 propiedades"]);
   expect(notaDelMapa(0)).not.toContain("solo en la lista");
