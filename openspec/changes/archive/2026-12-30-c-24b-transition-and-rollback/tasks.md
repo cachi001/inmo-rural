@@ -3,7 +3,7 @@
 ## 1. Antes de empezar
 
 - [x] 1.1 Aprobar la propuesta y las decisiones 1 a 4
-- [ ] 1.2 Acordar D07 en el PR 52
+- [x] 1.2 Acordar D07 en el PR 52
 
 ## 2. Preparación
 
