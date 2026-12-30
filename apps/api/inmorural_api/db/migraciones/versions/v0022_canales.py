@@ -57,6 +57,8 @@ CREATE TABLE baja_canal (
   id uuid NOT NULL,
   oferta_id uuid NOT NULL,
   canal_id uuid NOT NULL,
+  -- Cómo se llamaba al confirmar: la constancia es de ese sitio, aunque el canal cambie de nombre.
+  canal text NOT NULL CHECK (length(canal) BETWEEN 1 AND 80),
   desde timestamptz NOT NULL,
   resultado text NOT NULL CHECK (resultado IN ('retirada', 'no_publicada')),
   constancia text NOT NULL

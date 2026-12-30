@@ -503,3 +503,40 @@ def test_nada_de_esto_sale_en_publico(
         assert "Portal secreto" not in r.text
     salida = capfd.readouterr()
     assert unica not in salida.out + salida.err
+
+
+def test_una_constancia_no_cambia_de_sitio(encargada: Sesion, alguien: Crear) -> None:
+    titular, suplente = alguien(), alguien()
+    guardar(encargada, titular.membresia, suplente.membresia, nombre="Portal Uno")
+    oferta = publicada(encargada, "cn-renombrada")
+    reservar(encargada, oferta)
+    assert confirmar(titular, bajas(titular, oferta)[0]).json()["canal"] == "Portal Uno"
+    # Sin nada pendiente, el lugar se puede usar para otro sitio.
+    r = guardar(encargada, titular.membresia, suplente.membresia, version=1, nombre="Portal Dos")
+    assert r.status_code == 200, r.text
+    assert bajas(titular, oferta)[0]["canal"] == "Portal Uno"
+    siguiente = publicada(encargada, "cn-despues")
+    reservar(encargada, siguiente)
+    assert bajas(titular, siguiente)[0]["canal"] == "Portal Dos"
+
+
+def test_con_bajas_pendientes_no_cambia_el_nombre(encargada: Sesion, alguien: Crear) -> None:
+    titular, suplente = alguien(), alguien()
+    guardar(encargada, titular.membresia, suplente.membresia, nombre="Portal Uno")
+    oferta = publicada(encargada, "cn-pendiente")
+    reservar(encargada, oferta)
+    r = guardar(encargada, titular.membresia, suplente.membresia, version=1, nombre="Portal Dos")
+    assert (r.status_code, r.json()["campos"]) == (422, ["nombre"])
+    (baja,) = bajas(titular, oferta)
+    assert baja["canal"] == "Portal Uno"
+    # Los responsables y el plazo sí: hace falta para destrabar un canal.
+    otro = alguien().membresia
+    r = guardar(encargada, titular.membresia, otro, version=1, nombre="Portal Uno", plazo_horas=48)
+    assert (r.status_code, r.json()["plazo_horas"]) == (200, 48)
+    # El otro canal se cargó después de reservarla: no tiene nada pendiente.
+    assert guardar(encargada, titular.membresia, otro, 2, nombre="Redes").status_code == 200
+    r = guardar(encargada, titular.membresia, otro, 2, version=1, nombre="Otras redes")
+    assert r.status_code == 200, r.text
+    assert confirmar(titular, baja).status_code == 200
+    r = guardar(encargada, titular.membresia, otro, version=2, nombre="Portal Dos")
+    assert r.status_code == 200, r.text

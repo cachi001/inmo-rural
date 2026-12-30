@@ -34,7 +34,8 @@ CANALES = (
 )
 BAJAS = (
     "SELECT o.id AS oferta_id, o.referencia, r.titulo, o.visibilidad, o.disponibilidad,"  # noqa: S608
-    f" c.id AS canal_id, c.nombre AS canal, {PERSONAS}, o.no_se_ofrece_desde AS desde,"
+    f" c.id AS canal_id, coalesce(b.canal, c.nombre) AS canal, {PERSONAS},"
+    " o.no_se_ofrece_desde AS desde,"
     " o.no_se_ofrece_desde + make_interval(hours => c.plazo_horas) AS vence_en,"
     " o.no_se_ofrece_desde + make_interval(hours => c.plazo_horas) <= now() AS cumplido,"
     " b.id AS baja, b.resultado, b.constancia, b.creado_en AS confirmada_en,"

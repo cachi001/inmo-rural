@@ -14,16 +14,21 @@ import type { Miembro } from "../panel/perfiles";
 import e from "./canales.module.css";
 import { type Canal, type ErroresDeCanal, faltanEn, type GuardarCanal, leerCanal, PLAZOS } from "./datos";
 
+const CON_BAJAS = "No se puede cambiar mientras tenga bajas pendientes.";
+
 /** Agregar o cambiar un canal. Solo el encargado; la API lo vuelve a decidir. */
 export function EditarCanal({
   agencia,
   numero,
   canal,
+  conBajas = false,
   personas,
 }: {
   agencia: { id: string; nombre: string; slug: string };
   numero: 1 | 2;
   canal: Canal | undefined;
+  /** Tiene avisos por bajar: sigue siendo el mismo sitio hasta confirmarlos. */
+  conBajas?: boolean;
   /** Encargados y vendedores activos. */
   personas: readonly Pick<Miembro, "id" | "nombre">[];
 }) {
@@ -55,7 +60,9 @@ export function EditarCanal({
     setErrores({
       ...(campos.includes("titular_id") && { titular_id: yaNo }),
       ...(campos.includes("suplente_id") && { suplente_id: yaNo }),
-      ...(campos.includes("nombre") && { nombre: "Revisá el nombre." }),
+      ...(campos.includes("nombre") && {
+        nombre: r?.fallo.estado === 422 ? CON_BAJAS : "Revisá el nombre.",
+      }),
     });
   };
   const faltan = canal ? faltanEn(canal) : [];
@@ -104,12 +111,24 @@ export function EditarCanal({
         className={`${p.box} ${e.formulario}`}
         onSubmit={(evento) => void enviar(evento)}
       >
-        <Campo id="nombre" rotulo="Nombre del canal" error={errores.nombre}>
+        <Campo
+          id="nombre"
+          rotulo="Nombre del canal"
+          ayuda={
+            canal && !errores.nombre
+              ? conBajas
+                ? CON_BAJAS
+                : "Si vas a poner otro sitio, primero bajá los avisos que queden en este."
+              : undefined
+          }
+          error={errores.nombre}
+        >
           {(atributos) => (
             <input
               {...atributos}
               name="nombre"
               maxLength={80}
+              readOnly={conBajas}
               autoComplete="off"
               defaultValue={canal?.nombre}
               placeholder="Por ejemplo, el nombre del portal"

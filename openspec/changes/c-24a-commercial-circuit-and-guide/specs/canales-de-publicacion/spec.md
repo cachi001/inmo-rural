@@ -11,6 +11,10 @@ El encargado SHALL poder cargar y editar hasta dos canales de su inmobiliaria, c
 - **WHEN** ya hay dos canales y se intenta cargar otro
 - **THEN** se rechaza y los dos existentes no cambian
 
+#### Scenario: Cambiar el nombre con bajas pendientes
+- **WHEN** se cambia el nombre de un canal con bajas sin confirmar
+- **THEN** se rechaza y se indica el campo; sus responsables y su plazo sí se pueden cambiar
+
 #### Scenario: Misma persona
 - **WHEN** se elige a la misma persona como titular y suplente
 - **THEN** se rechaza y se indica el campo

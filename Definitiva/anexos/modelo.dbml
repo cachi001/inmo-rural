@@ -529,6 +529,7 @@ Table baja_canal {
   id uuid [not null, note: 'Identificador estable interno.']
   oferta_id uuid [not null, note: 'La que dejó de ofrecerse.']
   canal_id uuid [not null, note: 'Dónde se bajó el aviso.']
+  canal text [not null, note: 'Nombre del canal al confirmar. No cambia si después se renombra.']
   desde timestamptz [not null, note: 'oferta.no_se_ofrece_desde de esta vez.']
   resultado text [not null, note: 'retirada o no_publicada.']
   constancia text [not null, note: 'Privada, de 1 a 500 caracteres. Sin datos de compradores. No se corrige ni se borra.']

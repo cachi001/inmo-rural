@@ -38,6 +38,10 @@ Solo el titular o el suplente del canal SHALL poder confirmar una baja, con una 
 - **WHEN** el titular o el suplente escribe la constancia y confirma
 - **THEN** la baja queda confirmada con su nombre, la fecha y la constancia
 
+#### Scenario: Canal con otro nombre
+- **WHEN** se cambia el nombre de un canal que ya tiene bajas confirmadas
+- **THEN** cada constancia sigue mostrando el nombre que tenía al confirmarla
+
 #### Scenario: Sin constancia
 - **WHEN** la constancia está vacía o solo tiene espacios o signos
 - **THEN** se rechaza y la baja sigue pendiente

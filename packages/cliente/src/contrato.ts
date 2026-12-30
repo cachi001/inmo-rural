@@ -986,7 +986,7 @@ export interface paths {
         get?: never;
         /**
          * Guardar un canal y sus responsables
-         * @description Sólo R. Crea el canal de ese lugar o lo cambia. Titular y suplente distintos, encargados o vendedores activos; si no, 422 con el campo. Crear un lugar ocupado o cambiar con versión vieja da 409. No se conecta al sitio externo.
+         * @description Sólo R. Crea el canal de ese lugar o lo cambia. Titular y suplente distintos, encargados o vendedores activos; si no, 422 con el campo. Crear un lugar ocupado o cambiar con versión vieja da 409. Con bajas pendientes no se cambia el nombre: 422 con nombre. No se conecta al sitio externo.
          */
         put: operations["E09_04"];
         post?: never;

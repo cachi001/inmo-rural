@@ -25,11 +25,13 @@ export default async function PaginaDeCanal({ params }: { params: Params }) {
   ]);
   if (!canales.bien) return <Falla fallo={canales.fallo} href={href} />;
   if (!miembros.bien) return <Falla fallo={miembros.fallo} href={href} />;
+  const canal = canales.datos.canales.find((c) => c.numero === lugar);
   return (
     <EditarCanal
       agencia={{ id, nombre, slug }}
       numero={lugar}
-      canal={canales.datos.canales.find((c) => c.numero === lugar)}
+      canal={canal}
+      conBajas={canales.datos.bajas.some((b) => b.canal_id === canal?.id)}
       personas={candidatos(miembros.datos).map((m) => ({ id: m.id, nombre: m.nombre }))}
     />
   );

@@ -192,3 +192,22 @@ test("la propiedad muestra la constancia y lo que falta", () => {
   expect(recuadro([])).toBe("");
   expect(recuadro("sin_servicio")).toContain("No pudimos cargarlas");
 });
+
+test("con bajas pendientes el nombre queda fijo y se dice por qué", () => {
+  const editar = (conBajas: boolean, canal: Canal | undefined = CANAL) =>
+    renderToStaticMarkup(
+      <ContextoDeApi value={sinRed}>
+        <EditarCanal
+          agencia={{ id: id(30), nombre: "Los Algarrobos", slug: "ensayo-1" }}
+          numero={1}
+          canal={canal}
+          conBajas={conBajas}
+          personas={[LUCIA, MARTIN].map((m) => ({ id: m.membresia_id, nombre: m.nombre }))}
+        />
+      </ContextoDeApi>,
+    );
+  expect(editar(true)).toContain("readOnly");
+  expect(editar(true)).toContain("No se puede cambiar mientras tenga bajas pendientes.");
+  expect(editar(false)).not.toContain("readOnly");
+  expect(editar(false)).toContain("primero bajá los avisos que queden en este");
+});

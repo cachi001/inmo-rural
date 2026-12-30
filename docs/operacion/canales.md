@@ -23,6 +23,14 @@ Las dos planillas se abren con Excel o con Hojas de cálculo. Las guarda (TBD) e
 
 Si el titular o el suplente deja el equipo, el canal se bloquea. No anuncies nada nuevo ahí hasta asignar a otra persona.
 
+## Cambiar un canal por otro
+
+Hay dos lugares y un canal no se borra: para usar otro sitio se le cambia el nombre.
+
+1. Bajá todos los avisos del sitio anterior, también los de propiedades que se siguen ofreciendo: el sistema solo controla las que dejaron de ofrecerse.
+2. Confirmá las bajas pendientes. Mientras quede alguna, el nombre no se puede cambiar.
+3. Cambiá el nombre. Las constancias anteriores conservan el del sitio donde se comprobaron.
+
 ## Alta de un aviso
 
 1. La propiedad tiene que estar publicada y disponible en InmoRural.
@@ -72,7 +80,7 @@ Pasá a la planilla antes de los [30 minutos](../../knowledge-base/13_infraestru
 
 1. Esperá la confirmación de (TBD) de que el sistema está recuperado.
 2. **Cargá primero las bajas:** reservas, ventas, alquileres y retiros del registro manual.
-3. Confirmá en «Canales» las bajas que hiciste, con la constancia que anotaste.
+3. Confirmá en «Canales» las bajas que hiciste, con la constancia que anotaste. El plazo que muestra el sistema corre desde que cargaste la baja, no desde que ocurrió: la hora real es la del registro manual. Si falta bajar algún aviso, contá el plazo desde esa hora y hacelo primero.
 4. Después cargá los cambios y, al final, las altas.
 5. Compará la planilla con el sistema, propiedad por propiedad. Si algo no coincide, no se ofrece hasta aclararlo.
 6. Volvé a trabajar normalmente cuando coincida todo. Anotá la hora y quién lo comprobó.

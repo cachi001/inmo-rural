@@ -42,7 +42,8 @@ ACTIVOS = text(
     " AND estado = 'activa' AND perfil IN ('encargado', 'vendedor')"
 )
 TOMAR = text(
-    "SELECT id, version FROM canal WHERE agencia_id = :agencia AND numero = :numero FOR UPDATE"
+    "SELECT id, version, nombre FROM canal"
+    " WHERE agencia_id = :agencia AND numero = :numero FOR UPDATE"
 )
 CREAR = text(
     "INSERT INTO canal (agencia_id, id, numero, nombre, titular_id, suplente_id, plazo_horas)"
@@ -53,13 +54,21 @@ CAMBIAR = text(
     "UPDATE canal SET nombre = :nombre, titular_id = :titular, suplente_id = :suplente,"
     " plazo_horas = :plazo, version = version + 1 WHERE agencia_id = :agencia AND id = :id"
 )
+CON_PENDIENTES = text(
+    "SELECT 1 FROM oferta o JOIN canal c ON c.agencia_id = o.agencia_id"
+    " AND c.id = :id AND c.creado_en <= o.no_se_ofrece_desde"
+    " WHERE o.agencia_id = :agencia AND NOT EXISTS (SELECT FROM baja_canal b"
+    " WHERE b.agencia_id = o.agencia_id AND b.oferta_id = o.id AND b.canal_id = c.id"
+    " AND b.desde = o.no_se_ofrece_desde) LIMIT 1"
+)
 # Con la oferta tomada, no puede volver a ofrecerse mientras se confirma.
 OFERTA = text(
     "SELECT no_se_ofrece_desde FROM oferta WHERE agencia_id = :agencia AND id = :oferta FOR SHARE"
 )
 CONFIRMAR = text(
-    "INSERT INTO baja_canal (agencia_id, id, oferta_id, canal_id, desde, resultado, constancia,"
-    " actor_id) SELECT :agencia, :id, :oferta, c.id, :desde, :resultado, :constancia, :actor"
+    "INSERT INTO baja_canal (agencia_id, id, oferta_id, canal_id, canal, desde, resultado,"
+    " constancia, actor_id)"
+    " SELECT :agencia, :id, :oferta, c.id, c.nombre, :desde, :resultado, :constancia, :actor"
     " FROM canal c WHERE c.agencia_id = :agencia AND c.id = :canal AND c.creado_en <= :desde"
     " ON CONFLICT (agencia_id, oferta_id, canal_id, desde) DO NOTHING RETURNING id"
 )
@@ -96,6 +105,9 @@ def _guardar(
     if faltan:
         raise ReglaIncumplida(faltan)
     if actual is not None:
+        # Otro nombre es otro sitio: las pendientes son avisos que siguen en el anterior.
+        if pedido.nombre != actual.nombre and conexion.scalar(CON_PENDIENTES, datos):
+            raise ReglaIncumplida(["nombre"])
         conexion.execute(CAMBIAR, datos)
         return Hecho(actual.id, actual.version + 1)
     creado: UUID | None = conexion.scalar(CREAR, datos)
