@@ -79,14 +79,24 @@ class AlmacenS3:
             request_checksum_calculation="when_required",
             response_checksum_validation="when_required",
         )
-        return boto3.session.Session().client(
+        # EasyPanel nombra sus servicios con «_», que botocore rechaza: se crea el cliente con «-»
+        # y cada pedido se firma y sale con el nombre real.
+        aceptada = self.url.replace("_", "-")
+        cliente = boto3.session.Session().client(
             "s3",
-            endpoint_url=self.url,
+            endpoint_url=aceptada,
             region_name=self.region,
             aws_access_key_id=leer_secreto("almacen_clave_id", self.claves_en),
             aws_secret_access_key=leer_secreto("almacen_clave_secreta", self.claves_en),
             config=configuracion,
         )
+
+        def usar_nombre_real(request: Any, **_: object) -> None:  # noqa: ANN401
+            request.url = request.url.replace(aceptada, self.url, 1)
+
+        if aceptada != self.url:
+            cliente.meta.events.register("before-sign.s3", usar_nombre_real)
+        return cliente
 
     def guardar(self, clave: str, contenido: bytes, tipo: str) -> None:
         try:
