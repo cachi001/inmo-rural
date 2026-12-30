@@ -9,4 +9,6 @@ label.confirma{display:flex;gap:10px;align-items:flex-start;font-weight:400;font
 .confirma input[type="checkbox"]{flex:none;width:18px;height:18px;min-height:18px;margin-top:2px;accent-color:#1c6b40}
 .opciones{margin:0}
 .peligro{color:#b3261e}
+.puntos{margin:12px 0 0 18px;padding:0;font-size:14px}
+.puntos li{margin-top:4px}
 @media(max-width:899px){label.confirma{min-height:44px}}

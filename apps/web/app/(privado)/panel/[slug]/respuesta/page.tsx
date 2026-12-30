@@ -29,7 +29,7 @@ export default async function PaginaDeRespuesta({ params, searchParams }: Props)
       <div className={p.head}>
         <div>
           <h1>Responder consultas</h1>
-          <p className={p.muted}>Texto listo para copiar</p>
+          <p className={p.muted}>Texto listo para copiar o compartir</p>
         </div>
       </div>
       {acceso.perfil === "colaborador" ? (

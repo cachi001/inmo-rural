@@ -1,0 +1,38 @@
+# Hace de almacenamiento externo en el ensayo: un segundo Garage detrás de NGINX con TLS. Va en
+# su propio proyecto, para que sobreviva cuando se destruye el origen. Sus claves las crea
+# infra/respaldos/ensayo.sh en una carpeta temporal.
+services:
+  almacen-externo:
+    image: dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
+    environment: { GARAGE_ALLOW_WORLD_READABLE_SECRETS: "true" }
+    volumes:
+      - ../../almacen/garage.toml:/etc/garage.toml:ro
+      - ${ENSAYO_CARPETA}/garage:/run/almacen:ro
+    healthcheck: { test: ["CMD", "/garage", "status"], interval: 3s, retries: 20 }
+    networks: [respaldo]
+  preparar:
+    image: python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
+    command: ["python", "/preparar.py"]
+    environment:
+      ALMACEN_ADMINISTRACION: http://almacen-externo:3903
+      ALMACEN_CUBETA: respaldos
+      ALMACEN_SERVICIOS: respaldo:rw
+    volumes:
+      - ../../almacen/preparar.py:/preparar.py:ro
+      - ${ENSAYO_CARPETA}/garage:/run/almacen:ro
+      - ${ENSAYO_CARPETA}/clave:/run/claves/respaldo:ro
+    networks: [respaldo]
+    depends_on:
+      almacen-externo: { condition: service_healthy }
+  tls:
+    image: nginxinc/nginx-unprivileged:stable@sha256:ec0f7ecb1fbd84959ac114e65fb36074ffc97d4d51db0f18ee925162d889dcef
+    volumes:
+      - ./tls.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${ENSAYO_CARPETA}/tls:/certificado:ro
+    networks:
+      respaldo: { aliases: [externo.ensayo] }
+    depends_on:
+      almacen-externo: { condition: service_healthy }
+networks:
+  respaldo:
+    name: ${ENSAYO_RED}

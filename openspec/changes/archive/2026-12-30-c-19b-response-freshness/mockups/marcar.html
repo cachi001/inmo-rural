@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InmoRural · marcar el terreno (prueba)</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5/dist/maplibre-gl.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.4 system-ui,sans-serif;color:#181818;display:flex;flex-direction:column;height:100dvh}
+header{padding:10px 14px;border-bottom:1px solid #d5e2e5}h1{font-size:17px;margin:0 0 8px}
+.fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.archivo{font:inherit;border:1px solid #c5d5d9;background:#fff;border-radius:9px;padding:8px 13px;cursor:pointer}
+button[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}button:disabled{opacity:.45;cursor:default}
+summary{cursor:pointer;padding:8px 4px}details[open]{flex-basis:100%}details .fila{padding-top:6px}input[type=file]{position:absolute;width:1px;height:1px;opacity:0}.archivo:focus-within{outline:2px solid #15803d}
+#mapa{flex:1;min-height:0}
+footer{padding:10px 14px;background:#e9f2f4;display:flex;flex-wrap:wrap;gap:6px 22px}
+.esq{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #181818;cursor:grab}
+.esq.primera{border-color:#15803d;width:24px;height:24px}
+</style>
+</head>
+<body>
+<header>
+<h1>Marcar el terreno <small>(prueba: no guarda nada)</small></h1>
+<div class="fila">
+<button id="deshacer">↶ Atrás</button>
+<button id="rehacer">↷ Adelante</button>
+<button id="borrar">Empezar de nuevo</button>
+<details><summary>Otras formas</summary><div class="fila">
+<button id="circulo" aria-pressed="false">Es redondo</button>
+<label class="archivo">Tengo el archivo del agrimensor<input id="archivo" type="file" accept=".kml,.geojson,.json"></label>
+<button id="satelite" aria-pressed="false">Ver satélite</button>
+</div></details>
+</div>
+</header>
+<div id="mapa"></div>
+<footer><b id="dicho" role="status"></b><span id="medida"></span></footer>
+<script>
+const $ = id => document.getElementById(id);
+const teselas = {
+  calles: {type:'raster',tileSize:256,scheme:'tms',minzoom:3,maxzoom:18,tiles:['https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG%3A3857@png/{z}/{x}/{y}.png'],attribution:'Instituto Geográfico Nacional · OpenStreetMap'},
+  satelite: {type:'raster',tileSize:256,maxzoom:14,tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],attribution:'Sentinel-2 cloudless 2016 por EOX (datos Copernicus modificados) · CC BY 4.0'}
+};
+const mapa = new maplibregl.Map({container:'mapa',center:[-59.135,-37.37],zoom:14,dragRotate:false,doubleClickZoom:false,
+  style:{version:8,sources:teselas,layers:[{id:'calles',type:'raster',source:'calles'},{id:'satelite',type:'raster',source:'satelite',layout:{visibility:'none'}}]}});
+mapa.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+
+let modo = 'esquinas', puntos = [], cerrado = false, centro = null, radio = 0, pasos = [], futuros = [], marcas = [], aviso = '';
+const R = 6371008.8, rad = g => g * Math.PI / 180, gra = r => r * 180 / Math.PI;
+const distancia = (a, b) => { const h = Math.sin(rad(b[1]-a[1])/2)**2 + Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(rad(b[0]-a[0])/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+function area(anillo){ let s = 0; for (let i = 0; i < anillo.length; i++){ const a = anillo[i], b = anillo[(i+1)%anillo.length]; s += rad(b[0]-a[0])*(2+Math.sin(rad(a[1]))+Math.sin(rad(b[1]))); } return Math.abs(s*R*R/2); }
+const circuloDe = (c, r) => Array.from({length:64},(_,i)=>{ const t = i/64*2*Math.PI; return [c[0]+gra(r*Math.cos(t)/(R*Math.cos(rad(c[1])))), c[1]+gra(r*Math.sin(t)/R)]; });
+const numero = (n, d=0) => n.toLocaleString('es-AR',{maximumFractionDigits:d});
+const foto = () => JSON.stringify({modo,puntos,cerrado,centro,radio});
+const guardar = () => { pasos.push(foto()); futuros = []; };
+function ir(de, a){ if (!de.length) return; a.push(foto()); ({modo,puntos,cerrado,centro,radio} = JSON.parse(de.pop())); dibujar(); }
+
+function dibujar(){
+  marcas.forEach(m => m.remove()); marcas = [];
+  const linea = cerrado ? [...puntos, puntos[0]] : puntos;
+  mapa.getSource('terreno')?.setData({type:'FeatureCollection',features:[
+    ...(cerrado ? [{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[linea]}}] : []),
+    ...(linea.length > 1 ? [{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:linea}}] : [])]});
+  const esquina = (p, clase, alMover, alTocar) => {
+    const el = document.createElement('div'); el.className = clase;
+    const m = new maplibregl.Marker({element:el,draggable:true}).setLngLat(p).addTo(mapa);
+    m.on('dragstart', guardar); m.on('dragend', () => { const l = m.getLngLat(); alMover([l.lng,l.lat]); dibujar(); });
+    el.addEventListener('click', e => { e.stopPropagation(); alTocar?.(); });
+    marcas.push(m);
+  };
+  if (centro) {
+    esquina(centro, 'esq primera', p => { centro = p; if (radio) puntos = circuloDe(centro, radio); });
+    if (radio) esquina(puntos[0], 'esq', p => { radio = distancia(centro, p); puntos = circuloDe(centro, radio); });
+  } else if (puntos.length <= 200) {
+    puntos.forEach((p, i) => esquina(p, i === 0 && !cerrado ? 'esq primera' : 'esq', q => puntos[i] = q,
+      i === 0 ? () => { if (!cerrado && puntos.length > 2) { guardar(); cerrado = true; dibujar(); } } : null));
+  }
+  $('dicho').textContent = aviso || (modo === 'circulo'
+    ? (!centro ? 'Tocá el centro del círculo.' : !radio ? 'Ahora tocá un punto del borde.' : 'Arrastrá el centro o el borde para corregirlo.')
+    : cerrado ? 'Arrastrá una esquina para corregirlo.'
+    : puntos.length === 0 ? 'Tocá la primera esquina.'
+    : puntos.length < 3 ? 'Tocá la esquina siguiente.' : 'Seguí marcando, o tocá la primera esquina (verde) para cerrar.');
+  aviso = '';
+  $('medida').textContent = cerrado ? `Superficie del dibujo: ${numero(area(puntos)/10000,2)} ha` + (radio ? ` · radio ${numero(radio)} m` : ` · ${puntos.length} esquinas`) : puntos.length ? `${puntos.length} puntos` : '';
+  $('deshacer').disabled = !pasos.length;
+  $('rehacer').disabled = !futuros.length;
+  $('circulo').setAttribute('aria-pressed', modo === 'circulo');
+  $('borrar').disabled = !puntos.length && !centro;
+}
+function borrar(){ puntos = []; cerrado = false; centro = null; radio = 0; }
+
+mapa.on('load', () => {
+  mapa.addSource('terreno',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+  mapa.addLayer({id:'relleno',type:'fill',source:'terreno',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':'#15803d','fill-opacity':.18}});
+  mapa.addLayer({id:'borde',type:'line',source:'terreno',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':'#15803d','line-width':3}});
+  dibujar();
+});
+mapa.on('click', e => {
+  const p = [e.lngLat.lng, e.lngLat.lat];
+  if (modo === 'circulo') {
+    if (radio) return;
+    if (!centro) { guardar(); borrar(); centro = p; }
+    else { guardar(); radio = distancia(centro, p); puntos = circuloDe(centro, radio); cerrado = true; }
+  } else {
+    if (cerrado) return;
+    guardar(); puntos = [...puntos, p];
+  }
+  dibujar();
+});
+$('circulo').onclick = () => {
+  if (puntos.length || centro) guardar();
+  const nuevo = modo === 'circulo' ? 'esquinas' : 'circulo';
+  borrar(); modo = nuevo; dibujar();
+};
+$('satelite').onclick = () => {
+  const ver = $('satelite').getAttribute('aria-pressed') !== 'true';
+  mapa.setLayoutProperty('satelite','visibility', ver ? 'visible' : 'none');
+  mapa.setLayoutProperty('calles','visibility', ver ? 'none' : 'visible');
+  $('satelite').setAttribute('aria-pressed', ver);
+};
+$('deshacer').onclick = () => ir(pasos, futuros);
+$('rehacer').onclick = () => ir(futuros, pasos);
+$('borrar').onclick = () => { guardar(); borrar(); dibujar(); };
+addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  const k = e.key.toLowerCase();
+  if (k === 'z' && !e.shiftKey) { e.preventDefault(); ir(pasos, futuros); }
+  else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); ir(futuros, pasos); }
+});
+
+function anilloDe(texto, nombre){
+  if (/\.kml$/i.test(nombre)) {
+    const c = new DOMParser().parseFromString(texto,'text/xml').querySelector('Polygon coordinates');
+    return c ? c.textContent.trim().split(/\s+/).map(t => t.split(',').slice(0,2).map(Number)) : null;
+  }
+  const buscar = g => !g ? null : g.type === 'FeatureCollection' ? g.features.map(buscar).find(Boolean) : g.type === 'Feature' ? buscar(g.geometry)
+    : g.type === 'Polygon' ? g.coordinates[0] : g.type === 'MultiPolygon' ? g.coordinates[0][0] : null;
+  return buscar(JSON.parse(texto));
+}
+$('archivo').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  let a = null;
+  try { a = anilloDe(await f.text(), f.name); } catch {}
+  if (!a || a.length < 4 || a.length > 5000 || !a.every(p => Math.abs(p[0]) <= 180 && Math.abs(p[1]) <= 90)) { aviso = 'Ese archivo no tiene un contorno que se pueda leer.'; return dibujar(); }
+  guardar(); borrar(); modo = 'esquinas';
+  puntos = a.slice(0,-1).map(p => [p[0],p[1]]); cerrado = true; dibujar();
+  const caja = puntos.reduce((b,p) => b.extend(p), new maplibregl.LngLatBounds()); mapa.fitBounds(caja,{padding:60,maxZoom:16});
+};
+</script>
+</body>
+</html>

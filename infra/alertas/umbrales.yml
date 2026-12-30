@@ -1,0 +1,23 @@
+# Los límites de las alertas. Son PROVISORIOS: C-22b los ajusta con D08.
+# Los tres primeros salen de knowledge-base/13. El mínimo de pedidos es propuesto.
+groups:
+  - name: umbrales
+    rules:
+      - record: inmorural:umbral_lectura_segundos
+        expr: vector(0.8)
+      - record: inmorural:umbral_escritura_segundos
+        expr: vector(1.5)
+      - record: inmorural:umbral_errores_proporcion
+        expr: vector(0.01)
+      # Cuánto puede llevar sin salir el WAL o las fotos (15 minutos de pérdida, con margen).
+      - record: inmorural:umbral_respaldo_segundos
+        expr: vector(600)
+      # La copia base es diaria.
+      - record: inmorural:umbral_copia_base_segundos
+        expr: vector(129600)
+      # Con menos pedidos en 5 minutos, uno solo lento o fallido no avisa.
+      - record: inmorural:minimo_de_pedidos
+        expr: vector(20)
+      # Rechazos por cupo de un mismo tipo en 5 minutos. Las bajas avisan desde el primero.
+      - record: inmorural:umbral_rechazos
+        expr: vector(50)

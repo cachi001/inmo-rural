@@ -1,0 +1,29 @@
+/* Canales y sus bajas, como en la maqueta aprobada de C-24a. Lo común viene de cartera/panel.module.css. */
+.fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.fila:first-of-type{border-top:0;padding-top:0}
+.fila:last-of-type{padding-bottom:0}
+.fila p{overflow-wrap:anywhere}
+.titulo{gap:6px 10px}
+.vence{font-size:13px;color:var(--muted)}
+.mal{color:var(--danger);font-weight:600}
+.rojo{background:var(--danger-soft);border-color:#f0b8b4;color:#8c1d17}
+.canal{display:grid;gap:10px}
+.canal + .canal{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.canal header{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.canal h3{overflow-wrap:anywhere}
+.par{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.par dt{color:var(--muted);flex:none}
+.par dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
+.par .falta{color:var(--danger)}
+.constancia{background:var(--soft);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.nota{margin-top:6px}
+.opciones{margin:14px 0 0}
+.formulario{max-width:560px}
+.personas{gap:14px}
+.pie{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:18px}
+.vacio p{margin:6px 0 16px}
+@media(max-width:899px){
+ .fila{grid-template-columns:minmax(0,1fr)}
+ .fila > .confirmar{width:100%}
+ .pie > *{flex:1}
+}

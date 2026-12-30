@@ -1,10 +1,18 @@
 #!/usr/bin/env bash
 # Verifica el entorno completo en un proyecto de Compose temporal, que se borra al terminar.
 # No toca los datos de desarrollo. Desde la raíz: bash infra/pruebas/integral.sh
+# Sin argumentos corre todo. La integración lo parte en dos grupos que van a la vez:
+#   pruebas    secciones 1 a 5 y 10, y el enlace y el QR de una baja
+#   servicios  secciones 1 y 6 a 9, más el ingreso y las fotos, que la 9 necesita
 # shellcheck disable=SC2015 # `ok` no falla y `falla` termina el script
 set -euo pipefail
 export MSYS_NO_PATHCONV=1 # Git Bash no debe traducir las rutas de los contenedores
+# shellcheck source=infra/pruebas/plazos.sh
+. infra/pruebas/plazos.sh
 
+grupo=${1:-todo}
+case "$grupo" in todo | pruebas | servicios) ;; *) echo "Uso: bash infra/pruebas/integral.sh [pruebas | servicios]" >&2; exit 2 ;; esac
+en() { [ "$grupo" = todo ] || [ "$grupo" = "$1" ]; }
 export COMPOSE_PROJECT_NAME="inmorural-ensayo-$$"
 export INMORURAL_PUERTO_HTTP="${ENSAYO_PUERTO_HTTP:-18080}" INMORURAL_PUERTO_HTTPS="${ENSAYO_PUERTO_HTTPS:-18443}"
 version_a="ensayo-$$-a"
@@ -41,22 +49,41 @@ sql() { c exec -T base psql -qtAX -v ON_ERROR_STOP=1 -U inmorural -d inmorural -
 esperar() { # descripción, valor esperado, comando...
   local texto=$1 esperado=$2 obtenido=''
   shift 2
-  for _ in $(seq 1 40); do
+  for _ in $(seq 1 "${intentos:-40}"); do
     obtenido=$("$@" 2> /dev/null || true)
     [ "$obtenido" = "$esperado" ] && { ok "$texto"; return; }
     sleep 0.5
   done
   falla "$texto (esperado «$esperado», obtenido «$obtenido»)"
 }
-titulo_visible() { pedir "$sitio/" | grep -oE 'El servicio está funcionando|No pudimos conectarnos' | head -n 1; }
+juntos() { # cuántos, ruta: los códigos distintos de esos pedidos a la vez
+  # shellcheck disable=SC2016 # las variables son del contenedor
+  c exec -T entrada sh -c 'n=$1; shift; url=$1; shift; set --; while [ "$n" -gt 0 ]; do set -- "$@" -o /dev/null "$url"; n=$((n - 1)); done
+    curl -sS -Z --parallel-immediate --parallel-max 100 --max-time 15 --cacert /run/claves/certificado.pem --resolve inmorural.localhost:8443:127.0.0.1 -w "%{http_code}\n" "$@"' sh "$1" "$sitio$2" | sort -u | paste -sd' ' -
+}
+titulo_visible() { pedir "$sitio/" | grep -oE 'En venta ahora|No pudimos conectarnos' | head -n 1; }
+
+# Consulta los almacenes desde su red. El código llega por la entrada estándar.
+consultar() { c run --rm -T --entrypoint node buscar --input-type=module - "$@" 2> /dev/null; }
+buscar() { c run --rm -T buscar "$1" 2> /dev/null || true; }
+esperar_registro() { # descripción, trace_id, texto
+  local hallado=''
+  for _ in $(seq 1 15); do
+    hallado=$(buscar "$2")
+    case "$hallado" in *"$3"*) ok "$1"; return ;; esac
+    sleep 1
+  done
+  falla "$1 (falta «$3» en: $hallado)"
+}
 
 echo "1. Arranque limpio (${SECONDS} s)"
 c --profile ensayo build --quiet
-c up --wait > /dev/null 2>&1 || falla "los servicios no quedaron listos"
+salida=$(c up --wait 2>&1) || { echo "$salida" | tail -n 15; falla "los servicios no quedaron listos"; }
 ok "todos los servicios quedaron listos"
 contiene "extensión espacial disponible" "$(sql 'SELECT postgis_lib_version()')" "3.6"
 igual "la API está lista" "$(codigo "$sitio/salud/listo")" 200
 
+if en pruebas; then
 echo "2. Red (${SECONDS} s)"
 publicados=$(docker ps --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME" --format '{{.Label "com.docker.compose.service"}} {{.Ports}}' | grep -- '->' | cut -d' ' -f1 | sort -u)
 igual "solo la entrada publica puertos" "$publicados" entrada
@@ -76,6 +103,29 @@ ajeno=$(pedir -D - -o /dev/null -H 'Origin: https://ajeno.example' "$sitio/salud
 no_contiene "origen ajeno sin autorización" "$ajeno" "access-control-allow-origin"
 igual "nombre desconocido rechazado" "$(c exec -T entrada curl -sk -o /dev/null -w '%{http_code}' https://127.0.0.1:8443/)" 421
 contiene "error con el formato del contrato" "$(pedir "$sitio/api/v1/no-existe")" '"code":"no_encontrado"'
+# Cien envíos sin terminar ocupan el límite de la dirección; el siguiente se rechaza.
+igual "treinta pedidos juntos, como una galería, pasan" "$(juntos 30 /salud/vivo)" 200
+# shellcheck disable=SC2016 # las variables son de Node
+exceso=$(c exec -T web node -e '
+const abrir = (texto) => new Promise((listo, falla) => {
+  const s = require("node:tls").connect({ host: "entrada", port: 8443, servername: "inmorural.localhost", rejectUnauthorized: false }, () => s.write(texto, () => listo(s)));
+  s.on("error", falla);
+});
+const pedido = (metodo, cabecera) => `${metodo} /api/v1/no-existe HTTP/1.1\r\nHost: inmorural.localhost\r\n${cabecera}\r\n\r\n`;
+const respuesta = async () => { let todo = ""; for await (const parte of await abrir(pedido("GET", "Connection: close"))) todo += parte; return todo; };
+(async () => {
+  const abiertos = await Promise.all(Array.from({ length: 100 }, () => abrir(pedido("POST", "Content-Length: 10"))));
+  await new Promise((r) => setTimeout(r, 1000));
+  console.log(await respuesta());
+  for (const s of abiertos) s.destroy();
+  await new Promise((r) => setTimeout(r, 1000));
+  console.log("después", (await respuesta()).split(" ")[1]);
+})().catch((e) => { console.log("sin respuesta", e.code); process.exit(1); });
+' | tr -d '\r' || true)
+contiene "el exceso de una dirección recibe un 429" "$exceso" " 429"
+contiene "con el formato del contrato" "$exceso" '"code":"demasiados_pedidos"'
+contiene "y cuándo volver a intentar" "$(echo "$exceso" | tr '[:upper:]' '[:lower:]')" "retry-after: 1"
+contiene "al terminar esos pedidos vuelve a entrar" "$exceso" "después 404"
 
 echo "4. Secretos (${SECONDS} s)"
 # shellcheck disable=SC2016 # la variable es del contenedor
@@ -89,6 +139,10 @@ patrones=(); for k in "${claves[@]}"; do patrones+=(-e "$k"); done
 secreta_de_clerk=$(c exec -T web cat /run/secrets/clerk_clave_secreta)
 privada_de_ensayo=$(c run --rm --no-deps -T --entrypoint sh preparacion -c 'sed -n 5p /claves/clerk_ensayo/clerk_clave_privada' 2> /dev/null)
 patrones+=(-e "$secreta_de_clerk" -e "$privada_de_ensayo")
+# shellcheck disable=SC2016 # las rutas son del contenedor
+mapfile -t del_almacen < <(c run --rm --no-deps -T --entrypoint sh preparacion -c 'for f in almacen/rpc_secret almacen/admin_token almacen_api/almacen_clave_secreta almacen_trabajador/almacen_clave_secreta; do cat /claves/$f; echo; done' | grep .)
+igual "el almacén tiene sus cuatro claves distintas" "$(printf '%s\n' "${del_almacen[@]}" | sort -u | grep -c .)" 4
+for k in "${del_almacen[@]}"; do patrones+=(-e "$k"); done
 buscar_clave() { # en los archivos, la configuración y el historial de una imagen
   docker run --rm --network none --user root --entrypoint grep "$1" -rlsF --exclude-dir=proc --exclude-dir=sys "${patrones[@]}" / || true
   (docker inspect "$1"; docker history --no-trunc "$1") | grep -F "${patrones[@]}" || true
@@ -107,6 +161,10 @@ igual "la web arranca con sus dos claves de Clerk" "$(c exec -T web sh -c 'tr "\
 no_contiene "que no quedan en la configuración del contenedor" "$(docker inspect "$(c ps -q web)")" "$secreta_de_clerk"
 donde_esta() { c exec -T "$1" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys -e "$1" /' sh "$secreta_de_clerk" || true; }
 igual "el trabajador no tiene la clave secreta de Clerk" "$(donde_esta worker)" ""
+# shellcheck disable=SC2016 # la variable es del contenedor
+del_almacen_en() { c exec -T "$1" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys -e "$1" /' sh "$2" || true; }
+igual "la API tiene solo su clave del almacén" "$(del_almacen_en api "${del_almacen[3]}")$(del_almacen_en api "${del_almacen[1]}")" ""
+igual "el trabajador tiene solo la suya" "$(del_almacen_en worker "${del_almacen[2]}")$(del_almacen_en worker "${del_almacen[1]}")" ""
 igual "la API la tiene solo en su volumen" "$(donde_esta api)" /run/clerk-gestion/clerk_clave_secreta
 c run --rm --no-deps preparacion > /dev/null 2>&1
 igual "repetir la preparación conserva las claves" "$(leer_claves)" "$(printf '%s\n' "${claves[@]}")"
@@ -130,8 +188,11 @@ docker run --rm --network "${COMPOSE_PROJECT_NAME}_datos" -e INMORURAL_BASE_USUA
   -v "${COMPOSE_PROJECT_NAME}_claves_base:/run/secrets:ro" -v "${COMPOSE_PROJECT_NAME}_claves_migraciones:/run/claves/migraciones:ro" \
   -v "${COMPOSE_PROJECT_NAME}_claves_api:/run/claves/api:ro" -v "${COMPOSE_PROJECT_NAME}_claves_trabajador:/run/claves/trabajador:ro" \
   -v "${COMPOSE_PROJECT_NAME}_claves_plataforma:/run/claves/plataforma:ro" \
+  -v "${COMPOSE_PROJECT_NAME}_claves_almacen_api:/run/almacen:ro" \
   inmorural-pruebas pytest -q -m integracion -p no:cacheprovider
 c up --wait --no-deps worker > /dev/null 2>&1
+
+fi # pruebas
 
 echo "   Datos sintéticos (${SECONDS} s)"
 contiene "se cargan" "$(c run --rm -T datos 2>&1)" "filas nuevas"
@@ -139,11 +200,30 @@ contiene "repetir la carga no agrega nada" "$(c run --rm -T datos 2>&1)" "listos
 buscar_datos() { docker run --rm --network none --user root --entrypoint grep "inmorural-$1:$version_a" -rlsF --exclude-dir=proc --exclude-dir=sys 'Inmobiliaria Los Algarrobos' / || true; }
 contiene "la búsqueda los encuentra en su imagen" "$(buscar_datos datos)" "juego.py"
 igual "ninguna imagen desplegada los incluye" "$(for i in "${imagenes[@]}"; do buscar_datos "$i" & done; wait)" ""
-rutas_de_muestra() { echo "$(codigo "$sitio/ensayo/lote") $(codigo "$sitio/ensayo/muestra")"; }
+rutas_de_muestra() { echo "$(codigo "$sitio/ensayo/lote") $(codigo "$sitio/ensayo/lote/qr")"; }
 igual "las rutas de muestra no existen" "$(rutas_de_muestra)" "404 404"
 contiene "una ficha inexistente avisa en español" "$(pedir "$sitio/ensayo/lote")" "No encontramos esta página"
 igual "el enlace de las fichas apunta a este sitio" "$(c exec -T api python -c 'from inmorural_api.revision.rutas import sitio; print(sitio())')" "https://inmorural.localhost:$INMORURAL_PUERTO_HTTPS"
 
+if en pruebas; then
+echo "   Enlace y QR de una baja (${SECONDS} s)"
+# La misma referencia en las dos agencias: se retira la de Sur y se abren las direcciones repartidas.
+de_sur="$sitio/ensayo-sur/campo-1" de_norte="$sitio/ensayo-norte/campo-1" dibujo="Código QR de esta propiedad"
+contiene "antes de la baja, el QR se muestra" "$(pedir "$de_sur/qr")" "$dibujo"
+publicada=$(pedir "$de_sur")
+for dato in "Campo agrícola" "Villa Mercedes" "2657"; do contiene "y la ficha dice «$dato»" "$publicada" "$dato"; done
+sql "UPDATE oferta SET visibilidad = 'retirada' WHERE referencia = 'campo-1' AND agencia_id = (SELECT id FROM agencia WHERE slug = 'ensayo-sur')"
+igual "la API informa la baja" "$(codigo "$sitio/api/v1/publico/ensayo-sur/ofertas/campo-1")" 410
+for ruta in "$de_sur" "$de_sur/qr"; do
+  de_baja=$(pedir "$ruta")
+  contiene "${ruta#"$sitio"} avisa la baja" "$de_baja" "ya no está publicada"
+  for dato in "$dibujo" "Campo agrícola" "Villa Mercedes" "2657"; do no_contiene "sin «$dato»" "$de_baja" "$dato"; done
+done
+contiene "la otra agencia conserva su QR" "$(pedir "$de_norte/qr")" "$dibujo"
+contiene "y su ficha" "$(pedir "$de_norte")" "Pergamino"
+fi # pruebas
+
+if en servicios; then
 echo "   Ingreso y permisos (${SECONDS} s)"
 origen="https://inmorural.localhost:$INMORURAL_PUERTO_HTTPS"
 # Firma como Clerk, con la clave de ensayo que solo existe en este entorno.
@@ -190,12 +270,90 @@ no_contiene "la portada no lo admite" "$(pedir -D - -o /dev/null "$sitio/")" "id
 no_contiene "el panel sin sesión no se muestra" "$(codigo "$sitio/panel")" 200
 no_contiene "los registros no guardan el token" "$(c logs 2>&1)" "$token"
 
+echo "   Fotos privadas (${SECONDS} s)"
+marca=METADATO-DE-ENSAYO
+foto() { # bytes de un JPEG inventado con la marca en EXIF; el tamaño, en megapíxeles
+  c exec -T api python - "$marca" "${1:-1}" << 'PY'
+import sys
+from io import BytesIO
+from PIL import Image
+lado = int((float(sys.argv[2]) * 1e6) ** 0.5)
+exif = Image.Exif()
+exif[0x010E] = sys.argv[1]
+salida = BytesIO()
+Image.effect_noise((lado, lado), 40).convert("RGB").save(salida, "JPEG", quality=95, exif=exif)
+sys.stdout.buffer.write(salida.getvalue())
+PY
+}
+norte=$(sql "SELECT id FROM agencia WHERE slug = 'ensayo-norte'")
+borrador=$(sql "SELECT id FROM revision WHERE agencia_id = '$norte' AND estado = 'borrador' LIMIT 1")
+de_fotos="$sitio/api/v1/agencias/$norte/archivos"
+# En el contenedor: Git Bash no tiene /proc/sys/kernel/random/uuid.
+nueva_clave() { c exec -T api python -c 'import uuid; print(uuid.uuid4())'; }
+subir() { pedir -X POST -H "Authorization: Bearer $token" -H "Idempotency-Key: $1" -H "X-Revision-Id: $borrador" -H 'Content-Type: image/jpeg' --data-binary @- -w '\n%{http_code}' "$de_fotos"; }
+# Antes de la tubería: adentro, el comando consumiría la foto.
+clave_1=$(nueva_clave)
+clave_2=$(nueva_clave)
+subida=$(foto 8 | subir "$clave_1")
+igual "una foto de 8 MP entra por la entrada" "$(echo "$subida" | tail -n 1)" 201
+archivo=$(echo "$subida" | head -n 1 | grep -oE '"id":"[^"]+"' | cut -d'"' -f4)
+esperar "el trabajador deja la copia lista" listo sql "SELECT estado FROM archivo WHERE id = '$archivo'"
+contiene "y mide cuánto tardó" "$(c logs --no-log-prefix worker)" '"mensaje": "Copia preparada"'
+copia=$(pedir -H "Authorization: Bearer $token" -D - -o /dev/null "$de_fotos/$archivo/contenido" | tr -d '\r' | tr '[:upper:]' '[:lower:]')
+contiene "la copia se ve" "$copia" " 200"
+contiene "como JPEG" "$copia" "content-type: image/jpeg"
+contiene "sin guardarse en el camino" "$copia" "cache-control: no-store"
+no_contiene "y sin la marca del original" "$(pedir -H "Authorization: Bearer $token" "$de_fotos/$archivo/contenido" | tr -d '\0')" "$marca"
+original=$(sql "SELECT clave FROM archivo WHERE id = '$archivo'")
+sin_firma() { c exec -T api python -c "import sys, urllib.request, urllib.error
+try:
+    urllib.request.urlopen(sys.argv[1], timeout=5)
+    print(200)
+except urllib.error.HTTPError as error:
+    print(error.code)" "$1"; }
+igual "el original no se lee sin firma" "$(sin_firma "http://almacen:3900/inmorural-fotos/$original")" 403
+igual "la cubeta no se lista sin firma" "$(sin_firma "http://almacen:3900/inmorural-fotos")" 403
+igual "la administración del almacén pide su token" "$(sin_firma "http://almacen:3903/v2/GetClusterStatus")" 403
+c exec -T web node -e "require('node:net').connect(3900,'almacen').on('connect',()=>process.exit(0)).on('error',()=>process.exit(3));setTimeout(()=>process.exit(3),3000)" \
+  && falla "la web llegó al almacén" || ok "la web no llega al almacén"
+# La entrada puede cortar el envío al ver el tamaño: curl avisa, y alcanza con la respuesta.
+enorme=$(head -c 12000000 /dev/zero | subir "$clave_2" 2> /dev/null || true)
+igual "más de 10 MiB se rechaza en la entrada" "$(echo "$enorme" | tail -n 1)" 413
+contiene "con el formato del contrato" "$enorme" '"code":"demasiado_grande"'
+
+echo "   Almacén caído y recuperado (${SECONDS} s)"
+# La foto llega con el trabajador detenido, y el almacén cae antes de que la tome.
+c stop worker > /dev/null 2>&1
+clave_3=$(nueva_clave)
+subida=$(foto 1 | subir "$clave_3")
+archivo_2=$(echo "$subida" | head -n 1 | grep -oE '"id":"[^"]+"' | cut -d'"' -f4)
+c stop almacen > /dev/null 2>&1
+# Con `start`, Compose también arrancaría el almacén.
+c up -d --no-deps worker > /dev/null 2>&1
+igual "el almacén está detenido" "$(c ps --status running --services | grep -cx almacen || true)" 0
+de_la_foto="FROM trabajo WHERE recurso_id = '$archivo_2'"
+esperar "sin almacén, la tarea falla y espera" "pendiente 1" sql "SELECT estado || ' ' || intentos $de_la_foto"
+igual "y la foto sigue pendiente" "$(sql "SELECT estado FROM archivo WHERE id = '$archivo_2'")" pendiente
+c up --wait --no-deps almacen > /dev/null 2>&1
+sql "UPDATE trabajo SET disponible_en = now() WHERE recurso_id = '$archivo_2'" > /dev/null
+esperar "al volver, el trabajador la completa" "completo 2" sql "SELECT estado || ' ' || intentos $de_la_foto"
+igual "y la foto queda lista" "$(sql "SELECT estado FROM archivo WHERE id = '$archivo_2'")" listo
+recuperar() { c exec -T worker python -m inmorural_worker.recuperacion "$@" 2>&1 || true; }
+sql "UPDATE trabajo SET estado = 'revision' WHERE recurso_id = '$archivo_2'" > /dev/null
+contiene "el comando lista lo que quedó en revisión" "$(recuperar tareas "$norte")" "recurso $archivo_2"
+contiene "y lo devuelve a la cola" "$(recuperar reintentar "$norte" "$(sql "SELECT id $de_la_foto")")" "La tarea volvió a la cola"
+esperar "que lo atiende sin cambiar la foto" "completo 3 listo" sql "SELECT t.estado || ' ' || t.intentos || ' ' || a.estado FROM trabajo t JOIN archivo a ON a.id = t.recurso_id WHERE a.id = '$archivo_2'"
+contiene "y lista las fotos a medias" "$(recuperar fotos "$norte")" "Fallidas: 0"
+
 echo "6. Persistencia (${SECONDS} s)"
 sql "CREATE TABLE ensayo_persistencia (dato text); INSERT INTO ensayo_persistencia VALUES ('se conserva')"
 c up --wait --force-recreate --no-deps api > /dev/null 2>&1
 igual "el dato sigue al recrear la API" "$(sql 'SELECT dato FROM ensayo_persistencia')" "se conserva"
 c up --wait --force-recreate --no-deps base > /dev/null 2>&1
 igual "el dato sigue al recrear la base" "$(sql 'SELECT dato FROM ensayo_persistencia')" "se conserva"
+c up --wait --force-recreate --no-deps almacen > /dev/null 2>&1
+token=$(firmar vendedor-norte)
+igual "la foto sigue al recrear el almacén" "$(codigo -H "Authorization: Bearer $token" "$de_fotos/$archivo/contenido")" 200
 
 echo "7. Base caída y recuperada (${SECONDS} s)"
 esperar "la API está lista antes de la caída" 200 codigo "$sitio/salud/listo"
@@ -212,26 +370,14 @@ esperar "la API se recupera" 200 codigo "$sitio/salud/listo"
 igual "sin reiniciar la API" "$(docker inspect -f '{{.State.StartedAt}}' "$(c ps -q api)")" "$arranque"
 
 echo "8. API caída y recuperada (${SECONDS} s)"
-esperar "la web informa que funciona" "El servicio está funcionando" titulo_visible
+esperar "la web informa que funciona" "En venta ahora" titulo_visible
 c stop api > /dev/null 2>&1
 esperar "la web informa que no pudo conectarse" "No pudimos conectarnos" titulo_visible
 contiene "la entrada responde con el formato del contrato" "$(pedir "$sitio/api/v1/me")" '"code":"no_disponible"'
 c up --wait --no-deps api > /dev/null 2>&1
-esperar "la web se recupera" "El servicio está funcionando" titulo_visible
+esperar "la web se recupera" "En venta ahora" titulo_visible
 
 echo "9. Registros y trazas (${SECONDS} s)"
-# Consulta los almacenes desde su red. El código llega por la entrada estándar.
-consultar() { c run --rm -T --entrypoint node buscar --input-type=module - "$@" 2> /dev/null; }
-buscar() { c run --rm -T buscar "$1" 2> /dev/null || true; }
-esperar_registro() { # descripción, trace_id, texto
-  local hallado=''
-  for _ in $(seq 1 15); do
-    hallado=$(buscar "$2")
-    case "$hallado" in *"$3"*) ok "$1"; return ;; esac
-    sleep 1
-  done
-  falla "$1 (falta «$3» en: $hallado)"
-}
 senuelo=3515550199
 en_python=$(c exec -T api python -c 'from inmorural_comun.telemetria import PERMITIDOS; print(*sorted(PERMITIDOS))')
 en_collector=$(grep -oE '(span|log)\.attributes, \[.*\]' infra/telemetria/collector.yaml |
@@ -240,6 +386,7 @@ igual "la lista de datos permitidos es la misma en el Collector" "$en_collector"
 sql "CREATE TABLE ensayo_senuelo (dato text UNIQUE); INSERT INTO ensayo_senuelo VALUES ('$senuelo')"
 sql "INSERT INTO ensayo_senuelo VALUES ('$senuelo')" > /dev/null 2>&1 && falla "se aceptó un dato repetido" || ok "la base rechaza un dato repetido"
 igual "la web no llega a los almacenes" "$(c exec -T web node -e "fetch('http://loki:3100/ready').then(()=>console.log('llega'),()=>console.log('no llega'))")" "no llega"
+igual "ni a las alertas" "$(c exec -T web node -e "Promise.allSettled(['prometheus:9090','alertmanager:9093','avisos:8080'].map((d)=>fetch('http://'+d))).then((r)=>console.log(r.filter((x)=>x.status==='fulfilled').length))")" 0
 igual "los almacenes no llegan a la base" "$(consultar <<< "import{connect}from'node:net';const s=connect(5432,'base');s.on('connect',()=>{console.log('llega');process.exit()}).on('error',()=>{console.log('no llega');process.exit()})")" "no llega"
 cuerpo=$(pedir -A "$senuelo" -H "Cookie: s=$senuelo" -H "Authorization: Bearer $senuelo" -H "traceparent: 00-0123456789abcdef0123456789abcdef-0123456789abcdef-01" "$sitio/api/v1/$senuelo?tel=$senuelo")
 traza=$(echo "$cuerpo" | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}')
@@ -265,6 +412,25 @@ for (const [nombre, id] of [["inmorural-api", "e"], ["ajeno", "f"]]) {
 }' "$senuelo"
 esperar_registro "el Collector guarda lo permitido de un envío directo" "$(printf 'e%.0s' {1..32})" "info directo http_route=/directo"
 contiene "y descarta un servicio desconocido" "$(buscar "$(printf 'f%.0s' {1..32})")" "Registros: 0"
+# Un catálogo pedido muchas veces a la vez: la API rechaza el exceso y el rechazo se cuenta.
+rechazos=''
+for _ in $(seq 1 10); do
+  # Directo a la API: la entrada deja pasar menos de un origen que lo que la API reparte.
+  rechazos=$(c exec -T web node -e "Promise.all(Array.from({ length: 90 }, () => fetch('http://api:8000/api/v1/publico/ensayo-saturada/ofertas').then((r) => r.status))).then((c) => console.log([...new Set(c)].sort().join(' ')))")
+  case "$rechazos" in *429*) break ;; esac
+done
+contiene "el exceso de una inmobiliaria recibe un 429" "$rechazos" 429
+rechazados=$(consultar <<'JS'
+const url = "http://prometheus:9090/api/v1/series?match[]=inmorural_cupos_rechazados_total";
+let series = [];
+for (let i = 0; i < 45 && !series.length; i++) {
+  series = (await (await fetch(url)).json()).data;
+  await new Promise((r) => setTimeout(r, 1000));
+}
+console.log(series.map((s) => `${s.cupo} ${s.exported_job} ${Object.keys(s).filter((k) => !["__name__", "job", "instance"].includes(k)).sort()}`).join());
+JS
+)
+igual "y se cuenta por tipo, sin decir de quién" "$rechazados" "catalogo inmorural-api cupo,exported_job"
 guardado=$(consultar "$senuelo" <<'JS'
 const leer = async (url) => (await fetch(url)).text();
 const desde = new URLSearchParams({ query: '{service_name=~".+"}', since: "24h", limit: "5000" });
@@ -279,15 +445,27 @@ for (const servicio of services)
     "query.start_time_max": new Date(ahora).toISOString(),
     "query.num_traces": "1000",
   })}`);
-console.log(services.sort().join(), todo.includes("Pedido atendido"), todo.includes('"resourceSpans"'), todo.includes(process.argv[2]));
+const prometheus = "http://prometheus:9090/api/v1/series?match[]=";
+let metricas = "";
+// Se calculan cada 15 s y se leen cada 15 s.
+for (let i = 0; i < 45 && !metricas.includes("base.control"); i++) {
+  metricas = await leer(prometheus + encodeURIComponent('{__name__=~".+"}'));
+  await new Promise((r) => setTimeout(r, 1000));
+}
+todo += metricas + (await leer("http://alertmanager:9093/api/v2/alerts"));
+console.log(services.sort().join(), metricas.includes('"http_route":"/salud/listo"'), todo.includes("Pedido atendido"), todo.includes('"resourceSpans"'), todo.includes(process.argv[2]));
 JS
 )
-igual "hay registros y trazas guardados, y ningún dato señuelo" "$guardado" "inmorural-api,inmorural-web true true false"
+# Desde C-11a el trabajador atiende fotos y también deja trazas.
+igual "hay métricas, registros y trazas guardados, y ningún dato señuelo" "$guardado" "inmorural-api,inmorural-trabajador,inmorural-web true true true false"
 no_contiene "tampoco en la salida de los servicios" "$(c logs)" "$senuelo"
 contiene "los registros se guardan 14 días" "$(consultar <<< "console.log(await(await fetch('http://loki:3100/config')).text())" | tr -d '\n')" "retention_period: 2w"
 contiene "con el borrado activo" "$(consultar <<< "console.log(await(await fetch('http://loki:3100/config')).text())")" "retention_enabled: true"
 
 echo "   Tarea en segundo plano (${SECONDS} s)"
+# La tarea de ensayo no tiene foto: el trabajador en marcha no la toma mientras dura la prueba.
+export INMORURAL_TRABAJADOR_SIN_TAREAS=1
+c up --wait --no-deps --force-recreate worker > /dev/null 2>&1
 comando=$(sql "INSERT INTO comando (agencia_id, id, persona_id, clave, operacion, firma, estado)
   SELECT agencia_id, gen_random_uuid(), persona_id, gen_random_uuid(), 'E02_01', 'ensayo', 'pendiente' FROM membresia
   WHERE agencia_id = (SELECT id FROM agencia WHERE slug = 'ensayo-norte') LIMIT 1 RETURNING id")
@@ -353,22 +531,59 @@ class Ensayo:
 assert atender_la_siguiente(Grupo(crear_motor(), conexiones=1, cola=0, solo_lectura=False), {"preparar_copia": Ensayo()})
 PY
 igual "y la retoma en un segundo intento" "$(sql "SELECT estado || ' ' || intentos FROM trabajo WHERE id = '$tarea'")" "completo 2"
+unset INMORURAL_TRABAJADOR_SIN_TAREAS
+c up --wait --no-deps --force-recreate worker > /dev/null 2>&1
+
+echo "   Demora real y su aviso (${SECONDS} s)"
+plazos=$(mktemp -d)
+plazos_docker=$(if command -v cygpath > /dev/null; then cygpath -m "$plazos"; else echo "$plazos"; fi)
+acortar_plazos "$plazos" "$plazos_docker"
+docker compose -f infra/compose.yml -f "$plazos_docker/rapido.yml" up -d --no-deps --force-recreate collector prometheus alertmanager > /dev/null 2>&1
+aviso() { c logs --no-log-prefix avisos | grep "\"alerta\":\"LecturasLentas\".*\"estado\":\"$1\"" | tail -n 1 | grep -oE '"estado":"[a-z]+"'; }
+# Con la tabla tomada 1,2 s por vez, las lecturas esperan sin llegar al límite de la consulta.
+# Los dos bucles corren dentro de los contenedores: entrar en cada vuelta demora más que el bloqueo.
+# shellcheck disable=SC2016 # las variables son del contenedor
+c exec -T base sh -c 'n=0; while [ ! -e /tmp/basta ] && [ $((n += 1)) -le 200 ]; do
+  psql -qtAX -U inmorural -d inmorural -c "BEGIN; LOCK TABLE oferta IN ACCESS EXCLUSIVE MODE; SELECT pg_sleep(1.2); COMMIT"
+done' > /dev/null 2>&1 < /dev/null &
+# shellcheck disable=SC2016
+c exec -T entrada sh -c 'n=0; while [ ! -e /tmp/basta ] && [ $((n += 1)) -le 400 ]; do
+  curl -sS --max-time 10 --cacert /run/claves/certificado.pem --resolve inmorural.localhost:8443:127.0.0.1 \
+    --parallel -o /dev/null -o /dev/null -o /dev/null -o /dev/null -o /dev/null "$1?a=1" "$1?a=2" "$1?a=3" "$1?a=4" "$1?a=5"
+  sleep 0.1
+done' sh "$sitio/api/v1/publico/ensayo-norte/ofertas/no-existe" > /dev/null 2>&1 < /dev/null &
+intentos=100 esperar "una demora en la base avisa" '"estado":"activa"' aviso activa
+for servicio in base entrada; do c exec -T "$servicio" touch /tmp/basta; done
+intentos=100 esperar "y se normaliza al quitarla" '"estado":"normalizada"' aviso normalizada
+wait || true
+rm -rf "${plazos:?}"
+c up -d --no-deps --force-recreate collector prometheus alertmanager > /dev/null 2>&1
 
 echo "   Recolección caída y recuperada (${SECONDS} s)"
 c stop -t 5 collector > /dev/null 2>&1
-antes=$SECONDS
-for _ in $(seq 20); do [ "$(codigo "$sitio/salud/listo")" = 200 ] || falla "un pedido falló sin el Collector"; done
-[ $((SECONDS - antes)) -lt 20 ] && ok "sin el Collector se atiende igual" || falla "sin el Collector se demora ($((SECONDS - antes)) s)"
-antes=$SECONDS
-c restart -t 20 api worker web > /dev/null 2>&1
-[ $((SECONDS - antes)) -lt 18 ] && ok "sin el Collector, el apagado no se traba ($((SECONDS - antes)) s)" || falla "el apagado se demoró $((SECONDS - antes)) s"
-esperar "y los servicios arrancan" "El servicio está funcionando" titulo_visible
+# Se mide adentro: entrar al contenedor por cada pedido puede demorar más que el pedido.
+pedidos=(); for _ in $(seq 20); do pedidos+=(-o /dev/null "$sitio/salud/listo"); done
+atendidos=$(pedir -w '%{http_code} %{time_total}\n' "${pedidos[@]}" || true)
+igual "sin el Collector no falla ningún pedido" "$(grep -c '^200 ' <<< "$atendidos" || true)" 20
+total=$(awk '{ t += $2 } END { printf "%.1f", t }' <<< "$atendidos")
+awk -v t="$total" 'BEGIN { exit !(t < 20) }' && ok "y se atiende igual ($total s los 20)" || falla "sin el Collector se demora ($total s)"
+# Si alguno se traba, Docker lo corta a los 18 s y sale con 137.
+c stop -t 18 api worker web > /dev/null 2>&1
+salidas=$(for servicio in api worker web; do docker inspect -f '{{.State.ExitCode}}' "$(c ps -aq "$servicio")"; done | paste -sd' ')
+no_contiene "sin el Collector, el apagado no se traba (salidas: $salidas)" "$salidas" 137
+c start api worker web > /dev/null 2>&1
+esperar "y los servicios arrancan" "En venta ahora" titulo_visible
 esperar "la API avisa el corte una sola vez" 1 bash -c 'sleep 3; docker compose -f infra/compose.yml logs --since 60s --no-log-prefix api | grep -c "Envío de registros interrumpido"'
 c start collector > /dev/null 2>&1
 sleep 2
 traza=$(pedir "$sitio/api/v1/vuelve" | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 esperar_registro "al volver, el envío se reanuda solo" "$traza" "Pedido atendido"
 
+fi # servicios
+
+if en pruebas; then
+# La tabla que la sección 10 comprueba la crea la 6, que acá no corre.
+[ "$grupo" = todo ] || sql "CREATE TABLE ensayo_persistencia (dato text); INSERT INTO ensayo_persistencia VALUES ('se conserva')"
 echo "10. Entrega, versiones defectuosas y reversión (${SECONDS} s)"
 paquete=/venv/lib/python3.14/site-packages/inmorural_api
 version() { docker build --quiet -t "$1" - > /dev/null; } # recibe el Dockerfile por la entrada
@@ -457,4 +672,5 @@ for i in "${imagenes[@]}"; do contiene "versión A de vuelta en $i" "$(en_marcha
 igual "la base conserva la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" "$rev_b"
 igual "la versión A escribe y lee con ese esquema" "$(escribir_y_leer ENSAYO-A2)" 5
 igual "los datos se conservan" "$(sql 'SELECT dato FROM ensayo_persistencia')" "se conserva"
-esperar "la web funciona tras volver atrás" "El servicio está funcionando" titulo_visible
+esperar "la web funciona tras volver atrás" "En venta ahora" titulo_visible
+fi # pruebas

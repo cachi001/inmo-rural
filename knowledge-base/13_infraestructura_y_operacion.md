@@ -39,7 +39,7 @@ Las copias semanales que incluye el proveedor **no cumplen** la pérdida máxima
 | De la detección al paso a manual | 30 minutos |
 | De la detección a la recuperación integral | 4 horas, en horario de atención |
 
-Falta medirlos (B54, B94) y que el responsable del servicio los acepte en D08.
+Aceptados por `m1` el 2026-12-30 en [D08](09_decisiones_y_supuestos.md#d08-pérdida-y-caída-aceptables). Falta medirlos en el servidor definitivo (B54, B94).
 
 ## Operación e incidentes
 
@@ -50,16 +50,16 @@ Cruce entre agencias, dato privado expuesto, precio incorrecto u oferta retirada
 1. Detectar y anotar la hora.
 2. Si no se recupera enseguida, pasar al procedimiento manual antes de los 30 minutos.
 3. Restaurar base, fotos, permisos y cola juntos, en menos de 4 horas en horario de atención.
-4. Conciliar bajas y resultados inciertos antes de reabrir. Nada revocado vuelve a publicarse.
+4. Conciliar bajas y resultados inciertos antes de reabrir. Nada revocado vuelve a publicarse. Pasos en [recuperación total](../infra/recuperacion/README.md).
 
 ### Manual
-La planilla y los dos canales de ensayo, cada uno con titular y suplente. Ver B60a, B60b y AC3.
+[Guía de canales y vuelta a la planilla](../docs/operacion/canales.md), con sus dos planillas. Los canales y sus bajas están en la pantalla «Canales» (C-24a). El retorno se ensaya en C-24b (B60b, AC3).
 
 ### Alertas y tableros
 Según la [propuesta de observabilidad](../Definitiva/11-Propuesta-observabilidad.md), sin Sentry.
 
 ### Pendiente
-**(TBD):** horario de atención, guardia, suplente, canal de aviso, procedimiento ante incidente de seguridad (S12).
+En el piloto no se reciben avisos; más adelante van a ser por Sentry, decidido el 30 de diciembre de 2026. **(TBD):** horario de atención, guardia, suplente, procedimiento ante incidente de seguridad (S12).
 
 ## Dominio y certificados
 
@@ -73,11 +73,12 @@ Precios consultados el 26 de diciembre de 2026, en USD, sin impuestos.
 |---|---|---|---|
 | VPS KVM 4, pagando 24 meses por adelantado | 12,99 | 28,99 | [Hostinger](https://www.hostinger.com/vps-hosting) |
 | Clerk Pro (20 con pago anual) | 25 | 25 | [Clerk](https://clerk.com/pricing) |
-| Fotos y respaldos en Cloudflare R2, hasta 10 GB | 0 | 0 | [R2](https://developers.cloudflare.com/r2/pricing/) |
+| Fotos en Garage, en el mismo servidor | 0 | 0 | [Garage](https://garagehq.deuxfleurs.fr/) |
+| Respaldos en Cloudflare R2, hasta 10 GB | 0 | 0 | [R2](https://developers.cloudflare.com/r2/pricing/) |
 | Mapas en el piloto | 0 | 0 | Argenmap |
 | **Total** | **37,99** | **53,99** | |
 
-Con MapTiler Flex se suman 30. Falta el dominio. Queda por debajo de los USD 124 mensuales de S6. El segundo factor exige Clerk Pro. R2 es una propuesta de proveedor, sin aprobar.
+Con MapTiler Flex se suman 30. Falta el dominio. Queda por debajo de los USD 124 mensuales de S6. El segundo factor exige Clerk Pro. Las fotos quedan en Garage, en el mismo servidor, decidido el 30 de diciembre de 2026: ocupan su disco y necesitan una copia afuera. R2 como destino de los respaldos es una propuesta, sin aprobar.
 
 ## Objetivos de velocidad y carga
 

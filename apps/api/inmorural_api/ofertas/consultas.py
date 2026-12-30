@@ -31,9 +31,11 @@ SELECT o.id, o.inmueble_id, o.referencia, o.operacion, o.version, o.disponibilid
   o.visibilidad, o.version_comercial, o.revision_publica_id, o.origen_id,
   t.id AS revision_trabajo_id, i.tipo AS r_tipo, r.estado AS r_estado, r.titulo AS r_titulo,
   r.zona AS r_zona, r.ofrecida_m2 AS r_ofrecida_m2, r.cubierta_m2 AS r_cubierta_m2,
-  r.precio_tipo, r.importe, r.moneda, r.base
+  r.precio_tipo, r.importe, r.moneda, r.base, l.codigo AS r_loteo,
+  i.numero_lote AS r_numero_lote
 FROM oferta o
 JOIN inmueble i ON i.agencia_id = o.agencia_id AND i.id = o.inmueble_id
+LEFT JOIN inmueble l ON l.agencia_id = i.agencia_id AND l.id = i.conjunto_id
 LEFT JOIN revision t ON t.agencia_id = o.agencia_id AND t.oferta_id = o.id
   AND t.estado IN ('borrador', 'en_revision')
 LEFT JOIN LATERAL (
@@ -49,6 +51,11 @@ REVISION = text(
     " JOIN oferta o ON o.agencia_id = r.agencia_id AND o.id = r.oferta_id"
     " LEFT JOIN autorizacion a ON a.agencia_id = r.agencia_id AND a.revision_id = r.id"
     " WHERE r.agencia_id = :agencia AND r.oferta_id = :oferta AND r.id = :revision"
+)
+# Las fotos de una revisión, con la portada primero. Una revocada ya no está asociada.
+FOTOS = text(
+    "SELECT archivo_id FROM foto_revision WHERE agencia_id = :agencia AND revision_id = :revision"
+    " ORDER BY posicion"
 )
 
 
@@ -82,6 +89,8 @@ def oferta(fila: Fila) -> Oferta:
         zona=fila["r_zona"],
         ofrecida_m2=_decimal(fila["r_ofrecida_m2"], 4),
         cubierta_m2=_decimal(fila["r_cubierta_m2"], 4),
+        loteo=fila["r_loteo"],
+        numero_lote=fila["r_numero_lote"],
         precio=_precio(fila) if con_revision else None,
     )
     propios = {c: fila[c] for c in Oferta.model_fields if c != "resumen"}
@@ -118,6 +127,10 @@ def leer_oferta(conexion: Connection, agencia: UUID, identificador: UUID) -> Ofe
     return oferta(fila)
 
 
+def fotos(conexion: Connection, agencia: UUID, revision: UUID) -> list[UUID]:
+    return list(conexion.scalars(FOTOS, {"agencia": agencia, "revision": revision}))
+
+
 def leer_revision(
     conexion: Connection, agencia: UUID, identificador: UUID, revision: UUID
 ) -> Revision:
@@ -135,6 +148,8 @@ def leer_revision(
     medidas = ("ofrecida_m2", "terreno_m2", "cubierta_m2")
     datos: dict[str, Any] = {campo: fila[campo] for campo in [*textos, "destacados", "pendientes"]}
     datos |= {medida: _decimal(fila[medida], 4) for medida in medidas}
+    # Sin fotos no se informa la lista, igual que los demás campos vacíos.
+    datos["fotos"] = fotos(conexion, agencia, revision) or None
     contenido = Edicion.model_construct(precio=_precio(fila), **datos)
     autorizacion = None
     if fila["a_decision"] is not None:

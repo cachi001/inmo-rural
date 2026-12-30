@@ -40,6 +40,7 @@ docker compose -f infra/compose.yml exec base psql -U inmorural
 | `INMORURAL_ORIGENES` | vacío | Otros orígenes que pueden llamar a la API, separados por comas |
 | `INMORURAL_VERSION` | `local` | Etiqueta de las imágenes |
 | `INMORURAL_PUERTO_JAEGER` | 16686 | Puerto de Jaeger, cuando se abre |
+| `INMORURAL_PUERTO_GRAFANA` | 13000 | Puerto de Grafana, cuando se abre |
 
 `COMPOSE_PROJECT_NAME` es una variable propia de Docker, no del proyecto. Solo sirve si en **la misma computadora** querés correr dos copias a la vez sin que compartan datos.
 
@@ -61,7 +62,7 @@ El arranque crea los usuarios de la base y aplica las migraciones antes de inici
 
 | Usuario | Quién lo usa | Conexiones |
 |---|---|---|
-| `inmorural` | Superusuario. Solo la preparación (usuarios y extensión PostGIS) y la consulta manual | Lo que queda libre |
+| `inmorural` | Superusuario. La preparación (usuarios y extensión PostGIS), los respaldos y la consulta manual | Lo que queda libre |
 | `inmorural_migraciones` | Migraciones y datos sintéticos | 3 |
 | `inmorural_api` | API | 22 |
 | `inmorural_trabajador` | Trabajador | 2 |
@@ -116,15 +117,17 @@ Para darlo de baja, `baja` con los mismos datos, sin fechas y con el motivo en l
 
 - Si no llega la respuesta, repetí con **la misma clave**: no se registra dos veces.
 - Responde la versión nueva de la oferta o el motivo del rechazo, nunca coordenadas ni la constancia.
-- Una ubicación exacta se puede guardar, pero no publicar hasta C-13.
+- Con el permiso vigente se publica la ubicación exacta y, si hay contorno, también se muestra en el recorrido 3D (M25). La constancia tiene que cubrir las dos cosas.
 
 ### Presupuesto de conexiones
 
 | Parte | Por réplica | Máximo, con dos réplicas |
 |---|---|---|
-| API: lectura | 5 | 10 |
-| API: escritura | 3 | 6 |
-| API: ficha pública, sin sesión | 2 | 4 |
+| API: lecturas del panel | 4 | 8 |
+| API: guardados, cargas de fotos y cuentas | 2 | 4 |
+| API: bajas, reservas y cierres | 1 | 2 |
+| API: catálogo y ficha, sin sesión | 2 | 4 |
+| API: fotos públicas | 1 | 2 |
 | API: control de estado | 1 | 2 |
 | API: administración | 1 | 2 |
 | Trabajador | 1 | 2 |
@@ -133,7 +136,28 @@ Para darlo de baja, `baja` con los mismos datos, sin fechas y con el motivo en l
 
 La base admite 40, así que quedan 11 para administrar. Es la suma de los máximos: no se volvió a medir desde que se sumó la ficha pública. La medición anterior, con un máximo de 25, dio 27 en uso contando la propia. Durante un cambio de versión sin carga, el pico fue de 5.
 
-Hasta 10 pedidos esperan una conexión de cada grupo, durante 2 segundos como máximo. El resto recibe un 429. Los números están en `apps/api/inmorural_api/db/grupos.py`, `usuarios.py` y `infra/compose.yml`; se cambian juntos.
+Los números están en `apps/api/inmorural_api/db/grupos.py`, `usuarios.py` y `infra/compose.yml`; se cambian juntos.
+
+### Cupos por inmobiliaria
+
+Antes de ocupar un hilo o una conexión, cada pedido espera su turno. Ninguna inmobiliaria ocupa más de la mitad de un tipo, y ninguna persona más de la mitad de lo que le toca a su inmobiliaria. Al liberarse un lugar, pasa la que menos tiene en curso. El exceso recibe un 429 con `Retry-After`.
+
+| Tipo | En curso (por inmobiliaria) | En espera (por inmobiliaria) | Plazo |
+|---|---|---|---|
+| Catálogo y ficha | 2 (1) | 40 (20) | 2 s |
+| Fotos públicas | 4 (2) | 60 (30) | 5 s |
+| Lecturas del panel | 4 (2) | 120 (60) | 5 s |
+| Guardados | 2 (1) | 20 (10) | 2 s |
+| Bajas: ocultar, proteger, mostrar, retirar, reservar, cerrar, y autorizar o revocar una foto | 1 | 20 (10) | 2 s |
+| Cargas de fotos, contadas antes de recibir el archivo | 10 (5) | — | — |
+| Análisis de una foto cargada | 1 | 10 (5) | 10 s, y da 503 |
+| Altas y contraseñas, que esperan a Clerk | 1 | 6 (3) | 15 s |
+| Consultas y estado de agencias, de plataforma | 1 | 20 (10) | 2 s |
+
+- Los números son por réplica, provisorios hasta medir en el servidor definitivo, y están en `apps/api/inmorural_api/limites/tipos.py`.
+- Una operación nueva cae en lecturas o guardados según su método. Si no pide sesión, hay que sumarla a `SIN_SESION`: una prueba lo controla.
+- NGINX admite 100 pedidos a la vez por dirección de origen (`infra/entrada/`).
+- Los rechazos se cuentan por tipo en `inmorural_cupos_rechazados_total`, sin decir de qué inmobiliaria son. La alerta la define C-22b.
 
 ## Agregar un módulo
 
@@ -147,7 +171,7 @@ Cada operación declara su `operation_id`, igual al del [contrato](../Definitiva
 
 ## Tareas en segundo plano
 
-> El trabajador busca tareas solo cuando hay algún tipo registrado en `TAREAS` (`apps/worker/inmorural_worker/__main__.py`). El primero llega en C-11.
+> El trabajador busca tareas solo cuando hay algún tipo registrado en `TAREAS` (`apps/worker/inmorural_worker/__main__.py`). Desde C-11a atiende `preparar_copia`, la copia depurada de cada foto.
 
 La API agrega una tarea dentro de la transacción del cambio, así se guardan los dos o ninguno:
 
@@ -173,11 +197,64 @@ Si no se puede saber si hubo efecto, la tarea lanza `ResultadoIncierto`. Un tipo
 | `pendiente` | Espera su turno o su próximo intento |
 | `procesando` | Alguien la tomó. Si pasan 2 minutos sin terminar, otro la retoma |
 | `completo` | Terminó, con un solo efecto |
-| `revision` | Falló 5 veces o su resultado es incierto. No se reintenta sola |
+| `revision` | Agotó sus intentos (5 al empezar), su resultado es incierto o quien la pidió perdió el acceso. No se reintenta sola |
 
-Busca con `proximo_trabajo()`, la única lectura entre agencias: devuelve el identificador de la agencia y el de la tarea, y solo la puede usar el trabajador. Registrar un tipo en `TAREAS` alcanza para que empiece a atenderlo.
+Busca con `proximo_trabajo(ultima)`, la única lectura entre agencias: devuelve el identificador de la agencia y el de la tarea, y solo la puede usar el trabajador. **Las agencias con tareas listas se turnan** (C-22c): sigue la que viene después de la última atendida, y dentro de cada una va primero la tarea más antigua. Así, lo que una acumula no demora a las demás. El trabajador recuerda la última en memoria; al reiniciarse, la vuelta empieza de nuevo. `proximo_trabajo()`, sin argumento, es la de la versión anterior y queda para la entrega. Registrar un tipo en `TAREAS` alcanza para que empiece a atenderlo.
 
-Una tarea en `revision` aparece como error en los registros, con su comando. **No la vuelvas a `pendiente` a mano sin comprobar antes si tuvo efecto.** La pantalla para resolverla llega en C-20.
+### Resolver lo que quedó a medias
+
+Una tarea en `revision` aparece como error en los registros, con su agencia y su comando. Se resuelve desde el servidor:
+
+```bash
+docker compose -f infra/compose.yml exec -T worker python -m inmorural_worker.recuperacion tareas <agencia>
+docker compose -f infra/compose.yml exec -T worker python -m inmorural_worker.recuperacion reintentar <agencia> <tarea>
+docker compose -f infra/compose.yml exec -T worker python -m inmorural_worker.recuperacion fotos <agencia>
+```
+
+1. Buscá la causa en los registros y corregila. Si no, la tarea vuelve a `revision`.
+2. Reintentá. La tarea recibe cinco intentos más y **su contador sigue subiendo**: así un intento viejo que quedó trabado no puede confirmar.
+
+**No cambies el estado a mano en la base.** `fotos` lista los archivos fallidos y los objetos sin registro, y no borra nada. Una carga en curso también aparece sin registro hasta que se confirma: volvé a mirar más tarde. El comando no anota quién lo usó.
+
+### Acceso de quien pidió la tarea
+
+Antes de confirmar, el trabajador mira si esa persona sigue activa en la agencia. `INMORURAL_REVALIDAR_ACCESO` decide qué hace si no:
+
+| Valor | Qué hace |
+|---|---|
+| `sombra`, por defecto | Confirma igual y registra «La revalidación en sombra habría frenado una tarea» |
+| `activa` | No confirma y la deja en `revision` |
+
+Antes de pasar a `activa`, mirá cuántas fueron en el tablero **Tareas**: una foto es de la inmobiliaria aunque se haya ido quien la subió.
+
+### Latido
+
+El trabajador registra «La cola avanza» una vez por minuto, y deja de hacerlo si una tarea supera su plazo sin terminar. A los 5 minutos avisa [TrabajadorDetenido](alertas/README.md#trabajadordetenido). Si una tarea llevaba lista más de 5 minutos cuando la toma, lo anota y avisa [TareaDemorada](alertas/README.md#tareademorada).
+
+## Almacén de fotos
+
+Las fotos viven en un almacén privado compatible con S3: [Garage](https://garagehq.deuxfleurs.fr/), servicio `almacen`, en la red `datos`. No publica puertos y no sirve nada sin firma: ni la lectura ni el listado anónimos. Lo usan solo la API y el trabajador, cada uno con su clave, desde `inmorural_comun.almacen`. Por qué Garage y no otro: [design.md de C-11a](../openspec/changes/C-11a-private-photos-storage/design.md).
+
+| Parte | Qué hace |
+|---|---|
+| `preparacion` | Crea el secreto entre nodos y el token de administración (volumen `claves_almacen`), y una clave para la API y otra para el trabajador (`claves_almacen_api`, `claves_almacen_trabajador`) |
+| `almacen` | Guarda los objetos en el volumen `archivos` |
+| `almacen-preparacion` | Asigna el nodo, crea la cubeta `inmorural-fotos` e importa las dos claves, con lectura y escritura y sin administración. Se puede repetir |
+
+Cada objeto va en `<agencia>/<archivo>/<revisión de origen>/original` o `.../copia`. La API guarda el original y la base registra solo la clave. El trabajador deja la copia sin metadatos, y **la API sirve solo la copia**: el original no tiene ruta.
+
+- **Límite:** 10 MiB por foto, JPEG o PNG reales. La entrada admite hasta 11 MB solo en la carga de fotos, la de la API y la de la pantalla del panel (`/panel/<inmobiliaria>/fotos`, C-11b); el resto sigue en 1 MB.
+- **Fotos publicadas (C-11b):** la ficha pública no lleva direcciones del almacén. Cada foto se pide a la API (`/api/v1/publico/<inmobiliaria>/ofertas/<ref>/imagenes/<archivo>`, E04_03), que en cada pedido vuelve a comprobar que la ficha siga publicada y disponible y la foto autorizada, y responde la copia con `no-store` y sin redirigir. Revocar, ocultar, retirar, reservar o que venza el permiso de una ubicación exacta cortan también los enlaces que ya circulaban. Las fotos tienen su propio cupo y su propia conexión, así una galería o una página del catálogo no dejan sin lugar a la ficha.
+- **Huérfanos:** si la base no confirma una carga, el objeto queda sin registro. Para verlos:
+
+  ```bash
+  docker compose -f infra/compose.yml exec -T worker python -m inmorural_worker.recuperacion fotos <agencia>
+  ```
+
+  Una carga en curso también aparece hasta que se confirma: antes de borrar, esperá unos minutos y volvé a mirar. No se borran solos.
+- **Otro proveedor:** el adaptador usa solo `PutObject`, `GetObject`, `DeleteObject` y `ListObjectsV2`. Para cambiarlo alcanza con `INMORURAL_ALMACEN_URL`, `INMORURAL_ALMACEN_CUBETA`, `INMORURAL_ALMACEN_REGION` y las dos claves en `/run/almacen` (`almacen_clave_id` y `almacen_clave_secreta`).
+- **Sin almacén**, la API y el trabajador arrancan igual: leen sus claves en el primer uso. Una carga o una copia sin almacén da 503; la tarea se reintenta.
+- **Respaldos:** la base y las fotos se copian cifradas fuera del servidor cuando se carga un destino: [`respaldos/README.md`](respaldos/README.md).
 
 ## Registros y trazas
 
@@ -224,15 +301,40 @@ Tiene que servir para operar y no identificar a una persona. Se agrega, en el mi
 
 Un servicio nuevo también se suma en `filter/conocidos` del Collector; si no, no se guarda nada suyo.
 
+### Tableros y alertas
+
+El Collector calcula métricas a partir de los registros y las trazas, sin cambios en la API ni en el trabajador. Prometheus las guarda 30 días y evalúa las alertas.
+
+Para ver los tableros, abrí Grafana en <http://127.0.0.1:13000>. Se cierra con Ctrl+C, igual que Jaeger, que se abre con el mismo comando:
+
+```powershell
+docker compose -f infra/compose.yml up visor
+```
+
+| Tablero | Qué muestra |
+|---|---|
+| Entrega | Estado, demora, errores y rutas más lentas |
+| Base de datos | Espera por una conexión y duración de las transacciones |
+| Tareas | Resultado y duración de las tareas en segundo plano, latido de la cola y lo que habría frenado la revalidación |
+| Estado de la telemetría | Si el Collector entrega datos |
+
+Desde un registro, «Ver en Jaeger» abre su traza. Grafana es de solo lectura y no pide contraseña: solo se llega desde este equipo. En un servidor se entra por un túnel SSH. Los tableros se cambian en `infra/telemetria/grafana/tableros/`.
+
+Qué avisa, qué no y qué hacer en cada caso: [infra/alertas/README.md](alertas/README.md). **Los avisos todavía no salen de este equipo.**
+
 ### Memoria
 
-| Componente | Límite | Medido, con carga |
+| Componente | Límite | Máximo medido |
 |---|---|---|
-| Collector | 128 MB | 72 MB |
+| Collector | 128 MB | 67 MB |
 | Jaeger | 384 MB | 153 MB |
 | Loki | 384 MB | 109 MB |
+| Prometheus | 256 MB | 31 MB |
+| Alertmanager | 64 MB | 9 MB |
+| Receptor de avisos | 96 MB | 13 MB |
+| Grafana, solo si se abre | 512 MB | 320 MB |
 
-Suma unos 335 MB de uso y 896 MB de tope. Se midió en un equipo local, con 7.012 pedidos en 40 segundos y los almacenes casi vacíos: hay que repetirlo en el servidor, con datos de varios días.
+Sin Grafana suma unos 380 MB de uso y 1.312 MB de tope. Se midió en un equipo local, con unos 7.000 pedidos en un minuto y los almacenes casi vacíos. Jaeger y Loki conservan el máximo de la medición de C-03. Hay que repetirlo en el servidor, con datos de varios días.
 
 ## Controles
 
@@ -241,17 +343,22 @@ Son los mismos que corren en cada pull request. En Windows, desde Git Bash:
 ```bash
 bash infra/controles.sh python
 bash infra/controles.sh web
+bash infra/controles.sh alertas
 bash infra/controles.sh secretos
 bash infra/pruebas/integral.sh
 ```
 
+Sin argumentos corre todo. En GitHub va partida en dos controles a la vez, `integral.sh pruebas` e `integral.sh servicios`, y no corre si el cambio es solo de documentación.
+
 El último levanta un entorno temporal en los puertos 18080 y 18443, prueba caídas, persistencia, filtraciones y reversión, y lo borra. No toca tus datos.
+
+`alertas` dispara cada alerta con una API simulada, en unos 3 minutos y con el mismo cuidado.
 
 Si cambia el contrato, regenerá el cliente con `sh infra/generar-cliente.sh`.
 
 ## Claves
 
-El primer arranque crea un certificado y una clave al azar por usuario de la base. Cada una vive en su propio volumen de Docker, que solo se monta donde se usa. No pasan por la carpeta del proyecto.
+El primer arranque crea un certificado y una clave al azar por usuario de la base, y las del almacén de fotos. Cada una vive en su propio volumen de Docker, que solo se monta donde se usa. No pasan por la carpeta del proyecto.
 
 ## Ingreso con Clerk
 
@@ -261,7 +368,7 @@ Sin claves de Clerk, el arranque genera unas **de ensayo**: todo levanta y las p
 
 Si sos del equipo, pedile las dos claves de desarrollo al responsable del repositorio, por un canal privado. Nunca se suben a Git.
 
-1. Guardá en `~/.inmorural/clerk/.env`, **fuera del proyecto**, las dos claves de la instancia de desarrollo: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY`.
+1. Guardá en `~/.inmorural/credenciales/.env` (antes `~/.inmorural/clerk/.env`, que sigue sirviendo), **fuera del proyecto**, las dos claves de la instancia de desarrollo: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY`.
 2. Desde Git Bash, en la raíz:
 
 ```bash
@@ -269,12 +376,14 @@ bash infra/cargar-claves-clerk.sh
 docker compose -f infra/compose.yml up --build --wait --force-recreate api web
 ```
 
+**Imagen del recorrido 3D (opcional).** El mismo archivo puede llevar `ESRI_API_KEY`, una clave de ArcGIS Location Platform con solo los permisos de mapas base. El script la deja en `claves_clerk_web`, la web la lee al arrancar y llega al navegador: restringila por dirección del sitio antes de publicar. No va al repositorio ni a las imágenes. Sin ella, o si Esri falla, se usan los vuelos del IGN sobre Sentinel-2. El relieve son las teselas abiertas de AWS.
+
 El script deriva la dirección de la instancia de la clave publicable, baja una vez su clave pública y deja cada dato en su volumen, sin mostrarlo. Admite otro archivo como argumento. Hay que repetirlo si cambian las claves en Clerk.
 
 | Volumen | Contiene | Quién lo monta |
 |---|---|---|
 | `claves_clerk_gestion` | Clave secreta | API, solo en `auth/cuentas.py` |
-| `claves_clerk_web` | Clave publicable y secreta | Web |
+| `claves_clerk_web` | Clave publicable y secreta, y la de Esri si está | Web |
 | `claves_clerk_api` | Emisor y clave pública | API y `datos` |
 | `claves_clerk_ensayo` | Clave privada de ensayo; se borra al cargar las reales | Solo la preparación |
 
@@ -339,7 +448,7 @@ Las imágenes se etiquetan con `INMORURAL_VERSION`; conviene usar el SHA del com
 bash infra/entregar.sh <version>
 ```
 
-Aplica las migraciones, prueba la versión nueva sin enviarle pedidos y, si queda lista, reemplaza la actual. Si algo falla, la actual sigue atendiendo. El resultado se anota en `infra/entregas.log`, que no se versiona. Al final reinicia Collector, Jaeger y Loki; si eso falla, avisa y la versión queda en marcha.
+Aplica las migraciones, deja listo el almacén de fotos, prueba la versión nueva sin enviarle pedidos y, si queda lista, reemplaza la actual. Si algo falla, la actual sigue atendiendo. El resultado se anota en `infra/entregas.log`, que no se versiona. Al final reinicia la telemetría y las alertas; si eso falla, avisa y la versión queda en marcha.
 
 **Para volver atrás, usá el mismo comando con la versión anterior.** Los datos se conservan y el esquema no retrocede. El reemplazo deja el servicio sin responder por unos segundos: 9 y 17 en dos mediciones locales.
 

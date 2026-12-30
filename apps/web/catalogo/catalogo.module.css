@@ -1,0 +1,89 @@
+/* Catálogo público, como en la maqueta aprobada de C-17. */
+/* El sitio usa una columna angosta: el catálogo la desborda centrado, igual que la ficha. */
+.catalogo{position:relative;left:50%;translate:-50% 0;width:min(1120px,calc(100vw - 2*clamp(16px,3vw,40px)));padding-bottom:48px}
+.catalogo h1,.aviso h1{margin:0;overflow-wrap:anywhere}
+.catalogo h2{margin:0;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.catalogo p,.aviso p{margin:0}
+.tenue{color:var(--muted)}
+.volver{display:inline-flex;margin-bottom:14px;padding:6px 12px 6px 0;color:inherit;font-size:14px;font-weight:600}
+.chico{font-size:13px}
+.inmobiliaria{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.monograma{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--brand);color:#fff;font-weight:700}
+.boton{display:inline-flex;align-items:center;justify-content:center;min-height:var(--touch);padding:0 16px;border:1px solid var(--accent);border-radius:var(--r-sm);background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
+.boton:hover{background:var(--accent-ink)}
+.segundo{background:#fff;color:var(--ink);border-color:var(--control-line)}
+.segundo:hover{border-color:var(--ink);background:var(--soft)}
+
+.filtros{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.filtros > summary{display:flex;align-items:center;justify-content:space-between;min-height:var(--touch);padding:0 14px;border:1px solid var(--control-line);border-radius:var(--r-sm);font-weight:600;cursor:pointer;list-style:none}
+.filtros > summary::-webkit-details-marker{display:none}
+.filtros > summary::after{content:"▾" / ""}
+.filtros[open] > summary{margin-bottom:16px}
+.filtros[open] > summary::after{content:"▴" / ""}
+.filtros form{display:grid;grid-template-columns:repeat(12,1fr);gap:14px 16px;align-items:start}
+.campo{display:block;min-width:0;margin:0;padding:0;border:0}
+.campo > span,.campo > legend,.campo > label{display:block;margin-bottom:4px;padding:0;font-size:13px;font-weight:600}
+.campo input,.campo select{width:100%;min-width:0;height:var(--touch);padding:0 10px;border:1px solid var(--control-line);border-radius:var(--r-sm);background:#fff}
+.campo input.mal{border:2px solid var(--danger-line)}
+.tres{grid-column:span 3}
+.cinco{grid-column:span 5}
+.zona{grid-column:span 6}
+.siete{grid-column:span 7}
+.superficie,.precioMaximo{display:grid;gap:8px}
+.superficie{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,.7fr)}
+.precioMaximo{grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1fr)}
+.catalogo .error{margin-top:4px;color:var(--danger);font-size:13px;font-weight:600;overflow-wrap:anywhere}
+.acciones{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+
+.barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin:0;padding:0;list-style:none}
+.tarjeta{display:flex;flex-direction:column;height:100%;padding:16px;border:1px solid var(--line);border-radius:var(--r-md);color:inherit}
+.tarjeta:hover{border-color:var(--ink);background:var(--soft)}
+.tarjeta p{overflow-wrap:anywhere}
+.tarjeta .portada{display:block;width:calc(100% + 32px);max-width:none;margin:-16px -16px 14px;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-md) var(--r-md) 0 0;background:var(--soft)}
+.clase{margin-bottom:4px;color:var(--brand);font-size:12px;font-weight:600}
+.tarjeta .precio{margin-top:auto;padding-top:12px;color:var(--brand);font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+.paginas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:24px}
+.vacio{padding:48px 16px;border-radius:var(--r-md);background:var(--soft);text-align:center}
+.catalogo .vacio p{margin-top:4px}
+.vacio .boton{margin-top:16px}
+
+.mapa{position:relative;height:380px;overflow:hidden;border:1px solid var(--line);border-radius:var(--r-md);background:#e9ece8}
+/* Con más peso que la hoja de MapLibre, que la pondría relativa y sin alto. */
+.mapa .lienzo{position:absolute;inset:0}
+.mapa :global(.maplibregl-ctrl-group) button{width:var(--touch);height:var(--touch)}
+.credito{position:absolute;right:0;bottom:0;z-index:2;padding:2px 8px;background:rgb(255 255 255/.9);font-size:11px}
+.pin{display:grid;place-items:center;width:var(--touch);height:var(--touch);padding:0;border:0;background:none;cursor:pointer}
+.pin i{width:24px;height:24px;border:4px solid #fff;border-radius:50%;background:var(--brand);box-shadow:0 2px 8px rgb(0 0 0/.4)}
+.pin.elegido{z-index:1}
+.pin.elegido i{width:32px;height:32px;background:var(--ink)}
+.globo{position:absolute;left:12px;bottom:32px;z-index:3;width:min(300px,calc(100% - 24px));padding:14px;border-radius:var(--r-md);background:#fff;box-shadow:0 6px 24px rgb(0 0 0/.25)}
+.globo h2{padding-right:32px}
+.globo b{display:block;margin:4px 0;color:var(--brand)}
+.globo a{color:inherit;text-decoration:underline}
+.cerrar{position:absolute;top:4px;right:4px;width:var(--touch);height:var(--touch);border:0;background:none;font-size:20px;cursor:pointer}
+.caido{display:grid;place-items:center;height:220px;padding:16px;background:var(--soft);text-align:center}
+.caido .boton{margin-top:12px}
+.catalogo .nota{margin:8px 0 22px}
+
+/* El fondo llega a los bordes sin ensanchar la página. */
+.centro{display:grid;align-content:center;min-height:calc(100dvh - 68px);margin:calc(-1*var(--s5)) 0;padding:var(--s5) 0;background:var(--soft);box-shadow:0 0 0 100vmax var(--soft);clip-path:inset(0 -100vmax)}
+.aviso{justify-self:center;width:min(440px,100%);padding:30px 24px;border:1px solid var(--line);border-radius:var(--r-lg);background:#fff;box-shadow:var(--shadow);text-align:center}
+.aviso h1{margin-bottom:4px;font-size:21px}
+
+/* En pantallas grandes los filtros quedan siempre a la vista. Donde no se puede, se abren con el botón. */
+@media(min-width:900px){
+ @supports selector(::details-content){
+  .filtros > summary{display:none}
+  .filtros::details-content{display:contents;content-visibility:visible}
+ }
+}
+@media(max-width:899px){
+ .filtros form > *{grid-column:1/-1}
+ .filtros form > .tres{grid-column:span 6}
+ .superficie,.precioMaximo{grid-template-columns:1fr 1fr}
+ .superficie > :first-child,.precioMaximo > :first-child{grid-column:1/-1}
+ .acciones .boton{flex:1}
+ .mapa{height:340px}
+ .mapa.caido{height:220px}
+}

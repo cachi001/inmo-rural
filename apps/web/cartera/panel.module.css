@@ -91,6 +91,10 @@ html body :where(.app) textarea{min-height:90px;resize:vertical}
 .seg input{width:1px;height:1px;min-height:0;padding:0}
 .leido{font-size:13px;color:#56605a}
 .leido{margin:-8px 0 14px}
+.leido.pegado{margin-top:0}
+.entero{grid-column:1/-1}
+.loteo{grid-column:1/-1;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:14px 14px 0;margin-bottom:14px}
+.loteo .seg label:not(:has(input:checked)){background:#fff}
 .leido b{color:#181818}
 .err{color:#b3261e;font-size:13px;display:flex;gap:6px;align-items:flex-start}
 .err{margin-top:5px}
@@ -116,6 +120,8 @@ html body :where(.app) input[aria-invalid="true"]{border-color:#b3261e}
 .desp button:hover,.desp a:hover{background:#e9f2f4}
 .desp b{display:block;font-size:14px}
 .desp small{color:#56605a;font-size:12px}
+.desp button:disabled{opacity:.6;cursor:not-allowed;background:none}
+.desp hr{border:0;border-top:1px solid var(--line);margin:4px 0}
 .navm{display:none}
 .ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .sw,.user{position:relative}

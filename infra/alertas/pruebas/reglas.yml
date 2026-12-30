@@ -1,0 +1,542 @@
+# Cada alerta con tiempo simulado: se dispara, respeta su espera o su mínimo, y se normaliza.
+# Corre con: bash infra/controles.sh alertas
+rule_files: [../umbrales.yml, ../reglas.yml]
+evaluation_interval: 15s
+tests:
+  - name: API caída 5 minutos y recuperada
+    interval: 15s
+    input_series:
+      - { series: 'httpcheck_status{http_url="http://api:8000/salud/listo", http_status_class="2xx"}', values: '1x8 0x20 1x20' }
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: ApiNoDisponible
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: ApiNoDisponible
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: ApiNoDisponible
+        exp_alerts:
+          - exp_labels: { severidad: critica }
+            exp_annotations:
+              resumen: La API o la base no responden
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#apinodisponible
+      - eval_time: 9m
+        alertname: ApiNoDisponible
+        exp_alerts: []
+  - name: Un corte de un minuto no avisa
+    interval: 15s
+    input_series:
+      - { series: 'httpcheck_status{http_url="http://api:8000/salud/listo", http_status_class="2xx"}', values: '1x8 0x3 1x20' }
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: ApiNoDisponible
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: ApiNoDisponible
+        exp_alerts: []
+  - name: La caída sigue activa si además cae el Collector
+    interval: 15s
+    input_series:
+      - { series: 'httpcheck_status{http_url="http://api:8000/salud/listo", http_status_class="2xx"}', values: '0x20 stale' }
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: ApiNoDisponible
+        exp_alerts:
+          - exp_labels: { severidad: critica }
+            exp_annotations:
+              resumen: La API o la base no responden
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#apinodisponible
+  - name: Web caída y recuperada
+    interval: 15s
+    input_series:
+      - { series: 'tcpcheck_status_ratio{tcpcheck_endpoint="web:3000"}', values: '1x8 0x20 1x20' }
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: WebNoDisponible
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: WebNoDisponible
+        exp_alerts:
+          - exp_labels: { severidad: critica }
+            exp_annotations:
+              resumen: La web no responde
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#webnodisponible
+      - eval_time: 9m
+        alertname: WebNoDisponible
+        exp_alerts: []
+  - name: LecturasLentas, demora sostenida y resuelta
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="0.8"}', values: '0+10x40 400+0x59 410+10x59' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="5"}', values: '0+10x40 410+10x59 1010+10x59' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="+Inf"}', values: '0+10x40 410+10x59 1010+10x59' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+10x40 410+10x59 1010+10x59' }
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: LecturasLentas
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: LecturasLentas
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: LecturasLentas
+        exp_alerts:
+          - exp_labels: { severidad: media }
+            exp_annotations:
+              resumen: Las lecturas de la API superan el límite de demora
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#lecturaslentas
+      - eval_time: 36m
+        alertname: LecturasLentas
+        exp_alerts: []
+  - name: LecturasLentas, pocos pedidos
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="0.8"}', values: '0x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="5"}', values: '0+0.5x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="+Inf"}', values: '0+0.5x100' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+0.5x100' }
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: LecturasLentas
+        exp_alerts: []
+  - name: EscriturasLentas, demora sostenida y resuelta
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="1.5"}', values: '0+10x40 400+0x59 410+10x59' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="5"}', values: '0+10x40 410+10x59 1010+10x59' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="+Inf"}', values: '0+10x40 410+10x59 1010+10x59' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+10x40 410+10x59 1010+10x59' }
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: EscriturasLentas
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: EscriturasLentas
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: EscriturasLentas
+        exp_alerts:
+          - exp_labels: { severidad: media }
+            exp_annotations:
+              resumen: Las escrituras de la API superan el límite de demora
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#escrituraslentas
+      - eval_time: 36m
+        alertname: EscriturasLentas
+        exp_alerts: []
+  - name: EscriturasLentas, pocos pedidos
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="1.5"}', values: '0x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="5"}', values: '0+0.5x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="+Inf"}', values: '0+0.5x100' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+0.5x100' }
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: EscriturasLentas
+        exp_alerts: []
+  - name: Errores sostenidos y resueltos
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+10x160' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="500"}', values: '0+0x40 1+1x59 60+0x59' }
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: ErroresDeLaApi
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: ErroresDeLaApi
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: ErroresDeLaApi
+        exp_alerts:
+          - exp_labels: { severidad: media }
+            exp_annotations:
+              resumen: La API responde con demasiados errores
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#erroresdelaapi
+      - eval_time: 36m
+        alertname: ErroresDeLaApi
+        exp_alerts: []
+  - name: Un error aislado entre pocos pedidos no avisa
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+0.5x100' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="500"}', values: '0x40 1x60' }
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: ErroresDeLaApi
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: ErroresDeLaApi
+        exp_alerts: []
+  - name: La primera tarea en revisión avisa y se normaliza sin casos nuevos
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tareas_revision_total{service_name="inmorural-trabajador"}', values: '_x20 1x120' }
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TareaEnRevision
+        exp_alerts: []
+      - eval_time: 5m30s
+        alertname: TareaEnRevision
+        exp_alerts:
+          - exp_labels: { severidad: alta }
+            exp_annotations:
+              resumen: Una tarea en segundo plano necesita a una persona
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#tareaenrevision
+      - eval_time: 15m
+        alertname: TareaEnRevision
+        exp_alerts:
+          - exp_labels: { severidad: alta }
+            exp_annotations:
+              resumen: Una tarea en segundo plano necesita a una persona
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#tareaenrevision
+      - eval_time: 25m
+        alertname: TareaEnRevision
+        exp_alerts: []
+  - name: Tareas demoradas, desde la primera
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tareas_demoradas_total{service_name="inmorural-trabajador"}', values: '_x20 1x120' }
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TareaDemorada
+        exp_alerts: []
+      - eval_time: 5m30s
+        alertname: TareaDemorada
+        exp_alerts:
+          - exp_labels: { severidad: media }
+            exp_annotations:
+              resumen: Las tareas en segundo plano están esperando más de 5 minutos
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#tareademorada
+      - eval_time: 25m
+        alertname: TareaDemorada
+        exp_alerts: []
+  - name: Las siguientes también
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tareas_revision_total{service_name="inmorural-trabajador"}', values: '1x120 2x120' }
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: TareaEnRevision
+        exp_alerts: []
+      - eval_time: 31m
+        alertname: TareaEnRevision
+        exp_alerts:
+          - exp_labels: { severidad: alta }
+            exp_annotations:
+              resumen: Una tarea en segundo plano necesita a una persona
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#tareaenrevision
+      - eval_time: 50m
+        alertname: TareaEnRevision
+        exp_alerts: []
+  - name: Y la primera después de reiniciar el Collector
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tareas_revision_total{service_name="inmorural-trabajador"}', values: '1x100 stale _x10 1x100' }
+    alert_rule_test:
+      - eval_time: 24m
+        alertname: TareaEnRevision
+        exp_alerts: []
+      - eval_time: 29m
+        alertname: TareaEnRevision
+        exp_alerts:
+          - exp_labels: { severidad: alta }
+            exp_annotations:
+              resumen: Una tarea en segundo plano necesita a una persona
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#tareaenrevision
+  - name: Collector caído y recuperado
+    interval: 15s
+    input_series:
+      - { series: 'up{job="collector", instance="c"}', values: '1x8 0x40 1x20' }
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: SinTelemetria
+        exp_alerts: []
+      - eval_time: 9m
+        alertname: SinTelemetria
+        exp_alerts:
+          - exp_labels: { severidad: alta, job: collector, instance: c }
+            exp_annotations:
+              resumen: No llegan métricas, y las demás alertas no funcionan
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#sintelemetria
+      - eval_time: 14m
+        alertname: SinTelemetria
+        exp_alerts: []
+  - name: Sin ningún dato
+    interval: 15s
+    input_series:
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: SinTelemetria
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: SinTelemetria
+        exp_alerts:
+          - exp_labels: { severidad: alta, job: collector }
+            exp_annotations:
+              resumen: No llegan métricas, y las demás alertas no funcionan
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#sintelemetria
+  - name: LecturasLentas, entre los dos límites avisa
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="0.8"}', values: '0x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="1.5"}', values: '0+10x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="+Inf"}', values: '0+10x100' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+10x100' }
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: LecturasLentas
+        exp_alerts:
+          - exp_labels: { severidad: media }
+            exp_annotations:
+              resumen: Las lecturas de la API superan el límite de demora
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#lecturaslentas
+  - name: EscriturasLentas, entre los dos límites no avisa
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="0.8"}', values: '0x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="1.5"}', values: '0+10x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="+Inf"}', values: '0+10x100' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+10x100' }
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: EscriturasLentas
+        exp_alerts: []
+  - name: La cola avanza, se detiene y vuelve
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_cola_latidos_total{service_name="inmorural-trabajador"}', values: '1x3 2x3 3x3 4x3 5x3 6x3 7x3 8x3 9x3 10x3 10x40 11x3 12x3 13x3 14x3 15x3 16x3 17x3 18x3' }
+      - { series: 'up{job="collector", instance="c"}', values: '1x200' }
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 16m
+        alertname: TrabajadorDetenido
+        exp_alerts:
+          - exp_labels: { severidad: alta }
+            exp_annotations:
+              resumen: Las tareas en segundo plano no avanzan
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#trabajadordetenido
+      - eval_time: 23m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+  - name: Un latido perdido no avisa
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_cola_latidos_total{service_name="inmorural-trabajador"}', values: '1x3 2x3 3x3 4x3 5x3 5x3 6x3 7x3 8x3 9x3 10x3 11x3 12x3 13x3' }
+      - { series: 'up{job="collector", instance="c"}', values: '1x100' }
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+  - name: El trabajador no arrancó nunca
+    interval: 15s
+    input_series:
+      - { series: 'up{job="collector", instance="c"}', values: '1x100' }
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: TrabajadorDetenido
+        exp_alerts:
+          - exp_labels: { severidad: alta }
+            exp_annotations:
+              resumen: Las tareas en segundo plano no avanzan
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#trabajadordetenido
+  - name: Sin Collector avisa SinTelemetria y no la cola
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_cola_latidos_total{service_name="inmorural-trabajador"}', values: '1x3 2x3 3x3 4x3 5x3 stale' }
+      - { series: 'up{job="collector", instance="c"}', values: '1x20 0x60' }
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 18m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+  - name: Reiniciar el Collector no avisa
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_cola_latidos_total{service_name="inmorural-trabajador"}', values: '1x3 2x3 3x3 4x3 5x3 6x3 7x3 8x3 9x3 10x3 stale _x4 1x3 2x3 3x3 4x3 5x3 6x3 7x3 8x3 9x3 10x3' }
+      - { series: 'up{job="collector", instance="c"}', values: '1x200' }
+    alert_rule_test:
+      - eval_time: 11m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 13m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+      - eval_time: 15m
+        alertname: TrabajadorDetenido
+        exp_alerts: []
+  - name: El WAL deja de salir
+    interval: 1m
+    input_series:
+      - { series: 'inmorural_respaldo_atraso_seconds{parte="base"}', values: '0+60x30' }
+      - { series: 'inmorural_respaldo_informado_seconds', values: '0+60x30' }
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: RespaldoDetenido
+        exp_alerts:
+          - exp_labels: { severidad: critica }
+            exp_annotations:
+              resumen: Los respaldos no están saliendo del servidor
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#respaldodetenido
+  - name: Las fotos se copian a tiempo
+    interval: 1m
+    input_series:
+      - { series: 'inmorural_respaldo_atraso_seconds{parte="fotos"}', values: '0+60x5 0+60x5 0+60x5' }
+      - { series: 'inmorural_respaldo_informado_seconds', values: '0+60x20' }
+    alert_rule_test:
+      - eval_time: 18m
+        alertname: RespaldoDetenido
+        exp_alerts: []
+  - name: El servicio de respaldos se calla
+    interval: 1m
+    input_series:
+      - { series: 'inmorural_respaldo_atraso_seconds{parte="base"}', values: '0x30' }
+      - { series: 'inmorural_respaldo_informado_seconds', values: '0x30' }
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: RespaldoDetenido
+        exp_alerts:
+          - exp_labels: { severidad: critica }
+            exp_annotations:
+              resumen: Los respaldos no están saliendo del servidor
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#respaldodetenido
+  - name: El servicio sigue caído cuando el Collector ya olvidó su último informe
+    interval: 1m
+    input_series:
+      - { series: 'inmorural_respaldo_atraso_seconds{parte="base"}', values: '0x1440 stale' }
+      - { series: 'inmorural_respaldo_informado_seconds', values: '0x1440 stale' }
+    alert_rule_test:
+      - eval_time: 25h
+        alertname: RespaldoDetenido
+        exp_alerts:
+          - exp_labels: { severidad: critica }
+            exp_annotations:
+              resumen: Los respaldos no están saliendo del servidor
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#respaldodetenido
+  - name: Se recrea el Collector y el servicio vuelve a informar
+    interval: 1m
+    input_series:
+      - { series: 'inmorural_respaldo_atraso_seconds{parte="base"}', values: '0x10 stale _x3 0x20' }
+      - { series: 'inmorural_respaldo_informado_seconds', values: '0+60x10 stale _x3 900+60x20' }
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: RespaldoDetenido
+        exp_alerts: []
+      - eval_time: 30m
+        alertname: RespaldoDetenido
+        exp_alerts: []
+  - name: Un entorno sin destino no informa ni avisa
+    interval: 1m
+    input_series: []
+    alert_rule_test:
+      - eval_time: 25h
+        alertname: RespaldoDetenido
+        exp_alerts: []
+  - name: La primera baja rechazada avisa y se normaliza
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_cupos_rechazados_total{cupo="bajas"}', values: '_x20 1x120' }
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: BajaSinCupo
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: BajaSinCupo
+        exp_alerts:
+          - exp_labels: { severidad: alta }
+            exp_annotations:
+              resumen: Una baja o una reserva se rechazó por falta de lugar
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#bajasincupo
+      - eval_time: 25m
+        alertname: BajaSinCupo
+        exp_alerts: []
+      # Las bajas no suman en el aviso general.
+      - eval_time: 6m
+        alertname: MuchosRechazosPorCupo
+        exp_alerts: []
+  - name: Rechazos sueltos no avisan y sostenidos sí, desde una serie nueva
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_cupos_rechazados_total{cupo="guardados"}', values: '_x20 5x60' }
+      - { series: 'inmorural_cupos_rechazados_total{cupo="catalogo"}', values: '_x20 60x60' }
+      - { series: 'inmorural_cupos_rechazados_total{cupo="lecturas"}', values: '_x20 1+5x100' }
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: MuchosRechazosPorCupo
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: MuchosRechazosPorCupo
+        exp_alerts:
+          - exp_labels: { severidad: media, cupo: catalogo }
+            exp_annotations:
+              resumen: Muchos pedidos de un tipo se están rechazando por falta de lugar
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#muchosrechazosporcupo
+      # Con historia guardada sigue avisando lo que no para de subir, y lo quieto se apaga.
+      - eval_time: 14m
+        alertname: MuchosRechazosPorCupo
+        exp_alerts:
+          - exp_labels: { severidad: media, cupo: lecturas }
+            exp_annotations:
+              resumen: Muchos pedidos de un tipo se están rechazando por falta de lugar
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#muchosrechazosporcupo

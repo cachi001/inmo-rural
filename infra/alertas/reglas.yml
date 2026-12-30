@@ -1,0 +1,173 @@
+# Cuándo se avisa. Los límites están en umbrales.yml y qué hacer, en README.md.
+# Cada alerta tiene su prueba en pruebas/reglas.yml.
+groups:
+  - name: servicio
+    rules:
+      # `last_over_time`: si cae el Collector, una falla ya avisada no se da por resuelta enseguida.
+      - alert: ApiNoDisponible
+        expr: max(last_over_time(httpcheck_status{http_url="http://api:8000/salud/listo", http_status_class="2xx"}[10m])) == 0
+        for: 2m
+        labels: { severidad: critica }
+        annotations:
+          resumen: La API o la base no responden
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#apinodisponible
+      - alert: WebNoDisponible
+        expr: max(last_over_time(tcpcheck_status_ratio{tcpcheck_endpoint="web:3000"}[10m])) == 0
+        for: 2m
+        labels: { severidad: critica }
+        annotations:
+          resumen: La web no responde
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#webnodisponible
+
+  - name: velocidad
+    rules:
+      - alert: LecturasLentas
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route=~"/.+", http_route!~"/salud/.*"}[5m])))
+            > scalar(inmorural:umbral_lectura_segundos)
+          and
+          sum(increase(inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route=~"/.+", http_route!~"/salud/.*"}[5m]))
+            >= scalar(inmorural:minimo_de_pedidos)
+        for: 5m
+        labels: { severidad: media }
+        annotations:
+          resumen: Las lecturas de la API superan el límite de demora
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#lecturaslentas
+      - alert: EscriturasLentas
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method=~"POST|PUT|PATCH|DELETE", http_route=~"/.+"}[5m])))
+            > scalar(inmorural:umbral_escritura_segundos)
+          and
+          sum(increase(inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method=~"POST|PUT|PATCH|DELETE", http_route=~"/.+"}[5m]))
+            >= scalar(inmorural:minimo_de_pedidos)
+        for: 5m
+        labels: { severidad: media }
+        annotations:
+          resumen: Las escrituras de la API superan el límite de demora
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#escrituraslentas
+      - alert: ErroresDeLaApi
+        expr: |
+          sum(rate(inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_response_status_code=~"5..", http_route!~"/salud/.*"}[5m]))
+            / sum(rate(inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_route!~"/salud/.*"}[5m]))
+            >= scalar(inmorural:umbral_errores_proporcion)
+          and
+          sum(increase(inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_route!~"/salud/.*"}[5m]))
+            >= scalar(inmorural:minimo_de_pedidos)
+        for: 5m
+        labels: { severidad: media }
+        annotations:
+          resumen: La API responde con demasiados errores
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#erroresdelaapi
+
+  - name: tareas
+    rules:
+      # `increase` no ve el primer caso, porque la serie nace en 1. La segunda parte detecta la
+      # serie que aparece, también después de reiniciar el Collector.
+      - alert: TareaEnRevision
+        expr: |
+          sum(increase(inmorural_tareas_revision_total[15m])) > 0
+          or
+          sum(max_over_time((inmorural_tareas_revision_total unless inmorural_tareas_revision_total offset 1m)[15m:30s])) > 0
+        labels: { severidad: alta }
+        annotations:
+          resumen: Una tarea en segundo plano necesita a una persona
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#tareaenrevision
+      # El trabajador lo anota al tomar una tarea que llevaba lista más de 5 minutos. Con la cola
+      # parada no toma ninguna: de eso avisa TrabajadorDetenido.
+      - alert: TareaDemorada
+        expr: |
+          sum(increase(inmorural_tareas_demoradas_total[15m])) > 0
+          or
+          sum(max_over_time((inmorural_tareas_demoradas_total unless inmorural_tareas_demoradas_total offset 1m)[15m:30s])) > 0
+        labels: { severidad: media }
+        annotations:
+          resumen: Las tareas en segundo plano están esperando más de 5 minutos
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#tareademorada
+      # Avisa a los 5 minutos: la ventana más la espera. Sin Collector no hay latidos que contar,
+      # y de eso avisa SinTelemetria.
+      - alert: TrabajadorDetenido
+        expr: |
+          (sum(increase(inmorural_cola_latidos_total[2m])) or vector(0)) == 0
+          and on ()
+          up{job="collector"} == 1
+        for: 3m
+        labels: { severidad: alta }
+        annotations:
+          resumen: Las tareas en segundo plano no avanzan
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#trabajadordetenido
+
+  - name: cupos
+    rules:
+      # Como TareaEnRevision: `increase` no ve el primer caso, porque la serie nace en 1.
+      - alert: BajaSinCupo
+        expr: |
+          sum(increase(inmorural_cupos_rechazados_total{cupo="bajas"}[15m])) > 0
+          or
+          sum(max_over_time((inmorural_cupos_rechazados_total{cupo="bajas"} unless inmorural_cupos_rechazados_total{cupo="bajas"} offset 1m)[15m:30s])) > 0
+        labels: { severidad: alta }
+        annotations:
+          resumen: Una baja o una reserva se rechazó por falta de lugar
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#bajasincupo
+      # La resta cuenta también lo que ya traía una serie nueva. El `* 1` iguala los rótulos de ambos lados.
+      - alert: MuchosRechazosPorCupo
+        expr: |
+          sum by (cupo) (
+            inmorural_cupos_rechazados_total{cupo!="bajas"}
+              - (inmorural_cupos_rechazados_total{cupo!="bajas"} offset 5m * 1 or inmorural_cupos_rechazados_total{cupo!="bajas"} * 0)
+          ) >= scalar(inmorural:umbral_rechazos)
+        labels: { severidad: media }
+        annotations:
+          resumen: Muchos pedidos de un tipo se están rechazando por falta de lugar
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#muchosrechazosporcupo
+
+  - name: telemetria
+    rules:
+      - alert: SinTelemetria
+        expr: up{job="collector"} == 0 or absent(up{job="collector"})
+        for: 5m
+        labels: { severidad: alta }
+        annotations:
+          resumen: No llegan métricas, y las demás alertas no funcionan
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#sintelemetria
+
+  - name: respaldos
+    rules:
+      # La tercera parte avisa si el servicio se calló. Busca su último informe en los 30 días que
+      # guarda Prometheus: el Collector lo olvida al día, o al recrearse, y la alerta se apagaría.
+      # Sin destino configurado nunca informó y no avisa.
+      - alert: RespaldoDetenido
+        expr: |
+          max(inmorural_respaldo_atraso_seconds{parte=~"base|fotos"}) > scalar(inmorural:umbral_respaldo_segundos)
+          or
+          max(inmorural_respaldo_atraso_seconds{parte="copia"}) > scalar(inmorural:umbral_copia_base_segundos)
+          or
+          time() - max(max_over_time(inmorural_respaldo_informado_seconds[30d])) > scalar(inmorural:umbral_respaldo_segundos)
+        for: 1m
+        labels: { severidad: critica }
+        annotations:
+          resumen: Los respaldos no están saliendo del servidor
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#respaldodetenido

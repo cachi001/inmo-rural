@@ -36,8 +36,12 @@ def test_una_casa_pide_cubierta_y_no_admite_precio_por_hectarea() -> None:
     assert faltantes(lista) == []
 
 
-def test_un_lote_espera_la_fraccion_de_c15() -> None:
+def test_un_lote_pide_la_fraccion_y_la_superficie() -> None:
     assert faltantes(campo(tipo="lote")) == ["fraccion_confirmada"]
+    assert faltantes(campo(tipo="lote", ofrecida_m2=None)) == ["fraccion_confirmada", "ofrecida_m2"]
+    sin_medida = campo(tipo="lote", ofrecida_m2=None, fraccion_confirmada=True)
+    assert faltantes(sin_medida) == ["ofrecida_m2"]
+    assert faltantes(campo(tipo="lote", fraccion_confirmada=True)) == []
 
 
 @pytest.mark.parametrize("tipo", ["departamento", "local", "loteo"])
@@ -81,5 +85,5 @@ def test_si_rn08_falla_la_accion_no_sigue() -> None:
         faltantes(campo(), rota)
 
 
-def test_una_ubicacion_exacta_no_se_publica_todavia() -> None:
-    assert faltantes(campo(exacta=True)) == ["ubicacion_exacta"]
+def test_una_exacta_pide_el_permiso_vigente() -> None:
+    assert faltantes(campo(sin_permiso_exacto=True)) == ["permiso_precision"]

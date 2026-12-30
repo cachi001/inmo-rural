@@ -1,4 +1,5 @@
 /** Cómo se muestra una ficha pública. Sin red: se prueba sola. */
+import { OPERACIONES, TIPOS } from "../cartera/ficha";
 import { mostrarImporte, mostrarSuperficie } from "../cartera/lectura";
 import type { Ficha } from "./api";
 
@@ -35,4 +36,27 @@ export function vistaDe(ficha: Ficha): Vista {
   };
 }
 
-export const AVISO_RETIRADA = "Esta propiedad ya no está publicada.";
+/** «-31.95210, -63.68420»: latitud y longitud, a un metro. Con punto, que es como las leen los mapas. */
+export const coordenadasDe = ([longitud, latitud]: readonly [number, number]): string =>
+  `${latitud.toFixed(5)}, ${longitud.toFixed(5)}`;
+
+/** Solo lo que se informó: lo que falta no ocupa lugar. */
+export function caracteristicasDe(ficha: Ficha): [string, string][] {
+  const metros = (area: string | undefined) => area && `${mostrarSuperficie(area, "m2")} m²`;
+  const casa = ficha.tipo === "casa";
+  const todas: [string, string | undefined][] = [
+    ["Superficie", casa || !ficha.ofrecida_m2 ? undefined : superficieDe(ficha)],
+    ["Superficie cubierta", metros(ficha.cubierta_m2)],
+    ["Terreno", metros(ficha.terreno_m2)],
+    ["Operación", OPERACIONES[ficha.operacion]],
+    ["Tipo", TIPOS[ficha.tipo]],
+    ["Uso actual", ficha.uso_actual],
+    ["Acceso", ficha.acceso],
+    ["Agua", ficha.agua],
+    ["Mejoras", ficha.mejoras],
+    ["Financiación", ficha.financiacion],
+  ];
+  return todas.filter((par): par is [string, string] => Boolean(par[1]));
+}
+
+export const AVISO_RETIRADA = "Esta propiedad ya no está publicada";

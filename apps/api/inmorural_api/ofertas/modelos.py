@@ -117,7 +117,8 @@ class Edicion(Pedido):
     cubierta_m2: Area | None = None
     financiacion: Linea | None = None
     destacados: Annotated[list[Destacado], Field(max_length=12)] | None = None
-    fotos: Annotated[list[UUID], Field(max_length=30)] | None = None
+    # Hasta 30 (RN14). El tope lo aplica la API con 422, como las demás reglas de las fotos.
+    fotos: list[UUID] | None = None
     pendientes: list[Clave]
     uso_actual: Linea | None = None
     acceso: Linea | None = None
@@ -138,6 +139,8 @@ class Resumen(Modelo):
     zona: str | None = None
     ofrecida_m2: str | None = None
     cubierta_m2: str | None = None
+    loteo: str | None = None
+    numero_lote: str | None = None
     precio: Precio | None = None
 
 

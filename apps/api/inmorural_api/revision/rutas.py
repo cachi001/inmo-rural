@@ -16,6 +16,7 @@ from sqlalchemy import Connection, Row, text
 from inmorural_api.auth.dependencias import Acceso, exigir
 from inmorural_api.db.grupos import Escritura, Lectura
 from inmorural_api.errores import Conflicto, ReglaIncumplida
+from inmorural_api.fotos import asociar
 from inmorural_api.ofertas import consultas
 from inmorural_api.ofertas.comandos import Hecho, Intencion, ejecutar, firma
 from inmorural_api.ofertas.modelos import (
@@ -34,7 +35,8 @@ from inmorural_api.revision.modelos import (
     ReciboRelevo,
     VistaPrevia,
 )
-from inmorural_api.ubicacion.consultas import publica
+from inmorural_api.ubicacion.consultas import publica, sin_permiso
+from inmorural_api.visibilidad import barrera
 
 
 def _sin_cache(response: Response) -> None:
@@ -51,6 +53,7 @@ Limite = Annotated[int, Query(ge=1, le=100)]
 
 # Un reloj adelantado unos minutos no invalida el permiso; una fecha futura, sí.
 TOLERANCIA_DEL_RELOJ = timedelta(minutes=5)
+SIN_PERMISO_VIGENTE = "Venció el permiso de la ubicación exacta."
 
 CONTENIDO = (
     "titulo, zona, descripcion, precio_tipo, importe, moneda, base, ofrecida_m2, terreno_m2,"
@@ -58,13 +61,14 @@ CONTENIDO = (
 )
 
 OFERTA = text(
-    "SELECT version, visibilidad, disponibilidad FROM oferta"
+    "SELECT version, visibilidad, disponibilidad, revision_publica_id FROM oferta"
     " WHERE agencia_id = :agencia AND id = :oferta FOR UPDATE"
 )
 REVISION = text(
-    "SELECT r.id, r.numero, r.estado, r.titulo, r.zona, r.precio_tipo, r.importe, r.base,"
-    " r.ofrecida_m2, r.cubierta_m2, r.pendientes, i.tipo, u.precision AS ubicacion_precision"
-    " FROM revision r"
+    "SELECT r.id, r.numero, r.estado, r.titulo, r.zona, r.precio_tipo, r.importe, r.base,"  # noqa: S608
+    " r.ofrecida_m2, r.cubierta_m2, r.pendientes, i.tipo, u.precision AS ubicacion_precision,"
+    " u.fraccion_confirmada,"
+    f" {sin_permiso('r.agencia_id', 'r.id')} AS sin_permiso_exacto FROM revision r"
     " LEFT JOIN ubicacion u ON u.agencia_id = r.agencia_id AND u.revision_id = r.id"
     " JOIN oferta o ON o.agencia_id = r.agencia_id AND o.id = r.oferta_id"
     " JOIN inmueble i ON i.agencia_id = o.agencia_id AND i.id = o.inmueble_id"
@@ -72,10 +76,14 @@ REVISION = text(
     " FOR UPDATE OF r"
 )
 PREVIA = text(
-    "SELECT r.*, i.tipo, o.version AS version_oferta, o.referencia, o.operacion,"
+    "SELECT r.*, i.tipo, o.version AS version_oferta, o.referencia, o.operacion,"  # noqa: S608
     " o.disponibilidad, a.nombre AS agencia_nombre, a.slug AS agencia_slug,"
-    " a.contacto AS agencia_contacto, u.precision AS ubicacion_precision,"
-    " ST_X(u.punto_publico) AS ubicacion_x, ST_Y(u.punto_publico) AS ubicacion_y FROM revision r"
+    " a.contacto AS agencia_contacto, a.whatsapp AS agencia_whatsapp, a.correo AS agencia_correo,"
+    " u.precision AS ubicacion_precision, u.fraccion_confirmada,"
+    " ST_X(u.punto_publico) AS ubicacion_x, ST_Y(u.punto_publico) AS ubicacion_y,"
+    " CASE WHEN u.permitir_llegada THEN ST_X(u.entrada) END AS llegada_x,"
+    " CASE WHEN u.permitir_llegada THEN ST_Y(u.entrada) END AS llegada_y,"
+    f" {sin_permiso('r.agencia_id', 'r.id')} AS sin_permiso_exacto FROM revision r"
     " LEFT JOIN ubicacion u ON u.agencia_id = r.agencia_id AND u.revision_id = r.id"
     " JOIN oferta o ON o.agencia_id = r.agencia_id AND o.id = r.oferta_id"
     " JOIN inmueble i ON i.agencia_id = o.agencia_id AND i.id = o.inmueble_id"
@@ -86,6 +94,20 @@ EVENTO = text(
     "INSERT INTO publicacion (agencia_id, id, oferta_id, revision_id, accion, actor_id, motivo,"
     " version_resultado) VALUES (:agencia, :id, :oferta, :revision, :accion, :actor, :motivo,"
     " :version)"
+)
+
+# Las fotos de la revisión que todavía se pueden mostrar, con la portada primero.
+FOTOS_DE_LA_PREVIA = text(
+    "SELECT f.archivo_id FROM foto_revision f"
+    " JOIN archivo a ON a.agencia_id = f.agencia_id AND a.id = f.archivo_id"
+    " WHERE f.agencia_id = :agencia AND f.revision_id = :revision AND a.estado = 'autorizado'"
+    " ORDER BY f.posicion"
+)
+# Antes de aprobar: todas autorizadas y en lugares consecutivos desde la portada.
+FOTOS_EN_ORDEN = text(
+    "SELECT count(*) = coalesce(max(f.posicion), 0) AND coalesce(bool_and(a.estado = 'autorizado'),"
+    " true) FROM foto_revision f JOIN archivo a ON a.agencia_id = f.agencia_id"
+    " AND a.id = f.archivo_id WHERE f.agencia_id = :agencia AND f.revision_id = :revision"
 )
 
 RELEVO = text(
@@ -107,6 +129,11 @@ def sitio() -> str:
     return base
 
 
+def imagen_publica(slug: str, referencia: str, archivo: UUID) -> str:
+    """La dirección de E04_03. En la vista previa es la que tendrá al publicarse."""
+    return f"{sitio()}/api/v1/publico/{slug}/ofertas/{referencia}/imagenes/{archivo}"
+
+
 def _datos(fila: Row[Any]) -> faltantes.Datos:
     return faltantes.Datos(
         tipo=fila.tipo,
@@ -118,8 +145,10 @@ def _datos(fila: Row[Any]) -> faltantes.Datos:
         titulo=fila.titulo,
         zona=fila.zona,
         pendientes=list(fila.pendientes or []),
-        # La lectura pública y la respuesta copiable no traen esta columna o nunca es exacta.
-        exacta=getattr(fila, "ubicacion_precision", None) == "exacta",
+        # La lectura pública y la respuesta copiable no traen estas dos: la primera la comprueban
+        # aparte y la segunda ya se confirmó al aprobar.
+        sin_permiso_exacto=getattr(fila, "sin_permiso_exacto", False),
+        fraccion_confirmada=bool(getattr(fila, "fraccion_confirmada", False)),
     )
 
 
@@ -230,13 +259,15 @@ def confirmar_difusion(
 # E02_11 ---------------------------------------------------------------------------------
 
 
-def _ficha(fila: Row[Any]) -> Ficha:
+def _ficha(fila: Row[Any], imagenes: list[str]) -> Ficha:
     precio = consultas._precio(fila._mapping)
     calculado = faltantes.total(_datos(fila)) if isinstance(precio, Monto) else None
     return Ficha(
         referencia=fila.referencia,
         agencia=fila.agencia_nombre,
         contacto=fila.agencia_contacto,
+        whatsapp=fila.agencia_whatsapp,
+        correo=fila.agencia_correo,
         url=f"{sitio()}/{fila.agencia_slug}/{fila.referencia}",
         operacion=fila.operacion,
         tipo=fila.tipo,
@@ -250,7 +281,11 @@ def _ficha(fila: Row[Any]) -> Ficha:
         financiacion=fila.financiacion,
         descripcion=fila.descripcion,
         destacados=fila.destacados,
-        imagenes=[],
+        uso_actual=fila.uso_actual,
+        acceso=fila.acceso,
+        agua=fila.agua,
+        mejoras=fila.mejoras,
+        imagenes=imagenes,
         ubicacion=publica(fila),
         estado="disponible",
     )
@@ -271,8 +306,12 @@ def vista_previa(
         fila = conexion.execute(
             PREVIA, {"agencia": acceso.agencia, "oferta": ofertaId, "revision": revisionId}
         ).one_or_none()
+        fotos = conexion.scalars(
+            FOTOS_DE_LA_PREVIA, {"agencia": acceso.agencia, "revision": revisionId}
+        ).all()
     if fila is None:
         raise HTTPException(404)
+    imagenes = [imagen_publica(fila.agencia_slug, fila.referencia, f) for f in fotos]
     lista = faltantes.faltantes(_datos(fila))
     # La ficha muestra una oferta que se puede ofrecer: reservada o cerrada no se proyecta.
     if fila.disponibilidad != "disponible":
@@ -281,7 +320,7 @@ def vista_previa(
         revision_id=revisionId,
         version_oferta=fila.version_oferta,
         faltantes=lista,
-        ficha=None if lista else _ficha(fila),
+        ficha=None if lista else _ficha(fila, imagenes),
     )
 
 
@@ -330,6 +369,37 @@ def _comprobar_contenido(fila: Row[Any]) -> None:
         raise ReglaIncumplida(lista)
 
 
+def _comprobar_difusion(conexion: Connection, acceso: Acceso, revision: UUID) -> None:
+    decision = conexion.scalar(
+        text(
+            "SELECT decision FROM autorizacion"
+            " WHERE agencia_id = :agencia AND revision_id = :revision"
+        ),
+        {"agencia": acceso.agencia, "revision": revision},
+    )
+    if decision != "autorizada":
+        raise ReglaIncumplida(["permiso_difusion"])
+
+
+def _respetar_barrera(
+    conexion: Connection, acceso: Acceso, oferta: UUID, actual: Row[Any], fila: Row[Any], nueva: int
+) -> int:
+    """Antes de aprobar. Bajo la barrera solo se aprueba una aproximada, que sigue oculta.
+
+    Si lo publicado perdió el permiso y nadie lo protegió, lo protege ahora, con su propio evento
+    y versión. Devuelve la versión con la que queda la aprobación.
+    """
+    protegida = barrera.protegida(conexion, acceso.agencia, oferta)
+    vencida = barrera.perdio_el_permiso(conexion, acceso.agencia, actual.revision_publica_id)
+    if (protegida is not None or vencida) and fila.ubicacion_precision == "exacta":
+        raise ReglaIncumplida(["ubicacion_protegida"])
+    if not vencida or protegida == actual.revision_publica_id:
+        return nueva
+    publicada: UUID = actual.revision_publica_id
+    barrera.proteger(conexion, acceso, oferta, publicada, nueva, SIN_PERMISO_VIGENTE)
+    return nueva + 1
+
+
 def _decidir(
     conexion: Connection, acceso: Acceso, oferta: UUID, esperada: int, pedido: DecidirRevision
 ) -> Hecho:
@@ -338,7 +408,7 @@ def _decidir(
         raise ReglaIncumplida(["oferta_cerrada"])
     fila = _revision(conexion, acceso, oferta, pedido.revision_id)
     nueva = esperada + 1
-    de_oferta = {"agencia": acceso.agencia, "id": oferta, "version": nueva}
+    de_oferta: dict[str, Any] = {"agencia": acceso.agencia, "id": oferta, "version": nueva}
     accion = pedido.accion
 
     if accion == "enviar":
@@ -351,15 +421,12 @@ def _decidir(
         if fila.estado != "en_revision":
             raise ReglaIncumplida(["revision_no_enviada"])
         _comprobar_contenido(fila)
-        decision = conexion.scalar(
-            text(
-                "SELECT decision FROM autorizacion"
-                " WHERE agencia_id = :agencia AND revision_id = :revision"
-            ),
-            {"agencia": acceso.agencia, "revision": fila.id},
-        )
-        if decision != "autorizada":
-            raise ReglaIncumplida(["permiso_difusion"])
+        _comprobar_difusion(conexion, acceso, fila.id)
+        en_orden = conexion.scalar(FOTOS_EN_ORDEN, {"agencia": acceso.agencia, "revision": fila.id})
+        if not en_orden:
+            raise ReglaIncumplida(["fotos"])
+        nueva = _respetar_barrera(conexion, acceso, oferta, actual, fila, nueva)
+        de_oferta["version"] = nueva
         # La aprobada anterior queda como antecedente; la nueva la sucede.
         conexion.execute(
             text(
@@ -389,6 +456,7 @@ def _decidir(
         if fila.estado != "borrador":
             raise ReglaIncumplida(["revision_no_editable"])
         _estado(conexion, acceso, fila.id, "reemplazada", pedido.motivo)
+        sucesora = uuid4()
         # Solo el contenido editorial: el permiso de difusión no pasa a la sucesora.
         conexion.execute(
             text(
@@ -399,10 +467,12 @@ def _decidir(
             {
                 "agencia": acceso.agencia,
                 "id": fila.id,
-                "sucesora": uuid4(),
+                "sucesora": sucesora,
                 "autor": acceso.membresia,
             },
         )
+        # Las fotos también son contenido: la sucesora sigue con las mismas.
+        asociar.copiar_de_la_anterior(conexion, acceso.agencia, sucesora)
         conexion.execute(
             text("UPDATE oferta SET version = :version WHERE agencia_id = :agencia AND id = :id"),
             de_oferta,

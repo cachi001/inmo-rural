@@ -11,6 +11,9 @@ export type Accion = Esquemas["DecidirRevision"]["accion"];
 export type Tono = "ok" | "no" | "rev" | "off";
 export type Fila = { texto: string; tono: Tono; estado: string };
 
+/** Se resuelve en «Ubicación» y no en «Datos», y solo la confirma el encargado. */
+export const FRACCION = "fraccion_confirmada";
+
 /** Los faltantes que la API puede nombrar, agrupados como los ve la persona. */
 const GRUPOS: { texto: string; dicho: string; codigos: readonly string[]; listo: string; siempre?: true }[] = [
   { texto: "Superficie", dicho: "la superficie", codigos: ["ofrecida_m2", "cubierta_m2"], listo: "Lista", siempre: true },
@@ -22,10 +25,10 @@ const GRUPOS: { texto: string; dicho: string; codigos: readonly string[]; listo:
     siempre: true,
   },
   { texto: "Nombre y paraje", dicho: "el nombre y el paraje", codigos: ["titulo", "zona"], listo: "Listos", siempre: true },
-  { texto: "Fracción confirmada", dicho: "la fracción confirmada", codigos: ["fraccion_confirmada"], listo: "Lista" },
+  { texto: "Fracción confirmada", dicho: "la confirmación de la fracción", codigos: [FRACCION], listo: "Lista" },
   { texto: "Datos por resolver", dicho: "los datos por resolver", codigos: ["pendientes_sin_resolver"], listo: "Listos" },
   { texto: "Tipo de propiedad", dicho: "un tipo que se publique en el piloto", codigos: ["tipo_fuera_piloto"], listo: "Listo" },
-  { texto: "Ubicación", dicho: "una ubicación aproximada", codigos: ["ubicacion_exacta"], listo: "Lista" },
+  { texto: "Ubicación", dicho: "el permiso de la ubicación exacta", codigos: ["permiso_precision"], listo: "Lista" },
   { texto: "Disponible", dicho: "que esté disponible", codigos: ["no_disponible"], listo: "Sí" },
 ];
 
@@ -35,7 +38,7 @@ const ESTADO_DE: Record<string, string> = {
   total_fuera_rango: "Fuera de rango",
   tipo_fuera_piloto: "No admitido",
   no_disponible: "No",
-  ubicacion_exacta: "Exacta",
+  permiso_precision: "Sin permiso vigente",
 };
 
 /** Una reservada también se corrige y se aprueba: sigue reservada, así que no le falta estar disponible (C-12). */
@@ -48,10 +51,12 @@ export function antesDePublicar(
   permiso: Permiso | undefined,
   /** Si se marcó una zona. Sin decirlo, no se muestra. */
   zona?: boolean,
+  /** Un lote muestra siempre su fracción. */
+  lote = false,
 ): Fila[] {
   const filas = GRUPOS.flatMap(({ texto, codigos, listo, siempre }): Fila[] => {
     const falta = codigos.find((c) => faltantes.includes(c));
-    if (!falta) return siempre ? [{ texto, tono: "ok", estado: listo }] : [];
+    if (!falta) return siempre || (lote && codigos.includes(FRACCION)) ? [{ texto, tono: "ok", estado: listo }] : [];
     return [{ texto, tono: "no", estado: ESTADO_DE[falta] ?? "Falta" }];
   });
   const otros = faltantes.filter((f) => !GRUPOS.some((g) => g.codigos.includes(f)));
@@ -77,7 +82,7 @@ export function queCompletar(faltantes: readonly string[]): string {
 
 const HECHO: Record<Evento["accion"], string> = {
   enviar: "Enviada a revisión",
-  publicar: "Publicada",
+  publicar: "Aprobada",
   rechazar: "Devuelta",
   ocultar: "Ocultada",
   proteger_ubicacion: "Ubicación protegida",
@@ -114,7 +119,8 @@ const MOTIVOS_422: Record<string, string> = {
   revision_no_editable: "Esta revisión ya no es un borrador. Volvé a cargar la página.",
   revision_no_enviada: "Esta revisión no está enviada. Volvé a cargar la página.",
   oferta_cerrada: "La propiedad está vendida, alquilada o retirada: ya no se publica.",
-  ubicacion_exacta: "Tiene una ubicación exacta, que todavía no se puede publicar.",
+  permiso_precision: "La ubicación es exacta y su permiso venció o se dio de baja. Poné una aproximada.",
+  ubicacion_protegida: "La ubicación está protegida: primero aprobá una aproximada y mostrala.",
   confirmada_en: "La fecha del permiso no puede ser futura.",
 };
 

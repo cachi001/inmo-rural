@@ -1,0 +1,16 @@
+# A quién se avisa. El canal real se suma como otro receptor: ver README.md.
+route:
+  receiver: avisos
+  group_by: [alertname]
+  group_wait: 30s
+  group_interval: 1m
+  repeat_interval: 4h
+receivers:
+  - name: avisos
+    webhook_configs:
+      - url: http://avisos:8080/
+        send_resolved: true
+inhibit_rules:
+  # Con la API o la base caídas, la demora, los errores y la cola detenida son su consecuencia.
+  - source_matchers: ['alertname="ApiNoDisponible"']
+    target_matchers: ['alertname=~"LecturasLentas|EscriturasLentas|ErroresDeLaApi|TrabajadorDetenido"']

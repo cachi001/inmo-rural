@@ -8,9 +8,9 @@ import { tipoDeError } from "../comun/permitidos";
 import { registro } from "../comun/registro";
 import { consultarSesion } from "../ingreso/consultarSesion";
 import { copiar, preparar } from "./api";
+import { SIN_CONFIRMAR } from "./datos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const SIN_CONFIRMAR = { tipo: "error", mensaje: "No pudimos confirmarlo. Reintentá.", repetible: true } as const;
 
 type Falla = { tipo: "error"; mensaje: string; repetible?: true };
 

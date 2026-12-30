@@ -15,6 +15,10 @@ x-telemetria: &telemetria
   OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4318
   INMORURAL_VERSION: ${INMORURAL_VERSION:-local}
 
+x-almacen: &almacen
+  INMORURAL_ALMACEN_URL: http://almacen:3900
+  INMORURAL_ALMACEN_CUBETA: inmorural-fotos
+
 x-imagen-api: &api
   context: ..
   dockerfile: infra/imagenes/python.Dockerfile
@@ -43,13 +47,36 @@ services:
       - claves_clerk_gestion:/claves/clerk_gestion
       - claves_clerk_web:/claves/clerk_web
       - claves_clerk_ensayo:/claves/clerk_ensayo
+      - claves_almacen:/claves/almacen
+      - claves_almacen_api:/claves/almacen_api
+      - claves_almacen_trabajador:/claves/almacen_trabajador
+      - claves_almacen_respaldo:/claves/almacen_respaldo
+      - claves_respaldo:/claves/respaldo
+      - claves_respaldo_destino:/claves/respaldo_destino
       - trazas:/almacenes/trazas
+      - archivos:/almacenes/archivos
 
   base:
-    image: postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4
+    # PostGIS con pgBackRest: infra/respaldos/.
+    image: &imagen-base inmorural-base:18-pgbackrest-2.60
+    build: &base
+      context: ..
+      dockerfile: infra/respaldos/base.Dockerfile
     # Presupuesto de conexiones: infra/README.md.
     # Sus errores copian valores de las filas: no se anotan acá. La API registra el código de cada uno.
-    command: ["postgres", "-c", "max_connections=40", "-c", "log_min_messages=log"]
+    # El WAL sale cifrado al destino externo, a más tardar cada 5 minutos.
+    command:
+      - postgres
+      - -c
+      - max_connections=40
+      - -c
+      - log_min_messages=log
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=/opt/respaldos/pgbackrest-archivar.sh %p
+      - -c
+      - archive_timeout=300
     logging: *registros
     environment:
       POSTGRES_USER: inmorural
@@ -60,7 +87,11 @@ services:
       # PostgreSQL 18 guarda los datos en una subcarpeta de esta ruta.
       - datos:/var/lib/postgresql
       - claves_base:/run/secrets:ro
-    networks: [datos]
+      - socket:/var/run/postgresql
+      - claves_respaldo:/run/respaldo-claves:ro
+      - claves_respaldo_destino:/run/respaldo:ro
+    # `respaldo` es su única salida: hacia el destino externo.
+    networks: [datos, respaldo]
     depends_on:
       preparacion: { condition: service_completed_successfully }
     healthcheck:
@@ -72,6 +103,50 @@ services:
       retries: 5
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
+
+  # Copia las fotos y la base fuera del servidor. Sin destino configurado solo lo avisa.
+  respaldo:
+    <<: *endurecido
+    image: *imagen-base
+    build: *base
+    user: "999:999"
+    entrypoint: ["/opt/respaldos/programar.sh"]
+    volumes:
+      # Comparte la base para copiarla: solo lectura, y el socket para hablarle.
+      - datos:/var/lib/postgresql:ro
+      - socket:/var/run/postgresql
+      - claves_respaldo:/run/respaldo-claves:ro
+      - claves_respaldo_destino:/run/respaldo:ro
+      - claves_almacen_respaldo:/run/almacen:ro
+    networks: [datos, telemetria, respaldo]
+    mem_limit: 512m
+    depends_on:
+      base: { condition: service_healthy }
+      almacen-preparacion: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/latido -mmin -3)\""]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      start_interval: 2s
+      retries: 3
+
+  # A pedido, desde infra/respaldos/: carga el destino y las claves de cifrado, o las exporta.
+  claves-respaldo:
+    <<: *endurecido
+    profiles: [herramientas]
+    image: *imagen-base
+    build: *base
+    user: "999:999"
+    entrypoint: ["/opt/respaldos/claves.sh"]
+    healthcheck: { disable: true }
+    volumes:
+      - claves_respaldo_destino:/destino
+      - claves_respaldo:/claves
+    network_mode: none
+    depends_on:
+      preparacion: { condition: service_completed_successfully }
+    restart: "no"
 
   # Crea los usuarios limitados y termina. Es el único paso que entra con el superusuario.
   usuarios:
@@ -160,12 +235,73 @@ services:
       preparacion: { condition: service_completed_successfully }
     restart: "no"
 
+  # A pedido, desde infra/recuperacion/: listas para conciliar y reapertura después de restaurar.
+  # Entra con el superusuario para ver todas las inmobiliarias; cada una la lee con el rol de la API.
+  recuperacion:
+    <<: *endurecido
+    profiles: [herramientas]
+    image: inmorural-api:${INMORURAL_VERSION:-local}
+    build: *api
+    entrypoint: ["python", "-m", "inmorural_api.recuperacion"]
+    healthcheck: { disable: true }
+    user: root
+    environment:
+      <<: *almacen
+      INMORURAL_BASE_USUARIO: inmorural
+    volumes:
+      - claves_base:/run/secrets:ro
+      - claves_almacen_api:/run/almacen:ro
+      - conciliacion:/run/conciliacion
+    networks: [datos]
+    restart: "no"
+
+  # Almacén privado de fotos, compatible con S3. Sin puertos publicados ni lectura anónima: lo
+  # usan solo la API y el trabajador, cada uno con su clave. Detalle en infra/README.md.
+  almacen:
+    <<: *endurecido
+    image: dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013
+    user: "10001:10001"
+    volumes:
+      - ./almacen/garage.toml:/etc/garage.toml:ro
+      - claves_almacen:/run/almacen:ro
+      - archivos:/var/lib/garage
+    networks: [datos]
+    mem_limit: 256m
+    depends_on:
+      preparacion: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "/garage", "status"]
+      interval: 5s
+      timeout: 4s
+      start_period: 20s
+      retries: 5
+
+  # Asigna el nodo, crea la cubeta e importa las claves de la API y del trabajador, y termina.
+  almacen-preparacion:
+    <<: *endurecido
+    image: python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0
+    user: "10001:10001"
+    command: ["python", "/preparar.py"]
+    healthcheck: { disable: true }
+    volumes:
+      - ./almacen/preparar.py:/preparar.py:ro
+      - claves_almacen:/run/almacen:ro
+      - claves_almacen_api:/run/claves/api:ro
+      - claves_almacen_trabajador:/run/claves/trabajador:ro
+      - claves_almacen_respaldo:/run/claves/respaldo:ro
+    networks: [datos]
+    depends_on:
+      almacen: { condition: service_healthy }
+    restart: "no"
+
   api:
     <<: *endurecido
+    # Una foto de 50 MP decodificada llega a unos 600 MB.
+    mem_limit: 1g
     image: inmorural-api:${INMORURAL_VERSION:-local}
     build: *api
     environment:
-      <<: *telemetria
+      <<: [*telemetria, *almacen]
       INMORURAL_BASE_USUARIO: inmorural_api
       INMORURAL_ORIGENES: ${INMORURAL_ORIGENES:-}
       # Desde qué sitios puede venir una sesión de Clerk.
@@ -176,29 +312,40 @@ services:
       INMORURAL_EXIGIR_SEGUNDO_FACTOR: ${INMORURAL_EXIGIR_SEGUNDO_FACTOR:-no}
     volumes:
       - claves_api:/run/secrets:ro
+      - claves_almacen_api:/run/almacen:ro
       - claves_plataforma:/run/claves/plataforma:ro
       - claves_clerk_api:/run/clerk:ro
       # La clave secreta de Clerk, aparte: con ella se puede tomar cualquier cuenta.
       - claves_clerk_gestion:/run/clerk-gestion:ro
+      # Después de restaurar, la marca que mantiene cerrado lo público hasta conciliar.
+      - conciliacion:/run/conciliacion:ro
     networks: [entrada, datos, telemetria]
     depends_on:
       administrador: { condition: service_completed_successfully }
       migraciones: { condition: service_completed_successfully }
+      almacen-preparacion: { condition: service_completed_successfully }
 
   worker:
     <<: *endurecido
+    # Una foto de 50 MP decodificada llega a unos 600 MB.
+    mem_limit: 1g
     image: inmorural-worker:${INMORURAL_VERSION:-local}
     build:
       context: ..
       dockerfile: infra/imagenes/python.Dockerfile
       target: worker
     environment:
-      <<: *telemetria
+      <<: [*telemetria, *almacen]
       INMORURAL_BASE_USUARIO: inmorural_trabajador
-    volumes: ["claves_trabajador:/run/secrets:ro"]
+      # Solo para la verificación integral: arranca sin tomar tareas.
+      INMORURAL_TRABAJADOR_SIN_TAREAS: ${INMORURAL_TRABAJADOR_SIN_TAREAS:-0}
+      # `sombra` solo anota las tareas de quien perdió el acceso; `activa` las frena.
+      INMORURAL_REVALIDAR_ACCESO: ${INMORURAL_REVALIDAR_ACCESO:-sombra}
+    volumes: ["claves_trabajador:/run/secrets:ro", "claves_almacen_trabajador:/run/almacen:ro"]
     networks: [datos, telemetria]
     depends_on:
       migraciones: { condition: service_completed_successfully }
+      almacen-preparacion: { condition: service_completed_successfully }
 
   web:
     <<: *endurecido
@@ -261,6 +408,77 @@ services:
     networks: [almacenes]
     mem_limit: 384m
 
+  # Lee las métricas del Collector, las guarda y evalúa las alertas de infra/alertas/.
+  prometheus:
+    <<: *endurecido
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
+    command:
+      - --config.file=/etc/alertas/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=2GB
+      - --log.level=warn
+    volumes: ["./alertas:/etc/alertas:ro", "metricas:/prometheus"]
+    networks: [almacenes]
+    mem_limit: 256m
+
+  # Agrupa los avisos y los entrega.
+  alertmanager:
+    <<: *endurecido
+    image: prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36
+    command:
+      - --config.file=/etc/alertas/alertmanager.yml
+      - --storage.path=/alertmanager
+      # Un solo equipo: sin comunicación con otros.
+      - --cluster.listen-address=
+      - --log.level=warn
+    volumes: ["./alertas:/etc/alertas:ro", "avisos:/alertmanager"]
+    networks: [almacenes]
+    mem_limit: 64m
+
+  # Receptor local: anota cada aviso en su salida, hasta que se elija el canal real.
+  avisos:
+    <<: *endurecido
+    image: inmorural-web:${INMORURAL_VERSION:-local}
+    entrypoint: ["node", "/etc/avisos.mjs"]
+    # Solo admite POST: un 405 confirma que atiende. Sin control de salud, `up --wait` falla en
+    # Compose 2.38, el de GitHub.
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080').then((r)=>process.exit(r.status===405?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      start_interval: 2s
+      retries: 3
+    volumes: ["./alertas/avisos.mjs:/etc/avisos.mjs:ro"]
+    networks: [almacenes]
+    mem_limit: 96m
+
+  # Se abre junto con el visor. Solo lectura: los tableros se cambian en el repositorio.
+  grafana:
+    <<: *endurecido
+    profiles: [visor]
+    image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_LOG_LEVEL: error
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/tableros/entrega.json
+    tmpfs: ["/tmp:mode=1777", "/var/lib/grafana:uid=472"]
+    volumes:
+      - ./telemetria/grafana/fuentes.yaml:/etc/grafana/provisioning/datasources/fuentes.yaml:ro
+      - ./telemetria/grafana/carga.yaml:/etc/grafana/provisioning/dashboards/carga.yaml:ro
+      - ./telemetria/grafana/tableros:/etc/tableros:ro
+    networks: [almacenes]
+    mem_limit: 512m
+    restart: "no"
+
   # A pedido: docker compose -f infra/compose.yml run --rm buscar <trace_id>
   buscar:
     <<: *endurecido
@@ -280,8 +498,11 @@ services:
     entrypoint: ["nginx", "-c", "/etc/visor.conf", "-g", "daemon off;"]
     healthcheck: { disable: true }
     volumes: ["./telemetria/visor.conf:/etc/visor.conf:ro"]
-    ports: ["127.0.0.1:${INMORURAL_PUERTO_JAEGER:-16686}:16686"]
+    ports:
+      - "127.0.0.1:${INMORURAL_PUERTO_JAEGER:-16686}:16686"
+      - "127.0.0.1:${INMORURAL_PUERTO_GRAFANA:-13000}:13000"
     networks: [almacenes, visor]
+    depends_on: [grafana]
     restart: "no"
 
 networks:
@@ -294,11 +515,16 @@ networks:
     internal: true
   visor:
   salida:
+  # Hacia el almacenamiento externo de los respaldos.
+  respaldo:
 
 volumes:
   datos:
+  archivos:
   trazas:
   registros:
+  metricas:
+  avisos:
   claves_base:
   claves_migraciones:
   claves_api:
@@ -309,3 +535,11 @@ volumes:
   claves_clerk_gestion:
   claves_clerk_web:
   claves_clerk_ensayo:
+  claves_almacen:
+  claves_almacen_api:
+  claves_almacen_trabajador:
+  claves_almacen_respaldo:
+  claves_respaldo:
+  claves_respaldo_destino:
+  conciliacion:
+  socket:

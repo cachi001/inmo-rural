@@ -3,7 +3,11 @@
 .columnas > *{min-width:0}
 .mapa{position:relative;height:560px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#e9ece8}
 .mapa.chico{height:220px;margin-top:12px}
-.lienzo{position:absolute;inset:0}
+.mapa.chico.alPublico{height:300px;margin-top:0}
+.alPublico .pin{width:26px;height:26px;border-width:4px;background:var(--brand)}
+.alPublico .pin.entrada{border-color:var(--brand);background:#fff}
+/* Con dos clases: MapLibre le pone `position:relative` y el orden de los estilos cambia según la página. */
+.mapa > .lienzo{position:absolute;inset:0}
 .guia{position:absolute;left:12px;top:12px;right:60px;z-index:2;pointer-events:none}
 .guia span{display:inline-block;background:#181818;color:#fff;border-radius:8px;padding:8px 12px;font-size:13px}
 .credito{position:absolute;right:0;bottom:0;z-index:2;background:rgb(255 255 255/.88);padding:3px 8px;font-size:11px;color:#3f3f3f}
@@ -13,6 +17,18 @@
 .privado{background:#181818}
 .publico{background:#0d6b40}
 .entrada{background:#ffb545;color:#2b1a00}
+.contorno{background:#1d4ed8;border-radius:9px}
+/* Mientras se dibuja, los pines no tapan el toque. */
+.dibujando .pin{pointer-events:none}
+.esquina{width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid #1d4ed8;box-shadow:0 1px 5px rgb(0 0 0/.4);cursor:grab}
+.esquina.primera{width:26px;height:26px;cursor:pointer}
+.esquina.mal{border-color:#b3261e}
+.herramientas{position:absolute;left:12px;bottom:34px;z-index:2;display:flex;gap:8px}
+.herramientas button{min-height:44px;box-shadow:0 2px 10px rgb(0 0 0/.22)}
+.herramientas button[disabled]{opacity:1;background:#e3e7e2;border-color:#c6cec7;color:#56605a}
+.vistas{position:absolute;left:12px;top:58px;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.vistas button{min-height:44px;box-shadow:0 2px 10px rgb(0 0 0/.22)}
+.mapa.entera{position:fixed;inset:0;z-index:1000;height:auto;border:0;border-radius:0}
 .puntos{border:0}
 .puntos legend{font-size:16px;font-weight:700;margin-bottom:4px}
 .punto{border-top:1px solid var(--line);padding:12px 0}
@@ -30,6 +46,12 @@
 .punto > .confirma{display:flex;gap:10px;align-items:center;font-weight:400;font-size:14px;margin:8px 0 0 42px;min-height:44px}
 .confirma > input{flex:none;width:18px;height:18px;min-height:0;padding:0;accent-color:#1c6b40}
 .aparte{margin:8px 0 0 42px}
+.dicho{margin:8px 0 0 42px;font-size:14px}
+h2.conEstado.conEstado{justify-content:space-between}
+.fraccion{display:flex;gap:12px;align-items:flex-start;font-weight:600;font-size:14px;margin:12px 0 0;padding:12px;border:1px solid var(--line2,#b9c1ba);border-radius:10px;cursor:pointer;min-height:44px}
+.fraccion:has(> input:checked){border-color:#1c6b40;background:#f0f6f1}
+.fraccion > input{flex:none;width:18px;height:18px;min-height:0;margin-top:1px;padding:0;accent-color:#1c6b40}
+.fraccion small{display:block;color:var(--muted);font-weight:400;font-size:13px}
 .intro{margin-bottom:8px}
 .zona{margin-top:14px}
 .visita{display:flex;gap:12px;align-items:center;font-size:14px}
@@ -40,4 +62,6 @@ a.subrayado.subrayado,.bajo a{text-decoration:underline}
  .columnas{display:flex;flex-direction:column;align-items:stretch}
  .mapa{height:320px}
  .mapa.chico{height:200px}
+ .esquina{width:26px;height:26px}
+ .esquina.primera{width:34px;height:34px}
 }

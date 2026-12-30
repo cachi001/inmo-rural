@@ -1,6 +1,17 @@
 /** Los tres pedidos del alta y el guardado del borrador, con sus claves para poder repetirlos. */
 import { type Api, revisionDe } from "./api";
-import { armarEdicion, type Campos, camposDe, type Errores, extrasDe, type Extras, SIN_CONFIRMAR, type Tipo, TIPOS } from "./ficha";
+import {
+  armarEdicion,
+  type Campos,
+  camposDe,
+  type Errores,
+  extrasDe,
+  type Extras,
+  LOTEO_NUEVO,
+  SIN_CONFIRMAR,
+  type Tipo,
+  TIPOS,
+} from "./ficha";
 
 export type Creado = "bien" | "oferta";
 
@@ -10,7 +21,7 @@ export type Resultado =
   | { tipo: "error"; mensaje: string; creado?: Creado }
   | { tipo: "invalido"; errores: Errores };
 
-export type Claves = { bien: string; oferta: string; borrador: string };
+export type Claves = { loteo: string; bien: string; oferta: string; borrador: string };
 
 function mensaje(estado: number): string {
   if (estado === 400) return "Hay datos que no se pueden guardar. Revisalos.";
@@ -64,21 +75,42 @@ export async function guardar(
   };
 }
 
-/** El inmueble que dejó un alta cortada: tiene la referencia y ninguna oferta. */
-async function sinOferta(api: Api, referencia: string) {
-  const pedido = () => ({ ...api.opciones(), headers: { Authorization: api.autorizacion } });
-  const path = { agenciaId: api.agenciaId };
+const pedido = (api: Api) => ({ ...api.opciones(), headers: { Authorization: api.autorizacion } });
+
+/** `null` si no hay ninguno con ese código. */
+async function inmueblePorCodigo(api: Api, codigo: string) {
   const { data } = await api.cliente.GET("/agencias/{agenciaId}/inmuebles", {
-    ...pedido(),
-    params: { path, query: { codigo: referencia, limite: 1 } },
+    ...pedido(api),
+    params: { path: { agenciaId: api.agenciaId }, query: { codigo, limite: 1 } },
   });
-  const bien = data?.items[0];
-  if (!bien) return undefined;
-  const ofertas = await api.cliente.GET("/agencias/{agenciaId}/ofertas", {
-    ...pedido(),
-    params: { path, query: { inmueble_id: bien.id, limite: 1 } },
+  return data && (data.items[0] ?? null);
+}
+
+/** Un alta cortada deja el inmueble con la referencia y sin ninguna oferta. */
+async function quedoSinOferta(api: Api, inmuebleId: string): Promise<boolean> {
+  const { data } = await api.cliente.GET("/agencias/{agenciaId}/ofertas", {
+    ...pedido(api),
+    params: { path: { agenciaId: api.agenciaId }, query: { inmueble_id: inmuebleId, limite: 1 } },
   });
-  return ofertas.data && ofertas.data.items.length === 0 ? bien : undefined;
+  return data?.items.length === 0;
+}
+
+/** El loteo elegido, o el nuevo. Si ya había uno con ese nombre, se usa. */
+async function loteoDe(api: Api, campos: Campos, clave: string): Promise<{ id: string } | Extract<Resultado, { tipo: "error" | "invalido" }>> {
+  if (campos.loteo !== LOTEO_NUEVO) return { id: campos.loteo };
+  const nombre = campos.loteo_nombre.trim();
+  const { data, response } = await api.cliente.POST("/agencias/{agenciaId}/inmuebles", {
+    ...pedido(api),
+    params: { path: { agenciaId: api.agenciaId }, header: { "Idempotency-Key": clave } },
+    body: { codigo: nombre, tipo: "loteo", fuente: "Carga desde el panel" },
+  });
+  if (data) return data;
+  if (response.status !== 409) return { tipo: "error", mensaje: mensaje(response.status) };
+  const existente = await inmueblePorCodigo(api, nombre);
+  if (existente?.tipo === "loteo") return existente;
+  return existente
+    ? { tipo: "invalido", errores: { loteo_nombre: "Ya hay una propiedad con ese código. Elegí otro nombre." } }
+    : { tipo: "error", mensaje: SIN_CONFIRMAR };
 }
 
 /** Inmueble, oferta y borrador. Con las mismas claves, lo ya hecho se devuelve sin repetirlo. */
@@ -89,23 +121,41 @@ export async function cargar(api: Api, campos: Campos, claves: Claves): Promise<
   const referencia = campos.referencia.trim().toLowerCase();
   const path = { agenciaId: api.agenciaId };
 
+  let lote: { conjunto_id: string; numero_lote: string } | undefined;
+  if (campos.tipo === "lote" && campos.loteo) {
+    const loteo = await loteoDe(api, campos, claves.loteo);
+    if ("tipo" in loteo && (loteo.tipo === "error" || loteo.tipo === "invalido")) return loteo;
+    if ("id" in loteo) lote = { conjunto_id: loteo.id, numero_lote: campos.numero_lote.trim() };
+  }
+
   const bien = await api.cliente.POST("/agencias/{agenciaId}/inmuebles", {
     ...api.opciones(),
     headers: { Authorization: api.autorizacion },
     params: { path, header: { "Idempotency-Key": claves.bien } },
-    body: { codigo: referencia, tipo: campos.tipo, fuente: "Carga desde el panel" },
+    body: { codigo: referencia, tipo: campos.tipo, fuente: "Carga desde el panel", ...lote },
   });
   let inmuebleId = bien.data?.id;
   if (!inmuebleId) {
     const estado = bien.response.status;
     if (estado !== 409) return { tipo: "error", mensaje: mensaje(estado) };
-    const suelto = await sinOferta(api, referencia);
-    if (!suelto) return { tipo: "error", mensaje: repetida(referencia) };
+    const suelto = await inmueblePorCodigo(api, referencia);
+    // La referencia está libre: lo repetido es el número dentro del loteo.
+    if (suelto === null && lote) {
+      return { tipo: "invalido", errores: { numero_lote: `Ya hay un lote ${lote.numero_lote} en ese loteo. Revisá el número.` } };
+    }
+    if (!suelto || !(await quedoSinOferta(api, suelto.id))) return { tipo: "error", mensaje: repetida(referencia) };
     if (suelto.tipo !== campos.tipo) {
       const antes = TIPOS[suelto.tipo].toLowerCase();
       return {
         tipo: "error",
         mensaje: `La referencia ${referencia.toUpperCase()} quedó a medio cargar como ${antes}. Elegí ese tipo para terminar.`,
+      };
+    }
+    if (suelto.conjunto_id !== lote?.conjunto_id || suelto.numero_lote !== lote?.numero_lote) {
+      const antes = suelto.numero_lote ? `el lote ${suelto.numero_lote} de un loteo` : "un lote suelto";
+      return {
+        tipo: "error",
+        mensaje: `La referencia ${referencia.toUpperCase()} quedó a medio cargar como ${antes}. Elegí lo mismo para terminar.`,
       };
     }
     inmuebleId = suelto.id;

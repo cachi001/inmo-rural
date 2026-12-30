@@ -19,12 +19,15 @@ anterior=$([ -z "$actual" ] || docker inspect -f '{{.Config.Image}}' "$actual" |
 for i in api worker web entrada; do
   docker image inspect "inmorural-$i:$version" > /dev/null 2>&1 || rechazar "falta la imagen inmorural-$i"
 done
+# La de la base no sigue a la versión: solo cambia cuando cambia infra/respaldos/base.Dockerfile.
+docker image inspect inmorural-base:18-pgbackrest-2.60 > /dev/null 2>&1 ||
+  rechazar "falta la imagen de la base: docker compose -f infra/compose.yml build base"
 
 # Crea las claves que sume la versión nueva; las existentes se conservan.
 c run --rm --no-deps -T preparacion || rechazar "falló el paso preparacion"
 # La versión en uso sigue atendiendo: las migraciones tienen que ser compatibles con ella.
-c up --wait --no-build base > /dev/null 2>&1 || rechazar "la base no está lista"
-for paso in usuarios migraciones; do
+c up --wait --no-build base almacen > /dev/null 2>&1 || rechazar "la base o el almacén no están listos"
+for paso in usuarios migraciones almacen-preparacion; do
   c run --rm --no-deps -T "$paso" || rechazar "falló el paso $paso"
 done
 
@@ -44,9 +47,11 @@ servicios=(api worker web entrada)
 # Sin dependencias: los pasos previos ya corrieron y repetirlos alargaría el corte.
 if c up --wait --no-build --no-deps "${servicios[@]}" > /dev/null 2>&1; then
   anotar entregada
+  c up -d --no-build --no-deps respaldo > /dev/null 2>&1 ||
+    echo "Aviso: la versión está en marcha, pero los respaldos no arrancaron" >&2
   # Al final y sin rechazar: un problema al guardar registros no impide entregar.
-  c up -d --no-build --no-deps --force-recreate collector jaeger loki > /dev/null 2>&1 ||
-    echo "Aviso: la versión está en marcha, pero falló el reinicio de Collector, Jaeger o Loki" >&2
+  c up -d --no-build --no-deps --force-recreate collector jaeger loki prometheus alertmanager avisos > /dev/null 2>&1 ||
+    echo "Aviso: la versión está en marcha, pero falló el reinicio de la telemetría o de las alertas" >&2
 else
   anotar "falló al reemplazar"
   [ -n "$anterior" ] && INMORURAL_VERSION=$anterior docker compose -f infra/compose.yml up --wait --no-build --no-deps "${servicios[@]}"
