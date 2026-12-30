@@ -205,8 +205,7 @@ def test_una_inmobiliaria_suspendida_no_sirve_fotos(
     with administrador.begin() as conexion:
         conexion.execute(
             text(
-                "UPDATE agencia SET estado = 'suspendida', motivo_estado = 'ensayo'"
-                " WHERE id = :id"
+                "UPDATE agencia SET estado = 'suspendida', motivo_estado = 'ensayo' WHERE id = :id"
             ),
             {"id": agencias[0].id},
         )
