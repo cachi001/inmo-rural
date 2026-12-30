@@ -32,3 +32,8 @@
 
 - [x] 4.1 `infra/controles.sh` (python y secretos) y los dos grupos de `infra/pruebas/integral.sh`; verificar que terminen bien. Alertas queda para la integración: no se tocó
 - [x] 4.2 Tiempo y consumo en `metricas.md` y en la entrega; verificar que cubran todas las fases
+
+## 5. Después de la revisión
+
+- [x] 5.1 El ensayo falla si una etapa no ocurre; verificar con pruebas y corriéndolo
+- [x] 5.2 Aviso `TareaDemorada`; verificar con PostgreSQL real y con el control de alertas

@@ -47,7 +47,7 @@ Una entrega empieza cuando **todas** las de «Necesita» están unidas a `develo
 | 8 | C-23 `integral-recovery` | Se recupera todo junto sin republicar lo revocado | Gianfranco | C-21, C-22a, C-22b, C-22c |
 | 9 | C-25 `regression-and-candidate` | Una versión aceptada con toda su evidencia | Todos; cierra Emiliano | C-15, C-23, C-24b |
 
-Las tandas 1 a 4 están hechas (C-01 a C-10, C-11a, C-12 a C-17 y C-22a), y de la 5, C-19a, C-11b, C-18a, C-18b y C-20. C-19b y C-21 están en desarrollo. Las [decisiones pendientes](../../CHANGES.md#decisiones-pendientes) dicen quién decide cada punto.
+Las tandas 1 a 4 están hechas (C-01 a C-10, C-11a, C-12 a C-17 y C-22a), y de la 5, C-19a, C-11b, C-18a, C-18b, C-18c, C-19b, C-20 y C-21, y de la 7, C-22b y C-22c. Las [decisiones pendientes](../../CHANGES.md#decisiones-pendientes) dicen quién decide cada punto.
 
 ```mermaid
 flowchart LR

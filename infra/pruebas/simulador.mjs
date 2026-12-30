@@ -21,6 +21,7 @@ createServer((p, r) => {
   modos = new Set(p.url.slice(1).split(","));
   ajustarWeb();
   if (modos.has("revision")) registro("Una tarea quedó en revisión");
+  if (modos.has("demorada")) registro("Una tarea esperó demasiado");
   r.end();
 }).listen(9000, "127.0.0.1");
 

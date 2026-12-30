@@ -17,7 +17,13 @@ from inmorural_api.db.migrar import configuracion, migrar
 from inmorural_api.db.usuarios import MIGRACIONES, TRABAJADOR
 from inmorural_comun.base import Grupo, crear_motor
 from inmorural_worker import __main__ as principal
-from inmorural_worker.cola import MAXIMO_DE_INTENTOS, Trabajo, Vuelta, atender_la_siguiente
+from inmorural_worker.cola import (
+    MAXIMO_DE_INTENTOS,
+    SEGUNDOS_DE_ESPERA_PARA_AVISAR,
+    Trabajo,
+    Vuelta,
+    atender_la_siguiente,
+)
 
 pytestmark = pytest.mark.integracion
 
@@ -172,6 +178,29 @@ def test_las_agotadas_no_hacen_esperar_a_otra(
         detener.set()
         corriendo.result(timeout=15)
     assert letras(tarea, tres) == "BB"
+
+
+@pytest.mark.parametrize(
+    ("lista_hace", "avisos"), [(0, 0), (SEGUNDOS_DE_ESPERA_PARA_AVISAR + 5, 1)]
+)
+def test_avisa_la_tarea_que_espero_demasiado(
+    lista_hace: int,
+    avisos: int,
+    tres: list[UUID],
+    trabajadores: tuple[Grupo, Grupo],
+    administrador: Engine,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    encolar(administrador, tres[0], 1)
+    with administrador.begin() as conexion:
+        conexion.execute(
+            text("UPDATE trabajo SET disponible_en = now() - make_interval(secs => :s)"),
+            {"s": lista_hace},
+        )
+    tarea = Orden()
+    atender(trabajadores[0], tarea, 1, Vuelta())
+    assert len(tarea.agencias) == 1
+    assert capsys.readouterr().out.count("Una tarea esperó demasiado") == avisos
 
 
 def test_conviven_las_dos_versiones_del_trabajador(

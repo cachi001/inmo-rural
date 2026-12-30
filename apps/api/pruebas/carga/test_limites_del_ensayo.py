@@ -1,7 +1,7 @@
 """C-22c: el ensayo de carga compara con la ficha D02 sin dar por cumplido lo que falta."""
 
 import pytest
-from ensayo_de_colas import LIMITES, comparar, leer_limites
+from ensayo_de_colas import LIMITES, comparar, etapas_sin_ocurrir, leer_limites
 
 
 def test_un_limite_superado_no_cumple_y_lo_nombra() -> None:
@@ -30,3 +30,20 @@ def test_lo_que_no_termino_no_cumple() -> None:
 def test_un_limite_desconocido_se_rechaza() -> None:
     with pytest.raises(SystemExit):
         leer_limites(["inventado=1"])
+
+
+def test_una_etapa_que_no_ocurrio_no_cumple() -> None:
+    informe = comparar(etapas_sin_ocurrir(0, "", 0), LIMITES)
+    assert {c["resultado"] for c in informe.values()} == {"no cumple"}
+
+
+@pytest.mark.parametrize(
+    "aviso",
+    [
+        "El intento ya no estaba vigente y no se confirmó",
+        "Falló un intento que ya no estaba vigente",
+    ],
+)
+def test_con_las_etapas_cumplidas_no_falta_nada(aviso: str) -> None:
+    informe = comparar(etapas_sin_ocurrir(1, f'{{"mensaje": "{aviso}"}}', 3), LIMITES)
+    assert {c["resultado"] for c in informe.values()} == {"cumple"}

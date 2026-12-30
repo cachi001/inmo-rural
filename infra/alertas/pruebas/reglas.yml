@@ -210,6 +210,26 @@ tests:
       - eval_time: 25m
         alertname: TareaEnRevision
         exp_alerts: []
+  - name: Tareas demoradas, desde la primera
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tareas_demoradas_total{service_name="inmorural-trabajador"}', values: '_x20 1x120' }
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TareaDemorada
+        exp_alerts: []
+      - eval_time: 5m30s
+        alertname: TareaDemorada
+        exp_alerts:
+          - exp_labels: { severidad: media }
+            exp_annotations:
+              resumen: Las tareas en segundo plano están esperando más de 5 minutos
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#tareademorada
+      - eval_time: 25m
+        alertname: TareaDemorada
+        exp_alerts: []
   - name: Las siguientes también
     interval: 15s
     input_series:

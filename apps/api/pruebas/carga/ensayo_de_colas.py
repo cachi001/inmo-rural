@@ -10,6 +10,9 @@ ensayo usa las dos. Desde el contenedor de pruebas:
 Etapas: uso normal, A satura con 200 fotos ya en la cola, el trabajador se congela más de lo que
 dura el plazo de una tarea, se pierden las respuestas del almacén, y la cola se vacía.
 
+Además exige que las etapas hayan ocurrido: que otro retome la tarea del congelado, que al despertar
+ese no la confirme y que se pierda al menos una respuesta.
+
 Los límites son los de la ficha D02 (`infra/alertas/ficha-carga-D02.csv`). Termina con 1 si alguno
 no se cumple y con 2 si falta aprobar alguno. `--limite nombre=valor` cambia uno para probar el
 ensayo, y `--limite nombre=` lo deja sin definir. Con `--orden-anterior` la cola atiende por
@@ -68,6 +71,10 @@ LIMITES: dict[str, float | None] = {
     "procesos_terminados": 0,
     "sin_conexion_de_b": 0,
     "fotos_sin_una_copia": 0,
+    # No son de la ficha D02: sin esto, el ensayo aprobaría una etapa que no llegó a ocurrir.
+    "congelado_sin_retomar": 0,
+    "congelado_sin_rechazo": 0,
+    "sin_respuesta_perdida": 0,
 }
 # Estos piden quedar por debajo; los demás admiten el valor justo.
 ESTRICTOS = {"errores_de_b_pct", "errores_5xx_de_a_pct"}
@@ -288,9 +295,11 @@ class Ensayo:
 
 
 @contextmanager
-def trabajador(base: str, almacen: str, carpeta: Path) -> Iterator[subprocess.Popen[bytes]]:
-    """El trabajador como en producción, en otro proceso."""
-    claves, nombre = os.environ.get("INMORURAL_CLAVES", "/run/claves"), uuid4().hex
+def trabajador(
+    base: str, almacen: str, carpeta: Path, nombre: str = ""
+) -> Iterator[subprocess.Popen[bytes]]:
+    """El trabajador como en producción, en otro proceso. Escribe en `carpeta/nombre.log`."""
+    claves, nombre = os.environ.get("INMORURAL_CLAVES", "/run/claves"), nombre or uuid4().hex
     entorno = os.environ | {
         "INMORURAL_BASE_NOMBRE": base,
         "INMORURAL_BASE_USUARIO": "inmorural_trabajador",
@@ -427,7 +436,7 @@ def ensayar(
             for tarea in [hilos.submit(e.subir, a, 1 + n % 2, PREVIAS // 4) for n in range(4)]:
                 previas.sumar(tarea.result())
         extra["cargas_previas"] = previas.informe()
-        with trabajador(base, medio.url, carpeta) as uno:
+        with trabajador(base, medio.url, carpeta, PRIMERO) as uno:
             decir(f"A satura, con {e.pendientes()} fotos en la cola")
             desde, con_cola = e.hora(), [0.0]
 
@@ -502,7 +511,8 @@ def recuperar(
         decir(f"vuelve el almacén, con {e.pendientes()} fotos sin terminar")
         vacia = e.vaciar(LIMITE_DE_ESPERA)
         time.sleep(1)
-        return {
+        registro = (carpeta / f"{PRIMERO}.log").read_text(encoding="utf-8")
+        return etapas_sin_ocurrir(extra["retomadas_tras_congelar"], registro, medio.perdidas) | {
             "cola_vacia_s": vacia,
             "memoria_trabajador_mb": max(memoria_mb(p.pid) for p in [uno, *relevo]),
             "procesos_terminados": sum(p.poll() is not None for p in relevo),
@@ -510,6 +520,21 @@ def recuperar(
     finally:
         if relevo:
             contextos.__exit__(None, None, None)
+
+
+# El trabajador que se congela.
+PRIMERO = "primero"
+# Lo dicen los dos avisos de un intento que ya no puede confirmar (`inmorural_worker.cola`).
+INTENTO_RECHAZADO = "ya no estaba vigente"
+
+
+def etapas_sin_ocurrir(retomadas: int, registro: str, perdidas: int) -> dict[str, float]:
+    """1 por cada cosa que el ensayo tenía que provocar y no pasó."""
+    return {
+        "congelado_sin_retomar": float(retomadas < 1),
+        "congelado_sin_rechazo": float(INTENTO_RECHAZADO not in registro),
+        "sin_respuesta_perdida": float(perdidas < 1),
+    }
 
 
 # Un poco más que el límite, para saber cuánto tardó si no lo cumple.

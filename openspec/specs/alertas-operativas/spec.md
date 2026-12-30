@@ -81,3 +81,29 @@ El sistema MUST avisar cuando el trabajador deja de atender la cola durante 5 mi
 #### Scenario: Vuelve a funcionar
 - **WHEN** el trabajador retoma la cola
 - **THEN** llega el aviso de normalización
+
+### Requirement: Aviso por tareas que esperan demasiado
+Si una tarea lleva lista más de 5 minutos cuando el trabajador la toma, el sistema MUST avisar. El límite es provisorio, a confirmar con D08.
+
+#### Scenario: La cola no da abasto
+- **WHEN** el trabajador toma una tarea que llevaba lista más de 5 minutos
+- **THEN** queda anotado y se activa `TareaDemorada`
+
+#### Scenario: Cola al día
+- **WHEN** las tareas se toman antes de ese límite
+- **THEN** no hay aviso
+
+### Requirement: Aviso de rechazos por cupo
+El sistema MUST avisar cuando se rechaza alguna baja por falta de cupo, y cuando los rechazos de otro tipo superan el umbral en 5 minutos.
+
+#### Scenario: Baja rechazada
+- **WHEN** se rechaza una baja por falta de cupo, aunque sea la primera desde el arranque
+- **THEN** llega un aviso de severidad alta
+
+#### Scenario: Rechazos sueltos
+- **WHEN** hay menos rechazos de otro tipo que el umbral
+- **THEN** no llega ningún aviso
+
+#### Scenario: Rechazos sostenidos
+- **WHEN** los rechazos de otro tipo superan el umbral
+- **THEN** llega un aviso que dice el tipo y no la inmobiliaria
