@@ -18,7 +18,11 @@ ADMINISTRACION = os.environ.get("ALMACEN_ADMINISTRACION", "http://almacen:3903")
 CUBETA = os.environ.get("ALMACEN_CUBETA", "inmorural-fotos")
 CAPACIDAD = int(os.environ.get("ALMACEN_CAPACIDAD", str(20 * 1024**3)))
 TOKEN = Path("/run/almacen/admin_token").read_text(encoding="utf-8").strip()
-SERVICIOS = {nombre: Path(f"/run/claves/{nombre}") for nombre in ("api", "trabajador")}
+# `nombre:rw` lee y escribe; `nombre:r` solo lee, como los respaldos.
+SERVICIOS = dict(
+    par.split(":")
+    for par in os.environ.get("ALMACEN_SERVICIOS", "api:rw,trabajador:rw,respaldo:r").split(",")
+)
 
 
 def pedir(metodo: str, ruta: str, cuerpo: object | None = None) -> Any:  # noqa: ANN401
@@ -75,15 +79,16 @@ def cubeta() -> str:
     return identificador
 
 
-def clave(nombre: str, carpeta: Path, de_cubeta: str) -> None:
+def clave(nombre: str, acceso: str, de_cubeta: str) -> None:
+    carpeta = Path("/run/claves") / nombre
     propia = (carpeta / "almacen_clave_id").read_text(encoding="utf-8").strip()
     secreta = (carpeta / "almacen_clave_secreta").read_text(encoding="utf-8").strip()
     if not existe(f"/v2/GetKeyInfo?id={propia}"):
         datos = {"accessKeyId": propia, "secretAccessKey": secreta, "name": f"inmorural-{nombre}"}
         pedir("POST", "/v2/ImportKey", datos)
         print(f"Clave de {nombre}: importada")
-    # Leer y escribir en la cubeta, sin administrarla ni crear otras.
-    permisos = {"read": True, "write": True, "owner": False}
+    # Sobre esta cubeta, sin administrarla ni crear otras.
+    permisos = {"read": True, "write": acceso == "rw", "owner": False}
     pedir(
         "POST",
         "/v2/AllowBucketKey",
@@ -95,8 +100,8 @@ def main() -> None:
     esperar()
     nodo()
     de_cubeta = cubeta()
-    for nombre, carpeta in SERVICIOS.items():
-        clave(nombre, carpeta, de_cubeta)
+    for nombre, acceso in SERVICIOS.items():
+        clave(nombre, acceso, de_cubeta)
     print("Almacén listo")
 
 

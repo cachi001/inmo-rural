@@ -110,3 +110,21 @@ groups:
           responsable: (TBD)
           suplente: (TBD)
           procedimiento: infra/alertas/README.md#sintelemetria
+
+  - name: respaldos
+    rules:
+      # La tercera parte avisa si el servicio se calló: el Collector conserva su último valor.
+      - alert: RespaldoDetenido
+        expr: |
+          max(inmorural_respaldo_atraso_seconds{parte=~"base|fotos"}) > scalar(inmorural:umbral_respaldo_segundos)
+          or
+          max(inmorural_respaldo_atraso_seconds{parte="copia"}) > scalar(inmorural:umbral_copia_base_segundos)
+          or
+          time() - max(inmorural_respaldo_informado_seconds) > scalar(inmorural:umbral_respaldo_segundos)
+        for: 1m
+        labels: { severidad: critica }
+        annotations:
+          resumen: Los respaldos no están saliendo del servidor
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#respaldodetenido

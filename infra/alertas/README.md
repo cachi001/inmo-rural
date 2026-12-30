@@ -77,6 +77,15 @@ No llegan métricas desde hace 5 minutos. **Las demás alertas no funcionan.**
 2. `docker compose -f infra/compose.yml up -d collector`.
 3. Si vuelve a caer, mirá `docker compose -f infra/compose.yml logs collector`.
 
+## RespaldoDetenido
+
+El WAL o las fotos llevan más de 10 minutos sin salir, la copia base tiene más de 36 horas, o el servicio dejó de informar. **Lo que se guarde desde entonces se puede perder.**
+
+1. `docker compose -f infra/compose.yml logs --tail 50 respaldo base`.
+2. Comprobá que el almacenamiento externo responda y que sus claves sigan vigentes.
+3. `docker compose -f infra/compose.yml up -d respaldo`.
+4. Mirá el disco: mientras no se archiva, el WAL se acumula. No borres archivos de `pg_wal`.
+
 ## Qué no avisa todavía
 
 | Falla | Quién lo cubre |
@@ -84,7 +93,6 @@ No llegan métricas desde hace 5 minutos. **Las demás alertas no funcionan.**
 | Tareas que esperan demasiado con la cola en marcha | Sin ficha asignada |
 | NGINX, Prometheus o el servidor entero caídos | Un control externo, al elegir el servidor |
 | Cupos por agencia | C-18c y C-22b |
-| Respaldos | C-21 |
 
 ## Cambiar un límite
 

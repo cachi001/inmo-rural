@@ -1,0 +1,37 @@
+# Se suma a infra/compose.yml para restaurar en un proyecto aparte. No archiva: una base
+# restaurada que escribiera en el destino mezclaría dos historias.
+services:
+  base:
+    command: ["postgres", "-c", "max_connections=40", "-c", "log_min_messages=log", "-c", "archive_mode=off"]
+
+  restaurar-base:
+    profiles: [restauracion]
+    image: inmorural-base:18-pgbackrest-2.60
+    user: "999:999"
+    entrypoint: ["/opt/respaldos/restaurar-base.sh"]
+    volumes:
+      - datos:/var/lib/postgresql
+      - claves_respaldo:/run/respaldo-claves:ro
+      - claves_respaldo_destino:/run/respaldo:ro
+    networks: [respaldo]
+
+  restaurar-fotos:
+    profiles: [restauracion]
+    image: inmorural-base:18-pgbackrest-2.60
+    user: "999:999"
+    entrypoint: ["/opt/respaldos/restaurar-fotos.sh"]
+    volumes:
+      - claves_respaldo:/run/respaldo-claves:ro
+      - claves_respaldo_destino:/run/respaldo:ro
+      - claves_almacen_trabajador:/run/almacen:ro
+    networks: [datos, respaldo]
+
+  comprobar:
+    profiles: [restauracion]
+    image: inmorural-base:18-pgbackrest-2.60
+    user: "999:999"
+    entrypoint: ["/opt/respaldos/comprobar.sh"]
+    volumes:
+      - claves_base:/run/secrets:ro
+      - claves_almacen_trabajador:/run/almacen:ro
+    networks: [datos]

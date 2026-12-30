@@ -394,3 +394,42 @@ tests:
       - eval_time: 15m
         alertname: TrabajadorDetenido
         exp_alerts: []
+  - name: El WAL deja de salir
+    interval: 1m
+    input_series:
+      - { series: 'inmorural_respaldo_atraso_seconds{parte="base"}', values: '0+60x30' }
+      - { series: 'inmorural_respaldo_informado_seconds', values: '0+60x30' }
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: RespaldoDetenido
+        exp_alerts:
+          - exp_labels: { severidad: critica }
+            exp_annotations:
+              resumen: Los respaldos no están saliendo del servidor
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#respaldodetenido
+  - name: Las fotos se copian a tiempo
+    interval: 1m
+    input_series:
+      - { series: 'inmorural_respaldo_atraso_seconds{parte="fotos"}', values: '0+60x5 0+60x5 0+60x5' }
+      - { series: 'inmorural_respaldo_informado_seconds', values: '0+60x20' }
+    alert_rule_test:
+      - eval_time: 18m
+        alertname: RespaldoDetenido
+        exp_alerts: []
+  - name: El servicio de respaldos se calla
+    interval: 1m
+    input_series:
+      - { series: 'inmorural_respaldo_atraso_seconds{parte="base"}', values: '0x30' }
+      - { series: 'inmorural_respaldo_informado_seconds', values: '0x30' }
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: RespaldoDetenido
+        exp_alerts:
+          - exp_labels: { severidad: critica }
+            exp_annotations:
+              resumen: Los respaldos no están saliendo del servidor
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#respaldodetenido
