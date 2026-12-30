@@ -33,7 +33,7 @@
 
 ## 6. Cierre
 
-- [ ] 6.1 Correr los controles, las pruebas con PostgreSQL real y los dos grupos de la integral, y anotar los resultados en `knowledge-base/entrega/C-20.md`
+- [x] 6.1 Correr los controles, las pruebas con PostgreSQL real y los dos grupos de la integral, y anotar los resultados en `knowledge-base/entrega/C-20.md`
 
 ## Workflow follow-up
 
