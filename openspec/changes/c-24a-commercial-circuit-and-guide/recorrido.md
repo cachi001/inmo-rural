@@ -2,7 +2,7 @@
 
 2026-12-30, de 11:18 a 11:44 (hora argentina), sobre `d73c02a`. Inmobiliaria, personas, fotos y permisos inventados; ingreso real con Clerk de desarrollo. Entorno en la red local, con HTTPS.
 
-**No se hizo en dos teléfonos.** Se hizo en el navegador de la computadora, en ventanas angostas, con dos pestañas de la misma sesión del encargado. `m2` decidió cerrar así el 2026-12-30.
+**No se hizo en dos teléfonos.** Se hizo en el navegador de la computadora, en ventanas angostas, con dos pestañas de la misma sesión del encargado. Sirve como anticipo: el recorrido que pide la ficha sigue pendiente.
 
 | Paso | Campo | Casa | Lote |
 |---|---|---|---|
