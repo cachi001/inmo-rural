@@ -1,0 +1,12 @@
+﻿Referencia;Título;Tipo;Operación;Precio en USD;Fuente;Permiso de difusión;Estado en el sistema;Responsable;Duda
+ac3-01;Campo de ensayo 01;campo;venta;210000.00;Dato inventado;Sí;publicada;Lucía Ferreyra;
+ac3-02;Campo de ensayo 02;campo;venta;185000.00;Dato inventado;Sí;publicada;Lucía Ferreyra;
+ac3-03;Campo de ensayo 03;campo;venta;342000.00;Dato inventado;Sí;publicada;Martín Sosa;
+ac3-04;Campo de ensayo 04;campo;venta;97500.00;Dato inventado;Sí;publicada;Martín Sosa;
+ac3-05;Campo de ensayo 05;campo;venta;128000.00;Dato inventado;Sí;publicada;Lucía Ferreyra;
+ac3-06;Campo de ensayo 06;campo;venta;450000.00;Dato inventado;Sí;publicada;Martín Sosa;
+ac3-07;Casa de ensayo 07;casa;venta;76000.00;Dato inventado;Sí;publicada;Lucía Ferreyra;
+ac3-08;Casa de ensayo 08;casa;venta;112000.00;Dato inventado;Sí;publicada;Martín Sosa;
+ac3-09;Casa de ensayo 09;casa;alquiler;450.00;Dato inventado;Sí;publicada;Lucía Ferreyra;
+ac3-10;Casa de ensayo 10;casa;alquiler;620.00;Dato inventado;Sí;publicada;Martín Sosa;
+ac3-11;Campo de ensayo 11;campo;venta;265000.00;Dato inventado;No;borrador;Lucía Ferreyra;Falta confirmar el precio
