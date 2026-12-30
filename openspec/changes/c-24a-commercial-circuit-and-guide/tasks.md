@@ -30,8 +30,8 @@
 
 ## 5. Guía y circuito
 
-- [ ] 5.1 Escribir la guía y la planilla en `docs/operacion/`; verificar que otra persona las siga sin ayuda
-- [ ] 5.2 Recorrer campo, casa y lote en dos teléfonos con dos inmobiliarias; registrar cada paso, su hora y su resultado
+- [ ] 5.1 Escribir la guía y la planilla en `docs/operacion/`; verificar que otra persona las siga sin ayuda. Escritas; falta que otra persona las siga
+- [ ] 5.2 Recorrer campo, casa y lote en dos teléfonos con dos inmobiliarias; registrar cada paso, su hora y su resultado. Hasta ahora solo en el navegador, con una sesión y una inmobiliaria: ver [recorrido](recorrido.md)
 - [x] 5.3 Comparar la respuesta con el catálogo en los tres casos
 - [x] 5.4 Retirar una propiedad y probar el enlace y las fotos anteriores
 

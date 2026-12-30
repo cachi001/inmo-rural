@@ -39,6 +39,26 @@ test("si la API no responde, también 503 y nunca 404", async () => {
   expect((await pedir("/ensayo/muestra"))?.status).toBe(503);
 });
 
+test("la consulta previa lee la respuesta entera, para no dejar la conexión tomada", async () => {
+  for (const ruta of ["/ensayo/lote", "/ensayo", "/propiedades"]) {
+    let leida = false;
+    let descartada = false;
+    const cuerpo = new ReadableStream({
+      pull(control) {
+        control.enqueue(new TextEncoder().encode("{}"));
+        control.close();
+        leida = true;
+      },
+      cancel() {
+        descartada = true;
+      },
+    }, { highWaterMark: 0 });
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(cuerpo));
+    expect((await pedir(ruta))?.status, ruta).not.toBe(503);
+    expect({ leida, descartada }, ruta).toEqual({ leida: true, descartada: false });
+  }
+});
+
 test("si la API contesta, la página decide: no se responde 503", async () => {
   vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}", { status: 404 }));
   const respuesta = await pedir("/ensayo/lote");
