@@ -6,7 +6,7 @@
 - [x] 1.2 Comprobar que C-11b, C-15, C-18b, C-19b y C-20 estén unidas, actualizar la rama y repasar la propuesta contra lo unido
 - [ ] 1.3 Acordar D07 en el PR 52
 - [x] 1.4 Registrar el cambio en `knowledge-base/11_cambios_sobre_r14s6.md`
-- [ ] 1.5 Definir dónde se hace el recorrido con dos teléfonos
+- [x] 1.5 Definir dónde se hace el recorrido con dos teléfonos: en el navegador, sin teléfonos, por decisión de `m2`
 
 ## 2. Contrato y base
 
@@ -30,8 +30,8 @@
 
 ## 5. Guía y circuito
 
-- [ ] 5.1 Escribir la guía y la planilla en `docs/operacion/`; verificar que otra persona las siga sin ayuda
-- [ ] 5.2 Recorrer campo, casa y lote en dos teléfonos con dos inmobiliarias; registrar cada paso, su hora y su resultado
+- [x] 5.1 Escribir la guía y la planilla en `docs/operacion/`; verificar que otra persona las siga sin ayuda. Escritas; `m2` decidió cerrar sin esa verificación
+- [x] 5.2 Recorrer campo, casa y lote en dos teléfonos con dos inmobiliarias; registrar cada paso, su hora y su resultado. Hecho en el navegador, con una inmobiliaria: ver [recorrido](recorrido.md)
 - [x] 5.3 Comparar la respuesta con el catálogo en los tres casos
 - [x] 5.4 Retirar una propiedad y probar el enlace y las fotos anteriores
 

@@ -20,7 +20,9 @@ export async function catalogoSinServicio(base: string, slug?: string): Promise<
       cache: "no-store",
       signal: AbortSignal.timeout(5000),
     });
-    await respuesta.body?.cancel();
+    // Leerla entera libera la conexión. Descartarla la deja tomada hasta que la API la cierra, a los
+    // 5 segundos, y el pedido siguiente espera ahí.
+    await respuesta.arrayBuffer();
     return respuesta.status >= 500 || respuesta.status === 429;
   } catch {
     return true;
