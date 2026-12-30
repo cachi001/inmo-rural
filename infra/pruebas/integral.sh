@@ -415,7 +415,8 @@ contiene "y descarta un servicio desconocido" "$(buscar "$(printf 'f%.0s' {1..32
 # Un catálogo pedido muchas veces a la vez: la API rechaza el exceso y el rechazo se cuenta.
 rechazos=''
 for _ in $(seq 1 10); do
-  rechazos=$(juntos 90 /api/v1/publico/ensayo-saturada/ofertas)
+  # Directo a la API: la entrada deja pasar menos de un origen que lo que la API reparte.
+  rechazos=$(c exec -T web node -e "Promise.all(Array.from({ length: 90 }, () => fetch('http://api:8000/api/v1/publico/ensayo-saturada/ofertas').then((r) => r.status))).then((c) => console.log([...new Set(c)].sort().join(' ')))")
   case "$rechazos" in *429*) break ;; esac
 done
 contiene "el exceso de una inmobiliaria recibe un 429" "$rechazos" 429

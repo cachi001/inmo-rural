@@ -467,3 +467,56 @@ tests:
       - eval_time: 25h
         alertname: RespaldoDetenido
         exp_alerts: []
+  - name: La primera baja rechazada avisa y se normaliza
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_cupos_rechazados_total{cupo="bajas"}', values: '_x20 1x120' }
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: BajaSinCupo
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: BajaSinCupo
+        exp_alerts:
+          - exp_labels: { severidad: alta }
+            exp_annotations:
+              resumen: Una baja o una reserva se rechazó por falta de lugar
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#bajasincupo
+      - eval_time: 25m
+        alertname: BajaSinCupo
+        exp_alerts: []
+      # Las bajas no suman en el aviso general.
+      - eval_time: 6m
+        alertname: MuchosRechazosPorCupo
+        exp_alerts: []
+  - name: Rechazos sueltos no avisan y sostenidos sí, desde una serie nueva
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_cupos_rechazados_total{cupo="guardados"}', values: '_x20 5x60' }
+      - { series: 'inmorural_cupos_rechazados_total{cupo="catalogo"}', values: '_x20 60x60' }
+      - { series: 'inmorural_cupos_rechazados_total{cupo="lecturas"}', values: '_x20 1+5x100' }
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: MuchosRechazosPorCupo
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: MuchosRechazosPorCupo
+        exp_alerts:
+          - exp_labels: { severidad: media, cupo: catalogo }
+            exp_annotations:
+              resumen: Muchos pedidos de un tipo se están rechazando por falta de lugar
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#muchosrechazosporcupo
+      # Con historia guardada sigue avisando lo que no para de subir, y lo quieto se apaga.
+      - eval_time: 14m
+        alertname: MuchosRechazosPorCupo
+        exp_alerts:
+          - exp_labels: { severidad: media, cupo: lecturas }
+            exp_annotations:
+              resumen: Muchos pedidos de un tipo se están rechazando por falta de lugar
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#muchosrechazosporcupo

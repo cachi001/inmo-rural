@@ -86,13 +86,29 @@ El WAL o las fotos llevan más de 10 minutos sin salir, la copia base tiene más
 3. `docker compose -f infra/compose.yml up -d respaldo` y después `docker compose -f infra/compose.yml restart respaldo`: el segundo hace que vuelva a leer el destino y las claves.
 4. Mirá el disco: mientras no se archiva, el WAL se acumula. No borres archivos de `pg_wal`.
 
+## BajaSinCupo
+
+Se rechazó una baja, una reserva, un cierre o un permiso de foto porque su cupo estaba lleno. **Lo que se quería sacar puede seguir publicado.**
+
+1. Preguntá en las inmobiliarias si a alguien no le entró una baja, y repetila: el rechazo no deja nada a medias.
+2. Si vuelve a pasar, `docker compose -f infra/compose.yml logs --since 15m api` y buscá «Cupo agotado».
+3. Si no entra antes de los 30 minutos, hacé la baja por el [procedimiento manual](../../knowledge-base/13_infraestructura_y_operacion.md#operación-e-incidentes).
+
+## MuchosRechazosPorCupo
+
+Más de 50 rechazos de un tipo en 5 minutos. El aviso dice el tipo (`cupo`) y no la inmobiliaria.
+
+1. En **Entrega**, mirá si creció la demora: con la base lenta, los lugares no se liberan.
+2. Si es `catalogo` o `fotos` sin demora, puede ser un pico de visitas o muchos orígenes insistiendo.
+3. Los números de cada cupo están en [infra/README.md](../README.md#cupos-por-inmobiliaria).
+
 ## Qué no avisa todavía
 
 | Falla | Quién lo cubre |
 |---|---|
 | Tareas que esperan demasiado con la cola en marcha | Sin ficha asignada |
 | NGINX, Prometheus o el servidor entero caídos | Un control externo, al elegir el servidor |
-| Cupos por agencia: ya se cuentan, falta el umbral | C-22b |
+| Proveedor del mapa o de identidad caído | Se detecta a mano: [guía de fallas](../../pruebas/fallas/README.md) |
 
 ## Cambiar un límite
 

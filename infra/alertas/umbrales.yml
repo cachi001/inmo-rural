@@ -18,3 +18,6 @@ groups:
       # Con menos pedidos en 5 minutos, uno solo lento o fallido no avisa.
       - record: inmorural:minimo_de_pedidos
         expr: vector(20)
+      # Rechazos por cupo de un mismo tipo en 5 minutos. Las bajas avisan desde el primero.
+      - record: inmorural:umbral_rechazos
+        expr: vector(50)

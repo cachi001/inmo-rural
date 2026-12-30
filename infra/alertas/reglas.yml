@@ -99,6 +99,34 @@ groups:
           suplente: (TBD)
           procedimiento: infra/alertas/README.md#trabajadordetenido
 
+  - name: cupos
+    rules:
+      # Como TareaEnRevision: `increase` no ve el primer caso, porque la serie nace en 1.
+      - alert: BajaSinCupo
+        expr: |
+          sum(increase(inmorural_cupos_rechazados_total{cupo="bajas"}[15m])) > 0
+          or
+          sum(max_over_time((inmorural_cupos_rechazados_total{cupo="bajas"} unless inmorural_cupos_rechazados_total{cupo="bajas"} offset 1m)[15m:30s])) > 0
+        labels: { severidad: alta }
+        annotations:
+          resumen: Una baja o una reserva se rechazó por falta de lugar
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#bajasincupo
+      # La resta cuenta también lo que ya traía una serie nueva. El `* 1` iguala los rótulos de ambos lados.
+      - alert: MuchosRechazosPorCupo
+        expr: |
+          sum by (cupo) (
+            inmorural_cupos_rechazados_total{cupo!="bajas"}
+              - (inmorural_cupos_rechazados_total{cupo!="bajas"} offset 5m * 1 or inmorural_cupos_rechazados_total{cupo!="bajas"} * 0)
+          ) >= scalar(inmorural:umbral_rechazos)
+        labels: { severidad: media }
+        annotations:
+          resumen: Muchos pedidos de un tipo se están rechazando por falta de lugar
+          responsable: (TBD)
+          suplente: (TBD)
+          procedimiento: infra/alertas/README.md#muchosrechazosporcupo
+
   - name: telemetria
     rules:
       - alert: SinTelemetria
