@@ -122,8 +122,8 @@ Cada etapa termina en algo que se puede probar. Ninguna entrega depende de otra 
 | 1. Base (terminada) | C-01, C-02, C-03, C-04, C-05 | Ingresar y elegir inmobiliaria |
 | 2. Primera respuesta (terminada) | C-06, C-07, C-08, C-09, C-14 | Sumar usuarios, cargar una oferta, aprobarla y copiar la respuesta |
 | 3. Lo que ve el visitante (terminada) | C-10 ✓, C-12 ✓, C-13 ✓, C-15 ✓, C-11a ✓, C-16 ✓, C-17 ✓ | Ficha pública con QR, catálogo con mapa, lotes y bajas; las fotos ya se guardan y procesan |
-| 4. Fotos, respuesta y límites | C-19a ✓, C-11b ✓, C-20 ✓, C-18a ✓, C-18b ✓, C-19b ✓, C-18c | Fotos publicadas, respuesta completa entre dos teléfonos, objetivos de carga, portada y visor 3D |
-| 5. Operación | C-22a ✓, C-21, C-24a, C-22b, C-22c ✓ | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
+| 4. Fotos, respuesta y límites | C-19a ✓, C-11b ✓, C-20 ✓, C-18a ✓, C-18b ✓, C-19b ✓, C-18c ✓ | Fotos publicadas, respuesta completa entre dos teléfonos, objetivos de carga, portada y visor 3D |
+| 5. Operación | C-22a ✓, C-21 ✓, C-24a, C-22b ✓, C-22c ✓ | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
 | 6. Cierre | C-24b, C-23, C-25 | Recuperación total, transición y versión final del piloto |
 
 De `develop` a `main` se pasa al cerrar una etapa, por pull request, cuando:
@@ -766,7 +766,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/entrega/C-09.md`
 
 ### [C-18c] `agency-limits`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m3
 - **Resultado**: Una inmobiliaria saturada no frena las bajas
 - **Zona**: apps/api/inmorural_api/limites/
@@ -805,7 +805,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/entrega/C-03.md`
 
 ### [C-21] `backup-and-restore`
-- **Estado**: `[ ]` en desarrollo
+- **Estado**: `[x]`
 - **Responsable**: m4
 - **Resultado**: Una copia se restaura aislada y se mide
 - **Zona**: infra/respaldos/
@@ -814,7 +814,7 @@ D04 y D05 están aprobadas.
   - Restaurar juntos la base, las versiones de las fotos y los permisos
   - Pruebas: pérdida y tiempo medidos contra los límites
   - Backlog S6: B54 (29 h sin reestimar)
-  - Pendiente: D08; herramienta de respaldo
+  - Pendiente: D08; elegir proveedor de respaldo, cargar el destino real y guardar las claves fuera del servidor
 - **Depende de**: C-02, C-05, C-11b, C-12, C-20
 - **Frena a**: C-24b, C-23
 - **Governance**: CRITICO
@@ -844,7 +844,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/12_pantallas_y_navegacion.md`
 
 ### [C-22b] `partial-failures`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m1
 - **Resultado**: Si algo falla, el resto sigue y se pasa a manual a tiempo
 - **Zona**: pruebas/fallas/
@@ -854,7 +854,7 @@ D04 y D05 están aprobadas.
   - Repetir los cupos con la respuesta (viene de C-19b)
   - Pruebas: paso a manual cronometrado
   - Backlog S6: B55 (29 h sin reestimar)
-  - Pendiente: D08
+  - Pendiente: D08; que una persona cronometre el paso a manual
 - **Depende de**: C-03, C-04, C-17, C-18c, C-19b, C-20, C-22a
 - **Frena a**: C-23
 - **Governance**: ALTO
