@@ -1,0 +1,29 @@
+# La entrada termina TLS con su certificado: compose.yml.
+# Un nombre desconocido no llega a los servicios.
+server {
+  listen 8080 default_server;
+  listen 8443 ssl default_server;
+  ssl_certificate /run/claves/certificado.pem;
+  ssl_certificate_key /run/claves/certificado.clave;
+  location = /estado-entrada { access_log off; return 204; }
+  location / { return 421; }
+}
+
+server {
+  listen 8080;
+  server_name ${INMORURAL_NOMBRE};
+  return 308 https://${INMORURAL_NOMBRE}:${INMORURAL_PUERTO_HTTPS}$request_uri;
+}
+
+server {
+  listen 8443 ssl;
+  http2 on;
+  server_name ${INMORURAL_NOMBRE};
+
+  ssl_certificate /run/claves/certificado.pem;
+  ssl_certificate_key /run/claves/certificado.clave;
+  ssl_protocols TLSv1.2 TLSv1.3;
+  ssl_session_cache shared:tls:2m;
+
+  include /tmp/rutas.inc;
+}

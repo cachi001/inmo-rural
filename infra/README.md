@@ -2,6 +2,8 @@
 
 Hace falta Docker con Compose y el repositorio. Nada más: Python, Node y las dependencias viven en las imágenes.
 
+Para subir al servidor con EasyPanel, sin Compose: [easypanel.md](easypanel.md).
+
 ## Arranque
 
 Desde la raíz:

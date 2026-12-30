@@ -22,6 +22,8 @@ flowchart LR
   T --> F
 ```
 
+En el servidor se usa EasyPanel, con un servicio por aplicación para ver el estado de cada una; Compose queda para la PC y las pruebas (`m1`, 2026-12-30; [guía](../infra/easypanel.md)). Paneles, alertas y respaldos todavía no están resueltos ahí.
+
 ### Respaldos
 Las copias semanales que incluye el proveedor **no cumplen** la pérdida máxima de 15 minutos. Se necesita archivado continuo de la base fuera del servidor, copia base periódica, cifrado y restauración probada. **(TBD)** herramienta y proveedor de almacenamiento.
 

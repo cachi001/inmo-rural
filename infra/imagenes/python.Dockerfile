@@ -1,4 +1,6 @@
-# API y trabajador. Se construye desde la raíz del repositorio.
+# API, trabajador y preparación. Se construye desde la raíz del repositorio.
+# Quien no puede elegir `--target`, como EasyPanel, pasa ETAPA: api, worker o preparacion.
+ARG ETAPA=api
 FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
 FROM python:3.14-slim@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0 AS base
@@ -70,3 +72,13 @@ FROM ejecucion AS worker
 COPY --from=paquetes-worker /venv /venv
 HEALTHCHECK --interval=5s --timeout=4s --start-period=20s --retries=3 CMD ["python", "-m", "inmorural_worker.estado"]
 CMD ["python", "-m", "inmorural_worker"]
+
+# Para EasyPanel, que no tiene pasos previos: deja la base y el almacén listos, y termina.
+FROM api AS preparacion
+COPY infra/almacen/preparar.py /preparar/almacen.py
+COPY infra/easypanel/preparar.sh /preparar/preparar.sh
+HEALTHCHECK NONE
+CMD ["sh", "/preparar/preparar.sh"]
+
+# La que sale si no se pide otra.
+FROM ${ETAPA} AS final
