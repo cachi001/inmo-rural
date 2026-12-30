@@ -117,7 +117,7 @@ Para darlo de baja, `baja` con los mismos datos, sin fechas y con el motivo en l
 
 - Si no llega la respuesta, repetí con **la misma clave**: no se registra dos veces.
 - Responde la versión nueva de la oferta o el motivo del rechazo, nunca coordenadas ni la constancia.
-- Una ubicación exacta se puede guardar, pero no publicar hasta C-13.
+- Con el permiso vigente se publica la ubicación exacta y, si hay contorno, también se muestra en el recorrido 3D (M25). La constancia tiene que cubrir las dos cosas.
 
 ### Presupuesto de conexiones
 

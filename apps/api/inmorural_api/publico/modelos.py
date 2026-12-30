@@ -47,5 +47,5 @@ class Recorrido(Modelo):
     precision: Aproximada | Literal["exacta"]
     punto: Punto
     contorno: Contorno | None = None
-    # Vacía si la propiedad no es parte de un loteo.
+    # Vacía si la propiedad no es parte de un loteo o si su ubicación es aproximada.
     lotes: list[LoteDeRecorrido]

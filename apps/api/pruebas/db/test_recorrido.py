@@ -277,19 +277,19 @@ def test_cada_agencia_ve_solo_sus_lotes(
     assert [f["numero"] for f in recorrido(ajena, "lote-1", contrato)["lotes"]] == ["1", "3"]
 
 
-def test_desde_una_aproximada_los_lotes_no_revelan_donde_esta(
+def test_desde_una_aproximada_no_se_nombra_a_los_vecinos(
     cartera: Cartera, administrador: Engine, contrato: dict[str, Any]
 ) -> None:
-    """El dibujo de los vecinos diría dónde queda la que solo se muestra como zona."""
+    """Con la referencia de un vecino exacto alcanza: su ficha diría dónde queda el loteo."""
     conjunto = loteo(cartera, administrador)
     lote(cartera, conjunto, 1, precision="zona")
     lote(cartera, conjunto, 2)
     visto = recorrido(cartera, "lote-1", contrato)
-    assert [f["numero"] for f in visto["lotes"]] == ["1", "2"]
-    for fila in visto["lotes"]:
-        assert "contorno" not in fila
-        assert fila["referencia"] == "lote-1" or "punto" not in fila
+    assert visto["lotes"] == []
+    assert "contorno" not in visto
     crudo = pedir(cartera, "lote-1").text
+    assert "lote-2" not in crudo
+    assert "10002.00" not in crudo
     assert primera_x(1) not in crudo
     assert primera_x(2) not in crudo
 

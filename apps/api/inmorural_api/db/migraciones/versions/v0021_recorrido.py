@@ -24,8 +24,8 @@ FIRMA = "recorrido_publico(text, text)"
 # - `pedida` es la única puerta: publicada, disponible, de una agencia activa y con punto público.
 # - De cada inmueble del loteo vale una sola oferta publicada; recién después se mira el permiso,
 #   para que una oferta vieja no reemplace a la vigente.
-# - Otro lote entra solo si es exacto y tiene permiso. Si la pedida es aproximada, ningún dibujo
-#   ni punto ajeno sale: los vecinos dirían dónde está.
+# - Otro lote entra solo si es exacto y tiene permiso. Si la pedida es aproximada, no sale ninguno,
+#   ni siquiera su referencia: la ficha de un vecino exacto diría dónde está.
 # - De lo que no está disponible no sale ningún dato comercial.
 FUNCION = f"""
 CREATE FUNCTION recorrido_publico(buscada text, ref text) RETURNS TABLE (
@@ -50,7 +50,8 @@ CREATE FUNCTION recorrido_publico(buscada text, ref text) RETURNS TABLE (
       o.revision_publica_id, i.numero_lote, i.tipo
     FROM pedida p
     JOIN public.inmueble i ON i.agencia_id = p.agencia_id
-      AND (i.id = p.inmueble_id OR i.conjunto_id = p.conjunto_id)
+      AND (i.id = p.inmueble_id
+        OR (p.precision = 'exacta' AND i.conjunto_id = p.conjunto_id))
     JOIN public.oferta o ON o.agencia_id = i.agencia_id AND o.inmueble_id = i.id
       AND o.visibilidad = 'publicada'
     ORDER BY o.inmueble_id, (o.id = p.oferta_id) DESC, (o.disponibilidad = 'disponible') DESC,
@@ -58,13 +59,8 @@ CREATE FUNCTION recorrido_publico(buscada text, ref text) RETURNS TABLE (
   )
   SELECT v.referencia, v.numero_lote, v.id = p.oferta_id, v.disponibilidad, p.nombre, v.tipo,
     c.titulo, c.zona, c.precio_tipo, c.importe, c.moneda, c.base, c.ofrecida_m2, c.cubierta_m2,
-    u.precision,
-    CASE WHEN v.id = p.oferta_id OR p.precision = 'exacta'
-      THEN public.ST_X(u.punto_publico) END,
-    CASE WHEN v.id = p.oferta_id OR p.precision = 'exacta'
-      THEN public.ST_Y(u.punto_publico) END,
-    CASE WHEN u.precision = 'exacta' AND p.precision = 'exacta'
-      THEN public.ST_AsGeoJSON(u.contorno, 7, 0) END
+    u.precision, public.ST_X(u.punto_publico), public.ST_Y(u.punto_publico),
+    CASE WHEN u.precision = 'exacta' THEN public.ST_AsGeoJSON(u.contorno, 7, 0) END
   FROM pedida p
   CROSS JOIN vigentes v
   JOIN public.revision r ON r.agencia_id = v.agencia_id AND r.id = v.revision_publica_id

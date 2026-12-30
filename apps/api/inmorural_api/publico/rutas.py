@@ -169,7 +169,9 @@ def recorrido(
     lugar = punto(pedida.lugar_x, pedida.lugar_y)
     if comercial is None or lugar is None:
         raise HTTPException(404)
-    lotes = [_lote(fila) for fila in filas if fila.numero is not None] if pedida.numero else []
+    # Desde una aproximada no se nombra a los vecinos: su ficha diría dónde está.
+    de_loteo = pedida.numero is not None and pedida.lugar_precision == "exacta"
+    lotes = [_lote(fila) for fila in filas if fila.numero is not None] if de_loteo else []
     return Recorrido(
         referencia=pedida.referencia,
         agencia=pedida.agencia_nombre,

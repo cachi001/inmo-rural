@@ -761,7 +761,7 @@ export interface paths {
         };
         /**
          * Consultar el recorrido 3D y sus lotes
-         * @description Solo una oferta publicada y disponible, de una agencia activa y con punto público; 404 y 410 como la ficha, y 404 si está reservada o cerrada. El contorno sale de la revisión publicada solo si es exacta y tiene permiso vigente (cambia RN11, M25). Nunca el punto privado ni la entrada. Los lotes son las ofertas publicadas de la misma agencia cuyo inmueble comparte loteo, exactas y con permiso; precio y superficie, solo de las disponibles. Desde una ubicación aproximada no sale ningún contorno ni el punto de otro lote.
+         * @description Solo una oferta publicada y disponible, de una agencia activa y con punto público; 404 y 410 como la ficha, y 404 si está reservada o cerrada. El contorno sale de la revisión publicada solo si es exacta y tiene permiso vigente (cambia RN11, M25). Nunca el punto privado ni la entrada. Los lotes son las ofertas publicadas de la misma agencia cuyo inmueble comparte loteo, exactas y con permiso; precio y superficie, solo de las disponibles. Desde una ubicación aproximada no sale ningún contorno ni otro lote, ni siquiera su referencia.
          */
         get: operations["E04_08"];
         put?: never;

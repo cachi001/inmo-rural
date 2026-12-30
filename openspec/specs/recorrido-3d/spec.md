@@ -29,7 +29,7 @@ El contorno de la revisión publicada SHALL entregarse solo si esa revisión es 
 - **THEN** el contorno deja de entregarse
 
 ### Requirement: Lotes de un mismo loteo
-Si la propiedad es un lote de un loteo, el recorrido SHALL mostrar los lotes publicados del mismo loteo y de la misma inmobiliaria, cada uno con número y estado, y con precio solo los disponibles. Una propiedad suelta se muestra sola.
+Si la propiedad es un lote de un loteo, el recorrido SHALL mostrar los lotes publicados del mismo loteo y de la misma inmobiliaria, cada uno con número y estado, y con precio solo los disponibles. Una propiedad suelta se muestra sola. Desde una ubicación aproximada MUST NOT nombrarse ningún otro lote, porque la ficha de un vecino exacto diría dónde está.
 
 #### Scenario: Elegir un lote
 - **WHEN** se toca un lote o su fila
@@ -38,6 +38,10 @@ Si la propiedad es un lote de un loteo, el recorrido SHALL mostrar los lotes pub
 #### Scenario: Ocultos y otras agencias
 - **WHEN** un lote está en borrador, oculto, retirado, sin permiso de exacta o es de otra inmobiliaria
 - **THEN** no aparece
+
+#### Scenario: Desde una aproximada
+- **WHEN** la propiedad pedida es un lote con ubicación aproximada
+- **THEN** se muestra sola, sin lista ni referencias de otros lotes
 
 ### Requirement: Imagen, relieve y controles
 El mapa SHALL usar MapLibre con la imagen de Esri cuando hay clave, y si no, IGN y Sentinel-2; el relieve es el de AWS. Cada fuente MUST mostrar su crédito. La vista SHALL permitir moverse en todas direcciones, girar, inclinar, acercar y volver a la ficha, y respetar la preferencia de reducir movimiento.
