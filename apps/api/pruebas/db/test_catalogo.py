@@ -79,6 +79,10 @@ class Cartera:
             "cubierta": None,
             "precision": "zona",
             "punto": ZONA,
+            # De un loteo: el inmueble del conjunto, el número de lote y su dibujo.
+            "conjunto": None,
+            "numero": None,
+            "contorno": None,
         } | cambios
         punto = valores.pop("punto")
         valores |= {"x": None, "y": None} if punto is None else {"x": punto[0], "y": punto[1]}
@@ -87,8 +91,9 @@ class Cartera:
         valores["por"] = self.agencia.membresia if exacta else None
         with self.motor.begin() as conexion:
             for orden in (
-                "INSERT INTO inmueble (agencia_id, id, tipo, codigo, fuente)"
-                " VALUES (:a, :inmueble, :tipo, :referencia, 'inventada')",
+                "INSERT INTO inmueble (agencia_id, id, tipo, codigo, fuente, conjunto_id,"
+                " numero_lote) VALUES (:a, :inmueble, :tipo, :referencia, 'inventada',"
+                " CAST(:conjunto AS uuid), CAST(:numero AS text))",
                 "INSERT INTO oferta (agencia_id, id, inmueble_id, referencia, operacion,"
                 " visibilidad, disponibilidad) VALUES (:a, :oferta, :inmueble, :referencia,"
                 " :operacion, 'borrador', :disponibilidad)",
@@ -97,12 +102,15 @@ class Cartera:
                 " VALUES (:a, :revision, :oferta, 1, 'borrador', :autor, 'Propiedad inventada',"
                 " :zona, :precio_tipo, :importe, :moneda, :base, :ofrecida, :terreno, :cubierta)",
                 "INSERT INTO ubicacion (agencia_id, id, revision_id, precision, punto_privado,"
-                " entrada, punto_publico, entrada_confirmada_por, entrada_confirmada_en)"
+                " entrada, punto_publico, entrada_confirmada_por, entrada_confirmada_en,"
+                " contorno, fuente)"
                 " VALUES (:a, :revision, :revision, :precision,"
                 " ST_SetSRID(ST_MakePoint(:px, :py), 4326),"
                 " ST_SetSRID(ST_MakePoint(:px, :py), 4326),"
                 " ST_SetSRID(ST_MakePoint(CAST(:x AS float), CAST(:y AS float)), 4326),"
-                " CAST(:por AS uuid), CASE WHEN CAST(:por AS uuid) IS NOT NULL THEN now() END)",
+                " CAST(:por AS uuid), CASE WHEN CAST(:por AS uuid) IS NOT NULL THEN now() END,"
+                " ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(CAST(:contorno AS text)), 4326)),"
+                " CASE WHEN CAST(:contorno AS text) IS NOT NULL THEN 'manual' END)",
                 # Una exacta se lista solo con el permiso del propietario vigente (C-13).
                 "INSERT INTO permiso_precision (agencia_id, revision_id, entrada, evidencia,"
                 " responsable_id, desde, hasta) SELECT u.agencia_id, u.revision_id, u.entrada,"

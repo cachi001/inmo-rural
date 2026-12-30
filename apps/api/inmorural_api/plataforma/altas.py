@@ -29,6 +29,7 @@ from inmorural_api.db.comandos import Pedido
 from inmorural_api.errores import Conflicto
 from inmorural_api.plataforma import consultas
 from inmorural_api.plataforma.esquemas import (
+    RESERVADOS,
     ZONA_HORARIA,
     AgenciaAdministrada,
     AltaAgencia,
@@ -101,7 +102,7 @@ def dar_alta(
             datos = _datos(conexion, origen)
             if conexion.scalar(EXISTE, {"id": pedido.agencia}):
                 raise HTTPException(409)
-            if conexion.scalar(OCUPADA, datos):
+            if datos["slug"] in RESERVADOS or conexion.scalar(OCUPADA, datos):
                 raise Conflicto(campos=["slug"])
         cuenta = preparar_cuenta(
             cuentas,

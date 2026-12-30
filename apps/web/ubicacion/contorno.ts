@@ -1,4 +1,4 @@
-/** El contorno que se dibuja sobre el mapa (C-15). Es interno: no se publica ni reemplaza la superficie ofrecida. */
+/** El contorno que se dibuja sobre el mapa (C-15). No reemplaza la superficie ofrecida, y solo se publica si es exacta y tiene permiso (M25). */
 import type { components } from "@inmorural/cliente";
 
 import { mostrarSuperficie } from "../cartera/lectura";

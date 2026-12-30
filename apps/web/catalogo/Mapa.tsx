@@ -77,20 +77,21 @@ function Lienzo({
         nuevo.on("error", fallar);
 
         const marco = new libre.LngLatBounds();
-        for (const { referencia, titulo, precio, punto } of propiedades) {
+        // Por dirección: en la lista de todas, dos agencias pueden repetir una referencia.
+        for (const { href, titulo, precio, punto } of propiedades) {
           if (!punto) continue;
           marco.extend(punto);
           const pin = document.createElement("button");
           pin.type = "button";
           pin.className = e.pin ?? "";
           pin.append(document.createElement("i"));
-          pin.addEventListener("click", () => elegir(referencia));
+          pin.addEventListener("click", () => elegir(href));
           new libre.Marker({ element: pin }).setLngLat(punto).addTo(nuevo);
           // La biblioteca pone los suyos al agregarlo.
           pin.removeAttribute("role");
           pin.setAttribute("aria-label", `${titulo}, ${precio}`);
           pin.setAttribute("aria-pressed", "false");
-          creados.set(referencia, pin);
+          creados.set(href, pin);
         }
         // De cerca, una zona aproximada parecería exacta.
         if (!marco.isEmpty()) nuevo.fitBounds(marco, { padding: 60, duration: 0, maxZoom: 11 });
@@ -108,8 +109,8 @@ function Lienzo({
   }, []);
 
   useEffect(() => {
-    for (const [referencia, pin] of pines.current) {
-      const es = referencia === elegida;
+    for (const [clave, pin] of pines.current) {
+      const es = clave === elegida;
       pin.setAttribute("aria-pressed", String(es));
       pin.classList.toggle(e.elegido ?? "", es);
     }
@@ -128,7 +129,7 @@ export function Mapa({ tarjetas }: { tarjetas: Tarjeta[] }) {
   const [vez, setVez] = useState(0);
   const [fallo, setFallo] = useState(false);
   const [elegida, setElegida] = useState<string>();
-  const propiedad = tarjetas.find((t) => t.referencia === elegida);
+  const propiedad = tarjetas.find((t) => t.href === elegida);
   if (fallo) {
     return (
       <div className={clases(e.mapa, e.caido)} role="status">
@@ -167,6 +168,7 @@ export function Mapa({ tarjetas }: { tarjetas: Tarjeta[] }) {
           <p className={clases(e.tenue, e.chico)}>
             {propiedad.zona} · {propiedad.superficie}
           </p>
+          {propiedad.inmobiliaria && <p className={clases(e.tenue, e.chico)}>{propiedad.inmobiliaria}</p>}
           <b>{propiedad.precio}</b>
           <a href={propiedad.href}>Ver propiedad</a>
         </section>

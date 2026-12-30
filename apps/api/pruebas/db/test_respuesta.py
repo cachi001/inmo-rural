@@ -181,13 +181,19 @@ def publicar(vendedor: Sesion, encargada: Sesion, referencia: str) -> tuple[str,
     return oferta, int(publicada["version_comercial"])
 
 
-def republicar(vendedor: Sesion, encargada: Sesion, oferta: str, titulo: str) -> int:
+def republicar(
+    vendedor: Sesion,
+    encargada: Sesion,
+    oferta: str,
+    titulo: str,
+    precio: dict[str, Any] = COMPLETO["precio"],
+) -> int:
     """Aprueba otra revisión con otro título: cambia lo publicado y su versión comercial."""
     actual = vendedor.pedir("GET", f"/ofertas/{oferta}").json()
     r = vendedor.pedir(
         "PUT",
         f"/ofertas/{oferta}/borrador",
-        COMPLETO | {"titulo": titulo},
+        COMPLETO | {"titulo": titulo, "precio": precio},
         version=actual["version"],
     )
     assert r.status_code == 200, r.text
@@ -532,3 +538,114 @@ def test_n07_una_oferta_oculta_despues_de_preparar_no_se_copia(
     r = vendedor.salida(creada["id"], "copiar", 1)
     assert r.status_code == 409
     sin_contenido(r.json())
+
+
+# --- C-19b: un cambio desde otra sesión y la conciliación de un intento ---
+#
+# La reserva, el retiro y el precio pasan por sus propias operaciones, hechas por otra persona.
+
+
+def reservar_desde_otra(vendedor: Sesion, encargada: Sesion, oferta: str) -> None:
+    version = vendedor.pedir("GET", f"/ofertas/{oferta}").json()["version"]
+    r = encargada.pedir(
+        "POST", f"/ofertas/{oferta}/reservas", {"confirmado": True}, version=version
+    )
+    assert r.status_code == 200, r.text
+
+
+def retirar_desde_otra(vendedor: Sesion, encargada: Sesion, oferta: str) -> None:
+    version = vendedor.pedir("GET", f"/ofertas/{oferta}").json()["version"]
+    cuerpo = {"accion": "retirar", "motivo": "Lo pidió el propietario"}
+    r = encargada.pedir("POST", f"/ofertas/{oferta}/visibilidad", cuerpo, version=version)
+    assert r.status_code == 200, r.text
+
+
+def cambiar_precio_desde_otra(vendedor: Sesion, encargada: Sesion, oferta: str) -> None:
+    precio = COMPLETO["precio"] | {"importe": "8100.00"}
+    republicar(vendedor, encargada, oferta, COMPLETO["titulo"], precio)
+
+
+CAMBIOS = {
+    "reserva": reservar_desde_otra,
+    "retiro": retirar_desde_otra,
+    "precio": cambiar_precio_desde_otra,
+}
+
+
+@pytest.mark.parametrize("cambio", CAMBIOS)
+def test_un_cambio_de_otra_sesion_bloquea_la_copia(
+    cambio: str, vendedor: Sesion, encargada: Sesion
+) -> None:
+    oferta, version = publicar(vendedor, encargada, f"la-{cambio}")
+    sin_copiar = preparada(vendedor, oferta, version)
+    ya_copiada = preparada(vendedor, oferta, version)
+    clave = uuid4()
+    assert vendedor.salida(ya_copiada["id"], "copiar", 1, clave).status_code == 200
+
+    CAMBIOS[cambio](vendedor, encargada, oferta)
+
+    # Copiar por primera vez, repetir la clave que ya había salido bien y copiar otra vez.
+    for preparacion, esperada, intento in (
+        (sin_copiar["id"], 1, uuid4()),
+        (ya_copiada["id"], 1, clave),
+        (ya_copiada["id"], 2, uuid4()),
+    ):
+        r = vendedor.salida(preparacion, "copiar", esperada, intento)
+        assert r.status_code == 409, r.text
+        sin_contenido(r.json())
+        assert "Campo La Aurora" not in r.text
+        leida = vendedor.preparacion(preparacion).json()
+        assert leida["estado"] == "caducada"
+        sin_contenido(leida)
+
+
+def test_conciliar_preparar_y_copiar_no_crea_un_segundo_efecto(
+    vendedor: Sesion,
+    encargada: Sesion,
+    otra: Sesion,
+    administrador: Engine,
+    contrato: dict[str, Any],
+) -> None:
+    oferta, version = publicar(vendedor, encargada, "la-conciliar")
+    de_preparar, de_copiar = uuid4(), uuid4()
+    # Antes de llegar, la clave no se conoce: eso no prueba que haya fallado.
+    assert vendedor.pedir("GET", f"/comandos/{de_preparar}").status_code == 404
+    creada = vendedor.preparar(oferta, version, de_preparar).json()
+    assert vendedor.salida(creada["id"], "copiar", 1, de_copiar).status_code == 200
+
+    for clave, operacion, codigo, resultante in (
+        (de_preparar, "E04_04", 201, 1),
+        (de_copiar, "E04_06", 200, 2),
+    ):
+        r = vendedor.pedir("GET", f"/comandos/{clave}")
+        assert r.status_code == 200, r.text
+        validador(contrato, "Resultado").validate(r.json())
+        assert r.json() == {
+            "estado": "confirmado",
+            "operacion": operacion,
+            "recurso_id": creada["id"],
+            "codigo": codigo,
+            "version_resultado": resultante,
+        }
+        # El comando es de quien lo mandó, en su agencia.
+        assert encargada.pedir("GET", f"/comandos/{clave}").status_code == 404
+        assert otra.pedir("GET", f"/comandos/{clave}").status_code == 404
+
+    assert vendedor.salida(creada["id"], "copiar", 1, de_copiar).json()["version"] == 2
+    with administrador.connect() as conexion:
+        fila = conexion.execute(
+            text(
+                "SELECT count(*) AS cuantas, max(version) AS version FROM preparacion"
+                " WHERE oferta_id = :o"
+            ),
+            {"o": oferta},
+        ).one()
+    assert (fila.cuantas, fila.version) == (1, 2)
+
+    # Confirmado, pero la oferta cambió después: conciliar no recupera el texto.
+    reservar_desde_otra(vendedor, encargada, oferta)
+    assert vendedor.pedir("GET", f"/comandos/{de_copiar}").json()["estado"] == "confirmado"
+    r = vendedor.salida(creada["id"], "copiar", 1, de_copiar)
+    assert r.status_code == 409
+    sin_contenido(r.json())
+    sin_contenido(vendedor.preparacion(creada["id"]).json())

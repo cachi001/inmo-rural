@@ -627,6 +627,36 @@ def test_el_mismo_pedido_dos_veces_a_la_vez_entrega_una_sola_clave(
 # Resolución
 
 
+# La lista de la especificación, escrita aparte para notar si la del código pierde alguno.
+PAGINAS_PROPIAS = (
+    "administracion",
+    "api",
+    "ingresar",
+    "lugares",
+    "nosotros",
+    "panel",
+    "propiedades",
+    "registrar",
+    "salud",
+    "sumar",
+)
+
+
+@pytest.mark.parametrize("nombre", PAGINAS_PROPIAS)
+def test_el_nombre_de_una_pagina_no_se_registra_ni_se_aprueba(
+    nombre: str, plataforma: Plataforma, cuentas: CuentasDeEnsayo
+) -> None:
+    datos = alta(slug=nombre)
+    assert plataforma.registrar(datos, estado=409)["campos"] == ["slug"]
+    solicitud = solicitar(plataforma, slug=nombre)
+    cuerpo = aprobacion(solicitud)
+    assert plataforma.resolver(solicitud["id"], cuerpo, estado=409)["campos"] == ["slug"]
+    for correo in (datos["encargado"]["correo"], solicitud["encargado"]["correo"]):
+        assert cuentas.buscar(correo) is None
+    # Con otro identificador se aprueba la misma solicitud.
+    plataforma.resolver(solicitud["id"], aprobacion(solicitud, slug=f"{nombre}-{uuid4().hex[:8]}"))
+
+
 def test_aprobar_crea_la_inmobiliaria_con_la_direccion_confirmada(plataforma: Plataforma) -> None:
     solicitud, clave = solicitar(plataforma), uuid4()
     cuerpo = aprobacion(solicitud, slug=f"final-{uuid4().hex[:12]}")

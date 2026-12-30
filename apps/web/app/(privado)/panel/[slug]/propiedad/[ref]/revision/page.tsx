@@ -69,6 +69,7 @@ export default async function PaginaDeRevision({ params }: { params: Promise<{ s
               dibujo={dichoDelTrazo(trazoDe(parcela, area))}
               confirmada={parcela?.confirmar_fraccion ?? false}
               enlace={enlace}
+              precision={lugar.precision}
             />
           )}
           <EnRevision

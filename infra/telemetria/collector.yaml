@@ -34,12 +34,18 @@ processors:
     trace_statements:
       - keep_keys(resource.attributes, ["service.name", "service.version"])
       - keep_keys(scope.attributes, [])
-      - keep_keys(span.attributes, ["http.route", "http.request.method", "http.response.status_code", "agencia", "comando", "intento", "rn08.version", "rn08.lote", "acceso", "error.type", "sqlstate", "biblioteca", "migracion", "migracion.ultima", "secreto", "duracion_ms"])
+      - keep_keys(span.attributes, ["http.route", "http.request.method", "http.response.status_code", "agencia", "comando", "intento", "rn08.version", "rn08.lote", "acceso", "cupo", "error.type", "sqlstate", "biblioteca", "migracion", "migracion.ultima", "secreto", "duracion_ms"])
       - set(span.status.message, "")
     log_statements:
       - keep_keys(resource.attributes, ["service.name", "service.version"])
       - keep_keys(scope.attributes, [])
-      - keep_keys(log.attributes, ["http.route", "http.request.method", "http.response.status_code", "agencia", "comando", "intento", "rn08.version", "rn08.lote", "acceso", "error.type", "sqlstate", "biblioteca", "migracion", "migracion.ultima", "secreto", "duracion_ms"])
+      - keep_keys(log.attributes, ["http.route", "http.request.method", "http.response.status_code", "agencia", "comando", "intento", "rn08.version", "rn08.lote", "acceso", "cupo", "error.type", "sqlstate", "biblioteca", "migracion", "migracion.ultima", "secreto", "duracion_ms"])
+  # Por métricas solo entra lo del servicio de respaldos.
+  filter/solo_respaldo:
+    error_mode: propagate
+    metrics:
+      metric:
+        - 'not IsMatch(name, "^inmorural\\.respaldo\\.")'
   # El texto de un error de conexión puede nombrar cualquier cosa: no se guarda.
   filter/sin_textos:
     error_mode: propagate
@@ -52,7 +58,7 @@ processors:
     metric_statements:
       - keep_keys(resource.attributes, ["service.name"])
       - keep_keys(scope.attributes, [])
-      - keep_keys(datapoint.attributes, ["service.name", "span.name", "span.kind", "status.code", "http.route", "http.request.method", "http.response.status_code", "http.url", "http.status_class", "tcpcheck.endpoint"])
+      - keep_keys(datapoint.attributes, ["service.name", "cupo", "span.name", "span.kind", "status.code", "http.route", "http.request.method", "http.response.status_code", "http.url", "http.status_class", "tcpcheck.endpoint", "parte"])
   # `count` entrega solo lo nuevo. Sin acumularlo, cada contador quedaría siempre en el último valor
   # y ningún aumento se vería. Dura lo mismo que `metric_expiration`.
   delta_to_cumulative: { max_stale: 24h }
@@ -83,6 +89,10 @@ connectors:
       inmorural.cola.latidos:
         description: Una vez por minuto mientras la cola avanza
         conditions: ['log.body == "La cola avanza"']
+      inmorural.cupos.rechazados:
+        description: Pedidos sin lugar, por tipo
+        conditions: ['log.body == "Cupo agotado"']
+        attributes: [{ key: cupo }]
 
 exporters:
   # La lee Prometheus. Conserva un día lo que no cambia, para no reiniciar los contadores.
@@ -111,4 +121,8 @@ service:
     metrics:
       receivers: [span_metrics, count, http_check, tcp_check]
       processors: [memory_limiter, filter/sin_textos, transform/etiquetas, delta_to_cumulative]
+      exporters: [prometheus]
+    metrics/respaldo:
+      receivers: [otlp]
+      processors: [memory_limiter, filter/solo_respaldo, transform/etiquetas]
       exporters: [prometheus]

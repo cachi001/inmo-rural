@@ -17,22 +17,45 @@ export function Catalogo({
   pagina,
 }: {
   slug: string;
-  inmobiliaria: string;
+  /** Nada en la lista de todas; ahí `slug` es «propiedades». */
+  inmobiliaria: string | undefined;
   busqueda: Busqueda;
   /** Nada si los filtros están mal: no se muestra un resultado que no corresponde. */
   pagina: Pagina | undefined;
 }) {
   return (
     <div className={e.catalogo}>
-      <div className={e.inmobiliaria}>
-        <span className={e.monograma} aria-hidden="true">
-          {iniciales(inmobiliaria)}
-        </span>
-        <h1>Propiedades de {inmobiliaria}</h1>
-      </div>
+      {inmobiliaria === undefined ? (
+        <Encabezado />
+      ) : (
+        <div className={e.inmobiliaria}>
+          <span className={e.monograma} aria-hidden="true">
+            {iniciales(inmobiliaria)}
+          </span>
+          <h1>Propiedades de {inmobiliaria}</h1>
+        </div>
+      )}
       <Filtros slug={slug} busqueda={busqueda} />
-      {pagina ? <Resultados slug={slug} busqueda={busqueda} pagina={pagina} /> : <Revisar />}
+      {pagina ? (
+        <Resultados slug={slug} busqueda={busqueda} pagina={pagina} general={inmobiliaria === undefined} />
+      ) : (
+        <Revisar />
+      )}
     </div>
+  );
+}
+
+/** El de la lista de todas. */
+function Encabezado() {
+  return (
+    <>
+      <a className={e.volver} href="/">
+        ← Inicio
+      </a>
+      <div className={e.inmobiliaria}>
+        <h1>Todas las propiedades</h1>
+      </div>
+    </>
   );
 }
 
@@ -45,9 +68,19 @@ function Revisar() {
   );
 }
 
-function Resultados({ slug, busqueda, pagina }: { slug: string; busqueda: Busqueda; pagina: Pagina }) {
+function Resultados({
+  slug,
+  busqueda,
+  pagina,
+  general,
+}: {
+  slug: string;
+  busqueda: Busqueda;
+  pagina: Pagina;
+  general: boolean;
+}) {
   const { campos, mapa, cursor } = busqueda;
-  const tarjetas = tarjetasDe(slug, pagina);
+  const tarjetas = tarjetasDe(general ? undefined : slug, pagina);
   const enElMapa = tarjetas.filter((t) => t.punto);
   if (tarjetas.length === 0) {
     return (
@@ -84,7 +117,7 @@ function Resultados({ slug, busqueda, pagina }: { slug: string; busqueda: Busque
       )}
       <ul className={e.lista}>
         {tarjetas.map((tarjeta) => (
-          <li key={tarjeta.referencia}>
+          <li key={tarjeta.href}>
             <Propiedad tarjeta={tarjeta} />
           </li>
         ))}
@@ -115,6 +148,7 @@ function Propiedad({ tarjeta }: { tarjeta: Tarjeta }) {
       <span className={e.clase}>{tarjeta.clase}</span>
       <h2>{tarjeta.titulo}</h2>
       <p className={e.tenue}>{tarjeta.zona}</p>
+      {tarjeta.inmobiliaria && <p className={e.tenue}>{tarjeta.inmobiliaria}</p>}
       <p className={e.tenue}>{tarjeta.superficie}</p>
       <p className={e.precio}>{tarjeta.precio}</p>
       {tarjeta.porHectarea && <p className={clases(e.tenue, e.chico)}>{tarjeta.porHectarea}</p>}
@@ -123,16 +157,22 @@ function Propiedad({ tarjeta }: { tarjeta: Tarjeta }) {
   );
 }
 
-/** La inmobiliaria existe y no tiene nada para mostrar: los filtros no son el problema. */
-export function SinPropiedades() {
+/** No hay nada para mostrar y los filtros no son el problema. */
+export function SinPropiedades({ general = false }: { general?: boolean }) {
   return (
     <div className={e.catalogo}>
-      <div className={e.inmobiliaria}>
-        <h1>Propiedades</h1>
-      </div>
+      {general ? (
+        <Encabezado />
+      ) : (
+        <div className={e.inmobiliaria}>
+          <h1>Propiedades</h1>
+        </div>
+      )}
       <section className={e.vacio}>
         <h2>Todavía no hay propiedades publicadas</h2>
-        <p className={e.tenue}>Volvé a mirar más adelante o consultá a la inmobiliaria.</p>
+        <p className={e.tenue}>
+          {general ? "Volvé a mirar más adelante." : "Volvé a mirar más adelante o consultá a la inmobiliaria."}
+        </p>
       </section>
     </div>
   );

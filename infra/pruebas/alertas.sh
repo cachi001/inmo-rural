@@ -52,9 +52,9 @@ done
 ok "cada alerta tiene prueba y procedimiento"
 # shellcheck disable=SC2016 # las comillas invertidas son de la consulta de Loki
 while read -r mensaje; do
-  grep -rqF "\"$mensaje\"" apps/worker/inmorural_worker || falla "el trabajador no escribe «$mensaje»"
+  grep -rqF "\"$mensaje\"" apps/worker/inmorural_worker apps/api/inmorural_api || falla "ningún servicio escribe «$mensaje»"
 done < <(sed -nE "s/.*log\.body == \"([^\"]+)\".*/\1/p" infra/telemetria/collector.yaml; sed -nE 's/.*\|= `([^`]+)`.*/\1/p' infra/telemetria/grafana/tableros/*.json)
-ok "los mensajes que se cuentan existen en el trabajador"
+ok "los mensajes que se cuentan existen en los servicios"
 
 echo "2. Arranque (${SECONDS} s)"
 # Las mismas reglas, en segundos. La prueba con tiempo simulado cubre los plazos reales.
@@ -99,16 +99,16 @@ completas=$(en_red <<< 'console.log(+/tareas_completas_total\{.* (\d+)\n/.exec(a
 [ "$completas" -gt 1 ] 2> /dev/null && ok "los contadores se acumulan" || falla "el contador de tareas quedó en $completas"
 
 echo "3. Demora, errores, tarea en revisión, cola detenida y web caída (${SECONDS} s)"
-etapa lenta,errores,revision,sin-web,sin-latido
+etapa lenta,errores,revision,sin-web,sin-latido,sin-respaldo
 con_fallas=$desde
-llega activa LecturasLentas EscriturasLentas ErroresDeLaApi TareaEnRevision WebNoDisponible TrabajadorDetenido
+llega activa LecturasLentas EscriturasLentas ErroresDeLaApi TareaEnRevision WebNoDisponible TrabajadorDetenido RespaldoDetenido
 leer_tableros='const fs=require("fs");const l=[];for(const a of fs.readdirSync("/t"))for(const p of JSON.parse(fs.readFileSync("/t/"+a)).panels)for(const t of p.targets)if(t.datasource.type==="prometheus")l.push({origen:a+" · "+p.title,consulta:t.expr});console.log(JSON.stringify(l))'
 contenido=$(docker run --rm --network none -v "$aqui/infra/telemetria/grafana/tableros:/t:ro" "$node" node -e "$leer_tableros")
 consultas() { docker run --rm -i --network "${COMPOSE_PROJECT_NAME}_almacenes" -v "$aqui/infra/pruebas/consultas.mjs:/q.mjs:ro" "$node" node /q.mjs; }
 citadas=$(consultas <<< "$contenido") && ok "todo lo citado existe. $citadas" || falla "se cita algo inexistente: $citadas"
 consultas <<< '[{"origen":"inventada","consulta":"rate(inmorural_no_existe_total[5m])"}]' > /dev/null && falla "no detectó una métrica inventada" || ok "una métrica inventada hace fallar el control"
 etapa normal
-llega normalizada LecturasLentas EscriturasLentas ErroresDeLaApi WebNoDisponible TrabajadorDetenido
+llega normalizada LecturasLentas EscriturasLentas ErroresDeLaApi WebNoDisponible TrabajadorDetenido RespaldoDetenido
 # Es un hecho puntual y se apaga sola: en un equipo lento, antes de volver a la normalidad.
 desde=$con_fallas
 llega normalizada TareaEnRevision
@@ -163,7 +163,7 @@ console.log([...etiquetas].sort().join());
 JS
 )
 [ "$(head -n 1 <<< "$guardado")" = "false false 30d" ] && ok "sin señuelos ni textos de error, y con 30 días" || falla "contenido inesperado: $guardado"
-esperadas=__name__,exported_job,http_request_method,http_response_status_code,http_route,http_status_class,http_url,instance,job,le,service_name,span_kind,span_name,status_code,tcpcheck_endpoint
+esperadas=__name__,exported_job,http_request_method,http_response_status_code,http_route,http_status_class,http_url,instance,job,le,parte,service_name,span_kind,span_name,status_code,tcpcheck_endpoint
 [ "$(tail -n 1 <<< "$guardado")" = "$esperadas" ] && ok "solo las etiquetas previstas" || falla "etiquetas distintas: $guardado"
 grep -q "$senuelo" <<< "$(avisos)" && falla "un aviso lleva el señuelo" || ok "los avisos no llevan señuelos"
 grafana=$(en_red << 'JS'

@@ -7,7 +7,8 @@ entrada=/claves/entrada
 umask 022
 mkdir -p /almacenes/trazas /almacenes/archivos /claves/base /claves/migraciones /claves/api /claves/trabajador /claves/plataforma "$entrada" \
   /claves/clerk_api /claves/clerk_gestion /claves/clerk_web /claves/clerk_ensayo \
-  /claves/almacen /claves/almacen_api /claves/almacen_trabajador
+  /claves/almacen /claves/almacen_api /claves/almacen_trabajador \
+  /claves/almacen_respaldo /claves/respaldo /claves/respaldo_destino
 umask 077
 chmod 755 /claves/*
 # Jaeger y el almacén no usan root, y sus imágenes no traen estas carpetas.
@@ -41,7 +42,7 @@ for nombre in rpc_secret admin_token; do
   mv /claves/almacen/nueva "/claves/almacen/$nombre"
   echo "Almacén, $nombre: creado"
 done
-for servicio in api trabajador; do
+for servicio in api trabajador respaldo; do
   carpeta=/claves/almacen_$servicio
   if [ -s "$carpeta/almacen_clave_id" ] && [ -s "$carpeta/almacen_clave_secreta" ]; then
     echo "Clave del almacén para $servicio: se conserva"
@@ -54,6 +55,22 @@ for servicio in api trabajador; do
   mv "$carpeta/secreta.nueva" "$carpeta/almacen_clave_secreta"
   mv "$carpeta/id.nuevo" "$carpeta/almacen_clave_id"
   echo "Clave del almacén para $servicio: creada"
+done
+
+# Los carga y los lee el usuario de PostgreSQL (999).
+chown 999:999 /claves/respaldo /claves/respaldo_destino
+# Claves con las que se cifran los respaldos, legibles solo por la base (usuario 999). Sin una
+# copia fuera del servidor, las copias no se pueden leer: ver infra/respaldos/README.md.
+for nombre in respaldo_base_clave respaldo_fotos_clave respaldo_fotos_sal; do
+  if [ -s "/claves/respaldo/$nombre" ]; then
+    echo "Respaldo, $nombre: se conserva"
+    continue
+  fi
+  openssl rand -hex 32 | tr -d '\n' > /claves/respaldo/nueva
+  chown 999:999 /claves/respaldo/nueva
+  chmod 400 /claves/respaldo/nueva
+  mv /claves/respaldo/nueva "/claves/respaldo/$nombre"
+  echo "Respaldo, $nombre: creada"
 done
 
 # Sin claves de Clerk, el entorno arranca con unas de ensayo generadas acá: nadie puede ingresar

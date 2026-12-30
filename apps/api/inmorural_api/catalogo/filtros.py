@@ -7,7 +7,12 @@ from typing import Any
 
 from inmorural_api.catalogo.modelos import Busqueda
 
-CURSOR = re.compile(r"([0-9a-f]{16})\.([a-z0-9]+(?:-[a-z0-9]+)*)")
+NOMBRE = r"[a-z0-9]+(?:-[a-z0-9]+)*"
+CURSOR = re.compile(rf"([0-9a-f]{{16}})\.({NOMBRE})")
+# El de todas las agencias dice de cuál es la referencia, porque se repite entre ellas.
+CURSOR_GENERAL = re.compile(rf"([0-9a-f]{{16}})\.({NOMBRE})/({NOMBRE})")
+# Ningún identificador es vacío: una huella de acá no coincide con la de una agencia.
+TODAS = ""
 
 
 class FiltroInvalido(ValueError):
@@ -65,9 +70,11 @@ def despues_de(slug: str, busqueda: Busqueda) -> str | None:
 def valores(slug: str, busqueda: Busqueda) -> dict[str, Any]:
     """Los parámetros de `catalogo_publico`. Una fila de más indica si hay otra página."""
     revisar(busqueda)
-    b = busqueda
+    return _filtros(busqueda) | {"slug": slug, "despues_de": despues_de(slug, busqueda)}
+
+
+def _filtros(b: Busqueda) -> dict[str, Any]:
     return {
-        "slug": slug,
         "tipo": b.tipo,
         "operacion": b.operacion,
         "zona": b.zona,
@@ -79,6 +86,21 @@ def valores(slug: str, busqueda: Busqueda) -> dict[str, Any]:
         "max_ha": None if b.max_ha is None else Decimal(b.max_ha),
         "moneda": b.moneda,
         **ventana(b.bbox),
-        "despues_de": despues_de(slug, b),
         "cuantas": b.limite + 1,
     }
+
+
+def cursor_general(busqueda: Busqueda, slug: str, referencia: str) -> str:
+    return f"{huella(TODAS, busqueda)}.{slug}/{referencia}"
+
+
+def valores_generales(busqueda: Busqueda) -> dict[str, Any]:
+    """Los parámetros de `catalogo_publico_general`."""
+    revisar(busqueda)
+    agencia, referencia = None, None
+    if busqueda.cursor is not None:
+        partes = CURSOR_GENERAL.fullmatch(busqueda.cursor)
+        if partes is None or partes[1] != huella(TODAS, busqueda):
+            raise FiltroInvalido("cursor")
+        agencia, referencia = partes[2], partes[3]
+    return _filtros(busqueda) | {"despues_agencia": agencia, "despues_ref": referencia}

@@ -3,7 +3,7 @@
 # Los plazos reales se prueban con tiempo simulado: infra/alertas/pruebas/reglas.yml.
 acortar_plazos() { # carpeta de destino, y la misma como la ve Docker
   cp -R infra/alertas "$1/alertas"
-  sed -i -E 's/\[15m:30s\]/[20s:1s]/; s/\[15m\]/[20s]/; s/offset 1m/offset 5s/; s/\[5m\]/[12s]/g; s/for: 2m/for: 3s/; s/for: 5m/for: 8s/' "$1/alertas/reglas.yml"
+  sed -i -E 's/\[15m:30s\]/[20s:1s]/; s/\[15m\]/[20s]/; s/offset 1m/offset 5s/; s/\[5m\]/[12s]/g; s/for: 1m/for: 3s/; s/for: 2m/for: 3s/; s/for: 5m/for: 8s/' "$1/alertas/reglas.yml"
   sed -i -E 's/_interval: 15s/_interval: 1s/' "$1/alertas/prometheus.yml"
   sed -i -E 's/group_wait: .*/group_wait: 1s/; s/group_interval: .*/group_interval: 1s/' "$1/alertas/alertmanager.yml"
   sed -E 's/_interval: 15s/_interval: 1s/' infra/telemetria/collector.yaml > "$1/collector.yaml"

@@ -633,3 +633,17 @@ def test_n08_la_imagen_publica_no_admite_cache_compartida_ni_redirige(
     directivas = {d.strip() for d in r.headers["cache-control"].split(",")}
     assert "no-store" in directivas
     assert "public" not in directivas
+
+
+def test_la_portada_en_el_catalogo_general_es_de_su_agencia(
+    ensayo: Ensayo, cliente: TestClient, agencias: DosAgencias
+) -> None:
+    """E04_07 pide las portadas por agencia: cada foto queda con la suya."""
+    archivo = ensayo.foto()
+    ensayo.con_fotos([archivo])
+    ensayo.aprobar()
+    r = cliente.get("/api/v1/publico/ofertas", params={"limite": 100})
+    assert r.status_code == 200, r.text
+    propia = url(agencias[0], ensayo.referencia, archivo)
+    con_ella = [i["url"] for i in r.json()["items"] if propia in i["imagenes"]]
+    assert [u.split("/")[-2] for u in con_ella] == [slug(agencias[0])]

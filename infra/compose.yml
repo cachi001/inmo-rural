@@ -50,14 +50,33 @@ services:
       - claves_almacen:/claves/almacen
       - claves_almacen_api:/claves/almacen_api
       - claves_almacen_trabajador:/claves/almacen_trabajador
+      - claves_almacen_respaldo:/claves/almacen_respaldo
+      - claves_respaldo:/claves/respaldo
+      - claves_respaldo_destino:/claves/respaldo_destino
       - trazas:/almacenes/trazas
       - archivos:/almacenes/archivos
 
   base:
-    image: postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4
+    # PostGIS con pgBackRest: infra/respaldos/.
+    image: &imagen-base inmorural-base:18-pgbackrest-2.60
+    build: &base
+      context: ..
+      dockerfile: infra/respaldos/base.Dockerfile
     # Presupuesto de conexiones: infra/README.md.
     # Sus errores copian valores de las filas: no se anotan acá. La API registra el código de cada uno.
-    command: ["postgres", "-c", "max_connections=40", "-c", "log_min_messages=log"]
+    # El WAL sale cifrado al destino externo, a más tardar cada 5 minutos.
+    command:
+      - postgres
+      - -c
+      - max_connections=40
+      - -c
+      - log_min_messages=log
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=/opt/respaldos/pgbackrest-archivar.sh %p
+      - -c
+      - archive_timeout=300
     logging: *registros
     environment:
       POSTGRES_USER: inmorural
@@ -68,7 +87,11 @@ services:
       # PostgreSQL 18 guarda los datos en una subcarpeta de esta ruta.
       - datos:/var/lib/postgresql
       - claves_base:/run/secrets:ro
-    networks: [datos]
+      - socket:/var/run/postgresql
+      - claves_respaldo:/run/respaldo-claves:ro
+      - claves_respaldo_destino:/run/respaldo:ro
+    # `respaldo` es su única salida: hacia el destino externo.
+    networks: [datos, respaldo]
     depends_on:
       preparacion: { condition: service_completed_successfully }
     healthcheck:
@@ -80,6 +103,50 @@ services:
       retries: 5
     security_opt: ["no-new-privileges:true"]
     restart: unless-stopped
+
+  # Copia las fotos y la base fuera del servidor. Sin destino configurado solo lo avisa.
+  respaldo:
+    <<: *endurecido
+    image: *imagen-base
+    build: *base
+    user: "999:999"
+    entrypoint: ["/opt/respaldos/programar.sh"]
+    volumes:
+      # Comparte la base para copiarla: solo lectura, y el socket para hablarle.
+      - datos:/var/lib/postgresql:ro
+      - socket:/var/run/postgresql
+      - claves_respaldo:/run/respaldo-claves:ro
+      - claves_respaldo_destino:/run/respaldo:ro
+      - claves_almacen_respaldo:/run/almacen:ro
+    networks: [datos, telemetria, respaldo]
+    mem_limit: 512m
+    depends_on:
+      base: { condition: service_healthy }
+      almacen-preparacion: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/latido -mmin -3)\""]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      start_interval: 2s
+      retries: 3
+
+  # A pedido, desde infra/respaldos/: carga el destino y las claves de cifrado, o las exporta.
+  claves-respaldo:
+    <<: *endurecido
+    profiles: [herramientas]
+    image: *imagen-base
+    build: *base
+    user: "999:999"
+    entrypoint: ["/opt/respaldos/claves.sh"]
+    healthcheck: { disable: true }
+    volumes:
+      - claves_respaldo_destino:/destino
+      - claves_respaldo:/claves
+    network_mode: none
+    depends_on:
+      preparacion: { condition: service_completed_successfully }
+    restart: "no"
 
   # Crea los usuarios limitados y termina. Es el único paso que entra con el superusuario.
   usuarios:
@@ -201,6 +268,7 @@ services:
       - claves_almacen:/run/almacen:ro
       - claves_almacen_api:/run/claves/api:ro
       - claves_almacen_trabajador:/run/claves/trabajador:ro
+      - claves_almacen_respaldo:/run/claves/respaldo:ro
     networks: [datos]
     depends_on:
       almacen: { condition: service_healthy }
@@ -425,6 +493,8 @@ networks:
     internal: true
   visor:
   salida:
+  # Hacia el almacenamiento externo de los respaldos.
+  respaldo:
 
 volumes:
   datos:
@@ -446,3 +516,7 @@ volumes:
   claves_almacen:
   claves_almacen_api:
   claves_almacen_trabajador:
+  claves_almacen_respaldo:
+  claves_respaldo:
+  claves_respaldo_destino:
+  socket:

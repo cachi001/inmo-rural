@@ -1,7 +1,7 @@
 """Fallas de las fotos que la aceptación de C-11a no cubría."""
 
 from collections.abc import Callable
-from threading import BoundedSemaphore
+from dataclasses import replace
 from uuid import uuid4
 
 import pytest
@@ -23,7 +23,9 @@ from test_fotos import (  # noqa: F401 # las fixtures se usan por su nombre
 )
 
 from ensayo import DosAgencias
-from inmorural_api.fotos import rutas
+from inmorural_api.db.grupos import Grupos
+from inmorural_api.limites.tipos import ANALISIS
+from inmorural_api.limites.turnos import Turnos
 from inmorural_comun.base import Grupo
 
 pytestmark = pytest.mark.integracion
@@ -151,12 +153,12 @@ def test_sin_turno_para_decodificar_responde_503(
     agencias: DosAgencias,
     almacen: Almacen,  # noqa: F811
     administrador: Engine,
+    grupos: Grupos,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    ocupado = BoundedSemaphore(1)
-    ocupado.acquire()
-    monkeypatch.setattr(rutas, "TURNO", ocupado)
-    monkeypatch.setattr(rutas, "ESPERA_DE_TURNO", 0.05)
-    r = encargada.subir(png(80), borrador(administrador, agencias[0]))
+    analisis = Turnos(replace(ANALISIS, plazo=0.05))
+    monkeypatch.setitem(grupos.turnos, ANALISIS.nombre, analisis)
+    with analisis.tomar_en_hilo("otra"):
+        r = encargada.subir(png(80), borrador(administrador, agencias[0]))
     assert r.status_code == 503, r.text
     assert not almacen.objetos

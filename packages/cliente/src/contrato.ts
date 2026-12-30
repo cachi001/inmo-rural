@@ -692,6 +692,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/publico/ofertas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Buscar en todas las inmobiliarias
+         * @description Lo publicado y disponible de todas las agencias activas, con las mismas exclusiones, columnas, filtros y combinaciones inválidas que E04_01. Orden de la más nueva a la más vieja. El cursor vale solo para la misma búsqueda. Excepción a la separación por agencia, limitada a lo público (M24).
+         */
+        get: operations["E04_07"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/publico/{slug}/ofertas": {
         parameters: {
             query?: never;
@@ -724,6 +744,26 @@ export interface paths {
          * @description Sólo ficha elegible con canal de ensayo o antecedente mínimo de reserva o cierre. Admitir texto autorizado sin fotos. Oculta o borrador 404, retirada 410 neutro. Una ficha con total fuera de rango no se entrega. Recurso no elegible da 404, sin alterar el 410 de una retirada. Consultar por agencia y referencia. Evitar agregar el catálogo. Releer estado vigente aun cuando se haya visto un resultado en el mapa.
          */
         get: operations["E04_02"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/publico/{slug}/ofertas/{referencia}/recorrido": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Consultar el recorrido 3D y sus lotes
+         * @description Solo una oferta publicada y disponible, de una agencia activa y con punto público; 404 y 410 como la ficha, y 404 si está reservada o cerrada. El contorno sale de la revisión publicada solo si es exacta y tiene permiso vigente (cambia RN11, M25). Nunca el punto privado ni la entrada. Los lotes son las ofertas publicadas de la misma agencia cuyo inmueble comparte loteo, exactas y con permiso; precio y superficie, solo de las disponibles. Desde una ubicación aproximada no sale ningún contorno ni otro lote, ni siquiera su referencia.
+         */
+        get: operations["E04_08"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1326,6 +1366,33 @@ export interface components {
             mensaje: components["schemas"]["Texto"];
         };
         VistaPublica: components["schemas"]["Ficha"] | components["schemas"]["Antecedente"];
+        LoteDeRecorrido: {
+            referencia: components["schemas"]["Slug"];
+            numero: string;
+            /** @enum {string} */
+            estado: "disponible" | "reservada" | "vendida" | "alquilada";
+            precio?: components["schemas"]["Precio"];
+            total?: components["schemas"]["Importe"];
+            ofrecida_m2?: components["schemas"]["Area"];
+            punto?: components["schemas"]["Punto"];
+            contorno?: components["schemas"]["Contorno"];
+        } & unknown;
+        Recorrido: {
+            referencia: components["schemas"]["Slug"];
+            agencia: string;
+            titulo: string;
+            zona: string;
+            /** @enum {string} */
+            tipo: "campo" | "casa" | "lote";
+            precio: components["schemas"]["Precio"];
+            total?: components["schemas"]["Importe"];
+            ofrecida_m2?: components["schemas"]["Area"];
+            cubierta_m2?: components["schemas"]["Area"];
+            precision: components["schemas"]["Precision"];
+            punto: components["schemas"]["Punto"];
+            contorno?: components["schemas"]["Contorno"];
+            lotes: components["schemas"]["LoteDeRecorrido"][];
+        } & unknown;
         Preparar: {
             oferta_id: components["schemas"]["Id"];
             /** @description Siempre Oferta.version_comercial. No es la versión de concurrencia. */
@@ -3424,6 +3491,57 @@ export interface operations {
             503: components["responses"]["SIN_CONFIRMACION"];
         };
     };
+    E04_07: {
+        parameters: {
+            query?: {
+                /** @description cursor */
+                cursor?: components["schemas"]["Clave"];
+                /** @description limite */
+                limite?: number;
+                /** @description tipo */
+                tipo?: components["schemas"]["Tipo"];
+                /** @description operacion */
+                operacion?: components["schemas"]["Operacion"];
+                /** @description zona */
+                zona?: string;
+                /** @description medida */
+                medida?: components["schemas"]["Medida"];
+                /** @description min m2 */
+                min_m2?: components["schemas"]["Area"];
+                /** @description max m2 */
+                max_m2?: components["schemas"]["Area"];
+                /** @description minimo exclusivo */
+                minimo_exclusivo?: components["schemas"]["Bool"];
+                /** @description max total */
+                max_total?: components["schemas"]["Importe"];
+                /** @description max ha */
+                max_ha?: components["schemas"]["Importe"];
+                /** @description moneda */
+                moneda?: components["schemas"]["Moneda"];
+                /** @description Oeste, sur, este, norte en EPSG 4326. Sin cruce de antimeridiano en el piloto. */
+                bbox?: number[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado confirmado. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginaFicha"];
+                };
+            };
+            400: components["responses"]["FORMATO"];
+            429: components["responses"]["LIMITE"];
+            503: components["responses"]["SIN_CONFIRMACION"];
+        };
+    };
     E04_01: {
         parameters: {
             query?: {
@@ -3533,6 +3651,37 @@ export interface operations {
                      *     }
                      */
                     "application/json": components["schemas"]["VistaPublica"];
+                };
+            };
+            400: components["responses"]["FORMATO"];
+            404: components["responses"]["NO_VISIBLE"];
+            410: components["responses"]["RETIRADA"];
+            429: components["responses"]["LIMITE"];
+            503: components["responses"]["SIN_CONFIRMACION"];
+        };
+    };
+    E04_08: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description slug */
+                slug: components["schemas"]["Slug"];
+                /** @description referencia */
+                referencia: components["schemas"]["Slug"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado confirmado. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Recorrido"];
                 };
             };
             400: components["responses"]["FORMATO"];
