@@ -41,7 +41,10 @@ Hay dos lugares y un canal no se borra: para usar otro sitio se le cambia el nom
 
 1. Primero se cambia y se aprueba en InmoRural.
 2. Después se corrige en cada canal donde esté.
-3. Si no lo podés corregir enseguida, bajá el aviso.
+3. Anotá la fecha en la columna «Corregido el» de la planilla, en la fila de cada canal.
+4. Si no lo podés corregir enseguida, bajá el aviso.
+
+Para aprobar el cambio, el sistema pide volver a confirmar el permiso del propietario.
 
 El sistema no controla los cambios: solo las bajas.
 
@@ -68,12 +71,20 @@ Hace falta cuando la propiedad se reserva, se vende, se alquila, se oculta o se 
 
 ## Si el sistema no anda
 
+Tampoco anda el sitio público: quien lo abre ve un error.
+
 Pasá a la planilla antes de los [30 minutos](../../knowledge-base/13_infraestructura_y_operacion.md#límites-de-recuperación).
 
 1. Anotá la hora en el registro manual.
 2. Dejá de ofrecer todo lo que no puedas confirmar. Ante la duda, no se ofrece.
 3. No publiques avisos nuevos.
-4. Anotá cada alta, cambio y baja en el registro manual, con quién y cuándo.
+4. Anotá cada alta, cambio y baja en el registro manual, con quién y cuándo. En «Detalle», lo que el sistema va a pedir al cargarlo:
+
+   | Si es | Anotá |
+   |---|---|
+   | Venta o alquiler | La fecha y si hay respaldo fuera del sistema |
+   | Ocultar o retirar | El motivo |
+   | Cambio de precio | El precio nuevo y la constancia del permiso del propietario |
 5. Seguí bajando avisos y anotá la constancia en la planilla de control.
 
 ## Volver al sistema
