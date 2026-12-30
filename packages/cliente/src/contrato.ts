@@ -956,6 +956,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/agencias/{agenciaId}/canales": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver los canales y las bajas pendientes
+         * @description Canales de la agencia y bajas que faltan confirmar. Reservar, cerrar, ocultar, proteger o retirar una oferta que se ofrecía deja una por cada canal que ya existía. La constancia no sale en vistas públicas ni registros.
+         */
+        get: operations["E09_02"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agencias/{agenciaId}/canales/{numero}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Guardar un canal y sus responsables
+         * @description Sólo R. Crea el canal de ese lugar o lo cambia. Titular y suplente distintos, encargados o vendedores activos; si no, 422 con el campo. Crear un lugar ocupado o cambiar con versión vieja da 409. No se conecta al sitio externo.
+         */
+        put: operations["E09_04"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/agencias/{agenciaId}/ofertas/{ofertaId}/bajas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ver las bajas por canal de una oferta
+         * @description Las de cada canal desde la última vez que dejó de ofrecerse, confirmadas o no. Vacía mientras se ofrece.
+         */
+        get: operations["E09_06"];
+        put?: never;
+        /**
+         * Confirmar la baja en un canal
+         * @description Sólo el titular o el suplente del canal, aunque el perfil sea otro; los demás, 403. Una baja por oferta, canal y desde. Canal bloqueado da 422. Si ya se confirmó o la oferta volvió a ofrecerse, 409. Constancia de sólo blancos o signos da 400. No se corrige ni se borra.
+         */
+        post: operations["E09_05"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1496,7 +1560,7 @@ export interface components {
          * @description Identificador literal y completo de una mutación HTTP de este perfil. La conciliación de OP_P_ALTA y OP_P_BAJA es interna. No incluye E01_14 ni E01_20, que no pertenecen a una agencia.
          * @enum {string}
          */
-        OperacionConciliable: "E01_02" | "E01_03" | "E01_05" | "E01_13" | "E01_16" | "E01_18" | "E01_19" | "E01_21" | "E02_02" | "E02_04" | "E02_08" | "E02_10" | "E02_12" | "E02_13" | "E03_02" | "E03_03" | "E04_04" | "E04_06" | "E05_02" | "E05_03" | "E05_04" | "E05_07" | "E05_08" | "E07_01" | "E07_05";
+        OperacionConciliable: "E01_02" | "E01_03" | "E01_05" | "E01_13" | "E01_16" | "E01_18" | "E01_19" | "E01_21" | "E02_02" | "E02_04" | "E02_08" | "E02_10" | "E02_12" | "E02_13" | "E03_02" | "E03_03" | "E04_04" | "E04_06" | "E05_02" | "E05_03" | "E05_04" | "E05_07" | "E05_08" | "E07_01" | "E07_05" | "E09_04" | "E09_05";
         /** @description Texto de ficha significativo, idéntico en preparación, lectura vigente y habilitación. Validar también el contenido comercial. */
         TextoComercial: string;
         /** @description Resultado histórico inmutable. Comprobar en el dominio dos revisiones distintas, de esa oferta, consecutivas y vinculadas al comando. No proyectar datos posteriores. */
@@ -1629,6 +1693,80 @@ export interface components {
         Matricula: string;
         /** @description Dirección de la oficina. Opcional. */
         Direccion: string;
+        ResponsableDeCanal: {
+            membresia_id: components["schemas"]["Id"];
+            nombre: string;
+            /** @description Falso si ya no es un encargado o vendedor activo. Bloquea el canal. */
+            activo: boolean;
+        };
+        /** @description Sitio externo donde la agencia también anuncia. Sin conexión: solo se lleva el control. */
+        Canal: {
+            id: components["schemas"]["Id"];
+            /** @description Lugar del canal. El piloto admite dos por agencia. */
+            numero: number;
+            nombre: string;
+            titular: components["schemas"]["ResponsableDeCanal"];
+            suplente: components["schemas"]["ResponsableDeCanal"];
+            /** @description Horas corridas para bajar el aviso, desde que la propiedad deja de ofrecerse. */
+            plazo_horas: number;
+            /** @description Titular y suplente activos. Si es falso, sus bajas no se pueden confirmar. */
+            listo: boolean;
+            version: components["schemas"]["V"];
+        };
+        /** @description Titular y suplente distintos, encargados o vendedores activos. */
+        GuardarCanal: {
+            nombre: string;
+            titular_id: components["schemas"]["Id"];
+            suplente_id: components["schemas"]["Id"];
+            /** @description Horas corridas para bajar el aviso, desde que la propiedad deja de ofrecerse. */
+            plazo_horas: number;
+        };
+        /** @description Un aviso externo por bajar, o ya bajado, de una oferta que no se ofrece. Vencida es una pendiente con el plazo cumplido. Confirmada lleva resultado, constancia, quién y cuándo. */
+        BajaDeCanal: {
+            oferta_id: components["schemas"]["Id"];
+            referencia: components["schemas"]["Slug"];
+            titulo?: string;
+            /** @enum {string} */
+            visibilidad: "publicada" | "oculta" | "retirada";
+            /** @enum {string} */
+            disponibilidad: "disponible" | "reservada" | "vendida" | "alquilada";
+            canal_id: components["schemas"]["Id"];
+            canal: string;
+            titular: components["schemas"]["ResponsableDeCanal"];
+            suplente: components["schemas"]["ResponsableDeCanal"];
+            /** @description Desde cuándo no se ofrece. Identifica esta baja: si vuelve a ofrecerse y se reserva otra vez, es otra. */
+            desde: components["schemas"]["Fecha"];
+            vence_en: components["schemas"]["Fecha"];
+            /** @enum {string} */
+            estado: "pendiente" | "vencida" | "confirmada";
+            /** @description Quien pregunta es titular o suplente, el canal está listo y falta confirmar. */
+            puede_confirmar: boolean;
+            resultado?: components["schemas"]["ResultadoDeBaja"];
+            constancia?: components["schemas"]["Texto"];
+            confirmada_por?: string;
+            confirmada_en?: components["schemas"]["Fecha"];
+        };
+        /**
+         * @description Se bajó el aviso, o la propiedad no estaba en ese canal.
+         * @enum {string}
+         */
+        ResultadoDeBaja: "retirada" | "no_publicada";
+        Canales: {
+            canales: components["schemas"]["Canal"][];
+            /** @description Las que faltan confirmar, primero la que vence antes. Hasta 100. */
+            bajas: components["schemas"]["BajaDeCanal"][];
+            total_de_bajas: number;
+        };
+        BajasDeOferta: {
+            items: components["schemas"]["BajaDeCanal"][];
+        };
+        ConfirmarBaja: {
+            canal_id: components["schemas"]["Id"];
+            /** @description El de la baja que se está viendo. */
+            desde: components["schemas"]["Fecha"];
+            resultado: components["schemas"]["ResultadoDeBaja"];
+            constancia: components["schemas"]["Texto"];
+        };
     };
     responses: {
         /** @description Formato, cabecera o parámetro ausente o inválido. */
@@ -4063,6 +4201,168 @@ export interface operations {
             401: components["responses"]["SESION"];
             403: components["responses"]["PERMISO"];
             404: components["responses"]["NO_VISIBLE"];
+            429: components["responses"]["LIMITE"];
+            503: components["responses"]["SIN_CONFIRMACION"];
+        };
+    };
+    E09_02: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description agenciaId */
+                agenciaId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado confirmado. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Canales"];
+                };
+            };
+            400: components["responses"]["FORMATO"];
+            401: components["responses"]["SESION"];
+            403: components["responses"]["PERMISO"];
+            404: components["responses"]["NO_VISIBLE"];
+            429: components["responses"]["LIMITE"];
+            503: components["responses"]["SIN_CONFIRMACION"];
+        };
+    };
+    E09_04: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUID estable para todos los reintentos de este intento lógico. */
+                "Idempotency-Key": components["schemas"]["Id"];
+                /** @description Versión vigente del canal. Se omite al crearlo. */
+                "X-Version-Esperada"?: components["schemas"]["V"];
+            };
+            path: {
+                /** @description agenciaId */
+                agenciaId: components["schemas"]["Id"];
+                /** @description 1 o 2 */
+                numero: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "nombre": "Portal de ensayo",
+                 *       "titular_id": "00000000-0000-4000-8000-000000000006",
+                 *       "suplente_id": "00000000-0000-4000-8000-000000000007",
+                 *       "plazo_horas": 24
+                 *     }
+                 */
+                "application/json": components["schemas"]["GuardarCanal"];
+            };
+        };
+        responses: {
+            /** @description Resultado confirmado. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Canal"];
+                };
+            };
+            400: components["responses"]["FORMATO"];
+            401: components["responses"]["SESION"];
+            403: components["responses"]["PERMISO"];
+            404: components["responses"]["NO_VISIBLE"];
+            409: components["responses"]["CONFLICTO"];
+            422: components["responses"]["REGLA"];
+            429: components["responses"]["LIMITE"];
+            503: components["responses"]["SIN_CONFIRMACION"];
+        };
+    };
+    E09_06: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description agenciaId */
+                agenciaId: components["schemas"]["Id"];
+                /** @description ofertaId */
+                ofertaId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultado confirmado. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BajasDeOferta"];
+                };
+            };
+            400: components["responses"]["FORMATO"];
+            401: components["responses"]["SESION"];
+            403: components["responses"]["PERMISO"];
+            404: components["responses"]["NO_VISIBLE"];
+            429: components["responses"]["LIMITE"];
+            503: components["responses"]["SIN_CONFIRMACION"];
+        };
+    };
+    E09_05: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description UUID estable para todos los reintentos de este intento lógico. */
+                "Idempotency-Key": components["schemas"]["Id"];
+            };
+            path: {
+                /** @description agenciaId */
+                agenciaId: components["schemas"]["Id"];
+                /** @description ofertaId */
+                ofertaId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                /**
+                 * @example {
+                 *       "canal_id": "00000000-0000-4000-8000-000000000008",
+                 *       "desde": "2026-12-25T13:00:00Z",
+                 *       "resultado": "retirada",
+                 *       "constancia": "El enlace del aviso dice que no está disponible."
+                 *     }
+                 */
+                "application/json": components["schemas"]["ConfirmarBaja"];
+            };
+        };
+        responses: {
+            /** @description Resultado confirmado. */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BajaDeCanal"];
+                };
+            };
+            400: components["responses"]["FORMATO"];
+            401: components["responses"]["SESION"];
+            403: components["responses"]["PERMISO"];
+            404: components["responses"]["NO_VISIBLE"];
+            409: components["responses"]["CONFLICTO"];
+            422: components["responses"]["REGLA"];
             429: components["responses"]["LIMITE"];
             503: components["responses"]["SIN_CONFIRMACION"];
         };

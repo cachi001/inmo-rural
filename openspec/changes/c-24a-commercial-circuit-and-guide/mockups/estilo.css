@@ -1,0 +1,38 @@
+/* Lo propio de esta maqueta. El panel sale de panel.css, copia del código del 2026-12-29. */
+/* En la aplicación, --letra es Figtree servida por ella misma. */
+:root{--letra:Figtree}
+body{margin:0;background:#fff}
+.fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center}
+html body :where(.app) .fila{padding:14px 0;border-top:1px solid var(--line)}
+html body :where(.app) .fila:first-of-type{border-top:0;padding-top:0}
+html body :where(.app) .fila:last-child{padding-bottom:0}
+.fila p{overflow-wrap:anywhere}
+.fila .row{gap:6px 10px}
+.vence{font-size:13px;color:var(--muted)}.vence.mal{color:var(--danger);font-weight:600}
+.bad{background:var(--danger-soft);border-color:#f0b8b4;color:#8c1d17}
+.canal{display:grid;gap:10px}
+.canal header{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+html body :where(.app) .canal + .canal{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px}.kv span{color:var(--muted);flex:none}.kv b{text-align:right;overflow-wrap:anywhere}
+.kv b .falta{color:var(--danger)}
+.constancia{background:var(--soft);border-radius:8px;font-size:14px;overflow-wrap:anywhere}
+html body :where(.app) .constancia{padding:10px 12px;margin-top:8px}
+.velo{position:fixed;inset:0;z-index:60;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px}
+.ventana{background:#fff;border-radius:14px;width:min(480px,100%);max-height:100%;overflow:auto;box-shadow:0 20px 60px rgb(0 0 0/.3)}
+html body :where(.app) .ventana{padding:22px}
+html body :where(.app) .ventana h2{margin-bottom:4px}
+.pie{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+html body :where(.app) .pie{margin-top:18px}
+html body :where(.app) .intro{margin-bottom:16px}
+html body :where(.app) .nota{margin-top:6px}
+.formulario{max-width:560px}
+.maq{position:fixed;right:12px;bottom:12px;z-index:90;font:400 13px/1.4 var(--font)}
+.maq summary{list-style:none;cursor:pointer;background:#fff;border:2px solid #181818;border-radius:99px;padding:9px 14px;font-weight:700}
+.maq div{position:absolute;right:0;bottom:48px;width:260px;max-height:70vh;overflow:auto;background:#fff;border:1px solid #b9c1ba;border-radius:12px;padding:6px}
+.maq a{display:block;padding:8px 10px;text-decoration:none;color:#181818}
+.captura .maq{display:none}html:has(.captura){scrollbar-width:none}
+@media(max-width:899px){
+ .fila{grid-template-columns:minmax(0,1fr)}.fila > .btn{width:100%}
+ .velo{place-items:end center;padding:0}.ventana{border-radius:14px 14px 0 0}
+ .pie .btn{flex:1}.maq{bottom:76px}
+}
