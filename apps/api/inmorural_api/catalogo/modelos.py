@@ -35,5 +35,6 @@ class Busqueda(Modelo):
 class PaginaFicha(Modelo):
     items: Annotated[list[Ficha], Field(max_length=100)]
     siguiente: str | None = None
-    # Cuántas cumplen los filtros y no tienen zona pública: el mapa no las puede mostrar.
-    sin_punto: int
+    # Solo con ventana: cuántas cumplen los demás filtros y no tienen zona pública, así que el mapa
+    # no las puede mostrar.
+    sin_punto: int | None = None

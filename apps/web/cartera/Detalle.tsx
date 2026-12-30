@@ -80,6 +80,14 @@ export function Detalle({
       icono: "editar",
     });
   }
+  if (revision) {
+    enlaces.push({
+      texto: "Fotos",
+      detalle: perfil === "encargado" ? "Elegir, ordenar y autorizar las fotos" : "Subir, elegir y ordenar las fotos",
+      href: `${base}/fotos`,
+      icono: "foto",
+    });
+  }
   if (sinAprobar) {
     enlaces.push({
       texto: "Revisar",

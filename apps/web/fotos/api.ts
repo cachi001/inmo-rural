@@ -1,0 +1,112 @@
+/** Pedidos de las fotos a la API (E07_01 a E07_05 y E02_08). El token no sale del servidor. */
+import type { Api } from "../cartera/api";
+import type { Edicion } from "../cartera/ficha";
+import { type AccionDePermiso, type Archivo, mensajeDe, type Respuesta } from "./datos";
+
+const encabezados = (api: Api) => ({ ...api.opciones(), headers: { Authorization: api.autorizacion } });
+
+const camposDe = (cuerpo: unknown): string[] =>
+  typeof cuerpo === "object" && cuerpo !== null && "campos" in cuerpo && Array.isArray(cuerpo.campos)
+    ? cuerpo.campos.filter((c): c is string => typeof c === "string")
+    : [];
+
+/**
+ * Las fotos de la inmobiliaria que se pueden usar o que esperan su copia (E07_02).
+ * El contrato no filtra por propiedad: se muestran todas y la API rechaza las de otra (deuda de C-11b).
+ */
+export async function archivosDe(api: Api): Promise<Archivo[]> {
+  const archivos: Archivo[] = [];
+  let cursor: string | undefined;
+  do {
+    const { data } = await api.cliente.GET("/agencias/{agenciaId}/archivos", {
+      ...encabezados(api),
+      params: { path: { agenciaId: api.agenciaId }, query: { limite: 100, ...(cursor && { cursor }) } },
+    });
+    if (!data) throw new Error("La API no respondió las fotos");
+    archivos.push(...data.items);
+    cursor = data.siguiente;
+  } while (cursor);
+  return archivos;
+}
+
+/** Una foto elegida que ya no está en la lista (E07_03), para mostrar su estado. */
+export async function archivo(api: Api, archivoId: string): Promise<Archivo | undefined> {
+  const { data } = await api.cliente.GET("/agencias/{agenciaId}/archivos/{archivoId}", {
+    ...encabezados(api),
+    params: { path: { agenciaId: api.agenciaId, archivoId } },
+  });
+  return data;
+}
+
+/** Guarda el borrador con las mismas datos y estas fotos, en este orden. */
+export async function guardarFotos(
+  api: Api,
+  oferta: { id: string; version: number },
+  contenido: Edicion,
+  fotos: readonly string[],
+  clave: string,
+): Promise<Respuesta> {
+  const { data, response, error } = await api.cliente.PUT("/agencias/{agenciaId}/ofertas/{ofertaId}/borrador", {
+    ...encabezados(api),
+    params: {
+      path: { agenciaId: api.agenciaId, ofertaId: oferta.id },
+      header: { "Idempotency-Key": clave, "X-Version-Esperada": oferta.version },
+    },
+    body: { ...contenido, fotos: [...fotos] },
+  });
+  if (data) return { tipo: "hecho", version: data.version_oferta };
+  return mensajeDe(response.status, camposDe(error));
+}
+
+export async function darPermiso(
+  api: Api,
+  foto: { id: string; version: number },
+  accion: AccionDePermiso,
+  evidencia: string,
+  clave: string,
+): Promise<Respuesta> {
+  const { data, response, error } = await api.cliente.POST("/agencias/{agenciaId}/archivos/{archivoId}/permiso", {
+    ...encabezados(api),
+    params: {
+      path: { agenciaId: api.agenciaId, archivoId: foto.id },
+      header: { "Idempotency-Key": clave, "X-Version-Esperada": foto.version },
+    },
+    body: { accion, evidencia },
+  });
+  if (data) return { tipo: "hecho", version: data.version };
+  return mensajeDe(response.status, camposDe(error));
+}
+
+/** La copia depurada, tal como la entrega la API (E07_04). Nunca el original. */
+export async function copia(base: string, token: string, agenciaId: string, archivoId: string): Promise<Response> {
+  return fetch(`${base}/api/v1/agencias/${agenciaId}/archivos/${archivoId}/contenido`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(8000),
+  });
+}
+
+/** Sube una foto al borrador (E07_01). El cuerpo pasa tal cual, sin leerlo. */
+export async function subir(
+  base: string,
+  token: string,
+  agenciaId: string,
+  pedido: { tipo: string; revisionId: string; clave: string; cuerpo: ReadableStream<Uint8Array> },
+): Promise<Response> {
+  return fetch(`${base}/api/v1/agencias/${agenciaId}/archivos`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": pedido.tipo,
+      "Idempotency-Key": pedido.clave,
+      "X-Revision-Id": pedido.revisionId,
+    },
+    body: pedido.cuerpo,
+    // Node exige declararlo para mandar un cuerpo en partes.
+    duplex: "half",
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(30000),
+  } as RequestInit & { duplex: "half" });
+}

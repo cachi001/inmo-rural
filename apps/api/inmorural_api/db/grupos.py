@@ -26,6 +26,9 @@ CONEXIONES_POR_REPLICA = (
     CONEXIONES_DE_LECTURA + CONEXIONES_DE_ESCRITURA + CONEXIONES_DE_SONDA + CONEXIONES_PUBLICAS
 )
 PEDIDOS_EN_ESPERA = 10
+# Una galería pide hasta 30 fotos juntas (RN14) y el catálogo, una por tarjeta. Esperan turno sobre
+# las conexiones públicas, sin ocupar los lugares de la ficha y del catálogo.
+IMAGENES_EN_ESPERA = 40
 # Con otro usuario de la base, así que no entran en el máximo del de la API.
 CONEXIONES_DE_PLATAFORMA = 1
 
@@ -41,6 +44,7 @@ class Grupos:
     lectura: Grupo
     escritura: Grupo
     publica: Grupo
+    imagenes: Grupo
     # Alta y estado de inmobiliarias. Ve su contacto, no su equipo ni su cartera.
     plataforma: Grupo
     # Aparte, para que un pico de consultas no haga parecer caída a la API.
@@ -52,6 +56,9 @@ class Grupos:
     ) -> Self:
         def motor(conexiones: int) -> Engine:
             return crear_motor(conexiones=conexiones, usuario=usuario, clave=clave, base=base)
+
+        # Un solo grupo de conexiones para lo público, con dos colas.
+        publico = motor(CONEXIONES_PUBLICAS)
 
         return cls(
             lectura=Grupo(
@@ -66,8 +73,14 @@ class Grupos:
                 cola=PEDIDOS_EN_ESPERA,
                 solo_lectura=False,
             ),
+            imagenes=Grupo(
+                publico,
+                conexiones=CONEXIONES_PUBLICAS,
+                cola=IMAGENES_EN_ESPERA,
+                solo_lectura=True,
+            ),
             publica=Grupo(
-                motor(CONEXIONES_PUBLICAS),
+                publico,
                 conexiones=CONEXIONES_PUBLICAS,
                 cola=PEDIDOS_EN_ESPERA,
                 solo_lectura=True,
@@ -114,6 +127,10 @@ def _publica(request: Request) -> Grupo:
     return _grupos(request).publica
 
 
+def _imagenes(request: Request) -> Grupo:
+    return _grupos(request).imagenes
+
+
 def _plataforma(request: Request) -> Grupo:
     return _grupos(request).plataforma
 
@@ -125,6 +142,7 @@ def _sonda(request: Request) -> Engine:
 Lectura = Annotated[Grupo, Depends(_lectura)]
 Escritura = Annotated[Grupo, Depends(_escritura)]
 LecturaPublica = Annotated[Grupo, Depends(_publica)]
+LecturaDeImagenes = Annotated[Grupo, Depends(_imagenes)]
 # Solo después de `exigir_administrador`: este usuario ve a todas las inmobiliarias.
 Plataforma = Annotated[Grupo, Depends(_plataforma)]
 Sonda = Annotated[Engine, Depends(_sonda)]

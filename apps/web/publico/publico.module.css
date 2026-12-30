@@ -1,4 +1,4 @@
-/* Ficha pública, QR, avisos y hoja impresa, como en las maquetas de C-16. */
+/* Ficha pública, QR, avisos y hoja impresa, como en las maquetas de C-16. Fotos de C-11b. */
 .ficha{max-width:1200px;margin:auto;padding:20px clamp(16px,3vw,40px) 90px}
 .ficha h1{margin:0}
 .chica{font-size:var(--fs-sm)}
@@ -14,6 +14,9 @@
 .titulo p,.precio p,.tarjeta p,.hoja p,.consultar p,.bloque p{margin-bottom:0}
 .titulo p,.precio p,.tarjeta p,.hoja p{margin-top:0}
 .acciones{display:flex;gap:8px;flex-wrap:wrap}
+.galeria{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:150px;gap:8px;margin-top:14px;border-radius:var(--r-lg);overflow:hidden}
+.galeria img{width:100%;height:100%;object-fit:cover;display:block;background:var(--soft)}
+.galeria .portada{grid-column:span 2;grid-row:span 2}
 .columnas{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:48px;margin-top:28px;align-items:start}
 .bloque{padding:22px 0;border-top:1px solid var(--line)}
 .bloque:first-child{border:0;padding-top:0}
@@ -44,6 +47,7 @@
 
 .hoja{display:none}
 @media (max-width:899px){
+  .galeria{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:120px}
   .columnas{grid-template-columns:minmax(0,1fr);gap:22px}
   .precio{position:static;order:-1}
   .titulo .acciones{width:100%}

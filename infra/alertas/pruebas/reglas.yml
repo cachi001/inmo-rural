@@ -1,0 +1,313 @@
+# Cada alerta con tiempo simulado: se dispara, respeta su espera o su mínimo, y se normaliza.
+# Corre con: bash infra/controles.sh alertas
+rule_files: [../umbrales.yml, ../reglas.yml]
+evaluation_interval: 15s
+tests:
+  - name: API caída 5 minutos y recuperada
+    interval: 15s
+    input_series:
+      - { series: 'httpcheck_status{http_url="http://api:8000/salud/listo", http_status_class="2xx"}', values: '1x8 0x20 1x20' }
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: ApiNoDisponible
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: ApiNoDisponible
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: ApiNoDisponible
+        exp_alerts:
+          - exp_labels: { severidad: critica }
+            exp_annotations:
+              resumen: La API o la base no responden
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#apinodisponible
+      - eval_time: 9m
+        alertname: ApiNoDisponible
+        exp_alerts: []
+  - name: Un corte de un minuto no avisa
+    interval: 15s
+    input_series:
+      - { series: 'httpcheck_status{http_url="http://api:8000/salud/listo", http_status_class="2xx"}', values: '1x8 0x3 1x20' }
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: ApiNoDisponible
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: ApiNoDisponible
+        exp_alerts: []
+  - name: La caída sigue activa si además cae el Collector
+    interval: 15s
+    input_series:
+      - { series: 'httpcheck_status{http_url="http://api:8000/salud/listo", http_status_class="2xx"}', values: '0x20 stale' }
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: ApiNoDisponible
+        exp_alerts:
+          - exp_labels: { severidad: critica }
+            exp_annotations:
+              resumen: La API o la base no responden
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#apinodisponible
+  - name: Web caída y recuperada
+    interval: 15s
+    input_series:
+      - { series: 'tcpcheck_status_ratio{tcpcheck_endpoint="web:3000"}', values: '1x8 0x20 1x20' }
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: WebNoDisponible
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: WebNoDisponible
+        exp_alerts:
+          - exp_labels: { severidad: critica }
+            exp_annotations:
+              resumen: La web no responde
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#webnodisponible
+      - eval_time: 9m
+        alertname: WebNoDisponible
+        exp_alerts: []
+  - name: LecturasLentas, demora sostenida y resuelta
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="0.8"}', values: '0+10x40 400+0x59 410+10x59' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="5"}', values: '0+10x40 410+10x59 1010+10x59' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="+Inf"}', values: '0+10x40 410+10x59 1010+10x59' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+10x40 410+10x59 1010+10x59' }
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: LecturasLentas
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: LecturasLentas
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: LecturasLentas
+        exp_alerts:
+          - exp_labels: { severidad: media }
+            exp_annotations:
+              resumen: Las lecturas de la API superan el límite de demora
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#lecturaslentas
+      - eval_time: 36m
+        alertname: LecturasLentas
+        exp_alerts: []
+  - name: LecturasLentas, pocos pedidos
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="0.8"}', values: '0x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="5"}', values: '0+0.5x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="+Inf"}', values: '0+0.5x100' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+0.5x100' }
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: LecturasLentas
+        exp_alerts: []
+  - name: EscriturasLentas, demora sostenida y resuelta
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="1.5"}', values: '0+10x40 400+0x59 410+10x59' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="5"}', values: '0+10x40 410+10x59 1010+10x59' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="+Inf"}', values: '0+10x40 410+10x59 1010+10x59' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+10x40 410+10x59 1010+10x59' }
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: EscriturasLentas
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: EscriturasLentas
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: EscriturasLentas
+        exp_alerts:
+          - exp_labels: { severidad: media }
+            exp_annotations:
+              resumen: Las escrituras de la API superan el límite de demora
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#escrituraslentas
+      - eval_time: 36m
+        alertname: EscriturasLentas
+        exp_alerts: []
+  - name: EscriturasLentas, pocos pedidos
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="1.5"}', values: '0x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="5"}', values: '0+0.5x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="+Inf"}', values: '0+0.5x100' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+0.5x100' }
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: EscriturasLentas
+        exp_alerts: []
+  - name: Errores sostenidos y resueltos
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+10x160' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="500"}', values: '0+0x40 1+1x59 60+0x59' }
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: ErroresDeLaApi
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: ErroresDeLaApi
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: ErroresDeLaApi
+        exp_alerts:
+          - exp_labels: { severidad: media }
+            exp_annotations:
+              resumen: La API responde con demasiados errores
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#erroresdelaapi
+      - eval_time: 36m
+        alertname: ErroresDeLaApi
+        exp_alerts: []
+  - name: Un error aislado entre pocos pedidos no avisa
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+0.5x100' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="500"}', values: '0x40 1x60' }
+    alert_rule_test:
+      - eval_time: 14m
+        alertname: ErroresDeLaApi
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: ErroresDeLaApi
+        exp_alerts: []
+  - name: La primera tarea en revisión avisa y se normaliza sin casos nuevos
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tareas_revision_total{service_name="inmorural-trabajador"}', values: '_x20 1x120' }
+    alert_rule_test:
+      - eval_time: 4m
+        alertname: TareaEnRevision
+        exp_alerts: []
+      - eval_time: 5m30s
+        alertname: TareaEnRevision
+        exp_alerts:
+          - exp_labels: { severidad: alta }
+            exp_annotations:
+              resumen: Una tarea en segundo plano necesita a una persona
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#tareaenrevision
+      - eval_time: 15m
+        alertname: TareaEnRevision
+        exp_alerts:
+          - exp_labels: { severidad: alta }
+            exp_annotations:
+              resumen: Una tarea en segundo plano necesita a una persona
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#tareaenrevision
+      - eval_time: 25m
+        alertname: TareaEnRevision
+        exp_alerts: []
+  - name: Las siguientes también
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tareas_revision_total{service_name="inmorural-trabajador"}', values: '1x120 2x120' }
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: TareaEnRevision
+        exp_alerts: []
+      - eval_time: 31m
+        alertname: TareaEnRevision
+        exp_alerts:
+          - exp_labels: { severidad: alta }
+            exp_annotations:
+              resumen: Una tarea en segundo plano necesita a una persona
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#tareaenrevision
+      - eval_time: 50m
+        alertname: TareaEnRevision
+        exp_alerts: []
+  - name: Y la primera después de reiniciar el Collector
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tareas_revision_total{service_name="inmorural-trabajador"}', values: '1x100 stale _x10 1x100' }
+    alert_rule_test:
+      - eval_time: 24m
+        alertname: TareaEnRevision
+        exp_alerts: []
+      - eval_time: 29m
+        alertname: TareaEnRevision
+        exp_alerts:
+          - exp_labels: { severidad: alta }
+            exp_annotations:
+              resumen: Una tarea en segundo plano necesita a una persona
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#tareaenrevision
+  - name: Collector caído y recuperado
+    interval: 15s
+    input_series:
+      - { series: 'up{job="collector", instance="c"}', values: '1x8 0x40 1x20' }
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: SinTelemetria
+        exp_alerts: []
+      - eval_time: 9m
+        alertname: SinTelemetria
+        exp_alerts:
+          - exp_labels: { severidad: alta, job: collector, instance: c }
+            exp_annotations:
+              resumen: No llegan métricas, y las demás alertas no funcionan
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#sintelemetria
+      - eval_time: 14m
+        alertname: SinTelemetria
+        exp_alerts: []
+  - name: Sin ningún dato
+    interval: 15s
+    input_series:
+    alert_rule_test:
+      - eval_time: 3m
+        alertname: SinTelemetria
+        exp_alerts: []
+      - eval_time: 8m
+        alertname: SinTelemetria
+        exp_alerts:
+          - exp_labels: { severidad: alta, job: collector }
+            exp_annotations:
+              resumen: No llegan métricas, y las demás alertas no funcionan
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#sintelemetria
+  - name: LecturasLentas, entre los dos límites avisa
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="0.8"}', values: '0x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="1.5"}', values: '0+10x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200", le="+Inf"}', values: '0+10x100' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="GET", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+10x100' }
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: LecturasLentas
+        exp_alerts:
+          - exp_labels: { severidad: media }
+            exp_annotations:
+              resumen: Las lecturas de la API superan el límite de demora
+              responsable: (TBD)
+              suplente: (TBD)
+              procedimiento: infra/alertas/README.md#lecturaslentas
+  - name: EscriturasLentas, entre los dos límites no avisa
+    interval: 15s
+    input_series:
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="0.8"}', values: '0x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="1.5"}', values: '0+10x100' }
+      - { series: 'inmorural_tramo_duration_seconds_bucket{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200", le="+Inf"}', values: '0+10x100' }
+      - { series: 'inmorural_tramo_calls_total{service_name="inmorural-api", span_kind="SPAN_KIND_SERVER", http_request_method="POST", http_route="/api/v1/x", http_response_status_code="200"}', values: '0+10x100' }
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: EscriturasLentas
+        exp_alerts: []

@@ -752,4 +752,6 @@ def test_n08_listo_no_difunde_y_el_original_no_sale(
     rutas = list(app.openapi()["paths"])
     de_archivos = [ruta for ruta in rutas if "archivo" in ruta]
     assert de_archivos, "no hay rutas de archivos"
-    assert all(ruta.startswith("/api/v1/agencias/") for ruta in de_archivos)
+    # La única puerta pública es E04_03 (C-11b), que entrega sólo la copia depurada.
+    e04_03 = "/api/v1/publico/{slug}/ofertas/{referencia}/imagenes/{archivoId}"
+    assert all(ruta.startswith("/api/v1/agencias/") or ruta == e04_03 for ruta in de_archivos)
