@@ -99,3 +99,7 @@ Decidida por `m1` el 2026-12-30, con los valores propuestos. Figuraba a cargo de
 | Corte al confirmar (D08-04) | Se consulta y concilia el intento; no se crea uno nuevo |
 
 Falta medir los tres tiempos en el servidor definitivo y fijar el horario de atención.
+
+## Alcance de la aceptación (C-25)
+
+Decidido por `m1` el 2026-12-30: se comprueban los riesgos que causan daño (separación entre inmobiliarias, datos privados, bajas, reservas y precios). El resto de los 43 casos no condiciona la versión.

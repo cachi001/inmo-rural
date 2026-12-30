@@ -29,7 +29,7 @@ Criterios, 43 casos y control de candidata: [10 Pruebas](../Definitiva/10-Prueba
 Misma referencia en A y B; revocar en A no afecta a B.
 
 ### Antes de abrir el piloto
-Los 43 casos sobre una misma versión candidata, más las pruebas que agreguen los cambios: seguridad por fila, compartir desde el teléfono y límites de recuperación. Las que dependen de ZEN se revisan (ver [11](11_cambios_sobre_r14s6.md)).
+La versión candidata se comprueba sobre los riesgos que causan daño: separación entre inmobiliarias, datos privados, bajas, reservas y precios ([casos y pruebas](../apps/api/pruebas/casos_de_aceptacion.md)). El resto de los 43 casos queda listado allí y no la condiciona (`m1`, 2026-12-30).
 
 ## Fallas de la aplicación actual que no se pueden repetir
 
