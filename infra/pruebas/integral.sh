@@ -2,7 +2,7 @@
 # Verifica el entorno completo en un proyecto de Compose temporal, que se borra al terminar.
 # No toca los datos de desarrollo. Desde la raíz: bash infra/pruebas/integral.sh
 # Sin argumentos corre todo. La integración lo parte en dos grupos que van a la vez:
-#   pruebas    secciones 1 a 5 y 10
+#   pruebas    secciones 1 a 5 y 10, y el enlace y el QR de una baja
 #   servicios  secciones 1 y 6 a 9, más el ingreso y las fotos, que la 9 necesita
 # shellcheck disable=SC2015 # `ok` no falla y `falla` termina el script
 set -euo pipefail
@@ -176,6 +176,23 @@ rutas_de_muestra() { echo "$(codigo "$sitio/ensayo/lote") $(codigo "$sitio/ensay
 igual "las rutas de muestra no existen" "$(rutas_de_muestra)" "404 404"
 contiene "una ficha inexistente avisa en español" "$(pedir "$sitio/ensayo/lote")" "No encontramos esta página"
 igual "el enlace de las fichas apunta a este sitio" "$(c exec -T api python -c 'from inmorural_api.revision.rutas import sitio; print(sitio())')" "https://inmorural.localhost:$INMORURAL_PUERTO_HTTPS"
+
+if en pruebas; then
+echo "   Enlace y QR de una baja (${SECONDS} s)"
+# La misma referencia en las dos agencias: se retira la de Sur y se abren las direcciones repartidas.
+de_sur="$sitio/ensayo-sur/campo-1" de_norte="$sitio/ensayo-norte/campo-1" dibujo="Código QR de esta propiedad"
+contiene "antes de la baja, el QR se muestra" "$(pedir "$de_sur/qr")" "$dibujo"
+contiene "y la ficha también" "$(pedir "$de_sur")" "Villa Mercedes"
+sql "UPDATE oferta SET visibilidad = 'retirada' WHERE referencia = 'campo-1' AND agencia_id = (SELECT id FROM agencia WHERE slug = 'ensayo-sur')"
+igual "la API informa la baja" "$(codigo "$sitio/api/v1/publico/ensayo-sur/ofertas/campo-1")" 410
+for ruta in "$de_sur" "$de_sur/qr"; do
+  de_baja=$(pedir "$ruta")
+  contiene "${ruta#"$sitio"} avisa la baja" "$de_baja" "ya no está publicada"
+  for dato in "$dibujo" "Campo agrícola" "Villa Mercedes" "2657"; do no_contiene "sin «$dato»" "$de_baja" "$dato"; done
+done
+contiene "la otra agencia conserva su QR" "$(pedir "$de_norte/qr")" "$dibujo"
+contiene "y su ficha" "$(pedir "$de_norte")" "Pergamino"
+fi # pruebas
 
 if en servicios; then
 echo "   Ingreso y permisos (${SECONDS} s)"

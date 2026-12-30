@@ -75,7 +75,7 @@ Cruces previstos entre entregas que van a la vez:
 | C-13 y C-15 | `revision/faltantes.py` | El segundo en unir se rebasa |
 | C-11a, C-13 y C-15 | Migraciones | Una por vez; la siguiente renumera |
 | C-11b y C-18b | Consulta del catálogo | Acordar el contrato antes: C-11b suma la portada y C-18b cambia índices y paginado |
-| C-11b y C-18a | `pruebas/acceso/` | C-18a se une primero; C-11b suma ahí las pruebas con fotos |
+| C-11b y C-18a | `apps/api/pruebas/acceso/` | C-11b se unió primero; C-18a suma ahí también las pruebas con fotos |
 
 ---
 
@@ -122,7 +122,7 @@ Cada etapa termina en algo que se puede probar. Ninguna entrega depende de otra 
 | 1. Base (terminada) | C-01, C-02, C-03, C-04, C-05 | Ingresar y elegir inmobiliaria |
 | 2. Primera respuesta (terminada) | C-06, C-07, C-08, C-09, C-14 | Sumar usuarios, cargar una oferta, aprobarla y copiar la respuesta |
 | 3. Lo que ve el visitante (terminada) | C-10 ✓, C-12 ✓, C-13 ✓, C-15 ✓, C-11a ✓, C-16 ✓, C-17 ✓ | Ficha pública con QR, catálogo con mapa, lotes y bajas; las fotos ya se guardan y procesan |
-| 4. Fotos, respuesta y límites | C-19a, C-11b ✓, C-20 ✓, C-18a, C-18b ✓, C-19b, C-18c | Fotos publicadas, respuesta completa entre dos teléfonos y objetivos de carga |
+| 4. Fotos, respuesta y límites | C-19a ✓, C-11b ✓, C-20 ✓, C-18a ✓, C-18b ✓, C-19b, C-18c | Fotos publicadas, respuesta completa entre dos teléfonos, objetivos de carga, portada y visor 3D |
 | 5. Operación | C-22a ✓, C-21, C-24a, C-22b, C-22c | Respaldos, alertas, fallas ensayadas y circuito comercial completo |
 | 6. Cierre | C-24b, C-23, C-25 | Recuperación total, transición y versión final del piloto |
 
@@ -197,8 +197,6 @@ Solo lo pendiente, sin las dependencias ya implícitas. En rojo, el camino crít
 
 ```mermaid
 flowchart LR
-  C19a["C-19a Respuesta: armar · 27 h"]
-  C20["C-20 Recuperar trabajos · 49 h"]
   C18a["C-18a Acceso y vigencia del QR · 21 h"]
   C19b["C-19b Respuesta: vigencia · 25 h"]
   C18c["C-18c Cupos por inmobiliaria · 27 h"]
@@ -210,16 +208,11 @@ flowchart LR
   C23["C-23 Recuperación total · 28 h"]
   C25["C-25 Cierre y versión final · 78 h"]
   C18a --> C19b
-  C19a --> C19b
   C18a --> C18c
-  C20 --> C21
   C19b --> C24a
-  C20 --> C24a
   C18c --> C22b
   C19b --> C22b
-  C20 --> C22b
   C18c --> C22c
-  C20 --> C22c
   C21 --> C24b
   C24a --> C24b
   C21 --> C23
@@ -235,23 +228,18 @@ flowchart LR
 
 ## Decisiones pendientes
 
-| Decisión | Sin ella no se cierra | Responsable | Fecha |
-|---|---|---|---|
-| D02 y proveedor de fotos | C-11a, C-22c | (TBD) | (TBD) |
-| Respuesta del IGN sobre el mapa | Publicar C-16 y C-17 | (TBD) | (TBD) |
-| D07, canales y responsables | C-24a, C-24b | (TBD) | (TBD) |
-| D08, pérdida y caída aceptables | C-21, C-22b, C-23, C-25 | (TBD) | (TBD) |
-| D12 | C-25 | (TBD) | (TBD) |
+Cada decisión la toma quien tiene la ficha que la necesita primero. Cuando se decida, se anota la respuesta y la fecha en esta tabla.
+
+| Decisión | Qué hay que decidir | Sin ella no se cierra | Decide | Fecha |
+|---|---|---|---|---|
+| D02 y proveedor de fotos | Dónde se guardan las fotos y con qué datos y ubicaciones de prueba se mide la carga | C-11a, C-22c | Giuliano (m7) | (TBD) |
+| Respuesta del IGN sobre el mapa | En qué condiciones se puede usar el mapa en producción | Publicar C-16 y C-17 | Gianfranco (m2) y Matías (m3) | (TBD) |
+| D07, canales y responsables | Quién controla cada canal y cuánto puede tardar, qué prueba una baja externa y cómo se vuelve a la planilla | C-24a, C-24b | Gianfranco (m2) y Juan Cruz (m4) | (TBD) |
+| D08, pérdida y caída aceptables | Cuánto trabajo se puede perder, cuánto puede estar detenido y qué se recupera junto | C-21, C-22b, C-23, C-25 | Juan Cruz (m4) | (TBD) |
+| D12 | Qué decide el motor de reglas en la prueba y qué pasa si falla | C-25 | Gianfranco (m2) | (TBD) |
+| Visor 3D | Qué proveedor de imágenes se usa (la maqueta usa Esri, lo aprobado es Argenmap) y qué ve el visitante | C-19b | Emiliano (m1) | (TBD) |
 
 D04 y D05 están aprobadas.
-
-## Pedido y todavía sin ficha
-
-- **B61, B63 y B64, tramo final del piloto (62 h).** Confirmar si siguen en el alcance.
-- Portada pública, «Nosotros», «Sumá tu inmobiliaria», menú y pie.
-- Visor 3D del terreno: falta elegir el proveedor de imágenes y si el visitante ve la ubicación exacta.
-
----
 
 ## ETAPA 1 — Base (terminada)
 
@@ -653,7 +641,7 @@ D04 y D05 están aprobadas.
 ## ETAPA 4 — Fotos, respuesta y límites
 
 ### [C-19a] `response-composition`
-- **Estado**: `[ ]` en revisión ([PR 48](https://github.com/cachi001/inmo-rural/pull/48))
+- **Estado**: `[x]`
 - **Responsable**: m1
 - **Resultado**: Se arma una respuesta completa sin destinatario
 - **Zona**: apps/api/inmorural_api/respuesta/, apps/web/respuesta/
@@ -719,10 +707,10 @@ D04 y D05 están aprobadas.
   - `knowledge-base/entrega/C-05.md`
 
 ### [C-18a] `public-access-and-qr-checks`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[x]`
 - **Responsable**: m3
 - **Resultado**: Un enlace o QR viejo nunca muestra algo dado de baja
-- **Zona**: pruebas/acceso/, apps/api/inmorural_api/db/
+- **Zona**: apps/api/pruebas/acceso/, apps/api/inmorural_api/db/
 - **Scope**:
   - Leer una ficha por agencia y referencia sin recorrer las demás
   - Pruebas: oculta 404, retirada 410 y antecedente mínimo de reservada y cerrada
@@ -757,15 +745,18 @@ D04 y D05 están aprobadas.
   - `knowledge-base/14_seguridad_y_datos_personales.md`
 
 ### [C-19b] `response-freshness`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[ ]` en desarrollo
 - **Responsable**: m1
 - **Resultado**: Un cambio desde otro teléfono bloquea la copia
-- **Zona**: apps/api/inmorural_api/respuesta/, apps/web/respuesta/
+- **Zona**: apps/api/inmorural_api/respuesta/, apps/web/respuesta/, apps/web/app/(sitio)/, apps/web/inicio/, apps/web/app/registrar/, apps/web/visor/, apps/web/publico/, apps/web/comun/csp.ts
 - **Scope**:
   - Revalidar entre dos dispositivos antes de copiar
   - Conciliar por ET_01 un resultado incierto
   - Pruebas: reserva, retiro o precio cambiado bloquean la copia
   - Operaciones de la API: E04_06
+  - Portada pública, «Nosotros», «Sumá tu inmobiliaria», menú y pie, como en las maquetas de C-04; la portada reemplaza la pantalla provisoria
+  - Visor 3D del terreno («Recorrido 3D» desde la ficha), sin mostrar el punto privado sin permiso ni en ofertas ocultas o retiradas; esta parte es de nivel CRITICO
+  - Pendiente: proveedor de imágenes del visor (la maqueta usa Esri, lo aprobado es Argenmap) y qué ve el visitante
   - Backlog S6: B38 (25 h sin reestimar)
   - Respecto de S6: B38 pide B91: los cupos se comprueban en C-22b
 - **Depende de**: C-12, C-13, C-18a, C-19a
@@ -818,7 +809,7 @@ D04 y D05 están aprobadas.
   - `knowledge-base/entrega/C-03.md`
 
 ### [C-21] `backup-and-restore`
-- **Estado**: `[ ]` pendiente
+- **Estado**: `[ ]` en desarrollo
 - **Responsable**: m4
 - **Resultado**: Una copia se restaura aislada y se mide
 - **Zona**: infra/respaldos/

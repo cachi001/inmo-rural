@@ -8,7 +8,8 @@ import { AvisoDeRetiro, FichaPublica } from "../publico/Ficha";
 import NoEncontrada from "../app/(sitio)/not-found";
 import PaginaDeRespuesta from "../app/(privado)/panel/[slug]/respuesta/page";
 import { copiar, preparar } from "../respuesta/api";
-import { alCopiar, alPreparar, vigenteHasta } from "../respuesta/datos";
+import { abrirMenu, comprobada, puedeCompartir, sigueValiendo, VALE_MS } from "../respuesta/compartir";
+import { alCopiar, alPreparar, conSaludo, vigenteHasta } from "../respuesta/datos";
 import { copiarAlTocar } from "../respuesta/portapapeles";
 
 const { ofertas } = vi.hoisted(() => ({ ofertas: vi.fn<() => Promise<unknown[]>>() }));
@@ -219,4 +220,45 @@ test("preparar manda solo la oferta y su versión comercial", async () => {
   const r = await preparar(api, "0f1e2d3c-0000-4000-8000-000000000001", 3, "clave-1");
   expect(r).toMatchObject({ tipo: "preparada", preparacion: { id: PREPARACION, version: 1, texto: TEXTO } });
   expect(await primero(pedidos).json()).toEqual({ oferta_id: "0f1e2d3c-0000-4000-8000-000000000001", version_oferta: 3 });
+});
+
+// --- Compartir (M4) ---
+
+test("el saludo se agrega en el navegador, delante del texto de la API", () => {
+  expect(conSaludo(TEXTO)).toBe(`Hola.\n${TEXTO}`);
+});
+
+test("al menú del teléfono va solo el texto, sin destinatario ni canal", async () => {
+  const share = vi.fn(async () => undefined);
+  vi.stubGlobal("navigator", { share });
+  expect(puedeCompartir()).toBe(true);
+  expect(await abrirMenu(TEXTO)).toBe("compartida");
+  expect(share).toHaveBeenCalledExactlyOnceWith({ text: TEXTO });
+});
+
+test("un navegador que no comparte no ofrece el botón", async () => {
+  vi.stubGlobal("navigator", {});
+  expect(puedeCompartir()).toBe(false);
+  ofertas.mockResolvedValue([disponible("la-001")]);
+  expect(await pagina()).not.toContain(">Compartir<");
+});
+
+test.each([
+  ["AbortError", "cerrado"],
+  ["NotAllowedError", "falta_toque"],
+  ["DataError", "fallo"],
+])("si el navegador rechaza con %s, el resultado es %s", async (nombre, esperado) => {
+  vi.stubGlobal("navigator", { share: () => Promise.reject(new DOMException("no", nombre)) });
+  expect(await abrirMenu(TEXTO)).toBe(esperado);
+});
+
+test("«Compartir ahora» vale un minuto, para esa preparación y nunca más que su vigencia", () => {
+  const ahora = Date.parse("2026-12-28T18:00:00Z");
+  const c = comprobada(PREPARACION, TEXTO, "2026-12-28T18:30:00Z", ahora);
+  expect(sigueValiendo(c, PREPARACION, ahora + VALE_MS - 1)).toBe(true);
+  expect(sigueValiendo(c, PREPARACION, ahora + VALE_MS)).toBe(false);
+  expect(sigueValiendo(c, "otra", ahora)).toBe(false);
+  expect(sigueValiendo(undefined, PREPARACION, ahora)).toBe(false);
+  const porVencer = comprobada(PREPARACION, TEXTO, "2026-12-28T18:00:10Z", ahora);
+  expect(sigueValiendo(porVencer, PREPARACION, ahora + 10_000)).toBe(false);
 });
