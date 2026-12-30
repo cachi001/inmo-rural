@@ -39,7 +39,7 @@ Las copias semanales que incluye el proveedor **no cumplen** la pérdida máxima
 | De la detección al paso a manual | 30 minutos |
 | De la detección a la recuperación integral | 4 horas, en horario de atención |
 
-Falta medirlos (B54, B94) y que el responsable del servicio los acepte en D08.
+Aceptados por `m1` el 2026-12-30 en [D08](09_decisiones_y_supuestos.md#d08-pérdida-y-caída-aceptables). Falta medirlos en el servidor definitivo (B54, B94).
 
 ## Operación e incidentes
 
