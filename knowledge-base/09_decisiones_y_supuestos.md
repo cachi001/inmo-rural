@@ -59,3 +59,31 @@ Aprobado el 2026-12-29 (confirmado por Emiliano). El detalle está en [CHANGES.m
 - No hay revisor fijo: toma el PR el primero libre, nunca su autor, y corrige lo que encuentra.
 - «Unida» destraba a las siguientes; a `main` pasa solo lo «cerrado».
 - El consumo de tokens se registra y ya no frena el cierre ni el archivado.
+
+## D07: canales y responsables (propuesta)
+
+**Sin acordar.** La propone `m2` el 2026-12-29 y la decide con `m4`. Hasta entonces, C-24a y C-24b la usan solo como valor provisorio. Un canal es un sitio externo donde también se anuncia una propiedad.
+
+| Punto | Propuesta |
+|---|---|
+| Diferencias (D07-01) | Si la planilla y el sistema no coinciden, la propiedad no se ofrece hasta aclararlo. Ante la duda vale la baja |
+| Responsables (D07-02) | Cada canal tiene un titular y un suplente distintos. Si falta uno, el canal queda bloqueado: no se anuncia nada nuevo y sus bajas siguen pendientes |
+| Plazo (D07-02) | 24 horas desde que la propiedad deja de ofrecerse. Si se vence, se ocupa también el suplente |
+| Prueba de una baja (D07-03) | Una constancia escrita por canal: qué se comprobó, quién y cuándo. Bajarla en el sistema no cuenta como baja en el canal. Sin constancia, sigue pendiente |
+| Vuelta a la planilla (D07-04) | Ver abajo |
+
+**Pasar a la planilla y volver:**
+
+1. Si el sistema no se recupera, se pasa a la planilla antes de los [30 minutos](13_infraestructura_y_operacion.md#límites-de-recuperación) y se anota la hora.
+2. Se deja de ofrecer todo lo que no se pueda confirmar.
+3. Las altas, los cambios y las bajas se anotan en la planilla, con quién y cuándo.
+4. Al volver, primero se cargan las bajas y después lo demás.
+5. Se reabre cuando la planilla y el sistema coinciden. Nada dado de baja vuelve a ofrecerse.
+
+**Falta definir (TBD):**
+
+- Los dos canales de ensayo, y el titular y el suplente de cada uno.
+- Si una reserva también obliga a bajar el aviso. Se sugiere que sí: mientras está reservada no se ofrece.
+- El horario de atención, y si las 24 horas corren también fuera de él.
+- Quién guarda la planilla y dónde.
+- La conformidad de Romero.
