@@ -73,7 +73,7 @@ E08_04;Postergada;No;No;No;No;No;No;Panel comercial diferido. Se registran los h
 E09_01;Postergada;No;No;No;No;No;No;Sin conexión a portales ni importación de personas. Conciliación manual fuera del producto.
 E09_02;Incluida;Sí;Sí;No;No;No;No;Canales de la agencia y bajas que faltan confirmar. Reservar, cerrar, ocultar, proteger o retirar una oferta que se ofrecía deja una por cada canal que ya existía. La constancia no sale en vistas públicas ni registros.
 E09_03;Postergada;No;No;No;No;No;No;Sin conexión a portales ni importación de personas. Conciliación manual fuera del producto.
-E09_04;Incluida;Sí;No;No;No;No;No;Sólo R. Crea el canal de ese lugar o lo cambia. Titular y suplente distintos, encargados o vendedores activos; si no, 422 con el campo. Crear un lugar ocupado o cambiar con versión vieja da 409. No se conecta al sitio externo.
+E09_04;Incluida;Sí;No;No;No;No;No;Sólo R. Crea el canal de ese lugar o lo cambia. Titular y suplente distintos, encargados o vendedores activos; si no, 422 con el campo. Crear un lugar ocupado o cambiar con versión vieja da 409. Con bajas pendientes no se cambia el nombre: 422 con nombre. No se conecta al sitio externo.
 E09_05;Incluida;Sí;Sí;No;No;No;No;Sólo el titular o el suplente del canal, aunque el perfil sea otro; los demás, 403. Una baja por oferta, canal y desde. Canal bloqueado da 422. Si ya se confirmó o la oferta volvió a ofrecerse, 409. Constancia de sólo blancos o signos da 400. No se corrige ni se borra.
 E09_06;Incluida;Sí;Sí;No;No;No;No;Las de cada canal desde la última vez que dejó de ofrecerse, confirmadas o no. Vacía mientras se ofrece.
 E09_07;Postergada;No;No;No;No;No;No;Sin conexión a portales ni importación de personas. Conciliación manual fuera del producto.

@@ -31,6 +31,7 @@ export function Detalle({
   tipo,
   revision,
   publicacion,
+  bajas,
   aviso,
   perfil,
   comercial,
@@ -43,6 +44,8 @@ export function Detalle({
   revision: Revision | undefined;
   /** La publicación y el historial (C-08). */
   publicacion?: ReactNode;
+  /** Los avisos externos por bajar (C-24a). */
+  bajas?: ReactNode;
   /** Lo que se acaba de hacer, como «Publicada». */
   aviso?: string | undefined;
   perfil: Acceso["perfil"];
@@ -172,6 +175,7 @@ export function Detalle({
           <div>
             <CuadrosComerciales comercial={comercial} nombres={nombres} />
           </div>
+          {bajas}
           {publicacion && <div>{publicacion}</div>}
         </div>
       </div>

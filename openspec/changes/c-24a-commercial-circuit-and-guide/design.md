@@ -37,7 +37,7 @@ Definitiva manda salvo que [11](../../../knowledge-base/11_cambios_sobre_r14s6.m
 
 7. **Las pendientes se calculan, no se guardan.** Son las propiedades que dejaron de ofrecerse por los canales, menos las confirmadas. Así no dependen de un proceso que las cree ni se pierden si falla.
 8. **`canal`**: nombre, titular, suplente y plazo en horas, con versión. Titular y suplente son membresías de la misma agencia. «Listo» o «bloqueado» se calcula al leer: una suspendida, dada de baja o pasada a colaborador lo bloquea.
-9. **`baja_canal`**: solo se agrega. Guarda oferta, canal, resultado, constancia, quién, cuándo y el momento desde el que no se ofrece. Es única por oferta, canal y ese momento: por eso liberar y volver a reservar pide otra baja.
+9. **`baja_canal`**: solo se agrega. Guarda oferta, canal y el nombre que tenía, resultado, constancia, quién, cuándo y el momento desde el que no se ofrece. Es única por oferta, canal y ese momento: por eso liberar y volver a reservar pide otra baja.
 10. **Ese momento lo mantiene la base**, en una columna nueva de `oferta`: un disparador la llena cuando deja de estar publicada y disponible, y la vacía cuando vuelve. Así vale para los cinco cambios sin tocar C-12 ni C-13, también con la API anterior en marcha. Deducirlo de los historiales pediría cruzar tres tablas en cada lectura. Las que ya no se ofrecen al migrar quedan sin fecha.
     - Reservar una oculta, o vender una reservada, no lo cambia: ya no se ofrecía.
     - Un borrador descartado nunca se ofreció: no pide bajas.
@@ -60,6 +60,7 @@ Definitiva manda salvo que [11](../../../knowledge-base/11_cambios_sobre_r14s6.m
 - Decision: yes (2026-12-29)
 - Mockups: [mockups/](mockups/README.md)
 - Approval: approved (2026-12-30, by user)
+- Visual verify: passed (2026-12-30, [mockups/verify/](mockups/verify/README.md)), con diferencias menores
 - Preview: rendered (2026-12-30, `mockups/previews/`, 390x844 y 1440x900)
 - Referencia: [maquetas de C-04](../archive/2026-12-27-c-04-auth-clerk-authz/mockups/index.html), pantalla `disponibilidad`
 

@@ -18,6 +18,7 @@ Derivada de los recorridos de [03 Módulos](../Definitiva/03-Modulos.md). Las pa
 | Reserva, cierre y reoferta | R, O | E05_01–E05_08 | R08 |
 | Catálogo, ficha y QR | V | E04_01–E04_03 | R09 |
 | Respuesta: copiar o compartir | R, O | E04_04–E04_06 | R10 |
+| Canales y bajas de avisos externos | R, O; los canales los carga R | E09_02, E09_04–E09_06 | R11 |
 
 ## Fotos (C-11b)
 
