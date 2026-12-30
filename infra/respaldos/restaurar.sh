@@ -57,6 +57,8 @@ c run --rm --no-deps -T almacen-preparacion > /dev/null
 c run --rm --no-deps -T restaurar-fotos
 
 paso "Comprobación"
-c run --rm --no-deps -T comprobar
+c run --rm --no-deps -T -e FOTOS_FALTANTES="${INMORURAL_FOTOS_FALTANTES:-}" comprobar
+# La API arranca con lo público cerrado: la copia puede ser anterior a una baja.
+c run --rm --no-deps -T recuperacion cerrar
 c up -d --wait --no-deps api > /dev/null 2>&1 || { c logs --tail 20 api >&2; echo "La API no quedó lista" >&2; exit 1; }
-paso "Restauración correcta. Sin acceso público: antes de reabrir hay que conciliar las bajas posteriores"
+paso "Restauración correcta. Sin acceso público: antes de reabrir hay que conciliar las bajas posteriores (infra/recuperacion/)"

@@ -70,7 +70,7 @@ Arma el proyecto `inmorural-restauracion` con la base, el almacén y la API, sin
 
 ### Antes de reabrir
 
-La copia puede ser anterior a una baja. **No abras el acceso público sin conciliar** las ofertas retiradas u ocultas y las fotos revocadas después del momento restaurado (C-23). El trabajador tampoco se levanta antes: repetiría tareas.
+La copia puede ser anterior a una baja, así que lo restaurado queda con lo público cerrado. Para volver a atender seguí la [recuperación total](../recuperacion/README.md), que empieza por este mismo paso.
 
 ## Ensayo
 
