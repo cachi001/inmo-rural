@@ -63,6 +63,7 @@ def test_la_tabla_coincide_con_las_rutas(app: FastAPI) -> None:
         "E05_02",
         "E05_04",
         "E07_05",
+        "E09_05",
     }
 
 
