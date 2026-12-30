@@ -1,4 +1,10 @@
-## ADDED Requirements
+# recorrido-3d Specification
+
+## Purpose
+
+Que un visitante vea un terreno o un loteo sobre su imagen y relieve, y que el equipo lo marque, sin exponer lo que no tiene permiso.
+
+## Requirements
 
 ### Requirement: Cuándo hay recorrido
 El recorrido SHALL existir solo para una oferta publicada y disponible, de una inmobiliaria activa, con punto público. Las reglas de 404 y 410 son las de la ficha.
@@ -39,3 +45,17 @@ El mapa SHALL usar MapLibre con la imagen de Esri cuando hay clave, y si no, IGN
 #### Scenario: Sin clave
 - **WHEN** no está configurada ESRI_API_KEY
 - **THEN** el recorrido funciona con las fuentes abiertas
+
+### Requirement: Ficha al costado del recorrido
+El recorrido SHALL mostrar la ficha pública de lo elegido junto al mapa, leída de la misma API que la ficha; de un lote reservado o cerrado solo el aviso. En pantallas angostas empieza plegada y se abre al elegir un lote. El mapa MUST NOT alejarse de la propiedad y sus alrededores.
+
+#### Scenario: Elegir un lote
+- **WHEN** se toca un lote en la lista o en el mapa
+- **THEN** se abre su ficha
+
+### Requirement: Marcar con vista satelital
+La pantalla de ubicación SHALL permitir ver el mapa satelital y ponerlo a pantalla completa mientras se marca el contorno, con el crédito de la fuente que se ve.
+
+#### Scenario: Cambiar de fondo
+- **WHEN** se elige «Ver satélite»
+- **THEN** cambia el fondo y lo marcado se conserva

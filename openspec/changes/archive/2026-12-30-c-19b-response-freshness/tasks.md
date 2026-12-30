@@ -28,5 +28,5 @@
 ## 5. Cierre
 
 - [x] 5.1 Controles de API y web, revisión de seguridad
-- [ ] 5.2 Capturas a 390 y 1440 comparadas con las maquetas
+- [x] 5.2 Capturas a 390 y 1440 comparadas con las maquetas (diferencias en el traspaso)
 - [x] 5.3 Traspaso `knowledge-base/entrega/C-19b.md` con tiempo y consumo
