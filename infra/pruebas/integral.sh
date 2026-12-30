@@ -182,7 +182,8 @@ echo "   Enlace y QR de una baja (${SECONDS} s)"
 # La misma referencia en las dos agencias: se retira la de Sur y se abren las direcciones repartidas.
 de_sur="$sitio/ensayo-sur/campo-1" de_norte="$sitio/ensayo-norte/campo-1" dibujo="Código QR de esta propiedad"
 contiene "antes de la baja, el QR se muestra" "$(pedir "$de_sur/qr")" "$dibujo"
-contiene "y la ficha también" "$(pedir "$de_sur")" "Villa Mercedes"
+publicada=$(pedir "$de_sur")
+for dato in "Campo agrícola" "Villa Mercedes" "2657"; do contiene "y la ficha dice «$dato»" "$publicada" "$dato"; done
 sql "UPDATE oferta SET visibilidad = 'retirada' WHERE referencia = 'campo-1' AND agencia_id = (SELECT id FROM agencia WHERE slug = 'ensayo-sur')"
 igual "la API informa la baja" "$(codigo "$sitio/api/v1/publico/ensayo-sur/ofertas/campo-1")" 410
 for ruta in "$de_sur" "$de_sur/qr"; do
