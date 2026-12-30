@@ -4,7 +4,7 @@ Qué sigue andando cuando se corta una parte, y cuándo se pasa a la planilla.
 
 ## Regla
 
-Anotá la hora al detectar la falla. **Si no se recupera enseguida, pasá al procedimiento manual antes de los 30 minutos** contados desde ese momento. Los pasos de la planilla están en [13, «Operación e incidentes»](../../knowledge-base/13_infraestructura_y_operacion.md#operación-e-incidentes).
+Anotá la hora al detectar la falla. **Si no se recupera enseguida, pasá al procedimiento manual antes de los 30 minutos** contados desde ese momento. Los pasos están en la guía de canales, [«Si el sistema no anda»](../../docs/operacion/canales.md#si-el-sistema-no-anda), y se anota en el [registro manual](../../docs/operacion/registro-manual.csv).
 
 ## Por corte
 
