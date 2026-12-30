@@ -92,7 +92,7 @@ El WAL o las fotos llevan más de 10 minutos sin salir, la copia base tiene más
 |---|---|
 | Tareas que esperan demasiado con la cola en marcha | Sin ficha asignada |
 | NGINX, Prometheus o el servidor entero caídos | Un control externo, al elegir el servidor |
-| Cupos por agencia | C-18c y C-22b |
+| Cupos por agencia: ya se cuentan, falta el umbral | C-22b |
 
 ## Cambiar un límite
 

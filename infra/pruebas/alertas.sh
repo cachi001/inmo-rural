@@ -52,9 +52,9 @@ done
 ok "cada alerta tiene prueba y procedimiento"
 # shellcheck disable=SC2016 # las comillas invertidas son de la consulta de Loki
 while read -r mensaje; do
-  grep -rqF "\"$mensaje\"" apps/worker/inmorural_worker || falla "el trabajador no escribe «$mensaje»"
+  grep -rqF "\"$mensaje\"" apps/worker/inmorural_worker apps/api/inmorural_api || falla "ningún servicio escribe «$mensaje»"
 done < <(sed -nE "s/.*log\.body == \"([^\"]+)\".*/\1/p" infra/telemetria/collector.yaml; sed -nE 's/.*\|= `([^`]+)`.*/\1/p' infra/telemetria/grafana/tableros/*.json)
-ok "los mensajes que se cuentan existen en el trabajador"
+ok "los mensajes que se cuentan existen en los servicios"
 
 echo "2. Arranque (${SECONDS} s)"
 # Las mismas reglas, en segundos. La prueba con tiempo simulado cubre los plazos reales.

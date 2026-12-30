@@ -55,6 +55,8 @@ PERMITIDOS = {
         "rn08.version": r"[\w.\-]{1,40}",
         "rn08.lote": r"[\w.\-]{1,40}",
         "acceso": r"lectura|escritura",
+        # El tipo de pedido que se quedó sin lugar. Nunca de qué inmobiliaria.
+        "cupo": r"[a-z]{1,20}",
         # La clase del error, nunca su texto.
         "error.type": _NOMBRE,
         "sqlstate": r"[0-9A-Z]{5}",
