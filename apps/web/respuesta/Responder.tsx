@@ -8,7 +8,7 @@ import { crearIntentos } from "../comun/intento";
 import { Aviso, Estado } from "../revision/Partes";
 import { copiarRespuesta, prepararRespuesta } from "./acciones";
 import { abrirMenu, type Comprobada, comprobada, puedeCompartir, sigueValiendo } from "./compartir";
-import { type AlCopiar, CAMBIO, conSaludo, type Preparada, vigenteHasta } from "./datos";
+import { type AlCopiar, CAMBIO, conSaludo, type Preparada, SIN_CONFIRMAR, vigenteHasta } from "./datos";
 import { copiarAlTocar } from "./portapapeles";
 import e from "./respuesta.module.css";
 
@@ -41,7 +41,8 @@ export function Responder({ slug, ofertas, inicial }: { slug: string; ofertas: r
     if (!oferta) return;
     const mio = ++turno.current;
     const { clave } = preparaciones.current.para({ oferta: oferta.id, version: oferta.version_comercial });
-    const r = await prepararRespuesta(slug, oferta.id, oferta.version_comercial, clave);
+    // Sin señal, la acción ni siquiera responde: se reintenta con la misma clave.
+    const r = await prepararRespuesta(slug, oferta.id, oferta.version_comercial, clave).catch(() => SIN_CONFIRMAR);
     // Si mientras tanto eligió otra propiedad, esta respuesta ya no sirve.
     if (mio !== turno.current) return;
     if (r.tipo === "preparada") {
@@ -82,9 +83,9 @@ export function Responder({ slug, ofertas, inicial }: { slug: string; ofertas: r
   }
 
   /** E04_06: la API vuelve a comprobar y devuelve el texto. Copiar y compartir son la misma salida. */
-  function pedirSalida(actual: Preparada) {
+  function pedirSalida(actual: Preparada): Promise<AlCopiar> {
     const { clave } = copias.current.para({ id: actual.id, version: actual.version });
-    return copiarRespuesta(slug, actual.id, actual.version, clave);
+    return copiarRespuesta(slug, actual.id, actual.version, clave).catch(() => SIN_CONFIRMAR);
   }
 
   /** Cierra el intento y avisa si no salió nada. */

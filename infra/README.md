@@ -117,7 +117,7 @@ Para darlo de baja, `baja` con los mismos datos, sin fechas y con el motivo en l
 
 - Si no llega la respuesta, repetí con **la misma clave**: no se registra dos veces.
 - Responde la versión nueva de la oferta o el motivo del rechazo, nunca coordenadas ni la constancia.
-- Una ubicación exacta se puede guardar, pero no publicar hasta C-13.
+- Con el permiso vigente se publica la ubicación exacta y, si hay contorno, también se muestra en el recorrido 3D (M25). La constancia tiene que cubrir las dos cosas.
 
 ### Presupuesto de conexiones
 
@@ -368,7 +368,7 @@ Sin claves de Clerk, el arranque genera unas **de ensayo**: todo levanta y las p
 
 Si sos del equipo, pedile las dos claves de desarrollo al responsable del repositorio, por un canal privado. Nunca se suben a Git.
 
-1. Guardá en `~/.inmorural/clerk/.env`, **fuera del proyecto**, las dos claves de la instancia de desarrollo: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY`.
+1. Guardá en `~/.inmorural/credenciales/.env` (antes `~/.inmorural/clerk/.env`, que sigue sirviendo), **fuera del proyecto**, las dos claves de la instancia de desarrollo: `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY`.
 2. Desde Git Bash, en la raíz:
 
 ```bash
@@ -376,12 +376,14 @@ bash infra/cargar-claves-clerk.sh
 docker compose -f infra/compose.yml up --build --wait --force-recreate api web
 ```
 
+**Imagen del recorrido 3D (opcional).** El mismo archivo puede llevar `ESRI_API_KEY`, una clave de ArcGIS Location Platform con solo los permisos de mapas base. El script la deja en `claves_clerk_web`, la web la lee al arrancar y llega al navegador: restringila por dirección del sitio antes de publicar. No va al repositorio ni a las imágenes. Sin ella, o si Esri falla, se usan los vuelos del IGN sobre Sentinel-2. El relieve son las teselas abiertas de AWS.
+
 El script deriva la dirección de la instancia de la clave publicable, baja una vez su clave pública y deja cada dato en su volumen, sin mostrarlo. Admite otro archivo como argumento. Hay que repetirlo si cambian las claves en Clerk.
 
 | Volumen | Contiene | Quién lo monta |
 |---|---|---|
 | `claves_clerk_gestion` | Clave secreta | API, solo en `auth/cuentas.py` |
-| `claves_clerk_web` | Clave publicable y secreta | Web |
+| `claves_clerk_web` | Clave publicable y secreta, y la de Esri si está | Web |
 | `claves_clerk_api` | Emisor y clave pública | API y `datos` |
 | `claves_clerk_ensayo` | Clave privada de ensayo; se borra al cargar las reales | Solo la preparación |
 

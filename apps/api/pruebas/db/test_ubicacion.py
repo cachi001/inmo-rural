@@ -842,7 +842,8 @@ def test_n06_mover_un_punto_no_mueve_los_otros(encargada: Sesion) -> None:
 def test_n07_la_funcion_publica_no_puede_leer_lo_privado(
     administrador: Engine, grupos: Grupos
 ) -> None:
-    # La entrada, solo como llegada de una exacta con permiso (C-13).
+    # La entrada, solo como llegada de una exacta con permiso (C-13). El contorno, con la misma
+    # regla y solo para el recorrido (M25, cambia RN11).
     permitidas = {
         "agencia_id",
         "revision_id",
@@ -850,6 +851,7 @@ def test_n07_la_funcion_publica_no_puede_leer_lo_privado(
         "punto_publico",
         "entrada",
         "permitir_llegada",
+        "contorno",
     }
     with administrador.connect() as conexion:
         columnas = list(
@@ -874,7 +876,7 @@ def test_n07_la_funcion_publica_no_puede_leer_lo_privado(
         )
         conexion.rollback()
         conexion.execute(text("SET ROLE inmorural_funciones"))
-        for columna in ("punto_privado", "contorno"):
+        for columna in ("punto_privado", "fuente"):
             with pytest.raises(DBAPIError) as error, conexion.begin_nested():
                 conexion.execute(text(f"SELECT {columna} FROM ubicacion"))  # noqa: S608
             assert getattr(error.value.orig, "sqlstate", None) == "42501"

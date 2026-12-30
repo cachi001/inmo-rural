@@ -16,14 +16,19 @@ export type Tarjeta = {
   porHectarea: string | undefined;
   /** Longitud y latitud de la zona pública. Sin ella, está solo en la lista. */
   punto: [number, number] | undefined;
+  /** Solo en la lista de todas, donde hay que decir de quién es. */
+  inmobiliaria?: string;
 };
 
-export function tarjetasDe(slug: string, pagina: Pagina): Tarjeta[] {
+/** Sin `slug`, la lista de todas: cada una dice de qué inmobiliaria es. */
+export function tarjetasDe(slug: string | undefined, pagina: Pagina): Tarjeta[] {
   return pagina.items.map((ficha) => {
     const [longitud, latitud] = ficha.ubicacion?.punto?.coordinates ?? [];
     return {
       referencia: ficha.referencia,
-      href: `/${slug}/${ficha.referencia}`,
+      // La dirección pública de la ficha trae la agencia: la referencia se repite entre ellas.
+      href: slug === undefined ? new URL(ficha.url).pathname : `/${slug}/${ficha.referencia}`,
+      ...(slug === undefined && { inmobiliaria: ficha.agencia }),
       clase: `${TIPOS[ficha.tipo]} · ${OPERACIONES[ficha.operacion]}`,
       titulo: ficha.titulo,
       zona: ficha.zona,

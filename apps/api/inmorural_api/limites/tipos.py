@@ -53,6 +53,8 @@ DE_CADA_OPERACION = {
     "E04_01": CATALOGO,
     "E04_02": CATALOGO,
     "E04_03": FOTOS,
+    "E04_07": CATALOGO,
+    "E04_08": CATALOGO,
     "E02_13": BAJAS,
     "E05_02": BAJAS,
     "E05_04": BAJAS,
@@ -61,7 +63,7 @@ DE_CADA_OPERACION = {
     **dict.fromkeys(("E01_02", "E01_16", "E01_18", "E01_19", "E01_20", "E01_21"), CUENTAS),
     **dict.fromkeys(("E01_03", "E01_15", "E01_17"), PLATAFORMA),
 }
-SIN_SESION = frozenset({"E01_14", "E04_01", "E04_02", "E04_03"})
+SIN_SESION = frozenset({"E01_14", "E04_01", "E04_02", "E04_03", "E04_07", "E04_08"})
 
 
 def tipo_de(operacion: str | None, metodo: str) -> Tipo:

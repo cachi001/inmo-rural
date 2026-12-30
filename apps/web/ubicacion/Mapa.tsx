@@ -6,6 +6,7 @@ import type { GeoJSONSource, Map as MapaDeLibre, Marker } from "maplibre-gl";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import p from "../cartera/panel.module.css";
+import { CREDITOS, fondosDe, referenciaPara } from "../recorrido/fuentes";
 import { afinar, contornoDe, problemaDe, puntosDelTrazo, type Trazo } from "./contorno";
 import { type Clave, METROS_MINIMOS, type Par, PUNTOS, redondear } from "./datos";
 import { ARGENMAP, CREDITO } from "./mapaBase";
@@ -44,6 +45,9 @@ function circulo([longitud, latitud]: Par) {
   };
 }
 
+/** La imagen satelital: con clave, de Esri; sin ella, de las fuentes abiertas. */
+export type Satelite = { clave: string | undefined };
+
 /** El contorno y, si se está dibujando, lo que se hace con sus esquinas. */
 export type Dibujo = {
   trazo: Trazo;
@@ -80,6 +84,9 @@ function Lienzo({
   alPublico,
   dibujo,
   nombres,
+  satelite,
+  verSatelite,
+  entera,
   alTocar,
   alFallar,
 }: {
@@ -89,15 +96,18 @@ function Lienzo({
   alPublico: boolean;
   dibujo: Dibujo | undefined;
   nombres: Partial<Record<Clave, string>> | undefined;
+  satelite: Satelite | undefined;
+  verSatelite: boolean;
+  entera: boolean;
   alTocar: ((par: Par) => void) | undefined;
   alFallar: () => void;
 }) {
   const caja = useRef<HTMLDivElement>(null);
   const [listo, setListo] = useState<Listo>();
   // El mapa se crea una sola vez: lee de acá lo último sin volver a montarse.
-  const actual = useRef({ puntos, alTocar, alFallar, chico, dibujo });
+  const actual = useRef({ puntos, alTocar, alFallar, chico, dibujo, satelite });
   useEffect(() => {
-    actual.current = { puntos, alTocar, alFallar, chico, dibujo };
+    actual.current = { puntos, alTocar, alFallar, chico, dibujo, satelite };
   });
 
   useEffect(() => {
@@ -128,8 +138,8 @@ function Lienzo({
           doubleClickZoom: false,
           cooperativeGestures: true,
           locale: TEXTOS,
-          // El proveedor no recibe de qué página viene el pedido.
-          transformRequest: (url) => ({ url, referrerPolicy: "no-referrer" }),
+          // El proveedor no recibe de qué página viene el pedido; Esri, solo el nombre del sitio.
+          transformRequest: (url) => ({ url, referrerPolicy: referenciaPara(url) }),
           style: { version: 8, sources: { ign: ARGENMAP }, layers: [{ id: "ign", type: "raster", source: "ign" }] },
         });
         mapa = nuevo;
@@ -186,6 +196,16 @@ function Lienzo({
             source: "contorno",
             paint: { "line-color": AZUL, "line-width": 3 },
           });
+          // La imagen satelital va debajo de lo dibujado y no se pide hasta que se la elige.
+          const { satelite: con } = actual.current;
+          for (const fondo of con ? fondosDe(con.clave) : []) {
+            // Con prefijo: «ign» ya es el mapa de calles.
+            nuevo.addSource(`foto-${fondo.id}`, fondo.fuente);
+            nuevo.addLayer(
+              { id: `foto-${fondo.id}`, type: "raster", source: `foto-${fondo.id}`, layout: { visibility: "none" } },
+              "limite-fondo",
+            );
+          }
           if (!cancelado) setListo({ mapa: nuevo, Marcador: libre.Marker, encuadrar });
         });
       } catch {
@@ -230,6 +250,22 @@ function Lienzo({
     });
     return () => pines.forEach((pin) => pin.remove());
   }, [listo, firma, limites, alPublico, nombrados]);
+
+  const clave = satelite?.clave;
+  const conSatelite = Boolean(satelite);
+  useEffect(() => {
+    if (!listo || !conSatelite) return;
+    for (const fondo of fondosDe(clave)) {
+      listo.mapa.setLayoutProperty(`foto-${fondo.id}`, "visibility", verSatelite ? "visible" : "none");
+    }
+  }, [listo, conSatelite, clave, verSatelite]);
+
+  // A pantalla completa no hay página que desplazar: el mapa se mueve con un dedo y la rueda sola.
+  useEffect(() => {
+    if (!listo) return;
+    if (entera) listo.mapa.cooperativeGestures.disable();
+    else listo.mapa.cooperativeGestures.enable();
+  }, [listo, entera]);
 
   const trazo = dibujo?.trazo;
   const editando = Boolean(dibujo?.editar);
@@ -291,6 +327,7 @@ export function Mapa({
   dibujo,
   herramientas,
   nombres,
+  satelite,
   sinMapa,
   alTocar,
   alCambiar,
@@ -306,6 +343,8 @@ export function Mapa({
   herramientas?: ReactNode;
   /** Cómo se llama cada punto para quien usa lector de pantalla. */
   nombres?: Partial<Record<Clave, string>>;
+  /** Para marcar: suma la vista satelital y la pantalla completa. */
+  satelite?: Satelite | undefined;
   /** Lo que se puede hacer igual si el mapa no carga. */
   sinMapa: string;
   alTocar?: ((par: Par) => void) | undefined;
@@ -313,12 +352,20 @@ export function Mapa({
 }) {
   const [vez, setVez] = useState(0);
   const [fallo, setFallo] = useState(false);
+  const [verSatelite, setVerSatelite] = useState(false);
+  const [entera, setEntera] = useState(false);
+  useEffect(() => {
+    if (!entera) return;
+    const salir = (evento: KeyboardEvent) => evento.key === "Escape" && setEntera(false);
+    window.addEventListener("keydown", salir);
+    return () => window.removeEventListener("keydown", salir);
+  }, [entera]);
   const cambiar = (anda: boolean) => {
     setFallo(!anda);
     alCambiar?.(anda);
   };
   return (
-    <div className={`${u.mapa} ${chico ? u.chico : ""} ${alPublico ? u.alPublico : ""}`}>
+    <div className={`${u.mapa} ${chico ? u.chico : ""} ${alPublico ? u.alPublico : ""} ${entera ? u.entera : ""}`}>
       {fallo ? (
         <div className={u.sinMapa} role="status">
           <div>
@@ -346,6 +393,9 @@ export function Mapa({
             alPublico={alPublico}
             dibujo={dibujo}
             nombres={nombres}
+            satelite={satelite}
+            verSatelite={verSatelite}
+            entera={entera}
             alTocar={alTocar}
             alFallar={() => cambiar(false)}
           />
@@ -355,7 +405,17 @@ export function Mapa({
             </div>
           )}
           {herramientas && <div className={u.herramientas}>{herramientas}</div>}
-          <div className={u.credito}>{CREDITO}</div>
+          {satelite && (
+            <div className={u.vistas}>
+              <button type="button" className={`${p.btn} ${p.sec}`} onClick={() => setVerSatelite(!verSatelite)}>
+                {verSatelite ? "Ver calles" : "Ver satélite"}
+              </button>
+              <button type="button" className={`${p.btn} ${p.sec}`} onClick={() => setEntera(!entera)}>
+                {entera ? "Salir de pantalla completa" : "Pantalla completa"}
+              </button>
+            </div>
+          )}
+          <div className={u.credito}>{!verSatelite ? CREDITO : satelite?.clave ? CREDITOS.esri : CREDITOS.abiertas}</div>
         </>
       )}
     </div>

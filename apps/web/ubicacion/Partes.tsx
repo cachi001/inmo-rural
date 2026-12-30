@@ -53,11 +53,27 @@ export function Fraccion({
   );
 }
 
+/** El recorrido 3D muestra el contorno de una exacta con permiso vigente (M25); el de una aproximada, nunca. */
+const publicacionDelContorno = (precision: Precision) =>
+  precision === "exacta"
+    ? "El contorno se publica en el recorrido 3D mientras el permiso del propietario esté vigente."
+    : "El contorno no se publica.";
+
 /** En «Revisión». Al navegador no va el contorno, solo cuánto mide. */
-export const FraccionEnRevision = ({ enlace, ...resto }: { lote: Lote; dibujo: string; confirmada: boolean; enlace: string }) => (
+export const FraccionEnRevision = ({
+  enlace,
+  precision,
+  ...resto
+}: {
+  lote: Lote;
+  dibujo: string;
+  confirmada: boolean;
+  enlace: string;
+  precision: Precision;
+}) => (
   <Fraccion {...resto}>
     <p className={`${p.muted} ${p.small} ${u.bajo}`}>
-      El contorno es interno: no se publica. <Link href={enlace}>Ver en el mapa</Link>
+      {publicacionDelContorno(precision)} <Link href={enlace}>Ver en el mapa</Link>
     </p>
   </Fraccion>
 );
@@ -91,14 +107,14 @@ export function QueVeElVisitante({
             <b>{paraje ?? "Falta el paraje"}</b>
             <br />
             <span className={p.muted}>Ubicación aproximada, por {dicha(precision)}. Sin indicaciones para llegar.
-              {conContorno && " El contorno no se publica."}
+              {conContorno && ` ${publicacionDelContorno(precision)}`}
             </span>
           </p>
         </div>
       ) : (
         <SoloElNombre paraje={paraje}>
           Se puede publicar así, sin marcar una zona.
-          {conContorno && " El contorno no se publica."}
+          {conContorno && ` ${publicacionDelContorno(precision)}`}
         </SoloElNombre>
       )}
     </div>

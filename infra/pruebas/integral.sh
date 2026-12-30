@@ -61,7 +61,7 @@ juntos() { # cuántos, ruta: los códigos distintos de esos pedidos a la vez
   c exec -T entrada sh -c 'n=$1; shift; url=$1; shift; set --; while [ "$n" -gt 0 ]; do set -- "$@" -o /dev/null "$url"; n=$((n - 1)); done
     curl -sS -Z --parallel-immediate --parallel-max 100 --max-time 15 --cacert /run/claves/certificado.pem --resolve inmorural.localhost:8443:127.0.0.1 -w "%{http_code}\n" "$@"' sh "$1" "$sitio$2" | sort -u | paste -sd' ' -
 }
-titulo_visible() { pedir "$sitio/" | grep -oE 'El servicio está funcionando|No pudimos conectarnos' | head -n 1; }
+titulo_visible() { pedir "$sitio/" | grep -oE 'En venta ahora|No pudimos conectarnos' | head -n 1; }
 
 # Consulta los almacenes desde su red. El código llega por la entrada estándar.
 consultar() { c run --rm -T --entrypoint node buscar --input-type=module - "$@" 2> /dev/null; }
@@ -370,12 +370,12 @@ esperar "la API se recupera" 200 codigo "$sitio/salud/listo"
 igual "sin reiniciar la API" "$(docker inspect -f '{{.State.StartedAt}}' "$(c ps -q api)")" "$arranque"
 
 echo "8. API caída y recuperada (${SECONDS} s)"
-esperar "la web informa que funciona" "El servicio está funcionando" titulo_visible
+esperar "la web informa que funciona" "En venta ahora" titulo_visible
 c stop api > /dev/null 2>&1
 esperar "la web informa que no pudo conectarse" "No pudimos conectarnos" titulo_visible
 contiene "la entrada responde con el formato del contrato" "$(pedir "$sitio/api/v1/me")" '"code":"no_disponible"'
 c up --wait --no-deps api > /dev/null 2>&1
-esperar "la web se recupera" "El servicio está funcionando" titulo_visible
+esperar "la web se recupera" "En venta ahora" titulo_visible
 
 echo "9. Registros y trazas (${SECONDS} s)"
 senuelo=3515550199
@@ -571,7 +571,7 @@ c stop -t 18 api worker web > /dev/null 2>&1
 salidas=$(for servicio in api worker web; do docker inspect -f '{{.State.ExitCode}}' "$(c ps -aq "$servicio")"; done | paste -sd' ')
 no_contiene "sin el Collector, el apagado no se traba (salidas: $salidas)" "$salidas" 137
 c start api worker web > /dev/null 2>&1
-esperar "y los servicios arrancan" "El servicio está funcionando" titulo_visible
+esperar "y los servicios arrancan" "En venta ahora" titulo_visible
 esperar "la API avisa el corte una sola vez" 1 bash -c 'sleep 3; docker compose -f infra/compose.yml logs --since 60s --no-log-prefix api | grep -c "Envío de registros interrumpido"'
 c start collector > /dev/null 2>&1
 sleep 2
@@ -671,5 +671,5 @@ for i in "${imagenes[@]}"; do contiene "versión A de vuelta en $i" "$(en_marcha
 igual "la base conserva la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" "$rev_b"
 igual "la versión A escribe y lee con ese esquema" "$(escribir_y_leer ENSAYO-A2)" 5
 igual "los datos se conservan" "$(sql 'SELECT dato FROM ensayo_persistencia')" "se conserva"
-esperar "la web funciona tras volver atrás" "El servicio está funcionando" titulo_visible
+esperar "la web funciona tras volver atrás" "En venta ahora" titulo_visible
 fi # pruebas

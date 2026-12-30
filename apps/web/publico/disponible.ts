@@ -7,24 +7,28 @@ import { NOMBRE_DE_MARCA } from "../comun/marca";
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** Primeros tramos que ya son de otras páginas o de la entrada: ahí no hay fichas. */
+/** Primeros tramos que ya son de otras páginas o de la entrada: ahí no hay fichas. La API no los
+ * admite como identificador de una inmobiliaria (`plataforma/esquemas.py`). */
 export const RESERVADAS: ReadonlySet<string> = new Set([
   "administracion",
   "api",
   "ingresar",
   "lugares",
+  "nosotros",
   "panel",
+  "propiedades",
   "registrar",
   "salud",
+  "sumar",
 ]);
 
 export const AVISO_SIN_SERVICIO = "La ficha no está disponible en este momento";
 
-/** `/<agencia>/<referencia>` y su página `/qr`, o nada si la dirección no es de una ficha. */
+/** `/<agencia>/<referencia>` y sus páginas `/qr` y `/recorrido`, o nada si no es de una ficha. */
 export function fichaDe(ruta: string): { slug: string; referencia: string } | undefined {
   const tramos = ruta.split("/");
-  const deQr = tramos.length === 4 && tramos[3] === "qr";
-  if ((tramos.length !== 3 && !deQr) || tramos[0] !== "") return undefined;
+  const propia = tramos.length === 4 && (tramos[3] === "qr" || tramos[3] === "recorrido");
+  if ((tramos.length !== 3 && !propia) || tramos[0] !== "") return undefined;
   const [, slug = "", ref = ""] = tramos;
   const referencia = ref.toLowerCase();
   if (RESERVADAS.has(slug) || slug.length > 40 || referencia.length > 40) return undefined;

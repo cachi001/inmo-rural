@@ -13,7 +13,8 @@ export type AlCopiar =
   | { tipo: "error"; mensaje: string; repetible?: true };
 
 export const CAMBIO = "La propiedad cambió: prepará la respuesta de nuevo.";
-const SIN_CONFIRMAR = "No pudimos confirmarlo. Reintentá.";
+/** No se sabe si se hizo: «Reintentar» repite la misma clave. */
+export const SIN_CONFIRMAR = { tipo: "error", mensaje: "No pudimos confirmarlo. Reintentá.", repetible: true } as const;
 
 /** Lo común a los dos pedidos; 409 y 2xx los resuelve cada uno. */
 function falla(estado: number): { tipo: "error"; mensaje: string; repetible?: true } {
@@ -25,7 +26,7 @@ function falla(estado: number): { tipo: "error"; mensaje: string; repetible?: tr
   if (estado === 404) return { tipo: "error", mensaje: "No encontramos esa propiedad o esa respuesta." };
   if (estado === 422) return { tipo: "error", mensaje: "Esta propiedad no está publicada y disponible." };
   if (estado === 429) return { tipo: "error", mensaje: "Demasiados pedidos seguidos. Probá en un momento.", repetible: true };
-  return { tipo: "error", mensaje: SIN_CONFIRMAR, repetible: true };
+  return SIN_CONFIRMAR;
 }
 
 export function alPreparar(estado: number, cuerpo: Preparada | undefined): AlPreparar {

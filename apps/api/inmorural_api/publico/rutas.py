@@ -1,4 +1,5 @@
-"""E04_02 y E04_03: la ficha que abre quien recibe el enlace, y sus fotos. Sin sesión y sin caché.
+"""E04_02, E04_03 y E04_08: la ficha que abre quien recibe el enlace, sus fotos y su recorrido 3D.
+Sin sesión y sin caché.
 
 Qué se ve lo decide una sola regla de la base (`situacion_publica`). Oculta, borrador, inexistente
 o exacta sin permiso vigente dan 404; retirada, 410 sin contenido; reservada, vendida o alquilada,
@@ -8,8 +9,11 @@ acotada, en la misma consulta.
 Cada foto se sirve por la API y no por el almacén: en cada pedido se vuelve a comprobar la
 publicación, la disponibilidad, la revisión publicada, el permiso de precisión y el de la foto
 (`imagen_publica`). Así una revocación o una baja cortan también un enlace que ya circulaba.
+
+El recorrido tiene su propia función acotada (`recorrido_publico`, 0021), con la misma regla.
 """
 
+import re
 from typing import Annotated, Any
 from uuid import UUID
 
@@ -17,11 +21,18 @@ from fastapi import APIRouter, Depends, HTTPException, Path, Request, Response
 from sqlalchemy import Connection, Row, text
 
 from inmorural_api.db.grupos import LecturaDeImagenes, LecturaPublica
+from inmorural_api.lotes.modelos import Contorno
+from inmorural_api.ofertas import consultas
 from inmorural_api.ofertas.modelos import Slug
-from inmorural_api.publico.modelos import Antecedente, VistaPublica
+from inmorural_api.publico.modelos import (
+    Antecedente,
+    LoteDeRecorrido,
+    Recorrido,
+    VistaPublica,
+)
 from inmorural_api.revision import faltantes
 from inmorural_api.revision.rutas import _datos, _ficha, imagen_publica
-from inmorural_api.ubicacion.consultas import geografia
+from inmorural_api.ubicacion.consultas import geografia, punto
 from inmorural_comun.almacen import Almacen
 from inmorural_comun.telemetria import datos_del_error, registro
 
@@ -42,6 +53,8 @@ FICHA = text(
 )
 IMAGENES = text("SELECT archivo_id FROM imagenes_publicas(:slug, :referencia)")
 IMAGEN = text("SELECT tipo, copia FROM imagen_publica(:slug, :referencia, :archivo)")
+# Las columnas que `_datos` espera y el recorrido no trae.
+RECORRIDO = text("SELECT *, '[]'::jsonb AS pendientes FROM recorrido_publico(:slug, :referencia)")
 
 AVISOS = {
     "reservada": "Esta propiedad está reservada.",
@@ -88,6 +101,90 @@ def ficha_publica(
     )
     imagenes = [imagen_publica(slug, referencia, f) for f in fotos]
     return _ficha(fila, imagenes).model_copy(update={"ubicacion": lugar})
+
+
+def _comercial(fila: Row[Any]) -> dict[str, Any] | None:
+    """Precio y superficie de una fila disponible. Nada si su total queda fuera de rango (PR11)."""
+    calculado = faltantes.total(_datos(fila))
+    if calculado is not None and calculado > faltantes.TOPE:
+        return None
+    ofrecida = fila.ofrecida_m2
+    return {
+        "precio": consultas._precio(fila._mapping),
+        "total": None if calculado is None else f"{calculado:.2f}",
+        "ofrecida_m2": None if ofrecida is None else f"{ofrecida:.4f}",
+    }
+
+
+def _contorno(crudo: str | None) -> Contorno | None:
+    return None if crudo is None else Contorno.model_validate_json(crudo)
+
+
+def _orden(numero: str) -> list[tuple[int, int, str]]:
+    """«2» antes que «10»."""
+    return [
+        (0, int(parte), "") if parte.isdecimal() else (1, 0, parte.lower())
+        for parte in re.split(r"([0-9]+)", numero)
+        if parte
+    ]
+
+
+def _lote(fila: Row[Any]) -> LoteDeRecorrido | None:
+    comercial: dict[str, Any] = {}
+    if fila.estado == "disponible":
+        propio = _comercial(fila)
+        if propio is None:
+            return None
+        comercial = propio
+    return LoteDeRecorrido(
+        referencia=fila.referencia,
+        numero=fila.numero,
+        estado=fila.estado,
+        punto=punto(fila.lugar_x, fila.lugar_y),
+        contorno=_contorno(fila.contorno),
+        **comercial,
+    )
+
+
+@router.get(
+    "/{slug}/ofertas/{referencia}/recorrido",
+    operation_id="E04_08",
+    response_model_exclude_none=True,
+)
+def recorrido(
+    slug: Annotated[Slug, Path()],
+    referencia: Annotated[Slug, Path()],
+    lectura: LecturaPublica,
+) -> Recorrido:
+    with lectura.transaccion() as conexion:
+        # Los mismos 404 y 410 de la ficha. Reservada o cerrada no tiene recorrido.
+        if isinstance(_leer(conexion, slug, referencia), Antecedente):
+            raise HTTPException(404)
+        filas = conexion.execute(RECORRIDO, {"slug": slug, "referencia": referencia}).all()
+    # Sin la pedida no hay punto público, o dejó de poder verse entre las dos lecturas.
+    pedida = next((fila for fila in filas if fila.es_pedida), None)
+    if pedida is None or pedida.estado != "disponible":
+        raise HTTPException(404)
+    comercial = _comercial(pedida)
+    lugar = punto(pedida.lugar_x, pedida.lugar_y)
+    if comercial is None or lugar is None:
+        raise HTTPException(404)
+    # Desde una aproximada no se nombra a los vecinos: su ficha diría dónde está.
+    de_loteo = pedida.numero is not None and pedida.lugar_precision == "exacta"
+    lotes = [_lote(fila) for fila in filas if fila.numero is not None] if de_loteo else []
+    return Recorrido(
+        referencia=pedida.referencia,
+        agencia=pedida.agencia_nombre,
+        titulo=pedida.titulo,
+        zona=pedida.zona,
+        tipo=pedida.tipo,
+        precision=pedida.lugar_precision,
+        punto=lugar,
+        contorno=_contorno(pedida.contorno),
+        cubierta_m2=None if pedida.cubierta_m2 is None else f"{pedida.cubierta_m2:.4f}",
+        lotes=sorted((lote for lote in lotes if lote), key=lambda lote: _orden(lote.numero)),
+        **comercial,
+    )
 
 
 def _almacen(request: Request) -> Almacen:
