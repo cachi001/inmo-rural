@@ -5,6 +5,7 @@
 .catalogo h2{margin:0;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
 .catalogo p,.aviso p{margin:0}
 .tenue{color:var(--muted)}
+.volver{display:inline-flex;margin-bottom:14px;padding:6px 12px 6px 0;color:inherit;font-size:14px;font-weight:600}
 .chico{font-size:13px}
 .inmobiliaria{display:flex;align-items:center;gap:12px;margin-bottom:20px}
 .monograma{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--brand);color:#fff;font-weight:700}

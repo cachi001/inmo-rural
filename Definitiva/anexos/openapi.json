@@ -4164,6 +4164,198 @@
         "x-condicion-s6": "Sólo R confirma. Guardar un contorno nunca mueve el acceso. Requiere lugar previo en borrador."
       }
     },
+    "/publico/ofertas": {
+      "get": {
+        "tags": [
+          "E04"
+        ],
+        "operationId": "E04_07",
+        "summary": "Buscar en todas las inmobiliarias",
+        "description": "Lo publicado y disponible de todas las agencias activas, con las mismas exclusiones, columnas, filtros y combinaciones inválidas que E04_01. Orden de la más nueva a la más vieja. El cursor vale solo para la misma búsqueda. Excepción a la separación por agencia, limitada a lo público (M24).",
+        "x-perfiles": [
+          "V"
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "schema": {
+              "$ref": "#/components/schemas/Clave"
+            },
+            "required": false,
+            "description": "cursor",
+            "in": "query"
+          },
+          {
+            "name": "limite",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "required": false,
+            "description": "limite",
+            "in": "query"
+          },
+          {
+            "name": "tipo",
+            "schema": {
+              "$ref": "#/components/schemas/Tipo"
+            },
+            "required": false,
+            "description": "tipo",
+            "in": "query"
+          },
+          {
+            "name": "operacion",
+            "schema": {
+              "$ref": "#/components/schemas/Operacion"
+            },
+            "required": false,
+            "description": "operacion",
+            "in": "query"
+          },
+          {
+            "name": "zona",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "required": false,
+            "description": "zona",
+            "in": "query"
+          },
+          {
+            "name": "medida",
+            "schema": {
+              "$ref": "#/components/schemas/Medida"
+            },
+            "required": false,
+            "description": "medida",
+            "in": "query"
+          },
+          {
+            "name": "min_m2",
+            "schema": {
+              "$ref": "#/components/schemas/Area"
+            },
+            "required": false,
+            "description": "min m2",
+            "in": "query"
+          },
+          {
+            "name": "max_m2",
+            "schema": {
+              "$ref": "#/components/schemas/Area"
+            },
+            "required": false,
+            "description": "max m2",
+            "in": "query"
+          },
+          {
+            "name": "minimo_exclusivo",
+            "schema": {
+              "$ref": "#/components/schemas/Bool"
+            },
+            "required": false,
+            "description": "minimo exclusivo",
+            "in": "query"
+          },
+          {
+            "name": "max_total",
+            "schema": {
+              "$ref": "#/components/schemas/Importe"
+            },
+            "required": false,
+            "description": "max total",
+            "in": "query"
+          },
+          {
+            "name": "max_ha",
+            "schema": {
+              "$ref": "#/components/schemas/Importe"
+            },
+            "required": false,
+            "description": "max ha",
+            "in": "query"
+          },
+          {
+            "name": "moneda",
+            "schema": {
+              "$ref": "#/components/schemas/Moneda"
+            },
+            "required": false,
+            "description": "moneda",
+            "in": "query"
+          },
+          {
+            "name": "bbox",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "minItems": 4,
+              "maxItems": 4
+            },
+            "required": false,
+            "description": "Oeste, sur, este, norte en EPSG 4326. Sin cruce de antimeridiano en el piloto.",
+            "in": "query",
+            "style": "form",
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado confirmado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaFicha"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/FORMATO"
+          },
+          "429": {
+            "$ref": "#/components/responses/LIMITE"
+          },
+          "503": {
+            "$ref": "#/components/responses/SIN_CONFIRMACION"
+          }
+        },
+        "security": [],
+        "x-dependencias-query": {
+          "min_m2": [
+            "medida"
+          ],
+          "max_m2": [
+            "medida"
+          ],
+          "minimo_exclusivo": [
+            "min_m2",
+            "medida"
+          ],
+          "max_total": [
+            "moneda"
+          ],
+          "max_ha": [
+            "moneda"
+          ]
+        }
+      }
+    },
     "/publico/{slug}/ofertas": {
       "get": {
         "tags": [
@@ -4494,6 +4686,75 @@
           "condicionS6": "Sólo ficha elegible con canal de ensayo o antecedente mínimo de reserva o cierre. Admitir texto autorizado sin fotos. Oculta o borrador 404, retirada 410 neutro. Una ficha con total fuera de rango no se entrega. Recurso no elegible da 404, sin alterar el 410 de una retirada."
         },
         "x-condicion-s6": "Sólo ficha elegible con canal de ensayo o antecedente mínimo de reserva o cierre. Admitir texto autorizado sin fotos. Oculta o borrador 404, retirada 410 neutro. Una ficha con total fuera de rango no se entrega. Recurso no elegible da 404, sin alterar el 410 de una retirada."
+      }
+    },
+    "/publico/{slug}/ofertas/{referencia}/recorrido": {
+      "get": {
+        "tags": [
+          "E04"
+        ],
+        "operationId": "E04_08",
+        "summary": "Consultar el recorrido 3D y sus lotes",
+        "description": "Solo una oferta publicada y disponible, de una agencia activa y con punto público; 404 y 410 como la ficha, y 404 si está reservada o cerrada. El contorno sale de la revisión publicada solo si es exacta y tiene permiso vigente (cambia RN11, M25). Nunca el punto privado ni la entrada. Los lotes son las ofertas publicadas de la misma agencia cuyo inmueble comparte loteo, exactas y con permiso; precio y superficie, solo de las disponibles. Desde una ubicación aproximada no sale ningún contorno ni el punto de otro lote.",
+        "x-perfiles": [
+          "V"
+        ],
+        "parameters": [
+          {
+            "name": "slug",
+            "schema": {
+              "$ref": "#/components/schemas/Slug"
+            },
+            "required": true,
+            "description": "slug",
+            "in": "path"
+          },
+          {
+            "name": "referencia",
+            "schema": {
+              "$ref": "#/components/schemas/Slug"
+            },
+            "required": true,
+            "description": "referencia",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado confirmado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recorrido"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/FORMATO"
+          },
+          "404": {
+            "$ref": "#/components/responses/NO_VISIBLE"
+          },
+          "410": {
+            "$ref": "#/components/responses/RETIRADA"
+          },
+          "429": {
+            "$ref": "#/components/responses/LIMITE"
+          },
+          "503": {
+            "$ref": "#/components/responses/SIN_CONFIRMACION"
+          }
+        },
+        "security": []
       }
     },
     "/publico/{slug}/ofertas/{referencia}/imagenes/{archivoId}": {
@@ -7630,6 +7891,172 @@
           },
           {
             "$ref": "#/components/schemas/Antecedente"
+          }
+        ]
+      },
+      "LoteDeRecorrido": {
+        "type": "object",
+        "properties": {
+          "referencia": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "numero": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "estado": {
+            "type": "string",
+            "enum": [
+              "disponible",
+              "reservada",
+              "vendida",
+              "alquilada"
+            ]
+          },
+          "precio": {
+            "$ref": "#/components/schemas/Precio"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Importe"
+          },
+          "ofrecida_m2": {
+            "$ref": "#/components/schemas/Area"
+          },
+          "punto": {
+            "$ref": "#/components/schemas/Punto"
+          },
+          "contorno": {
+            "$ref": "#/components/schemas/Contorno"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "referencia",
+          "numero",
+          "estado"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "estado": {
+                  "const": "disponible"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "precio"
+              ]
+            },
+            "else": {
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "precio"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "total"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "ofrecida_m2"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "Recorrido": {
+        "type": "object",
+        "properties": {
+          "referencia": {
+            "$ref": "#/components/schemas/Slug"
+          },
+          "agencia": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "titulo": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "zona": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "campo",
+              "casa",
+              "lote"
+            ]
+          },
+          "precio": {
+            "$ref": "#/components/schemas/Precio"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Importe"
+          },
+          "ofrecida_m2": {
+            "$ref": "#/components/schemas/Area"
+          },
+          "cubierta_m2": {
+            "$ref": "#/components/schemas/Area"
+          },
+          "precision": {
+            "$ref": "#/components/schemas/Precision"
+          },
+          "punto": {
+            "$ref": "#/components/schemas/Punto"
+          },
+          "contorno": {
+            "$ref": "#/components/schemas/Contorno"
+          },
+          "lotes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoteDeRecorrido"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "referencia",
+          "agencia",
+          "titulo",
+          "zona",
+          "tipo",
+          "precio",
+          "precision",
+          "punto",
+          "lotes"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "contorno"
+              ]
+            },
+            "then": {
+              "properties": {
+                "precision": {
+                  "const": "exacta"
+                }
+              }
+            }
           }
         ]
       },

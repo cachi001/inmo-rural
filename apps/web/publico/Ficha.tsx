@@ -145,6 +145,11 @@ export function FichaPublica({ ficha }: { ficha: Ficha }) {
               <b>{ficha.agencia}</b>
             </div>
             <Consultar ficha={ficha} />
+            {punto && (
+              <a className={`btn block ${e.recorrido}`} href={`${rutaDe(ficha)}/recorrido`}>
+                Recorrido 3D
+              </a>
+            )}
           </aside>
         </div>
       </article>

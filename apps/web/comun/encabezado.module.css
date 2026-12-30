@@ -1,0 +1,26 @@
+/* Las reglas de `.top` están en `app/marco.css`; acá, lo que cambia con el menú. */
+.enlaces{margin-left:auto}
+.barra nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:var(--r-pill);color:var(--ink);font-size:14px;font-weight:500}
+.barra nav a:hover,.barra nav a[aria-current]{background:#f4f6f3}
+.telefono{display:none}
+.telefono > summary{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#f1f3ef;list-style:none;cursor:pointer}
+.telefono > summary::-webkit-details-marker{display:none}
+.telefono > summary svg,.hoja nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.cruz{display:none}
+/* Abierto, el mismo botón queda arriba de la hoja y la cierra. */
+.telefono[open] > summary{position:fixed;top:12px;right:16px;z-index:61}
+.telefono[open] .rayas{display:none}
+.telefono[open] .cruz{display:inline}
+.hoja{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;overflow-y:auto;background:#fff}
+.hoja > :first-child{flex:none;height:68px;padding:0 16px;border-bottom:1px solid var(--line)}
+.barra .hoja nav{display:flex;flex-direction:column;gap:4px;margin:0;padding:16px 16px 0}
+.barra .hoja nav a{gap:16px;min-height:60px;padding:0 14px;border-radius:12px;font-size:19px}
+.barra .hoja nav a[aria-current]{font-weight:700}
+.hoja nav svg{width:24px;height:24px;color:var(--muted);stroke-linejoin:round}
+.hoja .abajo{justify-content:center;flex:none;min-height:54px;margin:auto 16px 28px;font-size:16px}
+@media(max-width:899px){
+ .enlaces{display:none}
+ .telefono{display:block}
+ .barra{justify-content:flex-start;gap:8px}
+ .barra > a:nth-of-type(2){margin-left:auto}
+}

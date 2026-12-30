@@ -46,6 +46,13 @@ const VACIOS: Campos = {
 
 export const LARGO_DE_ZONA = 80;
 
+/** Las superficies del buscador de la portada, en hectáreas. Un formulario no puede mandar dos campos con una lista. */
+export const RANGOS: Record<string, Partial<Pick<Campos, "min" | "max" | "contar">> & { texto: string }> = {
+  chica: { texto: "Menos de 20 ha", max: "20" },
+  media: { texto: "20 a 40 ha", min: "20", max: "40" },
+  grande: { texto: "Más de 40 ha", min: "40", contar: "mas" },
+};
+
 const uno = (valor: string | string[] | undefined): string => (Array.isArray(valor) ? valor[0] : valor)?.trim() ?? "";
 
 function opcion<T extends string>(valor: string, admitidas: readonly T[], otra: T): T {
@@ -55,15 +62,17 @@ function opcion<T extends string>(valor: string, admitidas: readonly T[], otra: 
 /** De la dirección a lo que se muestra en el formulario y lo que se le pide a la API. */
 export function leerBusqueda(parametros: Parametros): Busqueda {
   const texto = (nombre: string) => uno(parametros[nombre]);
+  // Solo si no se escribió una superficie: lo escrito manda.
+  const rango = texto("min") || texto("max") || !Object.hasOwn(RANGOS, texto("sup")) ? undefined : RANGOS[texto("sup")];
   const campos: Campos = {
     tipo: opcion(texto("tipo"), ["campo", "casa", "lote"], VACIOS.tipo),
     operacion: opcion(texto("operacion"), ["venta", "alquiler"], VACIOS.operacion),
     zona: texto("zona"),
     medida: opcion(texto("medida"), ["cubierta", "terreno"], VACIOS.medida),
-    contar: opcion(texto("contar"), ["mas"], VACIOS.contar),
-    min: texto("min"),
-    max: texto("max"),
-    unidad: opcion(texto("unidad"), ["m2"], VACIOS.unidad),
+    contar: rango?.contar ?? opcion(texto("contar"), ["mas"], VACIOS.contar),
+    min: rango?.min ?? texto("min"),
+    max: rango?.max ?? texto("max"),
+    unidad: rango ? "ha" : opcion(texto("unidad"), ["m2"], VACIOS.unidad),
     moneda: opcion(texto("moneda"), ["ARS"], VACIOS.moneda),
     total: texto("total"),
     hectarea: texto("hectarea"),

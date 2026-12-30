@@ -262,3 +262,85 @@ test("«Compartir ahora» vale un minuto, para esa preparación y nunca más que
   const porVencer = comprobada(PREPARACION, TEXTO, "2026-12-28T18:00:10Z", ahora);
   expect(sigueValiendo(porVencer, PREPARACION, ahora + 10_000)).toBe(false);
 });
+
+// --- Conciliar un resultado incierto (ET_01, C-19b) ---
+
+/** Como `falsa`, pero «corte» es un pedido que nunca vuelve. */
+const conCortes = (...respuestas: (Response | "corte")[]) => {
+  const pedidos: Request[] = [];
+  const pedir = vi.fn<typeof fetch>(async (entrada) => {
+    pedidos.push(entrada as Request);
+    const respuesta = respuestas[pedidos.length - 1] ?? "corte";
+    if (respuesta === "corte") throw new TypeError("fetch failed");
+    return respuesta;
+  });
+  const hechos = () => pedidos.map((p) => `${p.method} ${new URL(p.url).pathname.replace("/api/v1/agencias/agencia", "")}`);
+  return { api: conectar("https://api.test", "t", "agencia", pedir), pedidos, hechos };
+};
+
+const OFERTA = "0f1e2d3c-0000-4000-8000-000000000001";
+const SIN_SABER = { tipo: "error", mensaje: "No pudimos confirmarlo. Reintentá.", repetible: true };
+const confirmado = (operacion: string) =>
+  json(200, { estado: "confirmado", operacion, recurso_id: PREPARACION, codigo: 200, version_resultado: 2 });
+const leida = (estado: string) =>
+  json(200, {
+    id: PREPARACION,
+    version: 1,
+    estado,
+    vence_en: "2026-12-28T18:40:00Z",
+    version_oferta: 3,
+    ...(estado === "preparada" && { texto: TEXTO, url: URL_FICHA }),
+  });
+const habilitada = () =>
+  json(200, { preparacion_id: PREPARACION, estado: "habilitada", version: 2, texto: TEXTO, enlace: URL_FICHA });
+const SALIDA = `/preparaciones/${PREPARACION}/salida`;
+
+test.each([
+  ["un corte", "corte" as const],
+  ["un 503", json(503, {})],
+  ["un 201 sin texto", json(201, {})],
+])("preparar con %s: se concilia y se lee la preparación, sin crear otra", async (_, primera) => {
+  const { api, hechos } = conCortes(primera, confirmado("E04_04"), leida("preparada"));
+  expect(await preparar(api, OFERTA, 3, "clave-1")).toMatchObject({
+    tipo: "preparada",
+    preparacion: { id: PREPARACION, version: 1, texto: TEXTO, url: URL_FICHA },
+  });
+  expect(hechos()).toEqual(["POST /preparaciones", "GET /comandos/clave-1", `GET /preparaciones/${PREPARACION}`]);
+});
+
+test("copiar sin respuesta y confirmado: repite con la misma clave y entrega lo que la API revalide", async () => {
+  const { api, pedidos, hechos } = conCortes("corte", confirmado("E04_06"), habilitada());
+  expect(await copiar(api, PREPARACION, 1, "clave-1")).toEqual({ tipo: "copiar", texto: TEXTO, version: 2 });
+  expect(hechos()).toEqual([`POST ${SALIDA}`, "GET /comandos/clave-1", `POST ${SALIDA}`]);
+  for (const pedido of [pedidos[0], pedidos[2]]) {
+    expect(pedido?.headers.get("Idempotency-Key")).toBe("clave-1");
+    expect(pedido?.headers.get("X-Version-Esperada")).toBe("1");
+  }
+});
+
+test.each([
+  ["no conoce la clave", () => json(404, {})],
+  ["la da pendiente", () => json(200, { estado: "pendiente", operacion: "E04_06" })],
+  ["habla de otra operación", () => confirmado("E05_02")],
+  ["tampoco contesta", () => "corte" as const],
+])("si ET_01 %s, no se da por fallida ni se repite sola", async (_, conciliacion) => {
+  const copia = conCortes("corte", conciliacion());
+  expect(await copiar(copia.api, PREPARACION, 1, "clave-1")).toEqual(SIN_SABER);
+  expect(copia.hechos()).toEqual([`POST ${SALIDA}`, "GET /comandos/clave-1"]);
+  const preparacion = conCortes("corte", conciliacion());
+  expect(await preparar(preparacion.api, OFERTA, 3, "clave-2")).toEqual(SIN_SABER);
+  expect(preparacion.hechos()).toEqual(["POST /preparaciones", "GET /comandos/clave-2"]);
+});
+
+test("confirmado pero la oferta cambió después: no hay texto y se pide preparar de nuevo", async () => {
+  const preparacion = conCortes("corte", confirmado("E04_04"), leida("caducada"));
+  expect(await preparar(preparacion.api, OFERTA, 3, "clave-1")).toEqual({ tipo: "cambio" });
+  const copia = conCortes("corte", confirmado("E04_06"), json(409, {}));
+  expect(await copiar(copia.api, PREPARACION, 1, "clave-2")).toEqual({ tipo: "cambio" });
+});
+
+test.each([401, 409, 429])("con un %s la API ya contestó: no se concilia", async (estado) => {
+  const { api, hechos } = conCortes(json(estado, {}));
+  await copiar(api, PREPARACION, 1, "clave-1");
+  expect(hechos()).toEqual([`POST ${SALIDA}`]);
+});

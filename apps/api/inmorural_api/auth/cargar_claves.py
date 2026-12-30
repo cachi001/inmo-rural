@@ -1,7 +1,8 @@
 """Pasa las claves de Clerk a sus volúmenes: `python -m inmorural_api.auth.cargar_claves`.
 
 Lee por la entrada estándar un archivo con `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` y
-`CLERK_SECRET_KEY`, deriva el emisor y baja una vez su clave pública. No escribe
+`CLERK_SECRET_KEY`, deriva el emisor y baja una vez su clave pública. Si trae
+`ESRI_API_KEY`, opcional, la deja para la web (imagen del recorrido 3D). No escribe
 ningún valor en pantalla ni en registros. Lo llama `infra/cargar-claves-clerk.sh`.
 """
 
@@ -24,6 +25,8 @@ from inmorural_api.auth.configuracion import CLAVE_PUBLICA, EMISOR
 PUBLICABLE = "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY"
 SECRETA = "CLERK_SECRET_KEY"
 CORREO_ADMIN = "INMORURAL_ADMIN_CORREO"
+MAPA = "ESRI_API_KEY"
+FORMA_DEL_MAPA = re.compile(r"[A-Za-z0-9._~+/=-]+")
 # De prueba: Clerk no envía nada y acepta siempre el código 424242.
 CORREO_ADMIN_DE_ENSAYO = "admin+clerk_test@example.com"
 API_DE_CLERK = "https://api.clerk.com/v1/users"
@@ -58,6 +61,18 @@ def correo_de_administracion(contenido: str) -> str:
         if separador and nombre.strip() == CORREO_ADMIN:
             return valor.strip().strip("\"'") or CORREO_ADMIN_DE_ENSAYO
     return CORREO_ADMIN_DE_ENSAYO
+
+
+def clave_del_mapa(contenido: str) -> str:
+    """La de Esri, o nada: sin ella el recorrido usa fuentes abiertas."""
+    for linea in contenido.splitlines():
+        nombre, separador, valor = linea.strip().removeprefix("export ").partition("=")
+        if separador and nombre.strip() == MAPA:
+            clave = valor.strip().strip("\"'")
+            if clave and not FORMA_DEL_MAPA.fullmatch(clave):
+                raise CargaFallida(f"{MAPA} no tiene la forma esperada")
+            return clave
+    return ""
 
 
 def asegurar_administrador(secreta: str, correo: str) -> str:
@@ -133,7 +148,12 @@ def _escribir(ruta: Path, valor: str) -> None:
 
 
 def guardar(
-    destino: Path, variables: dict[str, str], emisor: str, pem: str, administrador: str
+    destino: Path,
+    variables: dict[str, str],
+    emisor: str,
+    pem: str,
+    administrador: str,
+    mapa: str = "",
 ) -> None:
     """`destino` tiene una carpeta por volumen: api, gestion, web y ensayo."""
     _escribir(destino / "api" / EMISOR, emisor)
@@ -142,6 +162,10 @@ def guardar(
     _escribir(destino / "web" / "clerk_clave_publicable", variables[PUBLICABLE])
     for carpeta in ("web", "gestion"):
         _escribir(destino / carpeta / "clerk_clave_secreta", variables[SECRETA])
+    if mapa:
+        _escribir(destino / "web" / "esri_api_key", mapa)
+    else:
+        (destino / "web" / "esri_api_key").unlink(missing_ok=True)
     # Con claves reales, la privada de ensayo no sirve y no tiene que quedar.
     (destino / "ensayo" / "clerk_clave_privada").unlink(missing_ok=True)
 
@@ -150,10 +174,12 @@ def main(destino: Path = Path("/destino")) -> int:
     try:
         contenido = sys.stdin.read()
         variables = leer_variables(contenido)
+        mapa = clave_del_mapa(contenido)
         emisor = emisor_de(variables[PUBLICABLE])
         pem = pem_de(bajar_jwks(emisor))
         correo = correo_de_administracion(contenido)
-        guardar(destino, variables, emisor, pem, asegurar_administrador(variables[SECRETA], correo))
+        administrador = asegurar_administrador(variables[SECRETA], correo)
+        guardar(destino, variables, emisor, pem, administrador, mapa)
     except CargaFallida as error:
         sys.stderr.write(f"{error}. No se cambió nada.\n")
         return 1
@@ -162,6 +188,7 @@ def main(destino: Path = Path("/destino")) -> int:
         sys.stderr.write(f"No se pudieron cargar las claves ({type(error).__name__}).\n")
         return 1
     sys.stdout.write("Claves de Clerk cargadas.\n")
+    sys.stdout.write("Clave de Esri cargada.\n" if mapa else f"Sin {MAPA}: fuentes abiertas.\n")
     return 0
 
 
