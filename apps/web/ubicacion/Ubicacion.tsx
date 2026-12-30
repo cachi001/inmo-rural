@@ -69,6 +69,8 @@ export type Props = {
   lote?: Lote;
   /** El propietario ya autorizó: cambiar lo que se ofrece obliga a pedirlo de nuevo. */
   conPermiso?: boolean;
+  /** La clave pública de Esri; sin ella la vista satelital usa las fuentes abiertas. */
+  claveDeImagen?: string | undefined;
 };
 
 type Conflicto = Extract<Resultado, { tipo: "conflicto" }>;
@@ -94,6 +96,7 @@ export function Ubicacion({
   superficie = "No informada",
   lote,
   conPermiso = false,
+  claveDeImagen,
 }: Props) {
   const router = useRouter();
   const intentos = useRef<Intentos>(undefined);
@@ -573,6 +576,7 @@ export function Ubicacion({
             }),
           }}
           herramientas={herramientas}
+          satelite={{ clave: claveDeImagen }}
           sinMapa={
             fijo
               ? "Los puntos están guardados."

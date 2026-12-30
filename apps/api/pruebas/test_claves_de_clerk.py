@@ -125,3 +125,51 @@ def test_solo_reutiliza_la_cuenta_de_ese_correo(
     monkeypatch.setattr(cargar_claves, "_pedir", lambda _: next(respuestas))
     correo = "admin+clerk_test@example.com"
     assert cargar_claves.asegurar_administrador(SECRETA, correo) == elegido
+
+
+# Inventada: no es una clave de nadie.
+ESRI = "clave-de-mapa.inventada_123"
+
+
+@pytest.mark.parametrize(
+    "linea", [f"ESRI_API_KEY={ESRI}", f'export ESRI_API_KEY="{ESRI}"'], ids=["simple", "export"]
+)
+def test_la_clave_del_mapa_va_solo_a_la_web_sin_mostrarla(
+    linea: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    preparar(tmp_path)
+    jwks = publicadas(Firmante())
+    assert cargar(f"{ARCHIVO}{linea}\n", jwks, tmp_path, monkeypatch)[0] == 0
+    donde = [r.relative_to(tmp_path).as_posix() for r in tmp_path.rglob("esri*")]
+    assert donde == ["web/esri_api_key"]
+    assert (tmp_path / "web" / "esri_api_key").read_text(encoding="utf-8") == ESRI
+    salida = capsys.readouterr()
+    assert ESRI not in salida.out + salida.err
+    assert "Esri" in salida.out
+
+
+@pytest.mark.parametrize("linea", ["", "ESRI_API_KEY="], ids=["sin-linea", "vacia"])
+def test_sin_clave_del_mapa_se_carga_igual_y_se_quita_la_anterior(
+    linea: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    preparar(tmp_path)
+    (tmp_path / "web" / "esri_api_key").write_text("vieja", encoding="utf-8")
+    jwks = publicadas(Firmante())
+    assert cargar(f"{ARCHIVO}{linea}\n", jwks, tmp_path, monkeypatch)[0] == 0
+    assert not (tmp_path / "web" / "esri_api_key").exists()
+
+
+def test_una_clave_del_mapa_mal_escrita_no_cambia_nada(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    preparar(tmp_path)
+    jwks = publicadas(Firmante())
+    contenido = f"{ARCHIVO}ESRI_API_KEY=con espacios adentro\n"
+    assert cargar(contenido, jwks, tmp_path, monkeypatch)[0] == 1
+    assert [r.name for r in tmp_path.rglob("*") if r.is_file()] == ["clerk_clave_privada"]
+    salida = capsys.readouterr()
+    assert "ESRI_API_KEY" in salida.err
+    assert "espacios" not in salida.out + salida.err

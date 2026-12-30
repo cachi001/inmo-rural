@@ -10,6 +10,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.responses import Response
 
 from inmorural_api.auth.cuentas import CuentasNoDisponibles
+from inmorural_api.limites.entrada import tipo_del_pedido
 from inmorural_comun.base import CupoAgotado
 from inmorural_comun.telemetria import datos_del_error, identificador_de_traza, registro
 
@@ -114,7 +115,9 @@ async def _validacion(_: Request, error: Exception) -> Response:
     return respuesta_de_fallo(400, campos=campos or None)
 
 
-async def _saturado(_: Request, __: Exception) -> Response:
+async def _saturado(request: Request, _: Exception) -> Response:
+    # Solo el tipo de pedido: ni la inmobiliaria ni la dirección.
+    registro.warning("Cupo agotado", cupo=tipo_del_pedido(request).nombre)
     return respuesta_de_fallo(429, cabeceras={"Retry-After": "1"})
 
 

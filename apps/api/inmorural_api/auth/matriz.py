@@ -31,10 +31,14 @@ PERMISOS: dict[str, dict[str, Permiso]] = {
     ),
     **_grupo(
         "E01_05 E01_12 E01_13 E01_18 E01_19 E02_10 E02_13 E05_03 E05_04"
-        " E05_06 E05_07 E05_08 E07_05",
+        " E05_06 E05_07 E05_08 E07_05 E09_04",
         encargado="si",
     ),
-    **_grupo("E01_11 E04_04 E04_05 E04_06 E05_01 E05_02 E05_05", encargado="si", vendedor="si"),
+    **_grupo(
+        "E01_11 E04_04 E04_05 E04_06 E05_01 E05_02 E05_05 E09_02 E09_05 E09_06",
+        encargado="si",
+        vendedor="si",
+    ),
     # El vendedor envía a revisión; aprobar y rechazar es del encargado.
     **_grupo("E02_12", encargado="si", vendedor="condicional"),
     # Ubicación y contorno: confirmar es del encargado.

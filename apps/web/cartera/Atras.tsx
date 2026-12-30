@@ -7,7 +7,7 @@ import { Icono } from "./Icono";
 import estilos from "./panel.module.css";
 
 /** Secciones sin un «Volver» propio. Las demás pantallas traen el suyo. */
-const SECCIONES = new Set(["respuesta", "por-aprobar", "usuarios", "inmobiliaria"]);
+const SECCIONES = new Set(["respuesta", "por-aprobar", "usuarios", "inmobiliaria", "canales"]);
 
 export function Atras({ base }: { base: string }) {
   const [seccion, ...resto] = useSelectedLayoutSegments();

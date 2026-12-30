@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { exigirAcceso, exigirPropiedad } from "../../../../../../../cartera/acceso";
 import { loteDe, superficieDe } from "../../../../../../../cartera/ficha";
 import { estaCerrada } from "../../../../../../../disponibilidad/datos";
+import { claveDeEsri } from "../../../../../../../recorrido/fuentes";
 import { ubicacionDe } from "../../../../../../../ubicacion/api";
 import { Ubicacion } from "../../../../../../../ubicacion/Ubicacion";
 
@@ -28,6 +29,7 @@ export default async function PaginaDeUbicacion({ params }: { params: Promise<{ 
       parcela={parcela}
       area={area}
       superficie={superficieDe(tipo, revision.contenido.ofrecida_m2)}
+      claveDeImagen={claveDeEsri()}
       {...(tipo === "lote" && { lote: loteDe(oferta, revision.contenido) })}
       conPermiso={revision.autorizacion?.decision === "autorizada"}
     />

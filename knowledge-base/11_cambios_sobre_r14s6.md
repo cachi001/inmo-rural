@@ -27,6 +27,10 @@ Aprobados por el usuario el 26 de diciembre de 2026. **Donde difieran de `Defini
 | M21 | La ficha pública suma uso actual, acceso, agua, mejoras, WhatsApp y correo de la inmobiliaria, todos opcionales | Contrato de la API; C-16 | Aprobado el 29 de diciembre de 2026 |
 | M22 | El resumen de cada oferta de la cartera suma el loteo y el número de lote, para distinguir lotes con el mismo número. La superficie de un lote se carga y se muestra en m² | Contrato de la API; C-15 | Aprobado el 29 de diciembre de 2026 |
 | M23 | Cada tarea en segundo plano tiene su propio límite de intentos (`trabajo.tope`), que un reintento manual amplía sin reiniciar el contador. La revalidación del acceso empieza en modo sombra. La comparación de RN08 en sombra (B82) espera a que vuelva ZEN | Modelo de datos, migración 0016; C-20 | Aprobado el 29 de diciembre de 2026 por `m6` |
+| M24 | Hay un catálogo público de todas las inmobiliarias (`E04_07`, `/propiedades` y la portada): excepción a separar por agencia, limitada a lo publicado y disponible de agencias activas, con las mismas columnas que el catálogo de cada una. Los nombres de las páginas propias no sirven como identificador de inmobiliaria | Contrato de la API, migración 0020; C-19b | Aprobado el 29 de diciembre de 2026 por `m1` |
+| M25 | Cambia RN11: la ficha tiene un recorrido 3D (`E04_08`) que muestra el contorno de la revisión publicada solo si es exacta y tiene permiso vigente del propietario, y los lotes del mismo loteo con su estado y el precio de los disponibles. Nunca el punto privado; los lados se muestran como aproximados según el dibujo. Desde una ubicación aproximada no se difunde ningún contorno ni se nombran otros lotes | RN11, contrato de la API, migración 0021; C-19b | Aprobado el 30 de diciembre de 2026 |
+| M26 | Cierra D12 sin motor externo: ver abajo | [RN08](05_reglas_de_negocio.md), C-07 y C-25; no cambia código | Aprobado el 29 de diciembre de 2026 por `m2` |
+| M27 | El control de avisos en sitios externos pasa a tener pantalla: hasta dos canales por inmobiliaria con titular, suplente y plazo, y una baja con constancia escrita por canal. Antes era solo una planilla fuera del sistema (B60a, RN43). Sigue sin conectarse a portales. La guía y la planilla se conservan | E09_02, E09_04, E09_05 y E09_06, migración 0022; C-24a | Aprobado el 30 de diciembre de 2026 por `m2`; las horas de la pantalla no están en el plan |
 
 ## M18 en detalle
 
@@ -39,6 +43,17 @@ Aprobados por el usuario el 26 de diciembre de 2026. **Donde difieran de `Defini
 | Fotos (D04-07) | Se puede publicar solo con texto. Si se revoca la portada, la foto deja de verse y la publicación sigue |
 | Quién aprueba (D04-08) | El encargado aprueba cada versión. Mientras revisa un cambio, el enlace muestra la última aprobada; si hay un riesgo, se corta |
 
+## M26 en detalle
+
+| Punto | Queda así |
+|---|---|
+| Qué decide (D12-01) | RN08 solo dice si faltan los datos mínimos de un campo, una casa o un lote. No aprueba ni publica: lo hace el encargado |
+| Con qué se prueba (D12-02) | Con los [18 casos](../Definitiva/laboratorio-zen/vigente-S6/). Son 9 (Z01 a Z09) repetidos para dos inmobiliarias: a Romero alcanza con mostrarle los 9. Falta que confirme que reflejan cómo trabaja; se pide antes de cerrar C-25 |
+| Resultados distintos (D12-03) | En el piloto hay una sola regla para todas las inmobiliarias. Un resultado distinto con los mismos datos es un error y frena el cambio |
+| Si falla (D12-04) | No se puede enviar, aprobar, volver a mostrar ni abrir la vista previa hasta que se arregle. Ocultar, proteger, retirar y rechazar siguen disponibles. Se arregla volviendo a la versión anterior de la API |
+
+No hay lotes de reglas por inmobiliaria: se acepta la versión de la API que lleva la función. Cuando vuelva ZEN, D12 se revisa.
+
 ## M6 en detalle
 
 La función recibe `tipo`, `medidaApta` y `fraccionConfirmada`, y devuelve `decision` y `faltantes` como hoy: [esquemas y 18 casos](../Definitiva/laboratorio-zen/vigente-S6/). Si falla o devuelve algo incoherente, la acción dependiente responde 503.
@@ -50,4 +65,4 @@ Los laboratorios se conservan. Falta revisar, tarea por tarea, qué se posterga 
 | B75, B76, B77, B78 | Empaquetado, versiones por agencia, modelado y reversión |
 | B81, B82 | Revalidación ante cambios de versión y modo sombra |
 | PR20, PR30, PR32, PR33 | Pruebas que dependen del motor |
-| D12 | Qué se acepta si no hay lotes de reglas |
+| D12 | Resuelto en M26 |

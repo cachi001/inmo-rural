@@ -26,6 +26,22 @@ from inmorural_api.tipos import (
 EstadoDeSolicitud = Literal["pendiente", "aprobada", "rechazada"]
 Cursor = Annotated[str, Field(min_length=1, max_length=150)]
 ZONA_HORARIA = "America/Argentina/Buenos_Aires"
+# El primer tramo de cada página propia: una agencia con ese identificador quedaría tapada.
+# La web tiene la misma lista en `publico/disponible.ts`.
+RESERVADOS = frozenset(
+    {
+        "administracion",
+        "api",
+        "ingresar",
+        "lugares",
+        "nosotros",
+        "panel",
+        "propiedades",
+        "registrar",
+        "salud",
+        "sumar",
+    }
+)
 
 
 class DatosEncargado(Entrada):

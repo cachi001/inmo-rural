@@ -273,13 +273,31 @@ test("«Antes de publicar» muestra la fracción siempre que sea un lote", () =>
   expect(textos(false)).not.toContain("Fracción confirmada");
 });
 
-test("en la revisión el contorno es solo una medida", () => {
-  const html = renderToStaticMarkup(
-    <FraccionEnRevision lote={{ ofrecida: "9800.0000" }} dibujo={dichoDelTrazo(cerrado(ESQUINAS))} confirmada enlace="/u" />,
+const enRevision = (precision: "paraje" | "exacta") =>
+  renderToStaticMarkup(
+    <FraccionEnRevision
+      lote={{ ofrecida: "9800.0000" }}
+      dibujo={dichoDelTrazo(cerrado(ESQUINAS))}
+      confirmada
+      enlace="/u"
+      precision={precision}
+    />,
   );
+
+test("en la revisión el contorno es solo una medida", () => {
+  const html = enRevision("paraje");
   expect(html).toContain("Confirmada");
-  expect(html).toContain("no se publica");
+  expect(html).toContain("El contorno no se publica.");
   expect(html).not.toMatch(/59[.,]14/);
+});
+
+test("de una exacta se avisa que el contorno sale en el recorrido 3D", () => {
+  const exacta = pantalla({ lugar: { ...LUGAR, precision: "exacta" } });
+  for (const html of [enRevision("exacta"), exacta]) {
+    expect(html).toContain("El contorno se publica en el recorrido 3D mientras el permiso del propietario esté vigente.");
+    expect(html).not.toContain("El contorno no se publica.");
+  }
+  expect(enRevision("exacta")).not.toMatch(/59[.,]14/);
 });
 
 // Loteo ----------------------------------------------------------------------------------

@@ -215,3 +215,9 @@ test("«Ubicación» se abre desde las secciones de una propiedad guardada", () 
   expect(guardada).toContain('href="/panel/a/propiedad/la-014/revision"');
   expect(renderToStaticMarkup(<Pasos actual="Datos" base={undefined} cambiado={false} />)).not.toContain("href");
 });
+
+test("al marcar se puede ver el satélite y agrandar el mapa", () => {
+  const html = pantalla();
+  expect(html).toContain("Ver satélite");
+  expect(html).toContain("Pantalla completa");
+});

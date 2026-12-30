@@ -1,4 +1,4 @@
-"""Lo que entra y sale de E04_01, igual a los parámetros y a `PaginaFicha` del contrato."""
+"""Lo que entra y sale de E04_01 y E04_07, igual a los parámetros y a `PaginaFicha` del contrato."""
 
 from typing import Annotated, Literal
 

@@ -9,6 +9,8 @@ Con `--migracion 0016` mide la base anterior, y con `--juntos` arrancan todos en
 
 Termina con error si alguna inmobiliaria pasa los 800 ms en el percentil 95, si las escrituras
 pasan 1,5 s o si falla el 1 % de los pedidos. Un 429 cuenta como falla.
+
+Con `--general` los visitantes piden el catálogo de todas las inmobiliarias (E04_07).
 """
 
 import argparse
@@ -174,10 +176,9 @@ def api(base: str, firmante: Firmante) -> Iterator[str]:
                 proceso.wait(timeout=15)
 
 
-def visitar(direccion: str, slug: str, numero: int, hasta: float, juntos: bool) -> Medidas:
+def visitar(direccion: str, ruta: str, numero: int, hasta: float, juntos: bool) -> Medidas:
     """Como la web: por cada página, un pedido de una sola propiedad y después el de la página."""
     medidas, azar = Medidas(), random.Random(numero)  # noqa: S311
-    ruta = f"/api/v1/publico/{slug}/ofertas"
     with httpx2.Client(base_url=direccion, timeout=10) as cliente:
         if not juntos:
             time.sleep(azar.random() * PAUSA)
@@ -226,6 +227,7 @@ def main() -> int:
     opciones.add_argument("--migracion", default="head")
     opciones.add_argument("--segundos", type=int, default=60)
     opciones.add_argument("--juntos", action="store_true", help="todos empiezan a la vez")
+    opciones.add_argument("--general", action="store_true", help="el catálogo de todas")
     o = opciones.parse_args()
     firmante = Firmante()
     with base_temporal(o.migracion) as base:
@@ -239,8 +241,13 @@ def main() -> int:
         administrador.dispose()
         with api(base, firmante) as direccion, ThreadPoolExecutor(VISITANTES + 1) as hilos:
             hasta = time.monotonic() + o.segundos
+
+            def ruta(agencia: Agencia) -> str:
+                de = "" if o.general else f"/{slug_de(agencia)}"
+                return f"/api/v1/publico{de}/ofertas"
+
             visitas = [
-                (nombre, hilos.submit(visitar, direccion, slug_de(a), n, hasta, o.juntos))
+                (nombre, hilos.submit(visitar, direccion, ruta(a), n, hasta, o.juntos))
                 for n in range(VISITANTES)
                 for nombre, a in ((("grande", grande), ("chica", chica))[n % 2],)
             ]
@@ -259,6 +266,7 @@ def main() -> int:
         "procesadores": os.cpu_count(),
         "segundos": o.segundos,
         "juntos": o.juntos,
+        "general": o.general,
         **{f"lecturas_{nombre}": m.informe() for nombre, m in por_agencia.items()},
         "escrituras": encargada.informe(),
         "cumple": cumple,
