@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from statistics import quantiles
 from time import perf_counter
 from typing import Any
+from uuid import uuid4
 
 import psycopg
 import pytest
@@ -25,7 +26,7 @@ from inmorural_api.db.grupos import Grupos
 from inmorural_api.db.migrar import migrar
 from inmorural_api.db.usuarios import API, MIGRACIONES
 from inmorural_api.errores import instalar_errores
-from inmorural_api.publico.rutas import FICHA
+from inmorural_api.publico.rutas import FICHA, IMAGEN, IMAGENES
 from inmorural_api.registro import registrar_modulos
 from inmorural_comun.base import crear_motor
 
@@ -33,13 +34,21 @@ pytestmark = pytest.mark.integracion
 
 CHICO, GRANDE = 200, 20_000
 # Crecen con el inventario. De `agencia` hay dos filas: ahí recorrerlas es lo correcto.
-INVENTARIO = {"oferta", "revision", "inmueble", "ubicacion", "permiso_precision"}
+INVENTARIO = {
+    "oferta",
+    "revision",
+    "inmueble",
+    "ubicacion",
+    "permiso_precision",
+    "foto_revision",
+    "archivo",
+}
 # De 8 kB. Un índice de un millón de filas no pasa de cuatro niveles.
-PAGINAS_COMO_MUCHO = 60
+PAGINAS_COMO_MUCHO = 200
 PEDIDOS = 100
 ESTADOS = ("disponible", "reservada", "oculta", "retirada")
 
-# Todas exactas y con permiso: es la lectura que más tablas toca.
+# Todas exactas, con permiso y con una foto: es la lectura que más tablas toca.
 CARGA = (
     "CREATE TEMP TABLE nueva ON COMMIT DROP AS SELECT n, gen_random_uuid() AS inmueble,"
     " gen_random_uuid() AS oferta, gen_random_uuid() AS revision,"
@@ -62,6 +71,12 @@ CARGA = (
     "INSERT INTO permiso_precision (agencia_id, revision_id, entrada, evidencia, responsable_id,"
     " desde, hasta) SELECT :a, revision, punto, 'Permiso inventado', :autor,"
     " now() - interval '1 day', now() + interval '1 day' FROM nueva",
+    "INSERT INTO archivo (agencia_id, id, revision_origen_id, clave, tipo, bytes, estado, copia,"
+    " derecho, actor_id) SELECT :a, revision, revision, 'original-' || n, 'image/jpeg', 1,"
+    " 'autorizado', 'copia-' || n, 'Permiso inventado', :autor FROM nueva",
+    "ANALYZE archivo",
+    "INSERT INTO foto_revision (agencia_id, id, revision_id, archivo_id, posicion)"
+    " SELECT :a, revision, revision, revision, 1 FROM nueva",
     "UPDATE revision r SET estado = 'aprobada' FROM nueva"
     " WHERE r.agencia_id = :a AND r.id = nueva.revision",
     "UPDATE oferta o SET visibilidad = 'publicada', revision_publica_id = nueva.revision"
@@ -78,7 +93,7 @@ def cargar(motor: Engine, agencia: Agencia, desde: int, hasta: int) -> None:
 
 @dataclass(frozen=True)
 class Lectura:
-    """Lo que costó abrir un enlace."""
+    """Lo que costó abrir un enlace: la ficha, sus fotos y la descarga de una."""
 
     # Tabla, forma de acceso y filas que leyó, contando las que descartó.
     accesos: list[tuple[str, str, float]]
@@ -92,8 +107,11 @@ def nodos(plan: dict[str, Any]) -> Iterator[dict[str, Any]]:
 
 
 def medir(motor: Engine, slug: str, referencia: str) -> Lectura:
-    """Corre la consulta de la API y junta los planes que informa la base."""
+    """Corre las consultas de la API y junta los planes que informa la base."""
     planes: list[dict[str, Any]] = []
+    # La última posición de cada consulta: la de afuera, que ya suma las páginas de sus funciones.
+    de_afuera: list[int] = []
+    valores = {"slug": slug, "referencia": referencia}
 
     def anotar(aviso: psycopg.errors.Diagnostic) -> None:
         mensaje = aviso.message_primary or ""
@@ -115,18 +133,22 @@ def medir(motor: Engine, slug: str, referencia: str) -> Lectura:
                 "SET LOCAL client_min_messages = log",
             ):
                 conexion.execute(text(orden))
-            conexion.execute(FICHA, {"slug": slug, "referencia": referencia}).all()
+            conexion.execute(FICHA, valores).all()
+            de_afuera.append(len(planes) - 1)
+            fotos = conexion.scalars(IMAGENES, valores).all()
+            de_afuera.append(len(planes) - 1)
+            conexion.execute(IMAGEN, valores | {"archivo": fotos[0] if fotos else uuid4()}).all()
+            de_afuera.append(len(planes) - 1)
         finally:
             directa.remove_notice_handler(anotar)
             conexion.rollback()
 
+    raices = [registro["Plan"] for registro in planes]
+    paginas = sum(
+        raices[i]["Shared Hit Blocks"] + raices[i]["Shared Read Blocks"] for i in de_afuera
+    )
     accesos = []
-    paginas = 0
-    # El último es el de la consulta de afuera, que ya suma las páginas de las dos funciones.
-    for registro in planes:
-        raiz = registro["Plan"]
-        leidas = raiz["Shared Hit Blocks"] + raiz["Shared Read Blocks"]
-        paginas = max(paginas, leidas)
+    for raiz in raices:
         for nodo in nodos(raiz):
             if "Relation Name" in nodo:
                 filas = nodo["Actual Rows"] + nodo.get("Rows Removed by Filter", 0)

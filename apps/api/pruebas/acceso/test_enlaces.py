@@ -2,12 +2,13 @@
 PR08 y PR11).
 
 Con dos agencias que usan la misma referencia y la base real. El QR lleva la dirección que informa
-la ficha (`url`): acá se lee esa misma, guardada antes del cambio.
+la ficha (`url`): acá se lee esa misma, y la de su foto, guardadas antes del cambio.
 """
 
 from collections.abc import Iterator
 from typing import Any
 from urllib.parse import urlsplit
+from uuid import uuid4
 
 import pytest
 from fastapi import FastAPI
@@ -29,12 +30,20 @@ REFERENCIA = "la-misma"
 MOTIVO = "Lo pidió el propietario"
 
 
+class Almacen:
+    """Doble en memoria: devuelve la clave pedida como contenido de la foto."""
+
+    def leer(self, clave: str) -> bytes:
+        return clave.encode()
+
+
 @pytest.fixture(scope="module")
 def app(grupos: Grupos) -> FastAPI:
     aplicacion = FastAPI()
     instalar_errores(aplicacion)
     registrar_modulos(aplicacion, inmorural_api)
     aplicacion.state.grupos = grupos
+    aplicacion.state.almacen = Almacen()
     return aplicacion
 
 
@@ -50,30 +59,50 @@ def hecho(r: Any) -> dict[str, Any]:  # noqa: ANN401
 
 
 class Enlace:
-    """Una oferta publicada y la dirección que ya se repartió."""
+    """Una oferta publicada con una foto, y las direcciones que ya se repartieron."""
 
-    def __init__(self, sesion: Sesion, titulo: str) -> None:
+    def __init__(self, sesion: Sesion, titulo: str, administrador: Engine) -> None:
         self.sesion = sesion
         self.titulo = titulo
         self.oferta = str(sesion.oferta(REFERENCIA)["id"])
-        self.aprobar(self.enviar(titulo))
+        self.copia = f"copia-{uuid4()}"
+        self.aprobar(self.enviar(titulo, foto=administrador))
         slug = f"ensayo-{sesion.agencia.hex[:12]}"
         ficha = hecho(sesion.cliente.get(f"/api/v1/publico/{slug}/ofertas/{REFERENCIA}"))
         # La dirección impresa: /agencia/referencia.
         self.impresa = urlsplit(ficha["url"]).path
         assert self.impresa == f"/{slug}/{REFERENCIA}"
+        [foto] = ficha["imagenes"]
+        self.foto = urlsplit(foto).path
+        assert self.abrir_foto().content == self.copia.encode()
 
     @property
     def version(self) -> int:
         return int(self.sesion.leer(self.oferta)["version"])
 
-    def enviar(self, titulo: str, importe: str = "7800.00") -> str:
+    def enviar(self, titulo: str, importe: str = "7800.00", foto: Engine | None = None) -> str:
         precio = COMPLETO["precio"] | {"importe": importe}
         edicion = COMPLETO | {"titulo": titulo, "precio": precio}
         revision = str(self.sesion.guardar(self.oferta, self.version, edicion)["id"])
+        if foto is not None:
+            self.sumar_foto(foto, revision)
         hecho(self.sesion.permiso(self.oferta, revision, self.version))
         hecho(self.sesion.decidir(self.oferta, revision, "enviar", self.version))
         return revision
+
+    def sumar_foto(self, administrador: Engine, revision: str) -> None:
+        """Ya autorizada: subirla y autorizarla se prueba en C-11b."""
+        valores = {"a": self.sesion.agencia, "f": uuid4(), "r": revision, "c": self.copia}
+        with administrador.begin() as conexion:
+            for orden in (
+                "INSERT INTO archivo (agencia_id, id, revision_origen_id, clave, tipo, bytes,"
+                " estado, copia, derecho, actor_id) SELECT :a, :f, :r, 'original-' || :c,"
+                " 'image/jpeg', 1, 'autorizado', :c, 'Permiso inventado', autor_id"
+                " FROM revision WHERE agencia_id = :a AND id = :r",
+                "INSERT INTO foto_revision (agencia_id, id, revision_id, archivo_id, posicion)"
+                " VALUES (:a, :f, :r, :f, 1)",
+            ):
+                conexion.execute(text(orden), valores)
 
     def aprobar(self, revision: str) -> None:
         hecho(self.sesion.decidir(self.oferta, revision, "aprobar", self.version))
@@ -100,13 +129,19 @@ class Enlace:
             assert r.headers["cache-control"] == "no-store"
         return r
 
+    def abrir_foto(self) -> Any:  # noqa: ANN401
+        return self.sesion.cliente.get(self.foto, follow_redirects=False)
+
 
 @pytest.fixture
 def enlaces(
-    cliente: TestClient, firmante: Firmante, agencias: DosAgencias
+    cliente: TestClient, firmante: Firmante, agencias: DosAgencias, administrador: Engine
 ) -> tuple[Enlace, Enlace]:
     a, b = (Sesion(cliente, firmante, x.id, x.persona) for x in agencias)
-    return Enlace(a, "Campo de la primera"), Enlace(b, "Campo de la segunda")
+    return (
+        Enlace(a, "Campo de la primera", administrador),
+        Enlace(b, "Campo de la segunda", administrador),
+    )
 
 
 def sin_datos(r: Any, enlace: Enlace) -> None:  # noqa: ANN401
@@ -121,6 +156,18 @@ def aviso(r: Any, estado: str, enlace: Enlace, contrato: dict[str, Any]) -> None
     assert r.json().keys() == {"referencia", "estado", "mensaje"}
     assert (r.json()["referencia"], r.json()["estado"]) == (REFERENCIA, estado)
     sin_datos(r, enlace)
+
+
+def sin_foto(enlace: Enlace, codigo: int = 404) -> None:
+    r = enlace.abrir_foto()
+    assert r.status_code == codigo
+    assert enlace.copia not in r.text
+    assert "location" not in r.headers
+
+
+def intacta(enlace: Enlace, antes: dict[str, Any]) -> None:
+    assert enlace.abrir().json() == antes
+    assert enlace.abrir_foto().content == enlace.copia.encode()
 
 
 def comparable(r: Any) -> dict[str, Any]:  # noqa: ANN401
@@ -139,7 +186,8 @@ def test_retirar_en_una_no_toca_la_otra(enlaces: tuple[Enlace, Enlace]) -> None:
     r = a.abrir()
     assert r.status_code == 410
     sin_datos(r, a)
-    assert b.abrir().json() == antes
+    sin_foto(a, 410)
+    intacta(b, antes)
 
 
 def test_oculta_no_se_distingue_de_una_que_no_existe(enlaces: tuple[Enlace, Enlace]) -> None:
@@ -151,7 +199,8 @@ def test_oculta_no_se_distingue_de_una_que_no_existe(enlaces: tuple[Enlace, Enla
     for accion in ("ocultar", "proteger_ubicacion"):
         a.visibilidad(accion)
         assert comparable(a.abrir()) == comparable(inexistente)
-    assert b.abrir().json() == antes
+        sin_foto(a)
+    intacta(b, antes)
 
 
 @pytest.mark.parametrize("fin", ["cerrar", "ocultar", "retirar"])
@@ -162,6 +211,7 @@ def test_reservada_y_lo_que_sigue(
     antes = b.abrir().json()
     reserva = a.pedir("reservas", confirmado=True)["id"]
     aviso(a.abrir(), "reservada", a, contrato)
+    sin_foto(a)
     if fin == "cerrar":
         a.cerrar()
         aviso(a.abrir(), "vendida", a, contrato)
@@ -172,7 +222,8 @@ def test_reservada_y_lo_que_sigue(
         a.pedir(f"reservas/{reserva}/liberacion", motivo=MOTIVO)
         a.visibilidad("retirar")
         assert a.abrir().status_code == 410
-    assert b.abrir().json() == antes
+    sin_foto(a, 410 if fin == "retirar" else 404)
+    intacta(b, antes)
 
 
 @pytest.mark.parametrize("retirada", [False, True])
@@ -200,9 +251,10 @@ def test_volver_a_ofrecer_no_revive_el_enlace(
     else:
         aviso(r, "vendida", a, contrato)
     assert "location" not in r.headers
+    sin_foto(a, 410 if retirada else 404)
     for dato in ("la-nueva", "otra vez", a.oferta, vieja):
         assert dato not in r.text
-    assert b.abrir().json() == antes
+    intacta(b, antes)
 
 
 # PR03 y PR04: qué revisión se ve ---------------------------------------------------------
@@ -244,7 +296,8 @@ def test_suspender_corta_todos_los_enlaces_de_una_sola(
             {"a": a.sesion.agencia},
         )
     assert a.abrir().status_code == 404
-    assert b.abrir().json() == antes
+    sin_foto(a)
+    intacta(b, antes)
 
 
 # PR11: un total que no se puede escribir --------------------------------------------------
@@ -265,7 +318,8 @@ def test_un_total_fuera_de_rango_no_se_entrega(
     r = a.abrir()
     assert r.status_code == 404
     sin_datos(r, a)
-    assert b.abrir().json() == antes
+    sin_foto(a)
+    intacta(b, antes)
 
 
 # PR08: si no se puede comprobar, no se muestra -------------------------------------------

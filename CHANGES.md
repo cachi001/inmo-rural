@@ -75,7 +75,7 @@ Cruces previstos entre entregas que van a la vez:
 | C-13 y C-15 | `revision/faltantes.py` | El segundo en unir se rebasa |
 | C-11a, C-13 y C-15 | Migraciones | Una por vez; la siguiente renumera |
 | C-11b y C-18b | Consulta del catálogo | Acordar el contrato antes: C-11b suma la portada y C-18b cambia índices y paginado |
-| C-11b y C-18a | `apps/api/pruebas/acceso/` | C-18a se une primero; C-11b suma ahí las pruebas con fotos |
+| C-11b y C-18a | `apps/api/pruebas/acceso/` | C-11b se unió primero; C-18a suma ahí también las pruebas con fotos |
 
 ---
 
