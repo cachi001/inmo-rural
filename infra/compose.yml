@@ -235,6 +235,26 @@ services:
       preparacion: { condition: service_completed_successfully }
     restart: "no"
 
+  # A pedido, desde infra/recuperacion/: listas para conciliar y reapertura después de restaurar.
+  # Entra con el superusuario para ver todas las inmobiliarias; cada una la lee con el rol de la API.
+  recuperacion:
+    <<: *endurecido
+    profiles: [herramientas]
+    image: inmorural-api:${INMORURAL_VERSION:-local}
+    build: *api
+    entrypoint: ["python", "-m", "inmorural_api.recuperacion"]
+    healthcheck: { disable: true }
+    user: root
+    environment:
+      <<: *almacen
+      INMORURAL_BASE_USUARIO: inmorural
+    volumes:
+      - claves_base:/run/secrets:ro
+      - claves_almacen_api:/run/almacen:ro
+      - conciliacion:/run/conciliacion
+    networks: [datos]
+    restart: "no"
+
   # Almacén privado de fotos, compatible con S3. Sin puertos publicados ni lectura anónima: lo
   # usan solo la API y el trabajador, cada uno con su clave. Detalle en infra/README.md.
   almacen:
@@ -297,6 +317,8 @@ services:
       - claves_clerk_api:/run/clerk:ro
       # La clave secreta de Clerk, aparte: con ella se puede tomar cualquier cuenta.
       - claves_clerk_gestion:/run/clerk-gestion:ro
+      # Después de restaurar, la marca que mantiene cerrado lo público hasta conciliar.
+      - conciliacion:/run/conciliacion:ro
     networks: [entrada, datos, telemetria]
     depends_on:
       administrador: { condition: service_completed_successfully }
@@ -519,4 +541,5 @@ volumes:
   claves_almacen_respaldo:
   claves_respaldo:
   claves_respaldo_destino:
+  conciliacion:
   socket:

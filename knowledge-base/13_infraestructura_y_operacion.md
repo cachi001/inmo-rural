@@ -50,7 +50,7 @@ Cruce entre agencias, dato privado expuesto, precio incorrecto u oferta retirada
 1. Detectar y anotar la hora.
 2. Si no se recupera enseguida, pasar al procedimiento manual antes de los 30 minutos.
 3. Restaurar base, fotos, permisos y cola juntos, en menos de 4 horas en horario de atención.
-4. Conciliar bajas y resultados inciertos antes de reabrir. Nada revocado vuelve a publicarse.
+4. Conciliar bajas y resultados inciertos antes de reabrir. Nada revocado vuelve a publicarse. Pasos en [recuperación total](../infra/recuperacion/README.md).
 
 ### Manual
 [Guía de canales y vuelta a la planilla](../docs/operacion/canales.md), con sus dos planillas. Los canales y sus bajas están en la pantalla «Canales» (C-24a). El retorno se ensaya en C-24b (B60b, AC3).

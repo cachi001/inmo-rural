@@ -11,6 +11,7 @@ from starlette.types import Message
 
 import inmorural_api
 from inmorural_api.auth.dependencias import _identidad
+from inmorural_api.conciliacion import ABIERTO, CERRADAS
 from inmorural_api.db.grupos import Grupos, _escritura
 from inmorural_api.errores import instalar_errores
 from inmorural_api.limites.entrada import TURNO
@@ -65,6 +66,16 @@ def test_la_tabla_coincide_con_las_rutas(app: FastAPI) -> None:
         "E07_05",
         "E09_05",
     }
+
+
+def test_en_conciliacion_solo_sigue_publico_el_pedido_de_alta(app: FastAPI) -> None:
+    rutas = operaciones(app)
+    assert {o for o, (_, usa, _) in rutas.items() if ABIERTO.dependency not in usa} == set()
+    assert set(CERRADAS) <= set(rutas)
+    publicas = {o for o, (_, usa, _) in rutas.items() if _identidad not in usa}
+    assert publicas - CERRADAS == {"E01_14"}
+    # Todo lo que muestra o copia algo publicado, también lo que se sume después.
+    assert {o for o in rutas if o.startswith("E04")} <= CERRADAS
 
 
 @pytest.mark.integracion

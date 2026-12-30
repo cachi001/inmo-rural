@@ -35,7 +35,8 @@ for fila in $(sql -F '|' -c "SELECT clave, bytes FROM archivo UNION ALL SELECT c
   total=$((total + 1))
   tamano=$(awk -F'|' -v k="$clave" '$1 == k { print $2 }' /tmp/objetos)
   if [ -z "$tamano" ]; then
-    falla "falta la foto $clave"
+    # En una recuperación real se prefiere no perder bajas: la foto se nombra y se sigue.
+    if [ "${FOTOS_FALTANTES:-}" = informar ]; then echo "AVISO: falta la foto $clave"; else falla "falta la foto $clave"; fi
   elif [ -n "$bytes" ] && [ "$tamano" != "$bytes" ]; then
     falla "la foto $clave mide $tamano y la base anota $bytes"
   fi

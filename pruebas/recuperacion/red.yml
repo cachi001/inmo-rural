@@ -1,0 +1,16 @@
+# El origen y el recuperado del ensayo: llegan al destino por la red del externo, y las fotos se
+# copian seguido para no esperar los 5 minutos.
+services:
+  respaldo:
+    environment: { INMORURAL_RESPALDO_FOTOS_CADA: "20", INMORURAL_RESPALDO_REVISAR_CADA: "10" }
+  subir:
+    profiles: [herramientas]
+    image: inmorural-base:18-pgbackrest-2.60
+    user: "999:999"
+    entrypoint: ["sh", "-c", ". /opt/respaldos/comun.sh; configurar_almacen; export RCLONE_CONFIG=/dev/null; rclone \"$$@\"", "rclone"]
+    volumes: ["claves_almacen_trabajador:/run/almacen:ro"]
+    networks: [datos]
+networks:
+  respaldo:
+    name: ${ENSAYO_RED}
+    external: true
