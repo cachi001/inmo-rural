@@ -32,6 +32,10 @@
 - Proxy de EasyPanel en `10.11.0.2`, dentro de `10.0.0.0/8`.
 - *Test mode* de Clerk apagado.
 
+## Fotos de la portada (2026-12-31 UTC)
+
+Las dos fotos de las maquetas, sin créditos en pantalla por decisión de la persona, solo para pruebas ([detalle](../../apps/web/publico/fotos-portada.md)). Web: 267 pruebas y estilo pasan; portada vista en local.
+
 ## Tiempo y consumo
 
 2026-12-30, desde 22:11:54 UTC.

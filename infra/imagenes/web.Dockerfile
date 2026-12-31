@@ -33,6 +33,7 @@ ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 WORKDIR /app
 COPY --from=compilacion /codigo/apps/web/.next/standalone ./
 COPY --from=compilacion /codigo/apps/web/.next/static apps/web/.next/static
+COPY --from=compilacion /codigo/apps/web/public apps/web/public
 COPY --chmod=755 infra/imagenes/iniciar-web.sh /usr/local/bin/iniciar-web
 USER node
 EXPOSE 3000

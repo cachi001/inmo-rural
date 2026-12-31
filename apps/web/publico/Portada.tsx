@@ -29,14 +29,9 @@ const VALORES: [string, string, string][] = [
   ],
 ];
 
-/** Hasta que se autoricen las fotos de las maquetas, un hueco que se ve provisorio. */
-function FotoProvisoria({ className }: { className?: string | undefined }) {
-  return (
-    <div className={`${e.provisoria} ${className ?? ""}`} aria-hidden="true">
-      Foto provisoria
-    </div>
-  );
-}
+/** Las fotos de muestra de las maquetas. Autor y licencia: fotos-portada.md. */
+const FOTO_CAMPO = "/portada/campo.jpg";
+const FOTO_CASA = "/portada/casa.jpg";
 
 function Valores() {
   return (
@@ -128,7 +123,7 @@ export function Portada({ tarjetas, aviso }: { tarjetas: Tarjeta[]; aviso?: Reac
   return (
     <div data-ancho>
       <section className={e.tapa}>
-        <FotoProvisoria className={e.fondo} />
+        <img className={e.fondo} src={FOTO_CAMPO} alt="" />
         <div className={e.ancho}>
           <h1>Encontrá tu campo o tu lote</h1>
           <Buscador />
@@ -174,7 +169,7 @@ export function Portada({ tarjetas, aviso }: { tarjetas: Tarjeta[]; aviso?: Reac
               </a>
             </div>
           </div>
-          <FotoProvisoria />
+          <img src={FOTO_CASA} alt="Casa de campo entre árboles" loading="lazy" />
         </div>
       </div>
     </div>
@@ -206,7 +201,7 @@ export function Nosotros() {
           </p>
           <p>Desde el teléfono se encuentra una oferta vigente y se comparte un texto revisado con su enlace.</p>
         </div>
-        <FotoProvisoria />
+        <img src={FOTO_CASA} alt="Casa de campo entre árboles" />
       </div>
       <Seccion titulo="Cómo trabajamos">
         <Valores />
