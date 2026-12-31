@@ -2,7 +2,7 @@
 
 EasyPanel no usa [compose.yml](compose.yml): cada aplicación se crea como un **servicio App**, así muestra su estado y sus errores por separado. El compose sigue para la PC y las pruebas.
 
-> Probado el 2026-12-30 en una PC, levantando los siete contenedores sueltos en una red de Docker. **No se probó en un EasyPanel real.**
+> Cargado el 2026-12-30 en un EasyPanel 2.42.0: portada, pantalla de ingreso y `/salud/listo` responden. **Falta probar el ingreso con una cuenta y la carga de fotos.**
 
 ## Qué queda afuera de esta primera subida
 
@@ -15,8 +15,8 @@ EasyPanel no usa [compose.yml](compose.yml): cada aplicación se crea como un **
 
 ## Antes de empezar
 
-1. Un proyecto en EasyPanel. En este documento se llama `inmorural`; los servicios se ven entre sí como `inmorural_<servicio>`.
-2. Un dominio apuntando al servidor.
+1. Un proyecto en EasyPanel. En este documento se llama `proyectos` y cada aplicación `inmorural-<servicio>`; entre sí se ven como `proyectos_inmorural-<servicio>`. Con otros nombres, cambiá esos valores.
+2. Un dominio apuntando al servidor, o el automático de EasyPanel.
 3. De Clerk: clave publicable, clave secreta, dirección de la instancia (*Frontend API URL*), clave pública (*JWKS public key*, en formato PEM) y el identificador del usuario que va a administrar.
 4. Las claves nuevas, una distinta por cada archivo. En la terminal del servidor:
 
@@ -41,7 +41,7 @@ Origen: el repositorio. *Build Path*: `/`. Construcción: **Dockerfile**, con la
 | 6 | `web` | `infra/imagenes/web.Dockerfile` | | No |
 | 7 | `entrada` | `infra/imagenes/entrada.Dockerfile` | | **Sí** |
 
-Si EasyPanel le pone un dominio automático a alguno que dice «No», quitalo.
+Si EasyPanel le pone un dominio automático a alguno que dice «No», quitalo. Las aplicaciones de la tabla se crean con el prefijo `inmorural-`.
 
 ### 1. base
 
@@ -54,7 +54,7 @@ POSTGRES_PASSWORD_FILE=/run/secrets/base_clave
 POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256
 ```
 
-Comando: `postgres -c max_connections=40 -c log_min_messages=log`
+Comando: `docker-entrypoint.sh postgres -c max_connections=40 -c log_min_messages=log`. Sin `docker-entrypoint.sh`, PostgreSQL intenta arrancar como `root` y no levanta.
 
 | Archivo | Contenido |
 |---|---|
@@ -80,8 +80,8 @@ Deja la base y el almacén listos, y termina. En *Deploy*, reinicio **On failure
 
 ```
 ETAPA=preparacion
-INMORURAL_BASE_SERVIDOR=inmorural_base
-ALMACEN_ADMINISTRACION=http://inmorural_almacen:3903
+INMORURAL_BASE_SERVIDOR=proyectos_inmorural-base
+ALMACEN_ADMINISTRACION=http://proyectos_inmorural-almacen:3903
 ```
 
 | Archivo | Contenido |
@@ -105,8 +105,8 @@ Memoria: 1 GB.
 
 ```
 INMORURAL_BASE_USUARIO=inmorural_api
-INMORURAL_BASE_SERVIDOR=inmorural_base
-INMORURAL_ALMACEN_URL=http://inmorural_almacen:3900
+INMORURAL_BASE_SERVIDOR=proyectos_inmorural-base
+INMORURAL_ALMACEN_URL=http://proyectos_inmorural-almacen:3900
 INMORURAL_ALMACEN_CUBETA=inmorural-fotos
 INMORURAL_CLERK_ORIGENES=https://<tu-dominio>
 INMORURAL_SITIO=https://<tu-dominio>
@@ -129,8 +129,8 @@ Memoria: 1 GB.
 ```
 ETAPA=worker
 INMORURAL_BASE_USUARIO=inmorural_trabajador
-INMORURAL_BASE_SERVIDOR=inmorural_base
-INMORURAL_ALMACEN_URL=http://inmorural_almacen:3900
+INMORURAL_BASE_SERVIDOR=proyectos_inmorural-base
+INMORURAL_ALMACEN_URL=http://proyectos_inmorural-almacen:3900
 INMORURAL_ALMACEN_CUBETA=inmorural-fotos
 ```
 
@@ -143,7 +143,7 @@ INMORURAL_ALMACEN_CUBETA=inmorural-fotos
 ### 6. web
 
 ```
-INMORURAL_API_URL=http://inmorural_api:8000
+INMORURAL_API_URL=http://proyectos_inmorural-api:8000
 ```
 
 | Archivo | Contenido |
@@ -158,12 +158,16 @@ El único con dominio: **HTTPS** hacia afuera, y adentro **HTTP** al puerto **80
 ```
 INMORURAL_MODO=proxy
 INMORURAL_NOMBRE=<tu-dominio>
-INMORURAL_API_DESTINO=inmorural_api:8000
-INMORURAL_WEB_DESTINO=inmorural_web:3000
+INMORURAL_API_DESTINO=proyectos_inmorural-api:8000
+INMORURAL_WEB_DESTINO=proyectos_inmorural-web:3000
 INMORURAL_PROXY_CONFIABLE=10.0.0.0/8
 ```
 
-`INMORURAL_PROXY_CONFIABLE` es la red desde la que llega el proxy de EasyPanel. Si no es esa, todos los visitantes comparten el mismo cupo de pedidos: comprobalo en el servidor con `docker network inspect`.
+`INMORURAL_PROXY_CONFIABLE` es la red desde la que llega el proxy de EasyPanel. Si no es esa, todos los visitantes comparten el mismo cupo de pedidos: comprobalo en la consola de `entrada` con `getent hosts easypanel-traefik` (el 2026-12-30 era `10.11.0.2`, dentro del rango).
+
+## En Clerk
+
+Apagá el *Test mode* de la instancia (*Settings*): encendido, cualquier correo con `+clerk_test` se verifica con un código fijo y público.
 
 ## Comprobar
 
