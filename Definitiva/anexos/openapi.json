@@ -2517,7 +2517,7 @@
         ],
         "operationId": "E02_12",
         "summary": "Enviar o resolver una revisión",
-        "description": "R, O y S asignado envían. Sólo R aprueba o rechaza con motivo. RN08 al enviar y aprobar. Con faltantes devolver 422 sin transición, incluso si el tipo queda fuera del piloto. Rechazar no usa el motor. Aprobar no desoculta. Casa con base ha no pasa a revisión ni se aprueba. Devuelve 422. Motivo o evidencia de sólo blancos da 400. Sólo R puede usar reemplazar_borrador con revision_id y motivo sobre la revisión editable, aun incompleta. Sin RN08. Devuelve 200 ReciboRelevo con el ID histórico de la sucesora. Las demás acciones devuelven Oferta. Bajo barrera, aprobar sucesora exacta da 422. No publica. Total fuera de rango al enviar o aprobar da 422. Requerir motivo significativo para rechazar o reemplazar. Si falta, 400. Confirmar oferta, revisión, comando y actividad juntos. En reemplazo crear sucesora y actividad sin evento de publicación. Las decisiones editoriales conservan su evento. Sin avisos.",
+        "description": "El vendedor y el encargado pueden pedir_difusion para el borrador completo o enviarlo. El pedido queda en la bandeja hasta el siguiente cambio de versión. El encargado aprueba o devuelve con motivo. Se exige RN08 y autorización de difusión al enviar y aprobar. Con faltantes devolver 422 sin transición, incluso si el tipo queda fuera del piloto. Rechazar no usa el motor. Aprobar no desoculta. Casa con base ha no pasa a revisión ni se aprueba. Devuelve 422. Motivo o evidencia de sólo blancos da 400. Sólo R puede usar reemplazar_borrador con revision_id y motivo sobre la revisión editable, aun incompleta. Sin RN08. Devuelve 200 ReciboRelevo con el ID histórico de la sucesora. Las demás acciones devuelven Oferta. Bajo barrera, aprobar sucesora exacta da 422. No publica. Total fuera de rango al enviar o aprobar da 422. Requerir motivo significativo para rechazar o reemplazar. Si falta, 400. Confirmar oferta, revisión, comando y actividad juntos. En reemplazo crear sucesora y actividad sin evento de publicación. Las decisiones editoriales conservan su evento. Sin avisos.",
         "x-perfiles": [
           "R",
           "O",
@@ -2661,9 +2661,10 @@
         "x-piloto": {
           "integracionPropuesta": "R08",
           "alcance": "Acotada",
-          "condicionS6": "R, O y S asignado envían. Sólo R aprueba o rechaza con motivo. RN08 al enviar y aprobar. Con faltantes devolver 422 sin transición, incluso si el tipo queda fuera del piloto. Rechazar no usa el motor. Aprobar no desoculta. Casa con base ha no pasa a revisión ni se aprueba. Devuelve 422. Motivo o evidencia de sólo blancos da 400. Sólo R puede usar reemplazar_borrador con revision_id y motivo sobre la revisión editable, aun incompleta. Sin RN08. Devuelve 200 ReciboRelevo con el ID histórico de la sucesora. Las demás acciones devuelven Oferta. Bajo barrera, aprobar sucesora exacta da 422. No publica. Total fuera de rango al enviar o aprobar da 422. Requerir motivo significativo para rechazar o reemplazar. Si falta, 400."
+          "condicionS6": "El vendedor y el encargado pueden pedir_difusion para el borrador completo o enviarlo. El pedido queda en la bandeja hasta el siguiente cambio de versión. El encargado aprueba o devuelve con motivo. Se exige RN08 y autorización de difusión al enviar y aprobar. Con faltantes devolver 422 sin transición, incluso si el tipo queda fuera del piloto. Rechazar no usa el motor. Aprobar no desoculta. Casa con base ha no pasa a revisión ni se aprueba. Devuelve 422. Motivo o evidencia de sólo blancos da 400. Sólo R puede usar reemplazar_borrador con revision_id y motivo sobre la revisión editable, aun incompleta. Sin RN08. Devuelve 200 ReciboRelevo con el ID histórico de la sucesora. Las demás acciones devuelven Oferta. Bajo barrera, aprobar sucesora exacta da 422. No publica. Total fuera de rango al enviar o aprobar da 422. Requerir motivo significativo para rechazar o reemplazar. Si falta, 400."
         },
         "x-respuesta-por-accion": {
+          "pedir_difusion": "Oferta",
           "enviar": "Oferta",
           "aprobar": "Oferta",
           "rechazar": "Oferta",
@@ -2683,7 +2684,7 @@
             "version_resultado": 8
           }
         },
-        "x-condicion-s6": "R, O y S asignado envían. Sólo R aprueba o rechaza con motivo. RN08 al enviar y aprobar. Con faltantes devolver 422 sin transición, incluso si el tipo queda fuera del piloto. Rechazar no usa el motor. Aprobar no desoculta. Casa con base ha no pasa a revisión ni se aprueba. Devuelve 422. Motivo o evidencia de sólo blancos da 400. Sólo R puede usar reemplazar_borrador con revision_id y motivo sobre la revisión editable, aun incompleta. Sin RN08. Devuelve 200 ReciboRelevo con el ID histórico de la sucesora. Las demás acciones devuelven Oferta. Bajo barrera, aprobar sucesora exacta da 422. No publica. Total fuera de rango al enviar o aprobar da 422. Requerir motivo significativo para rechazar o reemplazar. Si falta, 400."
+        "x-condicion-s6": "El vendedor y el encargado pueden pedir_difusion para el borrador completo o enviarlo. El pedido queda en la bandeja hasta el siguiente cambio de versión. El encargado aprueba o devuelve con motivo. Se exige RN08 y autorización de difusión al enviar y aprobar. Con faltantes devolver 422 sin transición, incluso si el tipo queda fuera del piloto. Rechazar no usa el motor. Aprobar no desoculta. Casa con base ha no pasa a revisión ni se aprueba. Devuelve 422. Motivo o evidencia de sólo blancos da 400. Sólo R puede usar reemplazar_borrador con revision_id y motivo sobre la revisión editable, aun incompleta. Sin RN08. Devuelve 200 ReciboRelevo con el ID histórico de la sucesora. Las demás acciones devuelven Oferta. Bajo barrera, aprobar sucesora exacta da 422. No publica. Total fuera de rango al enviar o aprobar da 422. Requerir motivo significativo para rechazar o reemplazar. Si falta, 400."
       }
     },
     "/agencias/{agenciaId}/ofertas/{ofertaId}/visibilidad": {
@@ -5198,6 +5199,16 @@
               "$ref": "#/components/schemas/Id"
             },
             "description": "Revisión de origen. Incluir en la firma de intención junto al contenido y ruta."
+          },
+          {
+            "in": "header",
+            "name": "X-Nombre-Archivo",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 3060
+            },
+            "description": "Nombre base de 1 a 255 caracteres en UTF-8 con codificación porcentual. Sin rutas ni controles. Reintentar no sustituye el nombre confirmado."
           }
         ],
         "responses": {
@@ -5288,7 +5299,7 @@
         ],
         "operationId": "E07_02",
         "summary": "Listar archivos",
-        "description": "Consultar disponibles y pendientes de procesamiento. Aplicar cupos, plazos y trazas del servicio sin exponer información privada.",
+        "description": "Consultar disponibles y pendientes de procesamiento. Aplicar cupos, plazos y trazas del servicio sin exponer información privada. Con Idempotency-Key y X-Revision-Id juntas consultar solo la recepción del propio intento en esa revisión. No combinar con ofertaId o cursor. Devuelve recepcion_verificada y cero o un archivo confirmado, sin incluir revocados.",
         "x-perfiles": [
           "R",
           "O",
@@ -5303,6 +5314,15 @@
             "required": true,
             "description": "agenciaId",
             "in": "path"
+          },
+          {
+            "name": "ofertaId",
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "required": false,
+            "description": "Limita los archivos a los subidos para esta oferta en cualquiera de sus revisiones.",
+            "in": "query"
           },
           {
             "name": "cursor",
@@ -5324,6 +5344,24 @@
             "required": false,
             "description": "limite",
             "in": "query"
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "description": "Clave de la subida propia. Requiere X-Revision-Id."
+          },
+          {
+            "name": "X-Revision-Id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            },
+            "description": "Revisión de origen de la subida consultada. Requiere Idempotency-Key."
           }
         ],
         "responses": {
@@ -7160,6 +7198,13 @@
               "reemplazada"
             ]
           },
+          "difusion_solicitada_en": {
+            "$ref": "#/components/schemas/Fecha"
+          },
+          "portada_id": {
+            "$ref": "#/components/schemas/Id",
+            "description": "Primera foto autorizada de la revisión que se muestra en la cartera."
+          },
           "titulo": {
             "type": "string",
             "minLength": 1,
@@ -7417,6 +7462,7 @@
           "accion": {
             "type": "string",
             "enum": [
+              "pedir_difusion",
               "enviar",
               "aprobar",
               "rechazar",
@@ -8673,6 +8719,12 @@
           },
           "version": {
             "$ref": "#/components/schemas/V"
+          },
+          "nombre_original": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255,
+            "description": "Nombre privado disponible solo para la membresía que subió esta imagen. Se omite en fotos anteriores, revocadas o de otras personas."
           }
         },
         "additionalProperties": false,
@@ -8937,6 +8989,11 @@
           },
           "siguiente": {
             "$ref": "#/components/schemas/Clave"
+          },
+          "recepcion_verificada": {
+            "type": "boolean",
+            "const": true,
+            "description": "Presente solo cuando se consultó un intento individual. Sin coincidencias se devuelve items vacío."
           }
         },
         "additionalProperties": false,
