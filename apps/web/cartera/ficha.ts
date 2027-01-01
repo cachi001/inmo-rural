@@ -300,16 +300,14 @@ export function datosDe(oferta: Oferta, tipo: Tipo, contenido: Edicion | undefin
   const precio = contenido?.precio;
   const area = contenido?.ofrecida_m2;
   const metros = (valor: string | undefined) => (valor ? `${mostrarSuperficie(valor, "m2")} m²` : "No informada");
-  const precios: [string, string][] =
-    precio?.modo === "informado" && precio.base === "ha"
-      ? [
-          ["Precio por hectárea", `${precio.moneda} ${mostrarImporte(precio.importe)}`],
-          [
-            "Precio total",
-            (area && mostrarTotalPorHectarea(precio.moneda, precio.importe, area)) || "Pendiente",
-          ],
-        ]
-      : [[precio?.modo === "informado" ? "Precio total" : "Precio", precioCorto(precio)]];
+  const precios: [string, string][] = [];
+  if (precio?.modo === "informado" && precio.base === "ha") {
+    precios.push(["Precio por hectárea", `${precio.moneda} ${mostrarImporte(precio.importe)}`]);
+    const total = area ? mostrarTotalPorHectarea(precio.moneda, precio.importe, area) : "Pendiente";
+    if (total !== null) precios.push(["Precio total", total]);
+  } else {
+    precios.push([precio?.modo === "informado" ? "Precio total" : "Precio", precioCorto(precio)]);
+  }
   return [
     ["Operación", OPERACIONES[oferta.operacion]],
     ["Tipo", TIPOS[tipo]],

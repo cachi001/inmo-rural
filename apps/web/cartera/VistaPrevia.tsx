@@ -30,11 +30,12 @@ export function VistaPrevia({ campos, propiedad, borrador, portada, paso, compro
 }) {
   const { tipo, operacion, nombre, referencia, paraje, modo } = campos;
   const { superficie, valor, porHa, total } = lecturaDe(campos);
+  const unitario = porHa && valor ? valor + " por ha" : null;
   const pendiente = [
     !nombre.trim() && "nombre",
     !paraje.trim() && "paraje",
     !superficie && "superficie",
-    modo !== "consultar" && !total && "precio",
+    modo !== "consultar" && !valor && "precio",
   ].filter(Boolean);
   return (
     <aside className={ui.lateral} aria-label="Resumen de la propiedad">
@@ -53,8 +54,8 @@ export function VistaPrevia({ campos, propiedad, borrador, portada, paso, compro
             {superficie && <span>{superficie}{tipo === "casa" && " cubiertos"}</span>}
           </div>
           <div className={ui.precio}>
-            <b>{modo === "consultar" ? "A consultar" : total || "Precio pendiente"}</b>
-            {porHa && valor && <p>{valor} por ha</p>}
+            <b>{modo === "consultar" ? "A consultar" : total ?? unitario ?? "Precio pendiente"}</b>
+            {total && unitario && <p>{unitario}</p>}
           </div>
         </div>
       </section>

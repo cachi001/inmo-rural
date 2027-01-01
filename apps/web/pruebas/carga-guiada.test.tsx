@@ -51,19 +51,51 @@ test("los datos fijos no se vuelven a pedir y los opcionales quedan en Más deta
 test("RN32 omite el total subcentavo antes de redondear y conserva el precio por hectárea", () => {
   const entrada: Campos = { ...campos, modo: "informado", base: "ha", ofrecida: "0,0001", importe: "50" };
   expect(lecturaDe(entrada)).toMatchObject({ valor: "USD 50", total: null });
-  expect(editar(entrada)).toContain("Precio pendiente");
-  expect(editar(entrada)).not.toContain("USD 0,01");
+  const html = editar({ ...entrada, nombre: "La Aurora", paraje: "Las Acacias" });
+  expect(html).toContain("El total es menor a un centavo. Se muestra solo el precio por hectárea.");
+  expect(html).toContain("Datos comerciales completos");
+  expect(html).toContain("<b>USD 50 por ha</b>");
+  expect(html).not.toContain("Precio pendiente");
+  expect(html).not.toContain("Falta la superficie");
+  expect(html).not.toContain("USD 0,01");
   const precio = { modo: "informado", base: "ha", moneda: "USD", importe: "50.00" } as const;
   const contenido = { precio, ofrecida_m2: "1.0000", pendientes: [] };
-  expect(datosDe(borrador, "campo", contenido)).toContainEqual(["Precio total", "Pendiente"]);
+  const ficha = datosDe(borrador, "campo", contenido);
+  expect(ficha).toContainEqual(["Precio por hectárea", "USD 50"]);
+  expect(ficha.some(([campo]) => campo === "Precio total")).toBe(false);
+  expect(datosDe(borrador, "campo", { ...contenido, ofrecida_m2: "2.0000" }))
+    .toContainEqual(["Precio total", "USD 0,01"]);
   expect(filaDe({ ...borrador, resumen: { tipo: "campo", estado: "borrador", ...contenido } }).precio).toBe("USD 50 por ha");
 });
 
 test("RN32 muestra un centavo exacto y redondea las mitades a partir del umbral", () => {
   const c: Campos = { ...campos, modo: "informado", base: "ha", ofrecida: "0,0002", importe: "50" };
   expect(lecturaDe(c).total).toBe("USD 0,01");
+  expect(editar(c)).toContain("USD 0,01 en total");
+  expect(editar(c)).not.toContain("menor a un centavo");
   expect(lecturaDe({ ...c, ofrecida: "0,0003" }).total).toBe("USD 0,02");
   expect(lecturaDe({ ...c, ofrecida: "0,00019999" }).total).toBeNull();
+  expect(editar({ ...c, ofrecida: "0,00019999" })).toContain("menor a un centavo");
+});
+
+test("un precio por hectárea sin superficie pide solo el dato que falta", () => {
+  const c: Campos = { ...campos, nombre: "La Aurora", paraje: "Las Acacias", modo: "informado", base: "ha", importe: "50" };
+  const html = editar(c);
+  expect(html).toContain("Falta la superficie para calcular el total");
+  expect(html).toContain("Por completar · superficie<");
+  expect(html).not.toContain("menor a un centavo");
+  expect(html).not.toContain("Precio pendiente");
+  const sinPrecio = editar({ ...c, importe: "", ofrecida: "0,0001" });
+  expect(sinPrecio).toContain("Precio pendiente");
+  expect(sinPrecio).toContain("Por completar · precio<");
+  expect(sinPrecio).not.toContain("menor a un centavo");
+});
+
+test("el lote con 1 m² conserva la tarifa y no marca el precio como pendiente", () => {
+  const html = editar({ tipo: "lote", modo: "informado", base: "ha", importe: "50", ofrecida: "1" });
+  expect(html).toContain("<b>USD 50 por ha</b>");
+  expect(html).toContain("menor a un centavo");
+  expect(html).not.toContain("Precio pendiente");
 });
 
 test("la vista previa de campo coincide con la edición y distingue valor unitario del total", () => {

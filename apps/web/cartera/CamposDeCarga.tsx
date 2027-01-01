@@ -212,7 +212,9 @@ export function CamposDeCarga({
             {valor && (
               <p className={ui.calculo} aria-live="polite">
                 {porHa && (area ? mostrarSuperficie(area, "ha") + " ha × " + valor : valor + " por ha")}
-                <b>{total ? total + " en total" : "Falta la superficie para calcular el total"}</b>
+                <b>{total ? total + " en total" : area
+                  ? "El total es menor a un centavo. Se muestra solo el precio por hectárea."
+                  : "Falta la superficie para calcular el total"}</b>
               </p>
             )}
           </>
