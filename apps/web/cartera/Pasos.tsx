@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Icono } from "./Icono";
 import estilos from "./panel.module.css";
 
-const SECCIONES = [
+export const SECCIONES = [
   ["Datos", "datos", "editar"],
   ["Ubicación", "lugar", "ubicacion"],
   ["Fotos", "foto", "fotos"],

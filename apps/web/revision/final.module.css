@@ -1,0 +1,28 @@
+.resumen { margin-top:20px }
+.resumen h3,.faltan h3 { margin:0; font-size:15px; font-weight:680; line-height:1.4 }
+.fila, .faltan > div { display:grid; align-items:center; grid-template-columns:20px minmax(0,1fr) auto; gap:12px; scroll-margin:90px }
+.fila { min-height:78px; padding-block:14px; border-top:var(--borde); overflow-wrap:anywhere }
+.fila p { margin-top:2px; color:var(--muted); font-size:14px }
+.fila a, .faltan a { display:inline-flex; align-items:center; justify-content:end; min-height:44px; gap:4px; color:var(--accent-ink); font-size:14px; font-weight:650 }
+.fila a:hover,.faltan a:hover { text-decoration:underline }
+.fila .ok,.fila .espera { display:inline-grid; place-items:center; color:var(--accent-ink) }
+.ok { width:18px; height:18px; border-radius:50%; border:1.5px solid currentColor }
+.ok svg { width:13px; height:13px }
+.fila .espera,.faltan > div > svg,.faltan a { color:var(--info-ink,#744006) }
+.faltan,.nota { margin-top:18px; background:var(--info-soft); padding:16px; border-radius:var(--r-md); font-size:14px }
+.faltan > div { min-height:42px; gap:8px }
+.faltan small { display:block; margin:3px 0 6px; color:var(--muted); font-size:14px }
+.nota { display:flex; align-items:flex-start; gap:9px; padding:12px 14px; color:var(--info-ink,#744006); margin-top:0 }
+.nota > svg { flex:none }
+.detalles { margin-top:16px; background:var(--surface); border-radius:var(--r-lg); border:var(--borde); padding:0 20px }
+.detalles > summary { display:flex; justify-content:space-between; align-items:center; min-height:54px; gap:12px; list-style:none }
+.detalles[open] > summary svg { transform:rotate(180deg) }
+.detalles[open] { padding-bottom:20px }
+@media (max-width:680px) {
+ .fila { gap:8px; min-height:72px }
+ .fila p { font-size:13px }
+ .faltan { padding:12px }
+ .faltan > div { gap:5px }
+ .faltan a { font-size:13px }
+ .detalles { padding-inline:14px }
+}

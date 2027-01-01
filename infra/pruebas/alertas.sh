@@ -71,6 +71,7 @@ receptor=$(c ps -q avisos)
 en_red() { docker exec -i "$receptor" node --input-type=module - "$@"; }
 modo() { docker exec "$simulador" node -e 'fetch("http://127.0.0.1:9000/"+process.argv[1])' "$1"; }
 avisos() { docker logs "$receptor" 2> /dev/null; }
+proxima_linea() { avisos | awk 'END { print NR + 1 }'; }
 nuevos() { avisos | tail -n "+$desde"; } # desde el último cambio de etapa
 llega() { # estado, alertas...
   local estado=$1 alerta; shift
@@ -82,7 +83,7 @@ llega() { # estado, alertas...
     falla "$alerta no llegó como $estado"
   done
 }
-etapa() { desde=$(($(avisos | wc -l) + 1)); modo "$1"; }
+etapa() { desde=$(proxima_linea); modo "$1"; }
 
 # Con los plazos en segundos, un Collector que todavía arranca ya sería una falla.
 for _ in $(seq 40); do
@@ -143,7 +144,7 @@ etapa normal
 llega normalizada ApiNoDisponible
 
 echo "5. Collector caído (${SECONDS} s)"
-desde=$(($(avisos | wc -l) + 1))
+desde=$(proxima_linea)
 c stop -t 3 collector > /dev/null 2>&1
 llega activa SinTelemetria
 c start collector > /dev/null 2>&1

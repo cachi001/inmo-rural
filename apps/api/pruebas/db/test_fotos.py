@@ -18,6 +18,7 @@ import zlib
 from collections.abc import Callable, Iterator
 from types import ModuleType
 from typing import Any
+from urllib.parse import quote
 from uuid import UUID, uuid4
 
 import pytest
@@ -163,8 +164,11 @@ class Sesion:
         tipo: str = "image/png",
         clave: UUID | None = None,
         con_clave: bool = True,
+        nombre: str | None = None,
     ) -> Any:  # noqa: ANN401
         cabeceras = self.firmante.cabeceras(str(self.persona)) | {"Content-Type": tipo}
+        if nombre is not None:
+            cabeceras["X-Nombre-Archivo"] = nombre
         if con_clave:
             cabeceras["Idempotency-Key"] = str(clave or uuid4())
         if revision is not None:
@@ -755,3 +759,68 @@ def test_n08_listo_no_difunde_y_el_original_no_sale(
     # La única puerta pública es E04_03 (C-11b), que entrega sólo la copia depurada.
     e04_03 = "/api/v1/publico/{slug}/ofertas/{referencia}/imagenes/{archivoId}"
     assert all(ruta.startswith("/api/v1/agencias/") or ruta == e04_03 for ruta in de_archivos)
+
+
+def test_nombre_privado_al_reabrir_y_autorizar(
+    vendedor: Sesion,
+    encargada: Sesion,
+    otra: Sesion,
+    agencias: DosAgencias,
+    almacen: Almacen,
+    trabajador: Grupo,
+    administrador: Engine,
+    contrato: dict[str, Any],
+) -> None:
+    nombre = "Casa con ñ y 50% + sol.JPG"
+    clave, contenido = uuid4(), png(41)
+    revision = agencias[0].revision
+    r = vendedor.subir(contenido, revision, clave=clave, nombre=quote(nombre, safe=""))
+    assert r.status_code == 201
+    imagen = r.json()
+    assert imagen["nombre_original"] == nombre
+    validador(contrato, "Archivo").validate(imagen)
+    foto = imagen["id"]
+    assert nombre not in fila(administrador, foto).clave
+    repetida = vendedor.subir(contenido, revision, clave=clave, nombre="cambio.png")
+    assert repetida.json() == imagen
+    assert efectos(administrador, agencias[0].id) == (1, 1)
+    procesar(administrador, trabajador, almacen, agencias[0].id, foto)
+    decision = encargada.permiso(foto, "autorizar", 2)
+    assert decision.status_code == 200
+    assert "nombre_original" not in decision.json()
+    assert vendedor.leer(f"/{foto}").json()["nombre_original"] == nombre
+    assert vendedor.leer().json()["items"][0]["nombre_original"] == nombre
+    assert "nombre_original" not in encargada.leer(f"/{foto}").json()
+    assert "nombre_original" not in encargada.leer().json()["items"][0]
+    assert otra.leer(f"/{foto}").status_code == 404
+    headers = vendedor.firmante.cabeceras(str(vendedor.persona)) | {
+        "Idempotency-Key": str(clave),
+        "X-Revision-Id": str(revision),
+    }
+    recibida = vendedor.cliente.get(vendedor.ruta(), headers=headers)
+    assert recibida.json()["items"][0]["nombre_original"] == nombre
+    assert encargada.permiso(foto, "revocar", 3).status_code == 200
+    assert "nombre_original" not in vendedor.leer(f"/{foto}").json()
+
+
+@pytest.mark.parametrize(
+    "nombre",
+    [
+        "..%2Fcasa.jpg",
+        "C%3A%5Cprueba.png",
+        "a%00.jpg",
+        "a%0D%0A.jpg",
+        "%FF.png",
+        "campo%ZZ.jpg",
+        "%20",
+        "..",
+        "a" * 256,
+        "x%E2%80%AE.jpg",
+    ],
+)
+def test_nombre_de_archivo_invalido_no_se_almacena(
+    vendedor: Sesion, agencias: DosAgencias, administrador: Engine, nombre: str
+) -> None:
+    r = vendedor.subir(png(42), agencias[0].revision, nombre=nombre)
+    assert r.status_code == 400
+    assert efectos(administrador, agencias[0].id) == (0, 0)

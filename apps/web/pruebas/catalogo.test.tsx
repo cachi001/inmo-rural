@@ -174,6 +174,16 @@ test("pasar de página y de vista conserva los filtros", async () => {
   expect(html).toContain('href="/algarrobos?tipo=campo"');
 });
 
+test("la lista funciona sin fotos, coordenadas ni servicios de mapas", () => {
+  const html = renderToStaticMarkup(
+    <Catalogo slug="algarrobos" inmobiliaria="Los Algarrobos" busqueda={leerBusqueda({})} pagina={pagina([sinZona])} />,
+  );
+  expect(html).toContain("Casa con parque");
+  expect(html).not.toMatch(/<img\b|<canvas\b|<iframe\b|Ocultar mapa/i);
+  expect(html).not.toContain(ORIGEN_DEL_MAPA);
+  expect(html).not.toMatch(/arcgis\.com|s2maps\.eu|amazonaws\.com|\/portada\//i);
+});
+
 test("el mapa acompaña a la lista y dice cuántas no tienen zona", () => {
   const html = renderToStaticMarkup(
     <Catalogo slug="algarrobos" inmobiliaria="Los Algarrobos" busqueda={leerBusqueda({ mapa: "1" })} pagina={pagina([ficha(), sinZona])} />,

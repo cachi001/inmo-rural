@@ -7,7 +7,7 @@ import { estadoDe, type Oferta } from "../cartera/ficha";
 import { decidir, darPermiso, nombres, vistaPrevia } from "../revision/api";
 import { ultimo } from "../revision/cargar";
 import { antesDePublicar, hoy, lineas, momentoDelDia, queCompletar, respuestaDe } from "../revision/datos";
-import { PorAprobar } from "../revision/PorAprobar";
+import { pendientes, PorAprobar } from "../revision/PorAprobar";
 import { type Props, Revision } from "../revision/Revision";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => undefined, push: () => undefined }) }));
@@ -41,21 +41,24 @@ test("arma «Antes de publicar» con lo que falta y el permiso", () => {
   expect(antesDePublicar([], PERMISO)).toEqual([
     { texto: "Superficie", tono: "ok", estado: "Lista" },
     { texto: "Precio", tono: "ok", estado: "Listo" },
-    { texto: "Nombre y paraje", tono: "ok", estado: "Listos" },
+    { texto: "Nombre", tono: "ok", estado: "Listo" },
+    { texto: "Paraje o zona", tono: "ok", estado: "Listo" },
     { texto: "Permiso del propietario", tono: "ok", estado: "Dado" },
   ]);
   const filas = antesDePublicar(["ofrecida_m2", "precio_pendiente", "fraccion_confirmada", "raro"], undefined);
   expect(filas.map((f) => [f.texto, f.estado])).toEqual([
     ["Superficie", "Falta"],
     ["Precio", "Pendiente"],
-    ["Nombre y paraje", "Listos"],
+    ["Nombre", "Listo"],
+    ["Paraje o zona", "Listo"],
     ["Fracción confirmada", "Falta"],
     ["Otros datos", "Falta"],
     ["Permiso del propietario", "Falta"],
   ]);
   expect(antesDePublicar([], { ...PERMISO, decision: "bloqueada" }).at(-1)?.estado).toBe("No autoriza");
   expect(queCompletar(["ofrecida_m2", "precio_pendiente"])).toBe("la superficie y el precio");
-  expect(queCompletar(["titulo"])).toBe("el nombre y el paraje");
+  expect(queCompletar(["titulo"])).toBe("el nombre");
+  expect(queCompletar(["zona"])).toBe("el paraje");
 });
 
 test("traduce cada respuesta de la API a lo que ve la persona", () => {
@@ -170,18 +173,20 @@ test("la encargada aprueba solo con el permiso dado y sin faltantes", () => {
   expect(boton(conFaltantes, "Aprobar y publicar")).toContain("disabled");
 });
 
-test("sobre el borrador, la encargada da el permiso; el vendedor envía y ve el aviso", () => {
+test("la encargada registra la difusión y el vendedor solo envía tras la autorización", () => {
   const encargada = ver({ revision: { id: REVISION, estado: "borrador" } });
   expect(encargada).toContain("Guardar permiso");
   expect(encargada).toContain("Tomar el borrador");
   const vendedor = ver({ perfil: "vendedor", revision: { id: REVISION, estado: "borrador" } });
   expect(vendedor).not.toContain("Guardar permiso");
-  expect(boton(vendedor, "Enviar a revisión")).not.toContain("disabled");
-  expect(vendedor).toContain("Lo da el encargado");
+  expect(boton(vendedor, "Pedir permiso")).toBeDefined();
+  expect(boton(vendedor, "Enviar a revisión")).toBeUndefined();
+  const lista = ver({ perfil: "vendedor", revision: { id: REVISION, estado: "borrador", autorizacion: PERMISO } });
+  expect(boton(lista, "Enviar a revisión")).not.toContain("disabled");
   const faltan = ver({ perfil: "vendedor", revision: { id: REVISION, estado: "borrador" }, faltantes: ["ofrecida_m2"] });
-  expect(boton(faltan, "Enviar a revisión")).toContain("disabled");
-  expect(faltan).toContain("Completá la superficie.");
-  expect(faltan).toContain('href="/panel/los-algarrobos/propiedad/la-014/editar"');
+  expect(boton(faltan, "Enviar a revisión")).toBeUndefined();
+  expect(faltan).toContain("Superficie ofrecida");
+  expect(faltan).toContain('href="/panel/los-algarrobos/propiedad/la-014/editar?corregir=ofrecida"');
 });
 
 test("el colaborador mira sin acciones, y la devuelta muestra el motivo", () => {
@@ -252,7 +257,7 @@ test("revisión del PR: sin historial no se abre otra revisión, y ocultar no ta
 test("revisión del PR: con «No autoriza» no se envía y hay un solo aviso", () => {
   const bloqueada = { ...PERMISO, decision: "bloqueada" as const };
   const vendedor = ver({ perfil: "vendedor", revision: { id: REVISION, estado: "borrador", autorizacion: bloqueada } });
-  expect(boton(vendedor, "Enviar a revisión")).toContain("disabled");
+  expect(boton(vendedor, "Enviar a revisión")).toBeUndefined();
   expect(vendedor).toContain("El propietario no autorizó");
   expect(vendedor).not.toContain("Falta el permiso del propietario</b>");
   const encargada = ver({ revision: { id: REVISION, estado: "en_revision", autorizacion: bloqueada } });
@@ -264,4 +269,83 @@ test("revisión del PR: la devuelta explica cómo dar el permiso y la oculta no 
   expect(ver({ revision: { id: REVISION, estado: "rechazada" } })).toContain("corregí los datos y guardá el borrador");
   const oculta = ver({ oferta: { ...base.oferta, oculta: true }, revision: { id: REVISION, estado: "aprobada" } });
   expect(oculta).toContain("Aprobada, pero oculta");
+});
+
+test("corregir solo el paraje no pide el nombre ni marca como completas las secciones pendientes", () => {
+  const html = ver({ perfil: "vendedor", revision: { id: REVISION, estado: "borrador" }, faltantes: ["zona"] });
+  expect(html).toContain("Paraje o zona");
+  expect(html).toContain("editar?corregir=paraje");
+  expect(html).not.toContain("corregir=nombre");
+  expect(html).not.toContain("Nombre y paraje");
+  expect(html).not.toContain("Pedir permiso");
+});
+
+test("un pedido vigente queda en espera, con acción para comprobarlo y sin segundo envío", () => {
+  const html = ver({ perfil: "vendedor", revision: { id: REVISION, estado: "borrador" }, solicitado: true });
+  expect(html).toContain("Esperando al encargado");
+  expect(html).toContain("Actualizar estado");
+  expect(html).not.toContain("Pedir permiso");
+  expect(html).not.toContain("Enviar a revisión");
+});
+
+test("la bandeja distingue una solicitud de una ficha enviada", () => {
+  const html = renderToStaticMarkup(<PorAprobar slug="sur" filas={[
+    { referencia: "ca-02", nombre: "Campo", zona: "Azul", quien: undefined, fecha: undefined, lista: false, solicitud: true },
+  ]} />);
+  expect(html).toContain("Registrar permiso");
+  expect(html).toContain("/panel/sur/propiedad/ca-02/revision");
+  expect(html).not.toContain("Lista para aprobar");
+});
+
+test("no convierte una verificación fallida o una ubicación sin permiso en una orden de envío", () => {
+  for (const faltantes of [undefined, ["permiso_precision"], ["desconocido"]]) {
+    const html = ver({ revision: { id: REVISION, estado: "borrador", autorizacion: PERMISO }, faltantes });
+    expect(html).not.toContain("Enviar a revisión");
+    expect(html).not.toContain("Pedir permiso");
+    if (!faltantes) expect(html).toContain("Reintentar");
+    else expect(html).toContain("encargado");
+  }
+});
+
+
+test("una verificación desactualizada o sin conexión permite reintentar sin decidir", async () => {
+  const { api } = falsa(
+    Response.json({ revision_id: REVISION, version_oferta: 3, faltantes: [] }),
+    Response.json({ revision_id: "otra", version_oferta: 4, faltantes: [] }),
+  );
+  expect(await vistaPrevia(api, OFERTA.id, REVISION, 4)).toBe("sin_servicio");
+  expect(await vistaPrevia(api, OFERTA.id, REVISION, 4)).toBe("sin_servicio");
+  const corte = conectar("https://api.test", "t", "a", async () => { throw new TypeError("Corte"); });
+  expect(await vistaPrevia(corte, OFERTA.id, REVISION, 4)).toBe("sin_servicio");
+});
+
+test("la bandeja distingue el pedido actual y excluye borradores comunes, cerrados y retirados", async () => {
+  const pedido = {
+    ...OFERTA, resumen: { ...OFERTA.resumen, estado: "borrador", difusion_solicitada_en: "2026-12-30T12:00:00Z" },
+  };
+  const api = conectar("https://api.test", "t", "a", async (entrada) =>
+    Response.json({ items: (entrada as Request).url.includes("/miembros") ? [] : [
+      pedido, { ...pedido, disponibilidad: "vendida" }, { ...pedido, visibilidad: "retirada" },
+      { ...pedido, resumen: { estado: "borrador" } },
+    ] }),
+  );
+  expect(await pendientes(api)).toMatchObject([{ referencia: OFERTA.referencia, solicitud: true, lista: false }]);
+});
+
+test("solo el resultado confirmado ofrece el título como destino del foco", () => {
+  const estado = (valor: "borrador" | "en_revision") =>
+    ver({ perfil: "vendedor", revision: { id: REVISION, estado: valor, autorizacion: PERMISO } });
+  expect(estado("en_revision")).toMatch(/<h2[^>]*tabindex="-1"[^>]*>Ficha en revisión<\/h2>/i);
+  expect(estado("borrador")).not.toMatch(/<h2[^>]*tabindex="-1"/i);
+});
+
+test("el permiso recién registrado no permite enviar si se cruzaron las versiones", () => {
+  const html = ver({
+    perfil: "vendedor",
+    revision: { id: REVISION, estado: "borrador", autorizacion: PERMISO },
+    desfasada: true,
+    faltantes: undefined,
+  });
+  expect(html).toContain("Reintentar");
+  expect(html).not.toContain("Enviar a revisión");
 });

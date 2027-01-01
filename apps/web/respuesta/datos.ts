@@ -12,7 +12,6 @@ export type AlCopiar =
   | { tipo: "cambio" }
   | { tipo: "error"; mensaje: string; repetible?: true };
 
-export const CAMBIO = "La propiedad cambió: prepará la respuesta de nuevo.";
 /** No se sabe si se hizo: «Reintentar» repite la misma clave. */
 export const SIN_CONFIRMAR = { tipo: "error", mensaje: "No pudimos confirmarlo. Reintentá.", repetible: true } as const;
 

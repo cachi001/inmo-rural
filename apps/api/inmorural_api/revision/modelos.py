@@ -17,7 +17,7 @@ from inmorural_api.ofertas.modelos import (
 )
 from inmorural_api.ubicacion.modelos import GeografiaPublica
 
-AccionDeRevision = Literal["enviar", "aprobar", "rechazar", "reemplazar_borrador"]
+AccionDeRevision = Literal["pedir_difusion", "enviar", "aprobar", "rechazar", "reemplazar_borrador"]
 AccionEditorial = Literal[
     "enviar", "publicar", "rechazar", "ocultar", "mostrar", "retirar", "proteger_ubicacion"
 ]

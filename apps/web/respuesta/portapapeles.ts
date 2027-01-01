@@ -14,6 +14,9 @@ export async function copiarAlTocar(pedido: Promise<AlCopiar>): Promise<boolean>
       await navigator.clipboard.writeText(await texto);
     } else {
       const contenido = texto.then((t) => new Blob([t], { type: "text/plain" }));
+      // Algunos navegadores rechazan el permiso sin leer la promesa de contenido.
+      // Conservar el rechazo original para que un 409 nunca escriba un texto vacío.
+      void contenido.catch(() => undefined);
       await navigator.clipboard.write([new ClipboardItem({ "text/plain": contenido })]);
     }
     return true;

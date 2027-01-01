@@ -33,6 +33,30 @@ const VALORES: [string, string, string][] = [
 const FOTO_CAMPO = "/portada/campo.jpg";
 const FOTO_CASA = "/portada/casa.jpg";
 
+function Creditos({ inicio = false }: { inicio?: boolean }) {
+  return (
+    <aside className={e.creditos} aria-label="Créditos de las fotografías">
+      <b>{inicio ? "Fotos de muestra" : "Foto de muestra"} · Recorte para web</b>
+      {inicio && (
+        <p>
+          Campo de{" "}
+          <a href="https://commons.wikimedia.org/wiki/File:Caballos_en_un_campo_de_Tandil_._-_panoramio.jpg" rel="noreferrer">
+            Horacio_Fernandez
+          </a>{" "}
+          · <a href="https://creativecommons.org/licenses/by/3.0/" rel="license noreferrer">CC BY 3.0</a>
+        </p>
+      )}
+      <p>
+        Casa de{" "}
+        <a href="https://commons.wikimedia.org/wiki/File:CasadeCampo-AvdonBoscoyRuta74-Tandil-1.jpg" rel="noreferrer">
+          ezarate
+        </a>{" "}
+        · <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="license noreferrer">CC BY-SA 4.0</a>
+      </p>
+    </aside>
+  );
+}
+
 function Valores() {
   return (
     <div className={e.valores}>
@@ -171,6 +195,7 @@ export function Portada({ tarjetas, aviso }: { tarjetas: Tarjeta[]; aviso?: Reac
           </div>
           <img src={FOTO_CASA} alt="Casa de campo entre árboles" loading="lazy" />
         </div>
+        <Creditos inicio />
       </div>
     </div>
   );
@@ -224,6 +249,7 @@ export function Nosotros() {
           </div>
         </div>
       </Seccion>
+      <Creditos />
     </Interior>
   );
 }

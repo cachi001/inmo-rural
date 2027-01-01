@@ -439,7 +439,7 @@ export interface paths {
         put?: never;
         /**
          * Enviar o resolver una revisión
-         * @description R, O y S asignado envían. Sólo R aprueba o rechaza con motivo. RN08 al enviar y aprobar. Con faltantes devolver 422 sin transición, incluso si el tipo queda fuera del piloto. Rechazar no usa el motor. Aprobar no desoculta. Casa con base ha no pasa a revisión ni se aprueba. Devuelve 422. Motivo o evidencia de sólo blancos da 400. Sólo R puede usar reemplazar_borrador con revision_id y motivo sobre la revisión editable, aun incompleta. Sin RN08. Devuelve 200 ReciboRelevo con el ID histórico de la sucesora. Las demás acciones devuelven Oferta. Bajo barrera, aprobar sucesora exacta da 422. No publica. Total fuera de rango al enviar o aprobar da 422. Requerir motivo significativo para rechazar o reemplazar. Si falta, 400. Confirmar oferta, revisión, comando y actividad juntos. En reemplazo crear sucesora y actividad sin evento de publicación. Las decisiones editoriales conservan su evento. Sin avisos.
+         * @description El vendedor y el encargado pueden pedir_difusion para el borrador completo o enviarlo. El pedido queda en la bandeja hasta el siguiente cambio de versión. El encargado aprueba o devuelve con motivo. Se exige RN08 y autorización de difusión al enviar y aprobar. Con faltantes devolver 422 sin transición, incluso si el tipo queda fuera del piloto. Rechazar no usa el motor. Aprobar no desoculta. Casa con base ha no pasa a revisión ni se aprueba. Devuelve 422. Motivo o evidencia de sólo blancos da 400. Sólo R puede usar reemplazar_borrador con revision_id y motivo sobre la revisión editable, aun incompleta. Sin RN08. Devuelve 200 ReciboRelevo con el ID histórico de la sucesora. Las demás acciones devuelven Oferta. Bajo barrera, aprobar sucesora exacta da 422. No publica. Total fuera de rango al enviar o aprobar da 422. Requerir motivo significativo para rechazar o reemplazar. Si falta, 400. Confirmar oferta, revisión, comando y actividad juntos. En reemplazo crear sucesora y actividad sin evento de publicación. Las decisiones editoriales conservan su evento. Sin avisos.
          */
         post: operations["E02_12"];
         delete?: never;
@@ -861,7 +861,7 @@ export interface paths {
         };
         /**
          * Listar archivos
-         * @description Consultar disponibles y pendientes de procesamiento. Aplicar cupos, plazos y trazas del servicio sin exponer información privada.
+         * @description Consultar disponibles y pendientes de procesamiento. Aplicar cupos, plazos y trazas del servicio sin exponer información privada. Con Idempotency-Key y X-Revision-Id juntas consultar solo la recepción del propio intento en esa revisión. No combinar con ofertaId o cursor. Devuelve recepcion_verificada y cero o un archivo confirmado, sin incluir revocados.
          */
         get: operations["E07_02"];
         put?: never;
@@ -1210,6 +1210,9 @@ export interface components {
             tipo: components["schemas"]["Tipo"];
             /** @enum {string} */
             estado?: "borrador" | "en_revision" | "aprobada" | "rechazada" | "sustituida" | "reemplazada";
+            difusion_solicitada_en?: components["schemas"]["Fecha"];
+            /** @description Primera foto autorizada de la revisión que se muestra en la cartera. */
+            portada_id?: components["schemas"]["Id"];
             titulo?: string;
             zona?: string;
             ofrecida_m2?: components["schemas"]["Area"];
@@ -1266,7 +1269,7 @@ export interface components {
         DecidirRevision: {
             revision_id: components["schemas"]["Id"];
             /** @enum {string} */
-            accion: "enviar" | "aprobar" | "rechazar" | "reemplazar_borrador";
+            accion: "pedir_difusion" | "enviar" | "aprobar" | "rechazar" | "reemplazar_borrador";
             motivo?: components["schemas"]["Texto"];
         } & (unknown & unknown);
         /** @description En borrador retirar equivale a descartar. No existe el verbo descartar en el cuerpo. La decisión pendiente restringe sólo el descarte del borrador. No impide proteger la publicación vigente. */
@@ -1494,6 +1497,8 @@ export interface components {
             /** @enum {string} */
             estado: "pendiente" | "listo" | "autorizado" | "revocado" | "fallido";
             version: components["schemas"]["V"];
+            /** @description Nombre privado disponible solo para la membresía que subió esta imagen. Se omite en fotos anteriores, revocadas o de otras personas. */
+            nombre_original?: string;
         };
         PermisoArchivo: {
             /** @enum {string} */
@@ -1533,6 +1538,11 @@ export interface components {
         PaginaArchivo: {
             items: components["schemas"]["Archivo"][];
             siguiente?: components["schemas"]["Clave"];
+            /**
+             * @description Presente solo cuando se consultó un intento individual. Sin coincidencias se devuelve items vacío.
+             * @constant
+             */
+            recepcion_verificada?: true;
         };
         EstadoAgencia: {
             /** @enum {string} */
@@ -3980,12 +3990,19 @@ export interface operations {
     E07_02: {
         parameters: {
             query?: {
+                /** @description Limita los archivos a los subidos para esta oferta en cualquiera de sus revisiones. */
+                ofertaId?: components["schemas"]["Id"];
                 /** @description cursor */
                 cursor?: components["schemas"]["Clave"];
                 /** @description limite */
                 limite?: number;
             };
-            header?: never;
+            header?: {
+                /** @description Clave de la subida propia. Requiere X-Revision-Id. */
+                "Idempotency-Key"?: components["schemas"]["Id"];
+                /** @description Revisión de origen de la subida consultada. Requiere Idempotency-Key. */
+                "X-Revision-Id"?: components["schemas"]["Id"];
+            };
             path: {
                 /** @description agenciaId */
                 agenciaId: components["schemas"]["Id"];
@@ -4020,6 +4037,8 @@ export interface operations {
                 "Idempotency-Key": components["schemas"]["Id"];
                 /** @description Revisión de origen. Incluir en la firma de intención junto al contenido y ruta. */
                 "X-Revision-Id": components["schemas"]["Id"];
+                /** @description Nombre base de 1 a 255 caracteres en UTF-8 con codificación porcentual. Sin rutas ni controles. Reintentar no sustituye el nombre confirmado. */
+                "X-Nombre-Archivo"?: string;
             };
             path: {
                 /** @description agenciaId */

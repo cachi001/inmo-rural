@@ -2,22 +2,34 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import type { Estado, Fila } from "./ficha";
+import { GuardadoEnSesion } from "./GuardadoEnSesion";
 import { Icono } from "./Icono";
 import { Buscador } from "../comun/pantalla/Buscador";
 import estilos from "./panel.module.css";
 
-const PESTANAS: readonly (readonly [string, Estado | undefined])[] = [
-  ["Todas", undefined],
+type Pestana = readonly [string, Estado | undefined];
+const TODAS: Pestana = ["Todas", undefined];
+const BORRADORES: Pestana = ["Borradores", "borrador"];
+const ESTADOS: readonly Pestana[] = [
   ["Disponibles", "disponible"],
   ["Reservadas", "reservada"],
   ["Vendidas", "vendida"],
   ["Ocultas", "oculta"],
   ["En revisión", "en_revision"],
-  ["Borradores", "borrador"],
 ];
+const PESTANAS = [TODAS, ...ESTADOS, BORRADORES];
+const PESTANAS_MOVILES = [TODAS, BORRADORES, ...ESTADOS];
+const MOVIL = "(max-width: 899px)";
+
+function alCambiarAncho(avisar: () => void) {
+  const consulta = window.matchMedia(MOVIL);
+  consulta.addEventListener("change", avisar);
+  return () => consulta.removeEventListener("change", avisar);
+}
+
 /** Cómo se nombra cada estado cuando hay uno solo. */
 const UNA: Record<Estado, string> = {
   disponible: "disponible",
@@ -50,6 +62,12 @@ export function filtrar(
   );
 }
 
+export function cantidadDeResultados(visibles: number, total: number, estado: Estado | undefined) {
+  const nombre = PESTANAS.find(([, grupo]) => grupo === estado)?.[0].toLowerCase();
+  const unidad = estado ? (total === 1 ? UNA[estado] : nombre) : "en total";
+  return visibles === total ? `${total} ${unidad}` : `${visibles} de ${total} ${unidad}`;
+}
+
 export function Cartera({ slug, filas }: { slug: string; filas: readonly Fila[] }) {
   const router = useRouter();
   const [texto, setTexto] = useState("");
@@ -61,16 +79,21 @@ export function Cartera({ slug, filas }: { slug: string; filas: readonly Fila[] 
     </Link>
   );
   const visibles = filtrar(filas, { texto, tipo, estado });
-  // La cantidad va acá arriba, no en los filtros, y es la del estado elegido.
   const cuantas = filtrar(filas, { texto: "", tipo: "", estado }).length;
-  const nombre = PESTANAS.find(([, grupo]) => grupo === estado)?.[0].toLowerCase();
-  const resumen = `${cuantas} ${estado ? (cuantas === 1 ? UNA[estado] : nombre) : "en total"}`;
+  const resumen = cantidadDeResultados(visibles.length, cuantas, estado);
+  // El orden visual y el del teclado coinciden incluso al rotar el teléfono.
+  // Hasta que el navegador aplique su orden, un toque podría perderse o cambiar de filtro.
+  const movil = useSyncExternalStore<boolean | undefined>(
+    alCambiarAncho, () => window.matchMedia(MOVIL).matches, () => undefined,
+  );
+  const preparando = movil === undefined;
+  const pestanas = movil ? PESTANAS_MOVILES : PESTANAS;
   return (
     <>
       <div className={estilos.head}>
         <div>
           <h1>Propiedades</h1>
-          <p className={estilos.muted}>{resumen}</p>
+          <p className={estilos.muted} role="status">{resumen}</p>
         </div>
         <div className={estilos.row}>{filas.length > 0 && nueva}</div>
       </div>
@@ -85,10 +108,16 @@ export function Cartera({ slug, filas }: { slug: string; filas: readonly Fila[] 
         </div>
       ) : (
         <>
-          <Buscador texto="Buscar por nombre o referencia" valor={texto} alEscribir={setTexto}>
+          <Buscador
+            texto={movil ? "Buscar" : "Buscar por nombre o referencia"}
+            etiqueta={movil ? "Nombre o código" : undefined}
+            deshabilitado={preparando}
+            valor={texto}
+            alEscribir={setTexto}
+          >
             <label>
               Tipo
-              <select value={tipo} onChange={(e) => setTipo(e.target.value)}>
+              <select disabled={preparando} value={tipo} onChange={(e) => setTipo(e.target.value)}>
                 <option value="">Todos los tipos</option>
                 {FILTRO_DE_TIPO.map(([valor, nombre]) => (
                   <option key={valor} value={valor}>
@@ -99,8 +128,14 @@ export function Cartera({ slug, filas }: { slug: string; filas: readonly Fila[] 
             </label>
           </Buscador>
           <div className={estilos.pest} role="group" aria-label="Estado">
-            {PESTANAS.map(([nombre, grupo]) => (
-              <button key={nombre} type="button" aria-pressed={estado === grupo} onClick={() => setEstado(grupo)}>
+            {pestanas.map(([nombre, grupo]) => (
+              <button
+                key={nombre}
+                type="button"
+                disabled={preparando}
+                aria-pressed={estado === grupo}
+                onClick={() => setEstado(grupo)}
+              >
                 {nombre}
               </button>
             ))}
@@ -125,6 +160,10 @@ export function Cartera({ slug, filas }: { slug: string; filas: readonly Fila[] 
               )}
               {visibles.map((f) => {
                 const destino = `/panel/${slug}/propiedad/${f.referencia}`;
+                const borrador = f.estado.grupo === "borrador";
+                const codigo = f.referencia.toUpperCase();
+                const titulo = borrador ? `${codigo} · ${f.nombre}` : f.nombre;
+                const detalle = [borrador ? "" : codigo, f.loteo ?? f.paraje].filter(Boolean).join(" · ");
                 return (
                   <tr
                     key={f.referencia}
@@ -134,18 +173,35 @@ export function Cartera({ slug, filas }: { slug: string; filas: readonly Fila[] 
                     }}
                   >
                     <td className={estilos.foto}>
-                      <div className={estilos.sinfoto} role="img" aria-label="Sin fotos">
-                        <Icono nombre="propiedades" />
+                      <div className={estilos.sinfoto}>
+                        {f.portada ? (
+                          <img src={"/panel/" + slug + "/fotos/" + f.portada}
+                            alt={"Portada de " + titulo} loading="lazy" />
+                        ) : <Icono nombre="propiedades" />}
                       </div>
                     </td>
                     <td>
                       <Link href={destino}>
-                        <b>{f.nombre}</b>
+                        <b>{titulo}</b>
                       </Link>
-                      <div className={`${estilos.muted} ${estilos.small}`}>
-                        <Icono nombre="lugar" />
-                        {[f.referencia.toUpperCase(), f.loteo ?? f.paraje].filter(Boolean).join(" · ")}
-                      </div>
+                      {detalle && (
+                        <div className={`${estilos.muted} ${estilos.small}`}>
+                          <Icono nombre="lugar" />
+                          {detalle}
+                        </div>
+                      )}
+                      {borrador && (
+                        <>
+                          <div className={`${estilos.muted} ${estilos.small}`}>
+                            <GuardadoEnSesion ruta={destino} />
+                          </div>
+                          {f.pendientesDeCarga && (
+                            <div className={estilos.pendientesDeCarga}>
+                              Pendiente · {f.pendientesDeCarga.join(" · ")}
+                            </div>
+                          )}
+                        </>
+                      )}
                     </td>
                     <td>
                       <span className={estilos.dato}>
@@ -159,11 +215,18 @@ export function Cartera({ slug, filas }: { slug: string; filas: readonly Fila[] 
                         {f.estado.texto}
                       </span>
                     </td>
-                    <td>
+                    <td className={borrador ? estilos.continuar : undefined}>
                       <div className={estilos.filaAcc}>
-                        <Link className={`${estilos.btn} ${estilos.sec} ${estilos.sm}`} href={destino}>
-                          Ver detalle
-                        </Link>
+                        {borrador ? (
+                          <Link className={estilos.btn} href={destino + "/editar"}
+                            aria-label={"Continuar " + codigo}>
+                            Continuar <Icono nombre="seguir" />
+                          </Link>
+                        ) : (
+                          <Link className={`${estilos.btn} ${estilos.sec} ${estilos.sm}`} href={destino}>
+                            Ver detalle
+                          </Link>
+                        )}
                       </div>
                     </td>
                   </tr>

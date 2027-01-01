@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useRef, useState, useTransition } from "react";
+import { type FormEvent, useEffect, useRef, useState, useTransition } from "react";
 
 import { cargarPropiedad, guardarBorrador } from "./acciones";
 import {
@@ -12,54 +12,47 @@ import {
   type Errores,
   type Extras,
   type Loteo,
-  LOTEO_NUEVO,
-  OPERACIONES,
-  SIMBOLO,
   SIN_CONFIRMAR,
-  superficieDe,
   TIPOS,
-  TIPOS_DEL_FORMULARIO,
-  unidadDe,
 } from "./ficha";
 import { Icono } from "./Icono";
 import type { Creado, Resultado } from "./guardado";
-import { leerImporte, leerSuperficie, mostrarImporte, totalPorHectarea } from "./lectura";
+import { CamposDeCarga } from "./CamposDeCarga";
+import { confirmarGuardado, GuardadoEnSesion } from "./GuardadoEnSesion";
+import { SalidaDelEditor } from "./SalidaDelEditor";
+import { VistaPrevia } from "./VistaPrevia";
+import ui from "./carga.module.css";
 import estilos from "./panel.module.css";
-import { Pasos } from "./Pasos";
+import { useCorreccion } from "./correccion";
+import { IndicadorDeCarga } from "./PasoCarga";
 
 type Conflicto = Extract<Resultado, { tipo: "conflicto" }>;
 type Destino = { id: string; version: number };
-type CampoDeTexto = Exclude<keyof Campos, "tipo" | "loteo" | "operacion" | "modo" | "moneda" | "base">;
-
-const MODOS = [
-  ["pendiente", "Pendiente"],
-  ["consultar", "A consultar"],
-  ["informado", "Informado"],
-] as const;
-const BASES = [
-  ["total", "Precio total"],
-  ["ha", "Por hectárea"],
-] as const;
 
 export function Editor({
+  corregir,
   slug,
   inicial,
   extras,
   loteos = [],
   fraccionConfirmada = false,
+  esBorrador = true,
   oferta,
 }: {
   slug: string;
   inicial: Campos;
+  corregir?: string | undefined;
   extras: Extras;
   /** Los loteos ya cargados, para el alta de un lote. */
   loteos?: readonly Loteo[];
   /** Cambiar la superficie anula esa confirmación. */
   fraccionConfirmada?: boolean;
+  esBorrador?: boolean;
   /** Sin oferta es un alta. */
   oferta?: Destino;
 }) {
   const router = useRouter();
+  const volver = useCorreccion(corregir);
   const [campos, setCampos] = useState(inicial);
   const [base, setBase] = useState(extras);
   const [destino, setDestino] = useState(oferta);
@@ -74,12 +67,22 @@ export function Editor({
   /** Lo enviado sin respuesta: si ya está guardado, el conflicto es con uno mismo. */
   const sinConfirmar = useRef<Campos[]>([]);
 
-  const nueva = !oferta;
-  const propiedad = `/panel/${slug}/propiedad/${inicial.referencia.toLowerCase()}`;
-  const cambiado = JSON.stringify(campos) !== JSON.stringify(guardado);
-  const casa = campos.tipo === "casa";
+  const [parte, elegirParte] = useState(!!inicial.loteo);
+  const [intento, setIntento] = useState(0);
+  const formulario = useRef<HTMLFormElement>(null);
+  const siguiente = useRef<string | undefined>(undefined);
+  const nueva = !destino;
+  const cartera = "/panel/" + slug;
+  const propiedad = cartera + "/propiedad/" + campos.referencia.trim().toLowerCase();
   const lote = campos.tipo === "lote";
-  const unidad = unidadDe(campos.tipo);
+  const cambiado = JSON.stringify(campos) !== JSON.stringify(guardado) || (nueva && parte !== !!guardado.loteo);
+
+  // El foco solo se mueve al intentar guardar, nunca mientras se escribe o al salir de un campo.
+  useEffect(() => {
+    if (!intento) return;
+    const campo = formulario.current?.querySelector<HTMLElement>('[aria-invalid="true"]:not(:disabled), [data-problema]');
+    campo?.focus();
+  }, [intento]);
 
   /** La misma intención lleva la misma clave; si cambia el contenido, cambia la clave. */
   const clave = (...intencion: unknown[]): string => {
@@ -91,9 +94,14 @@ export function Editor({
     return otra;
   };
 
-  const poner = <C extends keyof Campos>(campo: C, valor: Campos[C]) => {
-    setCampos((antes) => ({ ...antes, [campo]: valor }));
-    setErrores((antes) => ({ ...antes, [campo]: undefined }));
+  const cambiar = (valores: Partial<Campos>) => {
+    setCampos((antes) => ({ ...antes, ...valores }));
+    setErrores((antes) =>
+      Object.fromEntries(Object.entries(antes).filter(([campo]) =>
+        !(campo in valores) && !(campo === "importe" && valores.modo),
+      )),
+    );
+    setFallo(undefined);
   };
 
   /** Al salir de un campo se avisa solo lo que está mal escrito en ese campo. */
@@ -105,8 +113,11 @@ export function Editor({
 
   const enviar = (en: Destino | undefined, extrasDeEnvio: Extras) => {
     const armada = armarEdicion(campos, extrasDeEnvio);
-    if ("errores" in armada) {
-      setErrores(armada.errores);
+    const invalidos: Errores = "errores" in armada ? armada.errores : {};
+    if (nueva && lote && parte && !campos.loteo) invalidos.loteo = "Elegí un loteo o cargá uno nuevo.";
+    if ("errores" in armada || invalidos.loteo) {
+      setErrores(invalidos);
+      setIntento((i) => i + 1);
       return;
     }
     setErrores({});
@@ -139,196 +150,76 @@ export function Editor({
           }
         }
         if (resultado.tipo === "guardado") {
-          router.push(`/panel/${slug}/propiedad/${resultado.referencia}`);
+          const ruta = cartera + "/propiedad/" + resultado.referencia;
+          confirmarGuardado(ruta);
+          setGuardado(campos);
+          const ir = siguiente.current ?? ruta + (volver ? "/revision" : oferta ? "/ubicacion" : "/editar");
+          if (oferta) router.push(ir);
+          else router.replace(ir);
         } else if (resultado.tipo === "conflicto") {
           setDestino({ id: resultado.ofertaId, version: resultado.version });
           setConflicto(resultado);
+          setIntento((i) => i + 1);
         } else if (resultado.tipo === "invalido") {
           setErrores(resultado.errores);
+          setIntento((i) => i + 1);
         } else {
           sinConfirmar.current.push(campos);
           setFallo(resultado.mensaje);
+          setIntento((i) => i + 1);
           setCreado((antes) => resultado.creado ?? antes);
         }
       } catch {
         sinConfirmar.current.push(campos);
         setFallo(SIN_CONFIRMAR);
+        setIntento((i) => i + 1);
       }
     });
   };
 
+  const guardar = (ruta?: string) => {
+    if (guardando || conflicto) return;
+    siguiente.current = ruta;
+    enviar(destino, base);
+  };
+
   const alEnviar = (evento: FormEvent) => {
     evento.preventDefault();
-    if (!guardando && !conflicto) enviar(destino, base);
+    guardar();
   };
 
-  const texto = (
-    campo: CampoDeTexto,
-    etiqueta: string,
-    extra: { maxLength?: number; inputMode?: "decimal"; disabled?: boolean; placeholder?: string } = {},
-  ) => {
-    const error = errores[campo as keyof Errores];
-    const numerico = campo === "ofrecida" || campo === "cubierta" || campo === "terreno" || campo === "importe";
-    return (
-      <div className={estilos.field}>
-        <label htmlFor={campo}>{etiqueta}</label>
-        <input
-          id={campo}
-          value={campos[campo]}
-          onChange={(e) => poner(campo, campo === "referencia" ? e.target.value.toUpperCase() : e.target.value)}
-          {...(numerico && { onBlur: () => revisar(campo) })}
-          {...(error && { "aria-invalid": true, "aria-describedby": `${campo}-error` })}
-          {...extra}
-        />
-        {error && (
-          <p className={estilos.err} id={`${campo}-error`} role="alert">
-            <Icono nombre="alerta" />
-            {error}
-          </p>
-        )}
-      </div>
-    );
-  };
-
-  const opciones = <V extends string>(
-    nombre: "modo" | "base",
-    lista: readonly (readonly [V, string])[],
-    elegido: string,
-    elegir: (valor: V) => void,
-  ) => (
-    <div className={estilos.seg} role="radiogroup" aria-label={nombre === "modo" ? "Precio" : "El importe es"}>
-      {lista.map(([valor, etiqueta]) => (
-        <label key={valor}>
-          <input type="radio" name={nombre} checked={elegido === valor} onChange={() => elegir(valor)} />
-          {etiqueta}
-        </label>
-      ))}
-    </div>
-  );
-
-  const leido = () => {
-    const importe = leerImporte(campos.importe);
-    if (importe === null) return null;
-    const monto = `${campos.moneda} ${mostrarImporte(importe, true)}`;
-    if (casa || campos.base === "total") {
-      return (
-        <p className={estilos.leido}>
-          Se lee <b>{monto}</b>, precio total.
-        </p>
-      );
-    }
-    const area = leerSuperficie(campos.ofrecida, unidad);
-    return (
-      <p className={estilos.leido}>
-        Se lee <b>{monto} por hectárea</b>.
-        <br />
-        {area ? (
-          <>
-            Total por {superficieDe(campos.tipo, area)}:{" "}
-            <b>
-              {campos.moneda} {mostrarImporte(totalPorHectarea(importe, area), true)}
-            </b>
-          </>
-        ) : (
-          "Total: pendiente, falta la superficie ofrecida."
-        )}
-      </p>
-    );
-  };
-
-  const suLoteo = () => {
-    if (!nueva) {
-      if (!inicial.numero_lote) return null;
-      return (
-        <div className={estilos.loteo}>
-          <div className={estilos.grid2}>
-            {texto("loteo_nombre", "Loteo", { disabled: true })}
-            {texto("numero_lote", "Número de lote", { disabled: true })}
-          </div>
-          <p className={estilos.leido}>No se cambian después de cargarlo.</p>
-        </div>
-      );
-    }
-    const fijo = !!destino || !!creado;
-    const elegir = (loteo: string) => poner("loteo", loteo);
-    return (
-      <div className={estilos.loteo}>
-        <fieldset className={estilos.seg} aria-label="A qué pertenece" disabled={fijo}>
-          <label>
-            <input type="radio" name="loteo" checked={!campos.loteo} onChange={() => elegir("")} />
-            Lote suelto
-          </label>
-          <label>
-            <input
-              type="radio"
-              name="loteo"
-              checked={!!campos.loteo}
-              onChange={() => elegir(loteos[0]?.id ?? LOTEO_NUEVO)}
-            />
-            Parte de un loteo
-          </label>
-        </fieldset>
-        {campos.loteo ? (
-          <div className={estilos.grid2}>
-            <div className={estilos.field}>
-              <label htmlFor="loteo">Loteo</label>
-              <select id="loteo" value={campos.loteo} disabled={fijo} onChange={(e) => elegir(e.target.value)}>
-                {loteos.map(({ id, nombre }) => (
-                  <option key={id} value={id}>
-                    {nombre}
-                  </option>
-                ))}
-                <option value={LOTEO_NUEVO}>+ Cargar un loteo nuevo</option>
-              </select>
-            </div>
-            {texto("numero_lote", "Número de lote", { maxLength: 80, disabled: fijo })}
-            {campos.loteo === LOTEO_NUEVO && (
-              <div className={estilos.entero}>
-                {texto("loteo_nombre", "Nombre del loteo", { maxLength: 80, disabled: fijo })}
-                <p className={estilos.leido}>Solo agrupa los lotes. No se publica ni lleva cuenta de cuántos quedan.</p>
-              </div>
-            )}
-          </div>
-        ) : (
-          <p className={`${estilos.leido} ${estilos.pegado}`}>No pertenece a ningún loteo.</p>
-        )}
-      </div>
-    );
-  };
-
-  const nombre = inicial.nombre || "Sin nombre";
+  const titulo = campos.nombre.trim() || TIPOS[campos.tipo] + " en " + campos.operacion;
+  const estado = creado && nueva ? "Alta incompleta" : nueva ? "Sin guardar" : esBorrador ? "Borrador" : "Edición";
   return (
-    <form onSubmit={alEnviar} noValidate>
-      <Link
-        className={estilos.back}
-        href={nueva ? `/panel/${slug}` : propiedad}
-      >
-        <Icono nombre="volver" /> Volver a {nueva ? "Propiedades" : nombre}
-      </Link>
-      <div className={estilos.head}>
-        <div>
-          <h1>{nueva ? "Nueva propiedad" : "Editar datos"}</h1>
-          <p className={estilos.muted}>{nueva ? "Se guarda como borrador" : nombre}</p>
-        </div>
-        <div className={estilos.row}>
-          {!conflicto && (
-            <button type="submit" className={estilos.btn} disabled={guardando}>
-              <Icono nombre="guardar" /> Guardar borrador
-            </button>
-          )}
-        </div>
+    <form ref={formulario} className={ui.carga} onSubmit={alEnviar} noValidate>
+      <SalidaDelEditor cambiado={cambiado || !!conflicto || !!creado} guardando={guardando}
+        conflicto={!!conflicto} guardar={guardar} descartar={(ruta) => router.push(ruta)} />
+      <div className={ui.cabecera}>
+        <Link href={cartera}><Icono nombre="volver" /> Propiedades</Link>
+        {!nueva && <button type="button" disabled={guardando || !!conflicto} onClick={() => guardar(cartera)}>
+          <Icono nombre="guardar" /> Guardar y salir
+        </button>}
       </div>
-      <Pasos actual="Datos" base={nueva ? undefined : propiedad} cambiado={cambiado} />
+      <div className={ui.titulo}>
+        <h1>{nueva ? "Nueva propiedad" : titulo}</h1>
+        <span className={ui.estado}>{estado}</span>
+        <span className={ui.avance} role="status">
+          {guardando ? "Guardando…" : fallo ? "Guardado sin confirmar" : !nueva && (
+            cambiado ? "Cambios sin guardar" : <GuardadoEnSesion ruta={propiedad} />
+          )}
+        </span>
+      </div>
+      <IndicadorDeCarga base={nueva ? undefined : propiedad} actual="Datos" />
       {fallo && (
-        <div className={`${estilos.alerta} ${estilos.falla}`} role="alert">
+        <div className={`${estilos.alerta} ${estilos.falla}`} data-problema tabIndex={-1} role="alert">
           <h2>
-            <Icono nombre="alerta" /> No se guardó
+            <Icono nombre="alerta" /> Revisá el guardado
           </h2>
           <p>{fallo}</p>
         </div>
       )}
       {conflicto && (
-        <div className={`${estilos.alerta} ${estilos.aviso}`} role="alert">
+        <div className={`${estilos.alerta} ${estilos.aviso}`} data-problema tabIndex={-1} role="alert">
           <h2>
             <Icono nombre="alerta" /> Otra persona guardó cambios mientras editabas
           </h2>
@@ -376,6 +267,7 @@ export function Editor({
                 onClick={() => {
                   setCampos(conflicto.campos);
                   setGuardado(conflicto.campos);
+                  setCreado(undefined);
                   setBase(conflicto.extras);
                   setErrores({});
                   setConflicto(undefined);
@@ -390,108 +282,28 @@ export function Editor({
           </details>
         </div>
       )}
-      <div className={estilos.cols}>
-        <div className={estilos.box}>
-          <h2>
-            <Icono nombre="datos" /> Datos
-          </h2>
-          <div className={estilos.grid2}>
-            {texto("nombre", "Nombre", { maxLength: 80 })}
-            {texto("referencia", "Referencia", { maxLength: 40, disabled: !!destino || !!creado })}
-            <div className={estilos.field}>
-              <label htmlFor="tipo">Tipo</label>
-              <select
-                id="tipo"
-                value={campos.tipo}
-                disabled={!!destino || !!creado}
-                onChange={(e) => poner("tipo", e.target.value as Campos["tipo"])}
-              >
-                {TIPOS_DEL_FORMULARIO.map((tipo) => (
-                  <option key={tipo} value={tipo}>
-                    {TIPOS[tipo]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className={estilos.field}>
-              <label htmlFor="operacion">Operación</label>
-              <select
-                id="operacion"
-                value={campos.operacion}
-                disabled={!!destino || creado === "oferta"}
-                onChange={(e) => poner("operacion", e.target.value as Campos["operacion"])}
-              >
-                {Object.entries(OPERACIONES).map(([valor, etiqueta]) => (
-                  <option key={valor} value={valor}>
-                    {etiqueta}
-                  </option>
-                ))}
-              </select>
-            </div>
-            {lote && suLoteo()}
-            {texto("paraje", "Paraje", { maxLength: 80 })}
-            <div />
-            {casa ? (
-              <>
-                {texto("cubierta", "Superficie cubierta (m²)", { inputMode: "decimal" })}
-                {texto("terreno", "Superficie del terreno (m², opcional)", { inputMode: "decimal" })}
-              </>
-            ) : (
-              <>
-                {texto("ofrecida", `Superficie ofrecida (${SIMBOLO[unidad]})`, { inputMode: "decimal" })}
-                <div />
-                {fraccionConfirmada && (
-                  <p className={`${estilos.leido} ${estilos.entero}`}>
-                    La fracción está confirmada con {guardado.ofrecida} m². Si cambiás la superficie, hay que confirmarla
-                    de nuevo.
-                  </p>
-                )}
-              </>
-            )}
-            {texto("uso_actual", "Uso actual", { maxLength: 200 })}
-            {texto("acceso", "Acceso", { maxLength: 200 })}
-            {texto("agua", "Agua", { maxLength: 200 })}
-            {texto("mejoras", "Mejoras", { maxLength: 200 })}
-          </div>
-          <div className={estilos.field}>
-            <label htmlFor="descripcion">Descripción pública</label>
-            <textarea
-              id="descripcion"
-              maxLength={2000}
-              value={campos.descripcion}
-              onChange={(e) => poner("descripcion", e.target.value)}
+      <div className={ui.columnas}>
+        <section className={ui.ficha}>
+          <fieldset className={ui.formulario} disabled={guardando || !!conflicto} aria-label="Datos de la propiedad">
+            <CamposDeCarga
+              campos={campos} errores={errores} cambiar={cambiar} revisar={revisar}
+              alta={nueva} identidadFija={!nueva || !!creado} operacionFija={!nueva || creado === "oferta"}
+              parte={parte} elegirParte={elegirParte} loteos={loteos}
+              fraccion={fraccionConfirmada ? guardado.ofrecida : undefined}
             />
+          </fieldset>
+          <div className={ui.acciones}>
+            {nueva
+              ? <button type="button" className={ui.secundario} disabled={guardando || !!conflicto}
+                  onClick={() => guardar(cartera)}>Guardar y salir</button>
+              : <Link className={ui.secundario} href={propiedad}><Icono nombre="volver" /> Atrás</Link>}
+            <button type="submit" className={ui.primario} disabled={guardando || !!conflicto}>
+              {guardando ? "Guardando…" : nueva ? "Crear borrador y seguir" : volver ? "Guardar y volver a revisión" : "Guardar y continuar"}
+              <Icono nombre="seguir" />
+            </button>
           </div>
-        </div>
-        <div className={estilos.box}>
-          <h2>
-            <Icono nombre="precio" /> Precio
-          </h2>
-          {opciones("modo", MODOS, campos.modo, (modo) => poner("modo", modo))}
-          {campos.modo === "informado" ? (
-            <>
-              <div className={estilos.field}>
-                <label htmlFor="moneda">Moneda</label>
-                <select
-                  id="moneda"
-                  value={campos.moneda}
-                  onChange={(e) => poner("moneda", e.target.value as Campos["moneda"])}
-                >
-                  <option>USD</option>
-                  <option>ARS</option>
-                </select>
-              </div>
-              {texto("importe", "Importe", { inputMode: "decimal" })}
-              {!casa && opciones("base", BASES, campos.base, (b) => poner("base", b))}
-              {leido()}
-            </>
-          ) : (
-            <p className={`${estilos.muted} ${estilos.small} ${estilos.field}`}>
-              {campos.modo === "pendiente" ? "Sin precio todavía. Se puede guardar igual." : "Se muestra «A consultar»."}
-            </p>
-          )}
-          {texto("financiacion", "Financiación", { maxLength: 200, placeholder: "Solo si la hay" })}
-        </div>
+        </section>
+        <VistaPrevia campos={campos} propiedad={nueva ? undefined : propiedad} borrador={nueva || esBorrador} />
       </div>
     </form>
   );

@@ -60,3 +60,11 @@
  .invitacion h2{font-size:26px}
  .invitacion > img{min-height:200px}
 }
+
+.creditos{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:24px;row-gap:4px;margin-top:32px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:var(--fs-ui)}
+.creditos p{margin:0}
+.creditos b{color:var(--ink);font-weight:600}
+.creditos a{display:inline-block;padding:6px 0;color:var(--accent-ink);text-decoration:underline;text-underline-offset:3px}
+.creditos a:hover{text-decoration-thickness:2px}
+.creditos a:focus-visible{outline:var(--focus);outline-offset:2px}
+@media(max-width:899px){.creditos{display:grid;gap:0}.creditos a{padding:12px 0}.creditos b{margin-bottom:4px}}

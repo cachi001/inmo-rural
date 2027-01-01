@@ -29,10 +29,10 @@ class Publicado:
     cubierta_m2: Decimal | None
 
 
-def numero(valor: Decimal, decimales: int = 2) -> str:
-    """Con punto de miles y coma decimal; sin decimales si son cero."""
-    redondeado = round(valor, decimales)
-    entero, _, fraccion = f"{redondeado:,.{decimales}f}".partition(".")
+def numero(valor: Decimal, decimales: int | None = 2) -> str:
+    """Los importes se redondean. Con None se conservan todos los dígitos del área."""
+    cantidad = valor if decimales is None else round(valor, decimales)
+    entero, _, fraccion = f"{cantidad:,f}".partition(".")
     entero = entero.replace(",", ".")
     fraccion = fraccion.rstrip("0")
     return f"{entero},{fraccion}" if fraccion else entero
@@ -40,12 +40,14 @@ def numero(valor: Decimal, decimales: int = 2) -> str:
 
 def superficie(datos: Publicado) -> str | None:
     if datos.tipo == "casa":
-        return None if datos.cubierta_m2 is None else f"{numero(datos.cubierta_m2)} m² cubiertos"
+        if datos.cubierta_m2 is None:
+            return None
+        return f"{numero(datos.cubierta_m2, None)} m² cubiertos"
     if datos.ofrecida_m2 is None:
         return None
     if datos.tipo == "campo":
-        return f"{numero(datos.ofrecida_m2 / M2_POR_HA)} ha"
-    return f"{numero(datos.ofrecida_m2)} m²"
+        return f"{numero(datos.ofrecida_m2 / M2_POR_HA, None)} ha"
+    return f"{numero(datos.ofrecida_m2, None)} m²"
 
 
 def precio(datos: Publicado) -> str:

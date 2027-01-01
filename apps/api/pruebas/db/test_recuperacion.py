@@ -32,7 +32,7 @@ from inmorural_worker.cola import (
     tomar,
 )
 from inmorural_worker.cola.acceso import Revalidacion
-from inmorural_worker.fotos import PrepararCopia
+from inmorural_worker.fotos import PrepararCopia, huerfanos
 from inmorural_worker.recuperacion.__main__ import atender as ejecutar
 from inmorural_worker.recuperacion.__main__ import leer
 
@@ -316,6 +316,59 @@ def test_un_corte_del_trabajador_deja_una_sola_copia(
     assert estado(administrador, id_) == ("completo", 2)
     assert archivo_en(administrador, archivo) == ("listo", copia, 2)
     assert len(almacen.objetos) == 2
+
+
+@pytest.mark.parametrize("modo", [Revalidacion.SOMBRA, Revalidacion.ACTIVA])
+def test_perder_acceso_despues_de_guardar_la_copia(
+    modo: Revalidacion,
+    grupos: Grupos,
+    agencias: DosAgencias,
+    trabajador: Grupo,  # noqa: F811
+    administrador: Engine,
+) -> None:
+    """P18. El almacén ya respondió, pero la tarea todavía no confirmó la copia."""
+    a, b = agencias
+
+    class RevocarAlGuardar(Almacen):
+        revocar = True
+
+        def guardar(self, clave: str, contenido: bytes, tipo: str) -> None:
+            super().guardar(clave, contenido, tipo)
+            if self.revocar:
+                acceso_de(administrador, a.membresia, "revocada")
+                self.revocar = False
+
+    almacen = RevocarAlGuardar()
+    archivo, tarea = foto(administrador, grupos, agencias, almacen)
+    acciones = {"preparar_copia": PrepararCopia(almacen)}
+    atender(trabajador, tomada(trabajador, a.id, tarea), acciones, modo)
+    copia = clave_de_la_copia(a.id, archivo, a.revision)
+    assert len(almacen.objetos) == 2
+    assert huerfanos(trabajador, almacen, b.id) == []
+    if modo == Revalidacion.SOMBRA:
+        assert estado(administrador, tarea) == ("completo", 1)
+        assert archivo_en(administrador, archivo) == ("listo", copia, 2)
+        assert huerfanos(trabajador, almacen, a.id) == []
+    else:
+        assert estado(administrador, tarea) == ("revision", 1)
+        assert archivo_en(administrador, archivo) == ("pendiente", None, 1)
+        assert huerfanos(trabajador, almacen, a.id) == [copia]
+        assert recuperacion.reintentar(trabajador, a.id, tarea)
+        atender(trabajador, tomada(trabajador, a.id, tarea), acciones, modo)
+        assert estado(administrador, tarea)[0] == "revision"
+        assert archivo_en(administrador, archivo) == ("pendiente", None, 1)
+        assert len(almacen.objetos) == 2
+        # Recuperar el acceso no confirma por sí solo una tarea en revisión.
+        acceso_de(administrador, a.membresia, "activa")
+        assert not recuperacion.reintentar(trabajador, b.id, tarea)
+        assert estado(administrador, tarea) == ("revision", 2)
+        assert recuperacion.reintentar(trabajador, a.id, tarea)
+        atender(trabajador, tomada(trabajador, a.id, tarea), acciones, modo)
+        assert estado(administrador, tarea) == ("completo", 3)
+        assert archivo_en(administrador, archivo) == ("listo", copia, 2)
+        assert len(almacen.objetos) == 2
+        assert huerfanos(trabajador, almacen, a.id) == []
+        assert not recuperacion.reintentar(trabajador, a.id, tarea)
 
 
 def test_con_el_almacen_caido_espera_y_despues_completa(

@@ -65,3 +65,35 @@ a.subrayado.subrayado,.bajo a{text-decoration:underline}
  .esquina{width:26px;height:26px}
  .esquina.primera{width:34px;height:34px}
 }
+
+.guiada { display:grid; gap:18px; margin-top:20px; min-width:0 }
+.guiada > * { min-width:0 }
+.guiada .mapa:not(.entera) { height:320px }
+.guiada .publica .mapa:not(.entera) { height:260px }
+.guiada .publica .punto { border:0; padding:0 }
+.guiada .publica > p, .guiada details > p { margin-block:10px; font-size:14px }
+.guiada .coordenadas { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.guiada summary svg:first-child { margin:0; color:var(--accent-ink) }
+.guiada summary { padding-bottom:8px }
+.guiada .puntos { min-width:0 }
+.guiada .fraccion input, .guiada .confirma input { min-height:18px }
+.guiada > .enlace { justify-self:start; display:flex; align-items:center; gap:6px; min-height:40px }
+.lote { padding:14px; background:var(--info-soft); border:1px solid var(--info-line); border-radius:var(--r-md) }
+.lote > div { margin:6px 0 0; background:transparent; padding:0; border:0 }
+.lote > div h2 { font-size:15px }
+.paraje { display:flex; align-items:center; gap:10px; padding:14px; border:1px solid var(--line); border-radius:var(--r-md) }
+.paraje b { display:block }
+.paraje small { color:var(--muted) }
+.paraje svg, .guiada .paraje a { color:var(--accent-ink) }
+.guiada .paraje a { margin-left:auto; font-weight:650; font-size:14px }
+@media(max-width:680px) {
+ .guiada { gap:14px }
+ .guiada .publica .mapa:not(.entera) { height:220px }
+ .guiada .elegir { grid-template-columns:25px 1fr; gap:4px 8px }
+ .guiada .elegir > span:last-child { grid-column:2; justify-self:start }
+ .lote { padding:10px }
+}
+
+@media (max-width:899px) {
+  .guiada .paraje a { display:inline-flex; align-items:center; justify-content:center; min-width:44px; min-height:44px }
+}

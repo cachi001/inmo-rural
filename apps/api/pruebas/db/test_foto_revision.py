@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Barrier
 from typing import Any
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -281,3 +282,118 @@ def test_revocar_y_guardar_a_la_vez_no_deja_la_revocada(
         assert escritura.result() in {200, 409, 422}
     for revision in (ensayo.revision, nueva):
         assert a not in [archivo for archivo, _ in asociadas(administrador, revision)]
+
+
+def test_galeria_por_oferta_y_cursor(ensayo: Ensayo, agencias: DosAgencias) -> None:
+    anterior = ensayo.foto()
+    ensayo.con_fotos([anterior])
+    ensayo.aprobar()
+    nueva = ensayo.nuevo_borrador([])
+    ajena = ensayo.foto(revision=str(agencias[0].revision))
+    actual = ensayo.foto(revision=nueva)
+    otra = aceptacion.Sesion(
+        ensayo.vendedor.cliente, ensayo.vendedor.firmante, agencias[1].id, agencias[1].persona
+    )
+    control = otra.subir(aceptacion.png(91), str(agencias[1].revision))
+    ruta = f"/archivos?ofertaId={ensayo.oferta}"
+    primera = ensayo.vendedor.pedir("GET", ruta + "&limite=1").json()
+    assert [a["id"] for a in primera["items"]] == [anterior]
+    assert primera["siguiente"] == anterior
+    segunda = ensayo.vendedor.pedir("GET", ruta + f"&limite=1&cursor={anterior}").json()
+    assert [a["id"] for a in segunda["items"]] == [actual]
+    assert "siguiente" not in segunda
+    for cursor in (ajena, control):
+        assert ensayo.vendedor.pedir("GET", ruta + f"&cursor={cursor}").status_code == 400
+    assert otra.pedir("GET", ruta).json()["items"] == []
+    todos = ensayo.vendedor.pedir("GET", "/archivos").json()
+    assert {a["id"] for a in todos["items"]} == {anterior, actual, ajena}
+    assert ensayo.encargada.permiso(actual, "revocar").status_code == 200
+    assert [a["id"] for a in ensayo.vendedor.pedir("GET", ruta).json()["items"]] == [anterior]
+
+
+def test_portada_del_resumen_sigue_el_orden_y_la_revocacion(ensayo: Ensayo) -> None:
+    a, b = ensayo.foto(), ensayo.foto()
+    ensayo.con_fotos([a, b])
+    assert ensayo.vendedor.oferta(ensayo.oferta)["resumen"]["portada_id"] == a
+    ensayo.con_fotos([b, a])
+    assert ensayo.vendedor.oferta(ensayo.oferta)["resumen"]["portada_id"] == b
+    assert ensayo.encargada.permiso(b, "revocar").status_code == 200
+    assert ensayo.vendedor.oferta(ensayo.oferta)["resumen"]["portada_id"] == a
+
+
+def test_revocar_durante_la_revision_impide_aprobar_la_version_anterior(
+    ensayo: Ensayo, administrador: Engine
+) -> None:
+    foto = ensayo.foto()
+    ensayo.con_fotos([foto])
+    ruta = f"/ofertas/{ensayo.oferta}"
+    revision = ensayo.revision
+    v = ensayo.vendedor.oferta(ensayo.oferta)["version"]
+    permiso = ensayo.encargada.pedir(
+        "PUT", f"{ruta}/revisiones/{revision}/difusion", aceptacion.PERMISO, version=v
+    )
+    assert permiso.status_code == 200
+    enviada = ensayo.vendedor.pedir(
+        "POST",
+        f"{ruta}/revision",
+        {"revision_id": revision, "accion": "enviar"},
+        version=permiso.json()["version_oferta"],
+    )
+    assert enviada.status_code == 200
+    assert ensayo.encargada.permiso(foto, "revocar").status_code == 200
+    intento = ensayo.encargada.pedir(
+        "POST",
+        f"{ruta}/revision",
+        {"revision_id": revision, "accion": "aprobar"},
+        version=enviada.json()["version"],
+    )
+    assert intento.status_code == 409
+    assert asociadas(administrador, revision) == []
+    actual = ensayo.vendedor.oferta(ensayo.oferta)
+    assert actual["resumen"]["estado"] == "en_revision"
+    assert "revision_publica_id" not in actual
+
+
+def test_consulta_recepcion_aislada(ensayo: Ensayo, agencias: DosAgencias) -> None:
+    clave = str(uuid4())
+    vendedor = ensayo.vendedor
+    url = f"/api/v1/agencias/{vendedor.agencia}/archivos"
+    cabeceras = {"Idempotency-Key": clave, "X-Revision-Id": ensayo.revision}
+    foto = vendedor.cliente.post(
+        url,
+        headers=vendedor.firmante.cabeceras(str(vendedor.persona))
+        | cabeceras
+        | {"Content-Type": "image/png"},
+        content=aceptacion.png(2901),
+    )
+    assert foto.status_code == 201
+    vendedor.subir(aceptacion.png(2902), ensayo.revision)
+
+    def consulta(persona: Ensayo, filtros: dict[str, str]) -> Any:  # noqa: ANN401
+        return persona.cliente.get(
+            f"/api/v1/agencias/{persona.agencia}/archivos",
+            headers=persona.firmante.cabeceras(str(persona.persona)) | filtros,
+        )
+
+    assert len(consulta(vendedor, {}).json()["items"]) == 2
+    for _ in range(2):
+        r = consulta(vendedor, cabeceras)
+        assert r.status_code == 200
+        assert r.headers["cache-control"] == "no-store"
+        assert r.json() == {"items": [foto.json()], "recepcion_verificada": True}
+        assert clave not in r.text
+    otra = aceptacion.Sesion(
+        vendedor.cliente, vendedor.firmante, agencias[1].id, agencias[1].persona
+    )
+    for actor, filtros in [
+        (ensayo.encargada, cabeceras),
+        (otra, cabeceras),
+        (vendedor, cabeceras | {"Idempotency-Key": str(uuid4())}),
+        (vendedor, cabeceras | {"X-Revision-Id": str(uuid4())}),
+    ]:
+        assert consulta(actor, filtros).json() == {"items": [], "recepcion_verificada": True}
+    for campo in cabeceras:
+        assert consulta(vendedor, {campo: cabeceras[campo]}).status_code == 400
+    assert len(consulta(vendedor, {}).json()["items"]) == 2
+    assert ensayo.encargada.permiso(foto.json()["id"], "revocar").status_code == 200
+    assert consulta(vendedor, cabeceras).json()["items"] == []

@@ -36,6 +36,7 @@ const SIN_PUBLICAR: Oferta = {
 const OFERTA: Oferta = { ...SIN_PUBLICAR, revision_publica_id: id(3) };
 const BORRADOR: Oferta = { ...SIN_PUBLICAR, visibilidad: "borrador" };
 const REVISION: Revision = {
+  version_oferta: 4,
   id: id(3),
   estado: "aprobada",
   contenido: { titulo: "Campo La Aurora", precio: { modo: "consultar" }, pendientes: [] },

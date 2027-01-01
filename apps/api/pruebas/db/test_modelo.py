@@ -105,7 +105,16 @@ WHERE c.relname = ANY(:t) AND o.contype = 'f' AND o.confdeltype = 'r' AND o.conf
 
 def test_coincide_con_el_modelo(administrador: Engine) -> None:
     campos, claves, relaciones, parciales = modelo()
-    assert (len(campos), len(relaciones), len(parciales)) == (237, 61, 7)
+    # 0024 agrega el pedido de difusión y 0025 el nombre privado y la membresía de origen.
+    assert (len(campos), len(relaciones), len(parciales)) == (241, 62, 7)
+    assert {
+        ("revision", "pedido_difusion_version", "bigint", False),
+        ("revision", "pedido_difusion_en", "timestamp with time zone", False),
+        ("archivo", "nombre_original", "text", False),
+        ("archivo", "subido_por_id", "uuid", False),
+    } <= campos
+    autor = ("archivo", ("agencia_id", "subido_por_id"), "membresia", ("agencia_id", "id"))
+    assert autor in relaciones
     t = {"t": list(TABLAS)}
     with administrador.connect() as conexion:
         assert {tuple(f) for f in conexion.execute(CAMPOS, t)} == campos

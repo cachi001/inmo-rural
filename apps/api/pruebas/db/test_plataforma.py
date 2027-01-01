@@ -271,6 +271,15 @@ RECHAZO = {"decision": "rechazar", "motivo": "Faltan datos"}
 # Solicitud pública
 
 
+def test_segundo_factor_del_administrador(app: FastAPI, plataforma: Plataforma) -> None:
+    """P13. La misma cuenta de ensayo debe acreditar ambos factores en cada solicitud."""
+    app.state.clerk = plataforma.firmante.configuracion(exigir_segundo_factor=True)
+    for edades, esperado in (([1, -1], 403), ([1, 1], 200), ([1, -1], 403)):
+        cabeceras = plataforma.firmante.cabeceras(str(plataforma.id), fva=edades)
+        respuesta = plataforma.cliente.get("/api/v1/solicitudes", headers=cabeceras)
+        assert respuesta.status_code == esperado
+
+
 def test_una_solicitud_queda_pendiente_y_no_crea_nada_mas(plataforma: Plataforma) -> None:
     antes = plataforma.contar()
     datos = pedido(matricula="MP 1")

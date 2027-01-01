@@ -319,6 +319,7 @@ function Lienzo({
 
 /** El mapa con los puntos marcados. Si no se puede mostrar, lo dice y deja seguir. */
 export function Mapa({
+  visible = true,
   puntos,
   guia,
   limites = false,
@@ -333,6 +334,8 @@ export function Mapa({
   alCambiar,
 }: {
   puntos: Puntos;
+  /** Esperar a que se abra el panel antes de pedir teselas o iniciar WebGL. */
+  visible?: boolean;
   guia?: string | undefined;
   limites?: boolean;
   chico?: boolean;
@@ -385,20 +388,22 @@ export function Mapa({
         </div>
       ) : (
         <>
-          <Lienzo
-            key={vez}
-            puntos={puntos}
-            limites={limites}
-            chico={chico}
-            alPublico={alPublico}
-            dibujo={dibujo}
-            nombres={nombres}
-            satelite={satelite}
-            verSatelite={verSatelite}
-            entera={entera}
-            alTocar={alTocar}
-            alFallar={() => cambiar(false)}
-          />
+          {visible && (
+            <Lienzo
+              key={vez}
+              puntos={puntos}
+              limites={limites}
+              chico={chico}
+              alPublico={alPublico}
+              dibujo={dibujo}
+              nombres={nombres}
+              satelite={satelite}
+              verSatelite={verSatelite}
+              entera={entera}
+              alTocar={alTocar}
+              alFallar={() => cambiar(false)}
+            />
+          )}
           {guia && (
             <div className={u.guia}>
               <span>{guia}</span>

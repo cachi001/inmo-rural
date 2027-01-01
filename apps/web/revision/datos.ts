@@ -24,7 +24,8 @@ const GRUPOS: { texto: string; dicho: string; codigos: readonly string[]; listo:
     listo: "Listo",
     siempre: true,
   },
-  { texto: "Nombre y paraje", dicho: "el nombre y el paraje", codigos: ["titulo", "zona"], listo: "Listos", siempre: true },
+  { texto: "Nombre", dicho: "el nombre", codigos: ["titulo"], listo: "Listo", siempre: true },
+  { texto: "Paraje o zona", dicho: "el paraje", codigos: ["zona"], listo: "Listo", siempre: true },
   { texto: "Fracción confirmada", dicho: "la confirmación de la fracción", codigos: [FRACCION], listo: "Lista" },
   { texto: "Datos por resolver", dicho: "los datos por resolver", codigos: ["pendientes_sin_resolver"], listo: "Listos" },
   { texto: "Tipo de propiedad", dicho: "un tipo que se publique en el piloto", codigos: ["tipo_fuera_piloto"], listo: "Listo" },
@@ -114,7 +115,9 @@ export type Respuesta =
   | { tipo: "error"; mensaje: string; repetible?: true };
 
 const MOTIVOS_422: Record<string, string> = {
-  permiso_difusion: "Falta el permiso del propietario: devolvela y dalo en el borrador.",
+  permiso_difusion: "Falta el permiso del propietario. El encargado debe registrarlo en el borrador.",
+  difusion_resuelta_o_solicitada: "Ya se pidió o registró el permiso. Actualizá la ficha.",
+  fotos: "Cambiaron los permisos de las fotos. Revisá la selección.",
   difusion_bloqueada: "El propietario no autorizó. Eso no se cambia en esta revisión: tomá el borrador para empezar otra.",
   revision_no_editable: "Esta revisión ya no es un borrador. Volvé a cargar la página.",
   revision_no_enviada: "Esta revisión no está enviada. Volvé a cargar la página.",

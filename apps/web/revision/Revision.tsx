@@ -2,22 +2,34 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef, useState, useTransition } from "react";
 
+import { IndicadorDeCarga } from "../cartera/PasoCarga";
+import { GuardadoEnSesion } from "../cartera/GuardadoEnSesion";
+import { type Campos, CAMPOS_VACIOS } from "../cartera/ficha";
+import { VistaPrevia } from "../cartera/VistaPrevia";
+import ui from "../cartera/carga.module.css";
+import { Pendientes, porCorregir, ResumenFinal } from "./ResumenFinal";
+import s from "./final.module.css";
 import { Icono } from "../cartera/Icono";
 import p from "../cartera/panel.module.css";
+import { useActualizacionPendiente } from "../cartera/useActualizacionPendiente";
 import { dia } from "../comun/fechas";
 import { crearIntentos, type Intentos } from "../comun/intento";
 import type { Acceso } from "../ingreso/consultarSesion";
 import { decidirRevision, guardarPermiso } from "./acciones";
-import { type Accion, antesDePublicar, FRACCION, hoy, type Permiso, queCompletar, type Respuesta } from "./datos";
-import { AntesDePublicar, Aviso, Estado } from "./Partes";
+import { type Accion, hoy, type Permiso, type Respuesta } from "./datos";
+import { Aviso, Estado } from "./Partes";
 import e from "./revision.module.css";
 
 export type Props = {
+  campos?: Campos;
+  fotos?: readonly string[];
+  solicitado?: boolean;
+  desfasada?: boolean;
   slug: string;
   perfil: Acceso["perfil"];
-  oferta: { id: string; version: number; referencia: string; oculta?: boolean; reservada?: boolean };
+  oferta: { id: string; version: number; referencia: string; cerrada?: boolean; oculta?: boolean; reservada?: boolean };
   revision: { id: string; estado: string; autorizacion?: Permiso };
   titulo: string;
   subtitulo: string;
@@ -34,8 +46,9 @@ export type Props = {
 
 type Hoja = "devolver" | "tomar";
 const LISTO: Partial<Record<Accion, string>> = {
+  pedir_difusion: "Pedido registrado en la bandeja del encargado",
   enviar: "Enviada a revisión",
-  rechazar: "Devuelta a borrador",
+  rechazar: "Ficha devuelta para corregir",
   reemplazar_borrador: "Borrador tomado",
 };
 
@@ -90,7 +103,7 @@ function VentanaDeMotivo({
         <h2 id="titulo-hoja">{titulo}</h2>
         <p className={`${p.muted} ${p.small}`}>{texto}</p>
         <div className={e.campo}>
-          <label htmlFor="motivo">Motivo</label>
+          <label htmlFor="motivo">Motivo · Obligatorio</label>
           <textarea
             id="motivo"
             value={motivo}
@@ -116,39 +129,6 @@ function VentanaDeMotivo({
         </div>
       </form>
     </dialog>
-  );
-}
-
-function Desplegable({
-  titulo,
-  opciones,
-}: {
-  titulo: string;
-  opciones: { texto: string; detalle: string; apagada?: boolean; hacer: () => void }[];
-}) {
-  const desplegable = useRef<HTMLDetailsElement>(null);
-  return (
-    <details ref={desplegable} className={`${p.acciones} ${e.decidir}`}>
-      <summary className={p.btn}>
-        {titulo} <Icono nombre="abajo" />
-      </summary>
-      <div className={`${p.desp} ${e.desp} ${e.arriba}`}>
-        {opciones.map((o) => (
-          <button
-            key={o.texto}
-            type="button"
-            disabled={o.apagada}
-            onClick={() => {
-              if (desplegable.current) desplegable.current.open = false;
-              o.hacer();
-            }}
-          >
-            <b>{o.texto}</b>
-            <small>{o.detalle}</small>
-          </button>
-        ))}
-      </div>
-    </details>
   );
 }
 
@@ -199,18 +179,18 @@ function FormularioDePermiso({
         ))}
       </fieldset>
       <div className={p.field}>
-        <label htmlFor="evidencia">Constancia</label>
+        <label htmlFor="evidencia">Constancia · Obligatoria</label>
         <input
           id="evidencia"
           value={evidencia}
           maxLength={500}
           required
-          placeholder="Por ejemplo, folio 17 firmado por el propietario"
+          placeholder="Ej. Folio 17 firmado"
           onChange={(evento) => setEvidencia(evento.target.value)}
         />
       </div>
       <div className={p.field}>
-        <label htmlFor="fecha">Fecha en que se confirmó</label>
+        <label htmlFor="fecha">Fecha de confirmación · Obligatoria</label>
         <input
           id="fecha"
           type="date"
@@ -274,10 +254,29 @@ function PermisoDado({
 }
 
 export function Revision(props: Props) {
+  // Al confirmar, cambia la versión de la oferta y se reinician los formularios.
+  // Solo la intención de enfocar el resultado de este envío sobrevive a ese cambio.
+  const envioPropio = useRef(false);
+  const router = useRouter();
+  const releyendo = useRef(false);
+  const cruzada = props.desfasada && props.perfil === "vendedor" && !props.oferta.cerrada
+    && props.revision.estado === "borrador" && props.revision.autorizacion?.decision === "autorizada";
+  useEffect(() => {
+    // El permiso se puede registrar entre dos lecturas. Una sola consulta nueva,
+    // sin enviar ni habilitar nada hasta que la ficha completa sea consistente.
+    if (cruzada && !releyendo.current) router.refresh();
+    releyendo.current = Boolean(cruzada);
+  }, [cruzada, router]);
+  return <VersionDeRevision key={props.oferta.version} {...props} envioPropio={envioPropio} />;
+}
+
+function VersionDeRevision(props: Props & { envioPropio: RefObject<boolean> }) {
   const { slug, perfil, oferta, revision, faltantes } = props;
   const router = useRouter();
   const intentos = useRef<Intentos>(undefined);
-  const [ocupado, setOcupado] = useState(false);
+  const [procesando, setOcupado] = useState(false);
+  const [actualizando, actualizar] = useTransition();
+  const ocupado = procesando || actualizando;
   const [hoja, setHoja] = useState<Hoja>();
   const [motivo, setMotivo] = useState("");
   const [respuesta, setRespuesta] = useState<Respuesta>();
@@ -291,12 +290,40 @@ export function Revision(props: Props) {
   const permiso = revision.autorizacion;
   const autorizada = permiso?.decision === "autorizada";
   const bloqueada = permiso?.decision === "bloqueada";
-  const sinFraccion = faltantes?.includes(FRACCION) ?? false;
-  const enDatos = faltantes?.filter((f) => f !== FRACCION) ?? [];
+  const base = `/panel/${slug}/propiedad/${oferta.referencia}`;
+  const borrador = revision.estado === "borrador";
+  const enviada = revision.estado === "en_revision";
+  const editable = borrador && !oferta.cerrada;
+  const solicitado = editable && !permiso && !!props.solicitado;
+  const pendientes = porCorregir(faltantes ?? [], encargado);
+  const pasos = faltantes ? pendientes.map((p) => p.paso) : ["Datos", "Ubicación", "Fotos"];
+  const corregible = pendientes.find((p) => p.destino)?.destino;
+  const fotos = props.fotos ?? [];
+  const campos = props.campos ?? { ...CAMPOS_VACIOS, nombre: props.titulo, referencia: oferta.referencia };
+  const permisoAbierto = useRef<HTMLDivElement>(null);
+  const alerta = useRef<HTMLDivElement>(null);
+  const resultado = useRef<HTMLHeadingElement>(null);
+  const { envioPropio } = props;
+  useEffect(() => {
+    if (!enviada || !envioPropio.current || !resultado.current) return;
+    envioPropio.current = false;
+    if (window.matchMedia("(max-width: 899px)").matches) {
+      resultado.current.focus({ preventScroll: true });
+      resultado.current.scrollIntoView({ block: "start" });
+    }
+  }, [enviada, envioPropio]);
+  useEffect(() => {
+    if (respuesta && !hoja) alerta.current?.scrollIntoView({ block: "center" });
+  }, [respuesta, hoja]);
+  useEffect(() => {
+    if (cambiando) permisoAbierto.current?.querySelector<HTMLInputElement>('input[name="decision"]:checked')?.focus();
+  }, [cambiando]);
   const editar = `/panel/${slug}/propiedad/${oferta.referencia}/editar`;
 
   /** Repite la clave mientras el pedido no se resolvió; si cambia lo que se manda, usa otra. */
+  const enviando = useRef(false);
   const enviar = async (cuerpo: unknown, pedir: (clave: string) => Promise<Respuesta>): Promise<Respuesta> => {
+    enviando.current = true;
     intentos.current ??= crearIntentos();
     setOcupado(true);
     let r: Respuesta;
@@ -306,6 +333,7 @@ export function Revision(props: Props) {
       // Un corte de red: no se sabe si llegó, así que se reintenta con la misma clave.
       r = { tipo: "error", mensaje: "No pudimos confirmar el cambio. Reintentá: no se va a repetir.", repetible: true };
     } finally {
+      enviando.current = false;
       setOcupado(false);
     }
     const pendiente = r.tipo === "sin_servicio" || (r.tipo === "error" && r.repetible);
@@ -319,31 +347,29 @@ export function Revision(props: Props) {
     setHoja(undefined);
     setMotivo("");
     setCambiando(false);
-    router.refresh();
+    actualizar(() => router.refresh());
   };
 
   const decidir = async (accion: Accion) => {
-    if (ocupado) return;
+    if (ocupado || enviando.current) return;
     const texto = accion === "rechazar" || accion === "reemplazar_borrador" ? motivo : "";
     const cuerpo = { accion, texto, revision: revision.id, version: oferta.version };
+    envioPropio.current = accion === "enviar";
     const r = await enviar(cuerpo, (clave) =>
       decidirRevision(slug, { id: oferta.id, version: oferta.version }, revision.id, accion, texto, clave),
     );
     if (r.tipo !== "hecho") {
+      envioPropio.current = false;
       setRespuesta(r);
       if (r.tipo !== "error") setHoja(undefined);
       return;
     }
-    if (accion === "aprobar") {
-      const aviso = oferta.reservada ? "reservada" : oferta.oculta ? "aprobada" : "publicada";
-      router.push(`/panel/${slug}/propiedad/${oferta.referencia}?aviso=${aviso}`);
-      return;
-    }
-    terminar(LISTO[accion] ?? "Listo");
+
+    terminar(LISTO[accion] ?? "Cambios aprobados");
   };
 
   const darPermiso = async (datos: { decision: Permiso["decision"]; evidencia: string; fecha: string }) => {
-    if (ocupado) return;
+    if (ocupado || enviando.current) return;
     setErrorDePermiso(undefined);
     const r = await enviar({ ...datos, revision: revision.id, version: oferta.version }, (clave) =>
       guardarPermiso(slug, { id: oferta.id, version: oferta.version }, revision.id, datos, clave),
@@ -354,106 +380,71 @@ export function Revision(props: Props) {
   };
 
   const recargar = () => {
-    setRespuesta(undefined);
-    router.refresh();
+    setCambiando(false);
+    actualizar(() => { setRespuesta(undefined); router.refresh(); });
   };
 
+  const sinServicio = respuesta?.tipo === "sin_servicio" || faltantes === undefined;
+  const conflicto = respuesta?.tipo === "conflicto";
+  useActualizacionPendiente(solicitado && !encargado && !ocupado && !cambiando && !hoja && !conflicto);
+  const volver = <Link className={ui.secundario} href={base + "/fotos"}><Icono nombre="volver" /> Atrás</Link>;
+  const registrar = () => { setErrorDePermiso(undefined); setCambiando(true); };
+  const abrirHoja = (tipo: Hoja) => {
+    setMotivo("");
+    setRespuesta(undefined);
+    setHoja(tipo);
+  };
   let acciones: ReactNode = null;
-  if (respuesta?.tipo === "conflicto") {
+  if (conflicto || sinServicio) {
+    acciones = <button type="button" className={ui.primario} disabled={ocupado} onClick={recargar}>
+      {conflicto ? "Volver a cargar" : "Reintentar"}
+    </button>;
+  } else if (oferta.cerrada) {
+    acciones = <Link className={ui.secundario} href={"/panel/" + slug}>Volver a Propiedades</Link>;
+  } else if (enviada && encargado) {
     acciones = (
-      <button type="button" className={p.btn} onClick={recargar}>
-        Volver a cargar
-      </button>
+      <>
+        <button type="button" disabled={ocupado} className={ui.secundario} onClick={() => abrirHoja("devolver")}>
+          Devolver
+        </button>
+        <button type="button" className={ui.primario} disabled={faltan || !autorizada || ocupado}
+          onClick={() => void decidir("aprobar")}>
+          {oferta.oculta || oferta.reservada ? "Aprobar cambios" : "Aprobar y publicar"} <Icono nombre="tilde" />
+        </button>
+      </>
     );
-  } else if (respuesta?.tipo === "sin_servicio" || faltantes === undefined) {
+  } else if (editable && !cambiando) {
     acciones = (
-      <button type="button" className={p.btn} onClick={recargar}>
-        Reintentar
-      </button>
-    );
-  } else if (revision.estado === "en_revision" && encargado) {
-    acciones = (
-      <Desplegable
-        titulo="Decidir"
-        opciones={[
-          {
-            texto: "Aprobar y publicar",
-            detalle: faltan
-              ? "Faltan datos"
-              : autorizada
-                ? oferta.reservada
-                  ? "Se actualizan los datos y sigue reservada"
-                  : "Queda publicada con estos datos"
-                : "Falta el permiso del propietario",
-            apagada: faltan || !autorizada || ocupado,
-            hacer: () => void decidir("aprobar"),
-          },
-          {
-            texto: "Devolver",
-            detalle: autorizada || bloqueada ? "Vuelve a borrador con tu motivo" : "Vuelve a borrador; el permiso se da al corregirla",
-            apagada: ocupado,
-            hacer: () => {
-              setRespuesta(undefined);
-              setHoja("devolver");
-            },
-          },
-        ]}
-      />
-    );
-  } else if (revision.estado === "en_revision" && participa) {
-    acciones = <span className={`${p.muted} ${p.small}`}>La aprueba el encargado</span>;
-  } else if (revision.estado === "borrador" && encargado) {
-    acciones = (
-      <Desplegable
-        titulo="Acciones"
-        opciones={[
-          {
-            texto: "Enviar a revisión",
-            detalle: bloqueada
-              ? "El propietario no autorizó"
-              : faltan
-                ? sinFraccion && enDatos.length === 0
-                  ? "Falta confirmar la fracción"
-                  : "Completá lo que falta"
-                : "Después la aprobás vos",
-            apagada: faltan || bloqueada || ocupado,
-            hacer: () => void decidir("enviar"),
-          },
-          {
-            texto: "Tomar el borrador",
-            detalle: "Cerrás este borrador y seguís con una copia a tu nombre",
-            apagada: ocupado,
-            hacer: () => {
-              setRespuesta(undefined);
-              setHoja("tomar");
-            },
-          },
-        ]}
-      />
-    );
-  } else if (revision.estado === "borrador" && participa) {
-    acciones = (
-      <button
-        type="button"
-        className={p.btn}
-        disabled={faltan || bloqueada || ocupado}
-        title={bloqueada ? "El propietario no autorizó" : faltan ? "Completá lo que falta" : undefined}
-        onClick={() => void decidir("enviar")}
-      >
-        {ocupado ? "Enviando…" : "Enviar a revisión"}
-      </button>
+      <>
+        {volver}
+        {corregible ? (
+          <Link href={base + corregible} className={ui.primario}>Resolver pendiente <Icono nombre="seguir" /></Link>
+        ) : faltan || !participa || bloqueada || (solicitado && !encargado) ? (
+          <button type="button" className={ui.secundario} disabled={ocupado} onClick={recargar}>Actualizar estado</button>
+        ) : autorizada ? (
+          <button type="button" className={ui.primario} disabled={ocupado} onClick={() => void decidir("enviar")}>
+            {ocupado ? "Enviando…" : "Enviar a revisión"} <Icono nombre="seguir" />
+          </button>
+        ) : encargado ? (
+          <button type="button" className={ui.primario} disabled={ocupado} onClick={registrar}>
+            Registrar permiso <Icono nombre="candado" />
+          </button>
+        ) : (
+          <button type="button" className={ui.primario} disabled={ocupado} onClick={() => void decidir("pedir_difusion")}>
+            {ocupado ? "Pidiendo…" : "Pedir permiso"} <Icono nombre="seguir" />
+          </button>
+        )}
+      </>
     );
   } else if (revision.estado === "rechazada" && participa) {
+    acciones = <Link className={ui.primario} href={editar + "?corregir=datos"}>Corregir datos</Link>;
+  } else if (!cambiando) {
     acciones = (
-      <Link className={p.btn} href={editar}>
-        Corregir datos
-      </Link>
-    );
-  } else if (revision.estado === "aprobada" && participa) {
-    acciones = (
-      <Link className={p.btn} href={editar}>
-        <Icono nombre="editar" /> Editar
-      </Link>
+      <>
+        <Link className={ui.secundario} href={"/panel/" + slug}>Volver a Propiedades</Link>
+        {revision.estado === "aprobada" && participa && <Link className={ui.primario} href={editar}>Editar</Link>}
+        {enviada && <button type="button" className={ui.primario} disabled={ocupado} onClick={recargar}>Actualizar estado</button>}
+      </>
     );
   }
 
@@ -467,7 +458,7 @@ export function Revision(props: Props) {
   } else if (respuesta?.tipo === "sin_servicio" || faltantes === undefined) {
     avisos.push(
       <Aviso key="servicio" titulo="No pudimos comprobar los datos">
-        <p>Esperá unos segundos y volvé a intentar. Si el cambio ya se había hecho, no se repite.</p>
+        <p>Sin comprobar. Esperá unos segundos y volvé a intentar. Si el cambio ya se había hecho, no se repite.</p>
       </Aviso>,
     );
   } else if (respuesta?.tipo === "error" && !hoja) {
@@ -482,52 +473,8 @@ export function Revision(props: Props) {
       <Aviso key="reservada" titulo="Está reservada">
         <p>
           {encargado
-            ? "Podés aprobar los cambios. No se vuelve a ofrecer hasta que liberes la reserva."
+            ? "Se actualizan los datos y sigue reservada. No se vuelve a ofrecer hasta que liberes la reserva."
             : "Podés corregir los datos. No se vuelve a ofrecer hasta que el encargado libere la reserva."}
-        </p>
-      </Aviso>,
-    );
-  }
-  if (sinFraccion && revision.estado === "borrador" && participa) {
-    avisos.push(
-      <Aviso key="fraccion" titulo="Falta confirmar la fracción">
-        <p>
-          {encargado
-            ? permiso
-              ? "Confirmá en Ubicación qué se vende y su superficie. Al hacerlo hay que dar de nuevo el permiso del propietario."
-              : "Confirmá en Ubicación qué se vende y su superficie. Después das el permiso del propietario."
-            : "La confirma el encargado en Ubicación. Avisale: sin eso no se puede enviar."}
-        </p>
-        {encargado && (
-          <p>
-            <Link
-              className={`${p.btn} ${p.sec}`}
-              href={`/panel/${slug}/propiedad/${oferta.referencia}/ubicacion`}
-            >
-              Ir a Ubicación
-            </Link>
-          </p>
-        )}
-      </Aviso>,
-    );
-  }
-  if (enDatos.length > 0 && revision.estado === "borrador" && participa) {
-    avisos.push(
-      <Aviso key="faltan" titulo="Faltan datos para enviar">
-        <p>Completá {queCompletar(enDatos)}.</p>
-        <p>
-          <Link className={`${p.btn} ${p.sec}`} href={editar}>
-            Completar datos
-          </Link>
-        </p>
-      </Aviso>,
-    );
-  } else if (!sinFraccion && revision.estado === "borrador" && participa && !encargado && !permiso) {
-    avisos.push(
-      <Aviso key="permiso" titulo="Falta el permiso del propietario">
-        <p>
-          Lo da el encargado sobre este borrador. Si la enviás sin permiso, no se va a poder aprobar: pedíselo
-          antes.
         </p>
       </Aviso>,
     );
@@ -582,53 +529,84 @@ export function Revision(props: Props) {
     );
   }
 
-  const puedeDarPermiso = encargado && revision.estado === "borrador" && permiso?.decision !== "bloqueada";
-  let cajaDePermiso: ReactNode = null;
-  if (puedeDarPermiso && !permiso && sinFraccion) {
-    cajaDePermiso = (
-      <div className={p.box}>
-        <h2>Permiso del propietario</h2>
-        <p className={`${p.muted} ${p.small}`}>
-          Se da después de confirmar la fracción: confirmarla más tarde lo anula.
-        </p>
-      </div>
-    );
-  } else if (puedeDarPermiso && (!permiso || cambiando)) {
-    cajaDePermiso = (
-      <FormularioDePermiso
-        ocupado={ocupado}
-        error={errorDePermiso}
-        alGuardar={(datos) => void darPermiso(datos)}
-        {...(cambiando && { alCancelar: () => setCambiando(false) })}
-      />
-    );
-  } else if (permiso) {
-    cajaDePermiso = (
-      <PermisoDado permiso={permiso} {...(puedeDarPermiso && { alCambiar: () => setCambiando(true) })} />
-    );
+  const puedeRegistrar = encargado && editable && !bloqueada && !faltan && !sinServicio && !conflicto;
+  const estado = borrador ? "Borrador" : enviada ? "En revisión" : revision.estado === "rechazada"
+    ? "Devuelta" : oferta.oculta ? "Oculta" : "Publicada";
+  const titulo = borrador ? "Revisá la ficha" : enviada ? "Ficha en revisión" : "Ficha " + estado.toLowerCase();
+  const detallePermiso = bloqueada ? "El propietario no autorizó" : autorizada ? "Registrado por el encargado"
+    : solicitado ? "Esperando al encargado" : "Falta el permiso del propietario";
+  const guia = guiaDeEnvio();
+  function guiaDeEnvio() {
+    if (!participa) return "Podés preparar la ficha. El vendedor o el encargado se ocupan del envío.";
+    if (bloqueada) return undefined;
+    if (autorizada) return "Enviar la ficha la deja en revisión. El encargado decide si se publica.";
+    if (encargado) return "Registrá la autorización del propietario para esta versión antes de enviarla.";
+    if (solicitado) return "El pedido ya está en la bandeja del encargado. Cuando registre el permiso, podés enviar la ficha.";
+    return "Pedí el permiso al encargado. La ficha queda en borrador hasta que lo registre.";
   }
-
   return (
     <>
-      <Link className={p.back} href={`/panel/${slug}/propiedad/${oferta.referencia}`}>
-        <Icono nombre="volver" /> Volver a {props.titulo}
-      </Link>
-      <div className={p.head}>
-        <div>
-          <h1>Revisión</h1>
-          <p className={p.muted}>{props.subtitulo}</p>
+      <div className={ui.carga}>
+        <div className={ui.cabecera}>
+          <Link href={"/panel/" + slug}><Icono nombre="volver" /> Propiedades</Link>
+          {editable && !cambiando && <Link href={"/panel/" + slug}><Icono nombre="guardar" /> Guardar y salir</Link>}
         </div>
-        <div className={p.row}>{acciones}</div>
-      </div>
-      <div className={`${p.cols} ${e.columnas}`}>
-        <div>
-          {avisos.length > 0 && <div className={e.avisos}>{avisos}</div>}
-          {props.datos}
+        <div className={ui.titulo}>
+          <h1>{props.titulo}</h1>
+          <span className={ui.estado}>{estado}</span>
+          {editable && <span className={ui.avance}><GuardadoEnSesion ruta={base} /></span>}
         </div>
-        <div>
-          <AntesDePublicar filas={faltantes ? antesDePublicar(faltantes, permiso, props.zona, props.lote) : undefined} />
-          {cajaDePermiso}
-          {props.historial}
+        <IndicadorDeCarga actual="Revisión" base={editable ? base : undefined} pendientes={pasos} />
+        <div className={ui.columnas}>
+          <div>
+            <section className={ui.ficha} aria-busy={ocupado}>
+              <h2 ref={resultado} tabIndex={enviada ? -1 : undefined}>{titulo}</h2>
+              <p className={p.muted}>{oferta.cerrada ? "Esta propiedad ya no admite cambios." :
+                borrador ? "Comprobá los datos y los permisos antes de enviar." :
+                enviada ? "El encargado puede aprobarla o devolverla para hacer cambios." : props.subtitulo}</p>
+              <div ref={alerta} aria-live="polite">
+                {avisos.length > 0 && <div className={e.avisos}>{avisos}</div>}
+              </div>
+              {editable && pendientes.length > 0 && <Pendientes base={base} items={pendientes} />}
+              {enviada && faltantes?.length ? (
+                <p className={s.nota}>Hay datos pendientes. Devolvé la ficha para corregir {pendientes.map((p) => p.texto.toLowerCase()).join(", ")}.</p>
+              ) : null}
+              <ResumenFinal campos={campos} base={base} editar={editable && !cambiando} pendientes={pasos}
+                fotos={fotos.length} zona={props.zona} permiso={detallePermiso} autorizada={autorizada} />
+              {editable && !faltan && guia && !cambiando && !conflicto && !sinServicio && (
+                <p className={s.nota}><Icono nombre="candado" />{guia}</p>
+              )}
+              {puedeRegistrar && (
+                <div ref={permisoAbierto} hidden={!cambiando}>
+                  <FormularioDePermiso key={String(cambiando) + revision.id + oferta.version}
+                    ocupado={ocupado} error={errorDePermiso}
+                    alGuardar={(datos) => void darPermiso(datos)}
+                    alCancelar={() => { setCambiando(false); setErrorDePermiso(undefined); }} />
+                </div>
+              )}
+              {acciones && (
+                <div className={editable && !cambiando ? `${ui.acciones} ${ui.avanceMovil}` : ui.acciones}>
+                  {acciones}
+                </div>
+              )}
+            </section>
+            {(props.datos || props.historial || permiso || (editable && encargado)) && (
+              <details className={s.detalles}>
+                <summary>Detalle e historial de la ficha <Icono nombre="abajo" /></summary>
+                {props.datos}
+                {permiso && <PermisoDado permiso={permiso} {...(puedeRegistrar && { alCambiar: registrar })} />}
+                {props.historial}
+                {editable && encargado && !cambiando && (
+                  <button type="button" className={ui.secundario} disabled={ocupado || conflicto} onClick={() => abrirHoja("tomar")}>
+                    Tomar el borrador
+                  </button>
+                )}
+              </details>
+            )}
+          </div>
+          <VistaPrevia campos={campos} propiedad={base} borrador={borrador} paso="Revisión"
+            portada={fotos[0] ? "/panel/" + slug + "/fotos/" + fotos[0] : undefined}
+            comprobacion={{ completa: !faltan, permiso: autorizada, fotos: fotos.length }} />
         </div>
       </div>
       {hoja === "devolver" && (
@@ -644,6 +622,7 @@ export function Revision(props: Props) {
           alConfirmar={() => void decidir("rechazar")}
           alCerrar={() => {
             setHoja(undefined);
+            setMotivo("");
             setRespuesta(undefined);
           }}
         />
@@ -660,6 +639,7 @@ export function Revision(props: Props) {
           alConfirmar={() => void decidir("reemplazar_borrador")}
           alCerrar={() => {
             setHoja(undefined);
+            setMotivo("");
             setRespuesta(undefined);
           }}
         />

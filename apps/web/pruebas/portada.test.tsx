@@ -145,10 +145,23 @@ test("/propiedades habilita el mapa; las otras páginas propias, no", async () =
 
 test("las páginas informativas y el pie no prometen lo que todavía no existe", async () => {
   api(DOS);
-  const todo = [await html(Inicio()), await html(PaginaNosotros()), await html(PaginaSumar()), await html(<Pie />)].join();
+  const inicio = await html(Inicio());
+  const nosotros = await html(PaginaNosotros());
+  const todo = [inicio, nosotros, await html(PaginaSumar()), await html(<Pie />)].join();
   expect(todo).not.toMatch(/3D|recorrido|contorno|relieve|satelital/i);
-  // Ninguna imagen se pide a otro sitio.
-  expect(todo).not.toMatch(/wikimedia|src="http/);
+  // Los créditos enlazan las fuentes. Las imágenes siguen sirviéndose localmente.
+  expect(todo).not.toMatch(/(?:src|srcSet|imagesrcset)="[^"]*(?:https?:)?\/\//i);
+  expect(inicio).toContain("Horacio_Fernandez");
+  expect(inicio).toContain('href="https://commons.wikimedia.org/wiki/File:Caballos_en_un_campo_de_Tandil_._-_panoramio.jpg"');
+  expect(inicio).toContain('href="https://creativecommons.org/licenses/by/3.0/"');
+  expect(nosotros).not.toMatch(/Horacio_Fernandez|Caballos_en_un_campo|CC BY 3\.0/);
+  for (const pagina of [inicio, nosotros]) {
+    expect(pagina).toContain('aria-label="Créditos de las fotografías"');
+    expect(pagina).toContain("Recorte para web");
+    expect(pagina).toContain("ezarate");
+    expect(pagina).toContain('href="https://commons.wikimedia.org/wiki/File:CasadeCampo-AvdonBoscoyRuta74-Tandil-1.jpg"');
+    expect(pagina).toContain('href="https://creativecommons.org/licenses/by-sa/4.0/"');
+  }
   for (const href of ["/propiedades", "/nosotros", "/sumar", "/registrar", "/ingresar"]) {
     expect(todo).toContain(`href="${href}"`);
   }
