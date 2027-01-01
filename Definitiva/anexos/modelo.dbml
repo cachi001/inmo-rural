@@ -165,6 +165,8 @@ Table revision {
   numero integer [not null, note: 'Secuencia editorial ascendente.']
   estado text [not null, note: 'borrador, en_revision, aprobada, rechazada, sustituida o reemplazada. Reemplazada es terminal y no ocupa el índice de trabajo.']
   autor_id uuid [not null, note: 'Quien preparó la versión.']
+  pedido_difusion_version bigint [null, note: 'Versión positiva de la oferta al pedir el permiso. Se registra junto con la fecha.']
+  pedido_difusion_en timestamptz [null, note: 'Instante del pedido interno para esa versión. No acredita permiso ni publicación.']
   titulo text [null, note: '1 a 80 caracteres al publicar.']
   zona text [null, note: 'Zona comercial normalizada de 1 a 80 caracteres.']
   descripcion text [null, note: 'Texto público de hasta 2000 caracteres.']
@@ -329,6 +331,8 @@ Table archivo {
   estado text [not null, note: 'pendiente, listo, autorizado, revocado o fallido.']
   copia text [null, note: 'Clave de copia depurada.']
   derecho text [null, note: 'Evidencia de autorización.']
+  nombre_original text [null, note: 'Nombre base de la imagen. Solo lo recupera quien hizo la subida.']
+  subido_por_id uuid [null, note: 'Membresía original, independiente de la última autorización.']
   actor_id uuid [not null, note: 'Último responsable.']
   creado_en timestamptz [not null, note: 'Instante de alta asignado por el servidor.']
   indexes {
@@ -455,6 +459,7 @@ Ref: preparacion.(agencia_id, oferta_id) > oferta.(agencia_id, id) [delete: rest
 Ref: preparacion.(agencia_id, actor_id) > membresia.(agencia_id, id) [delete: restrict, update: restrict]
 
 Ref: archivo.agencia_id > agencia.id [delete: restrict, update: restrict]
+Ref: archivo.(agencia_id, subido_por_id) > membresia.(agencia_id, id) [delete: restrict, update: restrict]
 Ref: archivo.(agencia_id, actor_id) > membresia.(agencia_id, id) [delete: restrict, update: restrict]
 Ref: foto_revision.agencia_id > agencia.id [delete: restrict, update: restrict]
 Ref: foto_revision.(agencia_id, revision_id) > revision.(agencia_id, id) [delete: restrict, update: restrict]

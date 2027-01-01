@@ -394,6 +394,52 @@ def test_c02_reordenar_o_quitar_cambia_la_portada_sin_duplicar(
     assert asociadas(administrador, ensayo.revision) == []
 
 
+@pytest.mark.parametrize("cambio", ["orden", "quitar", "agregar", "revocar"])
+def test_cambiar_fotos_del_borrador_exige_renovar_difusion(ensayo: Ensayo, cambio: str) -> None:
+    a, b = ensayo.foto(), ensayo.foto()
+    borrador = ensayo.con_fotos([a, b])
+    ruta = f"/ofertas/{ensayo.oferta}"
+    r = ensayo.encargada.pedir(
+        "PUT",
+        f"{ruta}/revisiones/{ensayo.revision}/difusion",
+        PERMISO,
+        version=borrador["version_oferta"],
+    )
+    assert r.status_code == 200, r.text
+    igual = ensayo.con_fotos([a, b])
+    assert igual["autorizacion"]["decision"] == "autorizada"
+    if cambio == "revocar":
+        assert ensayo.encargada.permiso(a, "revocar").status_code == 200
+        actual = ensayo.vendedor.revision(ensayo.oferta, ensayo.revision)
+    else:
+        fotos = [b, a] if cambio == "orden" else [a]
+        if cambio == "agregar":
+            fotos = [a, b, ensayo.foto()]
+        actual = ensayo.con_fotos(fotos)
+    envio = ensayo.vendedor.pedir(
+        "POST",
+        f"{ruta}/revision",
+        {"revision_id": ensayo.revision, "accion": "enviar"},
+        version=actual["version_oferta"],
+    )
+    assert envio.status_code == 422, envio.text
+    assert "permiso_difusion" in envio.json()["campos"]
+    assert not actual.get("autorizacion")
+    ensayo.aprobar()
+
+
+def test_cambiar_fotos_no_levanta_un_bloqueo_del_encargado(ensayo: Ensayo) -> None:
+    borrador = ensayo.con_fotos([ensayo.foto()])
+    r = ensayo.encargada.pedir(
+        "PUT",
+        f"/ofertas/{ensayo.oferta}/revisiones/{ensayo.revision}/difusion",
+        PERMISO | {"decision": "bloqueada"},
+        version=borrador["version_oferta"],
+    )
+    assert r.status_code == 200, r.text
+    assert ensayo.con_fotos([])["autorizacion"]["decision"] == "bloqueada"
+
+
 def test_c03_una_foto_de_la_aprobada_se_reusa_sin_tocarla(
     ensayo: Ensayo, administrador: Engine
 ) -> None:
@@ -457,6 +503,8 @@ def test_c06_revocar_saca_la_foto_de_todas_las_revisiones_y_del_enlace_viejo(
 
     assert ensayo.encargada.permiso(a, "revocar").status_code == 200
 
+    aprobada = ensayo.vendedor.revision(ensayo.oferta, ensayo.revision)
+    assert aprobada["autorizacion"]["decision"] == "autorizada"
     r = ficha(cliente, agencias[0], ensayo.referencia)
     assert r.status_code == 200, r.text
     assert r.json()["titulo"] == "Campo La Aurora"

@@ -1,6 +1,6 @@
 /**
  * Las dos rutas del panel que pasan fotos entre el navegador y la API, con el token del servidor:
- * subir una foto al borrador (E07_01) y ver la copia depurada (E07_04). Ninguna guarda nada.
+ * subir una foto (E07_01), comprobar su recepción (E07_02) y ver la copia depurada (E07_04).
  */
 import { auth } from "@clerk/nextjs/server";
 
@@ -8,10 +8,10 @@ import { baseDeLaApi } from "../cartera/acceso";
 import { tipoDeError } from "../comun/permitidos";
 import { registro } from "../comun/registro";
 import { consultarSesion } from "../ingreso/consultarSesion";
-import { copia, subir } from "./api";
-import { LIMITE_DE_BYTES, mensajeDe } from "./datos";
+import { conectar } from "../cartera/api";
+import { copia, recepcionDe, subir } from "./api";
+import { LIMITE_DE_BYTES, mensajeDe, UUID } from "./datos";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MEDIOS = new Set(["image/jpeg", "image/png"]);
 const SIN_CACHE = { "Cache-Control": "no-store" };
 
@@ -42,6 +42,22 @@ function mismoOrigen(request: Request): boolean {
   }
 }
 
+/** Solo consulta la recepción del propio intento. Nunca reenvía el archivo. */
+export async function consultarRecepcion(request: Request, slug: string): Promise<Response> {
+  const revision = request.headers.get("x-revision-id") ?? "";
+  const clave = request.headers.get("idempotency-key") ?? "";
+  if (!UUID.test(revision) || !UUID.test(clave)) return fallo(400);
+  try {
+    const acceso = await acceder(slug);
+    if (!acceso) return fallo(403);
+    const api = conectar(baseDeLaApi(), acceso.token, acceso.agenciaId);
+    return respuesta(200, { foto: await recepcionDe(api, revision, clave) });
+  } catch (error) {
+    registro.error("Falló la consulta de recepción", { "error.type": tipoDeError(error) });
+    return fallo(503);
+  }
+}
+
 export async function subirFoto(request: Request, slug: string): Promise<Response> {
   if (!mismoOrigen(request)) return fallo(403);
   const tipo = (request.headers.get("content-type") ?? "").split(";")[0]?.trim().toLowerCase() ?? "";
@@ -55,7 +71,10 @@ export async function subirFoto(request: Request, slug: string): Promise<Respons
   try {
     const acceso = await acceder(slug);
     if (!acceso) return fallo(403);
-    const r = await subir(baseDeLaApi(), acceso.token, acceso.agenciaId, { tipo, revisionId, clave, cuerpo: request.body });
+    const nombre = request.headers.get("x-nombre-archivo");
+    const r = await subir(baseDeLaApi(), acceso.token, acceso.agenciaId, {
+      tipo, revisionId, clave, cuerpo: request.body, ...(nombre !== null && { nombre }),
+    });
     if (r.status === 201) return respuesta(201, await r.json());
     return fallo(r.status);
   } catch (error) {

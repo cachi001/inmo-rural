@@ -354,6 +354,10 @@ Sin argumentos corre todo. En GitHub va partida en dos controles a la vez, `inte
 
 El último levanta un entorno temporal en los puertos 18080 y 18443, prueba caídas, persistencia, filtraciones y reversión, y lo borra. No toca tus datos.
 
+En `pruebas`, se construye el entorno de pytest mientras arrancan los servicios. Las verificaciones de archivos e imágenes y la preparación de las versiones ficticias se solapan con las pruebas de PostGIS. El guion comprueba ambos resultados antes de cargar datos. En `servicios`, las consultas de trazas usan un único contenedor de lectura con un proceso independiente por consulta. Ambos grupos incluyen la limpieza en la duración que imprimen.
+
+La sección de entrega prueba también el recorrido inverso. Desde el equipo consulta la disponibilidad de la API y busca «En venta ahora» en la portada. Exige HTTP 200, al menos dos muestras por ruta, ninguna fallida y que se conserve la misma entrada cuando sea equivalente. Informa la mayor separación entre muestras. El ensayo de fallos de activación puede repetirse sin iniciar servicios con `bash infra/pruebas/prueba-entrega.sh`.
+
 `alertas` dispara cada alerta con una API simulada, en unos 3 minutos y con el mismo cuidado.
 
 Si cambia el contrato, regenerá el cliente con `sh infra/generar-cliente.sh`.
@@ -450,8 +454,18 @@ Las imágenes se etiquetan con `INMORURAL_VERSION`; conviene usar el SHA del com
 bash infra/entregar.sh <version>
 ```
 
-Aplica las migraciones, deja listo el almacén de fotos, prueba la versión nueva sin enviarle pedidos y, si queda lista, reemplaza la actual. Si algo falla, la actual sigue atendiendo. El resultado se anota en `infra/entregas.log`, que no se versiona. Al final reinicia la telemetría y las alertas; si eso falla, avisa y la versión queda en marcha.
+El guion se aplica a Compose local. Hacé una entrega por vez. Usá migraciones compatibles con ambas versiones y conservá las imágenes de la anterior. Las migraciones y la preparación del almacén preceden a las pruebas de la API, del trabajador sin tareas y de la web. Si falla la preparación o una candidata, la aplicación en uso conserva el tráfico.
 
-**Para volver atrás, usá el mismo comando con la versión anterior.** Los datos se conservan y el esquema no retrocede. El reemplazo deja el servicio sin responder por unos segundos: 9 y 17 en dos mediciones locales.
+Cuando coinciden la imagen efectiva de la entrada y su configuración de Compose, NGINX conserva los puertos. La [recarga](entrada/relevo.sh) comprueba los destinos por HTTP y cambia solo las direcciones de API y web. Espera que terminen los procesos anteriores antes de reemplazar sus contenedores. La web temporal consulta su propia API. Al quedar listos los servicios definitivos se restauran las rutas iniciales y se retiran las candidatas. La etiqueta visible de la entrada puede seguir siendo la anterior. Si cambia su imagen, configuración o no se puede acreditar la equivalencia, se reemplaza también la entrada y hay que prever una interrupción.
+
+**Para volver atrás, usá el mismo comando con la versión anterior.** Los datos se conservan y el esquema no retrocede. Si falla la activación, el guion intenta recuperar los servicios anteriores. Si falla también esa recuperación o la normalización de destinos, deja las candidatas en marcha, avisa y termina con error. Evitá reiniciar la entrada o eliminar las candidatas mientras atiendan pedidos. Revisá las identidades de los contenedores, las rutas en `/tmp/rutas.inc` y la salud de los servicios definitivos. Con ambos destinos normales comprobados, se puede repetir la restauración desde la raíz con los identificadores del aviso.
+
+```bash
+docker exec -i "$entrada" sh -s -- volver "$prefijo-api" "$prefijo-web" < infra/entrada/relevo.sh
+```
+
+Confirmá que ya no queda `/tmp/relevo`, que las rutas vuelven a `api:8000` y `web:3000` y que responden la portada y la API antes de retirar las tres candidatas de ese prefijo. La recarga usa almacenamiento temporal del contenedor. Si este se reinicia durante el relevo, vuelve a los destinos habituales.
+
+El resultado queda en `infra/entregas.log`, que no se versiona. Al final se comprueba el inicio de respaldos y se reinician telemetría y alertas. Si eso falla, se avisa y la versión queda en marcha.
 
 La vuelta a una versión de C-01 es distinta, porque su entorno no tiene estos usuarios: usá también el `infra/compose.yml` de esa versión.

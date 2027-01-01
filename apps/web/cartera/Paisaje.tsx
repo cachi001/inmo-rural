@@ -1,0 +1,6 @@
+/** Ilustración de la maqueta, independiente de las fotos de la propiedad. */
+export function Paisaje() {
+  return <svg viewBox="0 0 400 140" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
+<rect width="400" height="140" fill="#eef7f1"/><circle cx="309" cy="46" r="23" fill="#f7dda0"/><path d="M0 77Q52 22 143 72T309 62T414 69V160H0" fill="#c9e4d0"/><path d="M0 86Q119 28 249 94L400 70V156H0" fill="#aad3b7"/><path d="M0 109 Q85 61 217 98Q332 132 417 85 V150H0Z" fill="#76af8b"/><path d="M126 143Q242 64 400 87V147" fill="#50946d"/>
+<g fill="#367654">{[65,80,96,281,352,367].map((x,i)=><g key={x} transform={'translate('+x+' '+(i===3?83:91)+')'}><ellipse cy="-17" ry={16+i%3*6} rx="6.4"/><path d="M-1 -15H1V6H-1Z"/></g>)}</g>
+<path d="M163 83V62L179 51H220L237 65V87Z" fill="#fffef7"/><path d="M157 64L177 48H221L241 64H197L177 53L164 64Z" fill="#266547"/><path fill="#417956" d="M171 83V69H183V83M199 69H206V76H199M218 69H225V76H218"/><path d="M0 84Q124 65 247 99L298 143H0Z" fill="#78b18b"/><path d="M142 142Q280 70 400 87V151" fill="#50946d"/><g fill="none" stroke="#cbe5c4" strokeWidth="2" opacity=".65"><path d="M0 105Q99 75 201 93M0 121Q91 83 186 98M20 143Q98 92 172 103M63 144Q129 101 157 108"/><path d="M211 142Q258 100 386 90M276 145Q296 113 408 92M328 146Q346 115 400 108"/></g></svg>}

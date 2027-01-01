@@ -144,8 +144,7 @@ def test_un_cambio_posterior_invalida_el_permiso(vendedor: Sesion, encargada: Se
     assert "autorizacion" not in editada
 
     v = editada["version_oferta"]
-    assert vendedor.decidir(oferta, borrador, "enviar", v).status_code == 200
-    r = encargada.decidir(oferta, borrador, "aprobar", v + 1)
+    r = vendedor.decidir(oferta, borrador, "enviar", v)
     assert r.status_code == 422
     assert r.json()["campos"] == ["permiso_difusion"]
     assert vendedor.leer(oferta)["visibilidad"] == "borrador"
@@ -310,3 +309,47 @@ def test_el_historial_se_pagina(vendedor: Sesion, encargada: Sesion) -> None:
     segunda = encargada.pedir("GET", ruta).json()
     assert [e["accion"] for e in segunda["items"]] == ["enviar"]
     assert "siguiente" not in segunda
+
+
+def test_pedido_interno_por_version(
+    vendedor: Sesion, encargada: Sesion, colaborador: Sesion, otra: Sesion
+) -> None:
+    oferta = vendedor.oferta("ux-030")["id"]
+    rev = vendedor.guardar(oferta, 1, COMPLETO)["id"]
+    accion = "pedir_difusion"
+    assert colaborador.decidir(oferta, rev, accion, 2).status_code == 403
+    assert otra.decidir(oferta, rev, accion, 2).status_code == 404
+    assert vendedor.decidir(oferta, rev, "enviar", 2).status_code == 422
+    clave = uuid4()
+    for _ in range(2):
+        r = vendedor.decidir(oferta, rev, accion, 2, clave=clave)
+        assert r.status_code == 200, r.text
+        assert r.json()["version"] == 3
+        assert r.json()["resumen"]["estado"] == "borrador"
+    assert encargada.leer(oferta)["resumen"]["difusion_solicitada_en"]
+    assert vendedor.decidir(oferta, rev, accion, 2).status_code == 409
+    assert vendedor.decidir(oferta, rev, accion, 3).status_code == 422
+    assert encargada.permiso(oferta, rev, 2).status_code == 409
+    assert encargada.permiso(oferta, rev, 3).status_code == 200
+    res = vendedor.leer(oferta)["resumen"]
+    assert res["estado"] == "borrador" and "difusion_solicitada_en" not in res
+    assert vendedor.decidir(oferta, rev, accion, 4).status_code == 422
+    assert vendedor.decidir(oferta, rev, "enviar", 4).status_code == 200
+    assert vendedor.decidir(oferta, rev, "aprobar", 5).status_code == 403
+    assert encargada.decidir(oferta, rev, "aprobar", 5).status_code == 200
+
+
+def test_edicion_y_denegacion_desactivan_el_pedido(vendedor: Sesion, encargada: Sesion) -> None:
+    oferta = vendedor.oferta("ux-031")["id"]
+    rev = vendedor.guardar(oferta, 1, COMPLETO)["id"]
+    accion = "pedir_difusion"
+    assert vendedor.decidir(oferta, rev, accion, 2).status_code == 200
+    vendedor.guardar(oferta, 3, COMPLETO | {"ofrecida_m2": "310000.0000"})
+    assert "difusion_solicitada_en" not in encargada.leer(oferta)["resumen"]
+    assert vendedor.decidir(oferta, rev, accion, 4).status_code == 200
+    rechazo = PERMISO | {"decision": "bloqueada"}
+    assert encargada.permiso(oferta, rev, 5, rechazo).status_code == 200
+    assert "difusion_solicitada_en" not in vendedor.leer(oferta)["resumen"]
+    for intento in (accion, "enviar"):
+        assert vendedor.decidir(oferta, rev, intento, 6).status_code == 422
+    assert encargada.leer(oferta)["resumen"]["estado"] == "borrador"

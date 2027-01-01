@@ -73,7 +73,7 @@ No condicionan la versión. La prueba indicada corre igual con las demás, pero 
 | PR43 agencia saturada | `limites/test_agencia_saturada.py::una_saturada_puede_retirar_y_la_otra_trabaja` |
 | PR44 guardia y métricas | `infra/pruebas/alertas.sh` |
 | PR45 carga interrumpida | `apps/api/pruebas/carga/ensayo_de_colas.py` |
-| AC1 funciones aplazadas fuera de servicio | Sin prueba |
+| AC1 funciones aplazadas fuera de servicio, salvo las cuatro operaciones manuales de M27 | `db/test_ac1.py::ac1_solo_las_cuatro_excepciones_manuales`<br>`db/test_ac1.py::ac1_sin_contactos_tareas_ni_exportaciones` |
 | AC2 salida sin pedido | `db/test_respuesta.py::n04_sin_destinatario_ni_campos_extra` |
 | AC3 planilla y canal manual | `db/test_transicion.py::volver_de_la_planilla_no_reactiva_nada`<br>`db/test_canales.py::vence_sin_confirmarse_sola` |
 | AC4 crear, configurar y suspender | `db/test_plataforma.py::suspender_corta_solo_esa_inmobiliaria_y_reactivar_la_devuelve` |

@@ -21,10 +21,12 @@ class Archivo(Modelo):
     bytes: V
     estado: EstadoDeArchivo
     version: V
+    nombre_original: Annotated[str, Field(min_length=1, max_length=255)] | None = None
 
 
 class PaginaArchivo(Modelo):
     items: list[Archivo]
+    recepcion_verificada: Literal[True] | None = None
     siguiente: Annotated[str, Field(min_length=1, max_length=150)] | None = None
 
 

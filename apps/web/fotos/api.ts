@@ -1,7 +1,7 @@
 /** Pedidos de las fotos a la API (E07_01 a E07_05 y E02_08). El token no sale del servidor. */
 import type { Api } from "../cartera/api";
 import type { Edicion } from "../cartera/ficha";
-import { type AccionDePermiso, type Archivo, mensajeDe, type Respuesta } from "./datos";
+import { type AccionDePermiso, type Archivo, esFotoRecibida, mensajeDe, type Respuesta } from "./datos";
 
 const encabezados = (api: Api) => ({ ...api.opciones(), headers: { Authorization: api.autorizacion } });
 
@@ -10,21 +10,40 @@ const camposDe = (cuerpo: unknown): string[] =>
     ? cuerpo.campos.filter((c): c is string => typeof c === "string")
     : [];
 
-/**
- * Las fotos de la inmobiliaria que se pueden usar o que esperan su copia (E07_02).
- * El contrato no filtra por propiedad: se muestran todas y la API rechaza las de otra (deuda de C-11b).
- */
-export async function archivosDe(api: Api): Promise<Archivo[]> {
+/** Un listado sin la marca de recepción (API anterior) no acredita ninguna subida. */
+export async function recepcionDe(api: Api, revision: string, clave: string): Promise<Archivo | null> {
+  const { data } = await api.cliente.GET("/agencias/{agenciaId}/archivos", {
+    ...encabezados(api),
+    params: {
+      path: { agenciaId: api.agenciaId },
+      header: { "X-Revision-Id": revision, "Idempotency-Key": clave },
+    },
+  });
+  if (data?.recepcion_verificada !== true || data.siguiente !== undefined
+      || !Array.isArray(data.items) || data.items.length > 1
+      || (data.items.length === 1 && !esFotoRecibida(data.items[0]))) {
+    throw new Error("La API no confirmó la consulta de recepción");
+  }
+  return data.items[0] ?? null;
+}
+
+/** Incluye las revisiones anteriores de la misma oferta, también al cambiar de página. */
+export async function archivosDe(api: Api, ofertaId: string): Promise<Archivo[]> {
   const archivos: Archivo[] = [];
+  const recorridos = new Set<string>();
   let cursor: string | undefined;
   do {
     const { data } = await api.cliente.GET("/agencias/{agenciaId}/archivos", {
       ...encabezados(api),
-      params: { path: { agenciaId: api.agenciaId }, query: { limite: 100, ...(cursor && { cursor }) } },
+      params: { path: { agenciaId: api.agenciaId }, query: { ofertaId, limite: 100, ...(cursor && { cursor }) } },
     });
     if (!data) throw new Error("La API no respondió las fotos");
     archivos.push(...data.items);
     cursor = data.siguiente;
+    if (cursor) {
+      if (recorridos.has(cursor)) throw new Error("La API repitió una página de fotos");
+      recorridos.add(cursor);
+    }
   } while (cursor);
   return archivos;
 }
@@ -92,7 +111,7 @@ export async function subir(
   base: string,
   token: string,
   agenciaId: string,
-  pedido: { tipo: string; revisionId: string; clave: string; cuerpo: ReadableStream<Uint8Array> },
+  pedido: { tipo: string; revisionId: string; clave: string; nombre?: string; cuerpo: ReadableStream<Uint8Array> },
 ): Promise<Response> {
   return fetch(`${base}/api/v1/agencias/${agenciaId}/archivos`, {
     method: "POST",
@@ -101,6 +120,7 @@ export async function subir(
       "Content-Type": pedido.tipo,
       "Idempotency-Key": pedido.clave,
       "X-Revision-Id": pedido.revisionId,
+      ...(pedido.nombre !== undefined && { "X-Nombre-Archivo": pedido.nombre }),
     },
     body: pedido.cuerpo,
     // Node exige declararlo para mandar un cuerpo en partes.

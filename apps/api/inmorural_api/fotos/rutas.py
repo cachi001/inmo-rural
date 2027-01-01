@@ -8,8 +8,11 @@ nombra `inmorural_worker.fotos.huerfanos`; repetir con la misma clave registra u
 """
 
 import json
+import re
+import unicodedata
 from hashlib import sha256
 from typing import Annotated, Any
+from urllib.parse import unquote
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response
@@ -61,9 +64,13 @@ DESDE = {"autorizar": ("listo",), "revocar": ("pendiente", "listo", "autorizado"
 # Una sola vez por pedido: la carga y la lectura del cuerpo usan el mismo control.
 _puede_subir = exigir("E07_01")
 
-ARCHIVO = text(
-    "SELECT id, tipo, bytes, estado, version FROM archivo WHERE agencia_id = :agencia AND id = :id"
+# El último actor puede ser quien autorizó la imagen, no quien la subió.
+CAMPOS_ARCHIVO = (
+    "SELECT a.id, a.tipo, a.bytes, a.estado, a.version,"
+    " CASE WHEN a.subido_por_id = :membresia AND a.estado <> 'revocado'"
+    " THEN a.nombre_original END AS nombre_original"
 )
+ARCHIVO = text(f"{CAMPOS_ARCHIVO} FROM archivo a WHERE a.agencia_id = :agencia AND a.id = :id")
 REVISION_DE_ORIGEN = (
     "SELECT r.estado, o.visibilidad, o.disponibilidad FROM revision r"
     " JOIN oferta o ON o.agencia_id = r.agencia_id AND o.id = r.oferta_id"
@@ -72,22 +79,43 @@ REVISION_DE_ORIGEN = (
 BORRADOR = text(REVISION_DE_ORIGEN)
 BORRADOR_TOMADO = text(f"{REVISION_DE_ORIGEN} FOR SHARE OF r")
 REGISTRAR = text(
-    "INSERT INTO archivo (agencia_id, id, revision_origen_id, clave, tipo, bytes, actor_id)"
-    " VALUES (:agencia, :id, :revision, :clave, :tipo, :bytes, :actor)"
+    "INSERT INTO archivo (agencia_id, id, revision_origen_id, clave, tipo, bytes, actor_id,"
+    " nombre_original, subido_por_id)"
+    " VALUES (:agencia, :id, :revision, :clave, :tipo, :bytes, :actor, :nombre, :autor)"
 )
 # El comando que `ejecutar` dejó reservado en esta misma transacción.
 COMANDO = text(
     "SELECT id FROM comando"
     " WHERE agencia_id = :agencia AND persona_id = :persona AND clave = :clave"
 )
-PAGINA = text(
-    "SELECT id, tipo, bytes, estado, version FROM archivo"
-    " WHERE agencia_id = :agencia AND estado = ANY(:estados)"
-    " AND (CAST(:desde AS uuid) IS NULL OR (creado_en, id) > (SELECT creado_en, id FROM archivo"
-    " WHERE agencia_id = :agencia AND id = CAST(:desde AS uuid)))"
-    " ORDER BY creado_en, id LIMIT :limite"
+# Solo un comando confirmado de la propia persona puede acreditar la recepción.
+# No inferir la relación por el nombre, tamaño ni posición en la galería.
+RECEPCION = text(
+    f"{CAMPOS_ARCHIVO} FROM comando c"
+    " JOIN archivo a ON a.agencia_id = c.agencia_id AND a.id = c.recurso_id"
+    " WHERE c.agencia_id = :agencia AND c.persona_id = :persona AND c.clave = :clave"
+    " AND c.operacion = 'E07_01' AND c.estado = 'confirmado'"
+    " AND a.revision_origen_id = :revision AND a.estado = ANY(:estados)"
 )
-EXISTE = text("SELECT 1 FROM archivo WHERE agencia_id = :agencia AND id = :id")
+# La revisión de origen identifica la oferta aunque la foto aún no esté elegida.
+# El cursor pertenece al mismo ámbito incluso si su foto se revocó entre páginas.
+DESDE_GALERIA = (
+    " FROM archivo a"
+    " WHERE a.agencia_id = :agencia AND a.estado = ANY(:estados)"
+    " AND (CAST(:oferta AS uuid) IS NULL OR EXISTS (SELECT 1 FROM revision r"
+    " WHERE r.agencia_id = a.agencia_id AND r.id = a.revision_origen_id"
+    " AND r.oferta_id = CAST(:oferta AS uuid)))"
+    " AND (CAST(:desde AS uuid) IS NULL OR (a.creado_en, a.id) > (SELECT creado_en, id FROM archivo"
+    " WHERE agencia_id = :agencia AND id = CAST(:desde AS uuid)))"
+    " ORDER BY a.creado_en, a.id LIMIT :limite"
+)
+PAGINA = text(CAMPOS_ARCHIVO + DESDE_GALERIA)
+EXISTE = text(
+    "SELECT 1 FROM archivo a WHERE a.agencia_id = :agencia AND a.id = :id"
+    " AND (CAST(:oferta AS uuid) IS NULL OR EXISTS (SELECT 1 FROM revision r"
+    " WHERE r.agencia_id = a.agencia_id AND r.id = a.revision_origen_id"
+    " AND r.oferta_id = CAST(:oferta AS uuid)))"
+)
 CONTENIDO = text("SELECT tipo, estado, copia FROM archivo WHERE agencia_id = :agencia AND id = :id")
 TOMAR = text(
     "SELECT estado, version FROM archivo WHERE agencia_id = :agencia AND id = :id FOR UPDATE"
@@ -112,13 +140,19 @@ AlmacenPrivado = Annotated[Almacen, Depends(_almacen)]
 
 def _proyectar(fila: Row[Any]) -> Archivo:
     return Archivo(
-        id=fila.id, tipo=fila.tipo, bytes=fila.bytes, estado=fila.estado, version=fila.version
+        id=fila.id,
+        tipo=fila.tipo,
+        bytes=fila.bytes,
+        estado=fila.estado,
+        version=fila.version,
+        nombre_original=fila.nombre_original,
     )
 
 
 def _leer(conexion: Connection, acceso: Acceso, archivo: UUID) -> Archivo:
     """De otra agencia o inexistente: 404."""
-    fila = conexion.execute(ARCHIVO, {"agencia": acceso.agencia, "id": archivo}).one_or_none()
+    valores = {"agencia": acceso.agencia, "membresia": acceso.membresia, "id": archivo}
+    fila = conexion.execute(ARCHIVO, valores).one_or_none()
     if fila is None:
         raise HTTPException(404)
     return _proyectar(fila)
@@ -171,6 +205,7 @@ def _recibir(
     revision: UUID,
     contenido: bytes,
     tipo: Tipo,
+    nombre: str | None,
 ) -> Hecho:
     # De nuevo y con la fila tomada: la revisión pudo cerrarse mientras llegaba el objeto.
     _verificar_borrador(conexion, acceso, revision, tomar=True)
@@ -184,6 +219,8 @@ def _recibir(
             "clave": objeto,
             "tipo": tipo,
             "bytes": len(contenido),
+            "nombre": nombre,
+            "autor": acceso.membresia if nombre is not None else None,
             "actor": acceso.membresia,
         },
     )
@@ -241,7 +278,35 @@ def _guardar_original(
     return archivo
 
 
-@router.post("/archivos", operation_id="E07_01", status_code=201)
+def _nombre_original(valor: str | None) -> str | None:
+    """Solo una etiqueta. No se usa como ruta, clave de objeto ni dato de registro."""
+    if valor is None:
+        return None
+    if len(valor) > 3060 or not valor.isascii() or re.search(r"%(?![0-9a-fA-F]{2})", valor):
+        raise HTTPException(400)
+    try:
+        nombre = unquote(valor, encoding="utf-8", errors="strict")
+    except UnicodeDecodeError:
+        raise HTTPException(400) from None
+    if (
+        not nombre.strip()
+        or len(nombre) > 255
+        or nombre.strip() in {".", ".."}
+        or "/" in nombre
+        or chr(92) in nombre
+        or re.match(r"^[a-zA-Z]:", nombre)
+        or any(unicodedata.category(c) in {"Cc", "Cs", "Zl", "Zp"} for c in nombre)
+        or any(
+            unicodedata.bidirectional(c)
+            in {"RLO", "LRO", "RLE", "LRE", "PDF", "LRI", "RLI", "FSI", "PDI"}
+            for c in nombre
+        )
+    ):
+        raise HTTPException(400)
+    return nombre
+
+
+@router.post("/archivos", operation_id="E07_01", status_code=201, response_model_exclude_none=True)
 async def subir(
     acceso: Annotated[Acceso, Depends(_puede_subir)],
     contenido: Annotated[bytes, Depends(_foto)],
@@ -251,10 +316,12 @@ async def subir(
     clave: ClaveDeIntento,
     revision: RevisionDeOrigen,
     analisis: Annotated[Turnos, Depends(_analisis)],
+    nombre_archivo: Annotated[str | None, Header(alias="X-Nombre-Archivo")] = None,
 ) -> Archivo:
+    nombre = _nombre_original(nombre_archivo)
     tipo = await _reconocer(analisis, acceso.agencia, contenido)
     return await run_in_threadpool(
-        _guardar, lectura, escritura, acceso, clave, almacen, revision, contenido, tipo
+        _guardar, lectura, escritura, acceso, clave, almacen, revision, contenido, tipo, nombre
     )
 
 
@@ -267,6 +334,7 @@ def _guardar(
     revision: UUID,
     contenido: bytes,
     tipo: Tipo,
+    nombre: str | None = None,
 ) -> Archivo:
     # La revisión, el contenido y el destino: otra revisión con la misma clave da 409.
     partes = ["E07_01", str(acceso.agencia), str(revision), sha256(contenido).hexdigest()]
@@ -279,7 +347,9 @@ def _guardar(
             clave,
             Intencion("E07_01", 201, "foto_recibida", "archivo"),
             huella,
-            lambda conexion: _recibir(conexion, acceso, clave, archivo, revision, contenido, tipo),
+            lambda conexion: _recibir(
+                conexion, acceso, clave, archivo, revision, contenido, tipo, nombre
+            ),
             lambda conexion, hecho: _leer(conexion, acceso, hecho.recurso_id),
         )
     except OperationalError:
@@ -296,15 +366,38 @@ def _guardar(
 def listar(
     acceso: Annotated[Acceso, Depends(exigir("E07_02"))],
     lectura: Lectura,
+    ofertaId: UUID | None = None,
     cursor: Cursor = None,
     limite: Limite = 25,
+    clave: Annotated[UUID | None, Header(alias="Idempotency-Key")] = None,
+    revision: Annotated[UUID | None, Header(alias="X-Revision-Id")] = None,
 ) -> PaginaArchivo:
+    if clave is not None or revision is not None:
+        if clave is None or revision is None or ofertaId is not None or cursor is not None:
+            raise HTTPException(400)
+        with lectura.transaccion(agencia=acceso.agencia, persona=acceso.persona) as conexion:
+            fila = conexion.execute(
+                RECEPCION,
+                {
+                    "agencia": acceso.agencia,
+                    "persona": acceso.persona,
+                    "membresia": acceso.membresia,
+                    "clave": clave,
+                    "revision": revision,
+                    "estados": list(LISTADOS),
+                },
+            ).one_or_none()
+        return PaginaArchivo(
+            items=[_proyectar(fila)] if fila is not None else [], recepcion_verificada=True
+        )
     try:
         desde = UUID(cursor) if cursor is not None else None
     except ValueError:
         raise HTTPException(400) from None
     valores = {
         "agencia": acceso.agencia,
+        "oferta": ofertaId,
+        "membresia": acceso.membresia,
         "estados": list(LISTADOS),
         "desde": desde,
         "limite": limite + 1,
@@ -318,7 +411,7 @@ def listar(
     return PaginaArchivo(items=items, siguiente=siguiente)
 
 
-@router.get("/archivos/{archivoId}", operation_id="E07_03")
+@router.get("/archivos/{archivoId}", operation_id="E07_03", response_model_exclude_none=True)
 def consultar(
     archivoId: UUID, acceso: Annotated[Acceso, Depends(exigir("E07_03"))], lectura: Lectura
 ) -> Archivo:
@@ -379,7 +472,9 @@ def _permitir(
     return Hecho(archivo, esperada + 1)
 
 
-@router.post("/archivos/{archivoId}/permiso", operation_id="E07_05")
+@router.post(
+    "/archivos/{archivoId}/permiso", operation_id="E07_05", response_model_exclude_none=True
+)
 def permiso(
     archivoId: UUID,
     pedido: PermisoArchivo,

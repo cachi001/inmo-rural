@@ -66,6 +66,7 @@ OFERTA = text(
 )
 REVISION = text(
     "SELECT r.id, r.numero, r.estado, r.titulo, r.zona, r.precio_tipo, r.importe, r.base,"  # noqa: S608
+    " r.pedido_difusion_version,"
     " r.ofrecida_m2, r.cubierta_m2, r.pendientes, i.tipo, u.precision AS ubicacion_precision,"
     " u.fraccion_confirmada,"
     f" {sin_permiso('r.agencia_id', 'r.id')} AS sin_permiso_exacto FROM revision r"
@@ -369,16 +370,28 @@ def _comprobar_contenido(fila: Row[Any]) -> None:
         raise ReglaIncumplida(lista)
 
 
-def _comprobar_difusion(conexion: Connection, acceso: Acceso, revision: UUID) -> None:
-    decision = conexion.scalar(
+def _decision(conexion: Connection, acceso: Acceso, revision: UUID) -> str | None:
+    decision: str | None = conexion.scalar(
         text(
             "SELECT decision FROM autorizacion"
             " WHERE agencia_id = :agencia AND revision_id = :revision"
         ),
         {"agencia": acceso.agencia, "revision": revision},
     )
-    if decision != "autorizada":
+    return decision
+
+
+def _comprobar_difusion(conexion: Connection, acceso: Acceso, revision: UUID) -> None:
+    if _decision(conexion, acceso, revision) != "autorizada":
         raise ReglaIncumplida(["permiso_difusion"])
+
+
+def _comprobar_ficha(conexion: Connection, acceso: Acceso, fila: Row[Any]) -> None:
+    _comprobar_contenido(fila)
+    _comprobar_difusion(conexion, acceso, fila.id)
+    en_orden = conexion.scalar(FOTOS_EN_ORDEN, {"agencia": acceso.agencia, "revision": fila.id})
+    if not en_orden:
+        raise ReglaIncumplida(["fotos"])
 
 
 def _respetar_barrera(
@@ -411,20 +424,30 @@ def _decidir(
     de_oferta: dict[str, Any] = {"agencia": acceso.agencia, "id": oferta, "version": nueva}
     accion = pedido.accion
 
-    if accion == "enviar":
+    if accion == "pedir_difusion":
         if fila.estado != "borrador":
             raise ReglaIncumplida(["revision_no_editable"])
         _comprobar_contenido(fila)
+        if fila.pedido_difusion_version == esperada or _decision(conexion, acceso, fila.id):
+            raise ReglaIncumplida(["difusion_resuelta_o_solicitada"])
+        # El bloqueo de oferta serializa también pedidos con claves de intento distintas.
+        conexion.execute(
+            text(
+                "UPDATE revision SET pedido_difusion_version = :version, pedido_difusion_en = now()"
+                " WHERE agencia_id = :agencia AND oferta_id = :id AND id = :revision"
+            ),
+            {**de_oferta, "revision": fila.id},
+        )
+    elif accion == "enviar":
+        if fila.estado != "borrador":
+            raise ReglaIncumplida(["revision_no_editable"])
+        _comprobar_ficha(conexion, acceso, fila)
         _estado(conexion, acceso, fila.id, "en_revision", None)
         _anotar(conexion, acceso, oferta, fila.id, "enviar", nueva)
     elif accion == "aprobar":
         if fila.estado != "en_revision":
             raise ReglaIncumplida(["revision_no_enviada"])
-        _comprobar_contenido(fila)
-        _comprobar_difusion(conexion, acceso, fila.id)
-        en_orden = conexion.scalar(FOTOS_EN_ORDEN, {"agencia": acceso.agencia, "revision": fila.id})
-        if not en_orden:
-            raise ReglaIncumplida(["fotos"])
+        _comprobar_ficha(conexion, acceso, fila)
         nueva = _respetar_barrera(conexion, acceso, oferta, actual, fila, nueva)
         de_oferta["version"] = nueva
         # La aprobada anterior queda como antecedente; la nueva la sucede.
@@ -487,6 +510,7 @@ def _decidir(
 
 
 TIPOS_DE_ACTIVIDAD = {
+    "pedir_difusion": ("difusion_solicitada", "oferta"),
     "enviar": ("revision_enviada", "oferta"),
     "aprobar": ("revision_aprobada", "oferta"),
     "rechazar": ("revision_rechazada", "oferta"),
@@ -505,8 +529,8 @@ def decidir_revision(
     clave: ClaveDeIntento,
     version: VersionEsperada,
 ) -> Oferta | ReciboRelevo:
-    # El vendedor solo envía (permiso condicional de la matriz).
-    if pedido.accion != "enviar" and acceso.perfil != "encargado":
+    # El vendedor solicita la difusión o envía. Las decisiones son del encargado.
+    if pedido.accion not in ("pedir_difusion", "enviar") and acceso.perfil != "encargado":
         raise HTTPException(403)
 
     def responder(conexion: Connection, hecho: Hecho) -> Oferta | ReciboRelevo:

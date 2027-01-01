@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { exigirAcceso, exigirPropiedad } from "../../../../../../../cartera/acceso";
-import { datosDe, loteDe } from "../../../../../../../cartera/ficha";
+import { camposDe, datosDe, loteDe } from "../../../../../../../cartera/ficha";
 import p from "../../../../../../../cartera/panel.module.css";
 import { vistaPrevia } from "../../../../../../../revision/api";
 import { sinReserva } from "../../../../../../../revision/datos";
@@ -26,11 +26,13 @@ export default async function PaginaDeRevision({ params }: { params: Promise<{ s
   const { oferta, tipo, revision } = await exigirPropiedad(slug, ref);
   if (!revision) redirect(`/panel/${slug}/propiedad/${oferta.referencia}`);
 
-  const [previa, editorial, { lugar, parcela, area }] = await Promise.all([
-    vistaPrevia(api, oferta.id, revision.id),
+  const [previa, editorial, { lugar, parcela, area, version }] = await Promise.all([
+    vistaPrevia(api, oferta.id, revision.id, oferta.version),
     publicacion(api, oferta.id),
     ubicacionDe(api, oferta.id, revision.id),
   ]);
+  const desfasada = oferta.version !== revision.version_oferta || version !== oferta.version;
+  const verificada = previa !== "sin_servicio" && !desfasada;
   const reservada = oferta.disponibilidad === "reservada";
   const titulo = revision.contenido.titulo ?? "Sin nombre";
   const enviada = revision.estado === "en_revision" ? ultimo(editorial, "enviar", revision.id) : undefined;
@@ -41,6 +43,11 @@ export default async function PaginaDeRevision({ params }: { params: Promise<{ s
 
   return (
     <Revision
+      key={revision.id}
+      campos={camposDe(oferta, tipo, revision.contenido)}
+      fotos={revision.contenido.fotos ?? []}
+      solicitado={Boolean(oferta.resumen?.difusion_solicitada_en)}
+      desfasada={desfasada}
       slug={slug}
       perfil={acceso.perfil}
       oferta={{
@@ -49,6 +56,7 @@ export default async function PaginaDeRevision({ params }: { params: Promise<{ s
         referencia: oferta.referencia,
         oculta: oferta.visibilidad === "oculta",
         reservada,
+        cerrada: oferta.visibilidad === "retirada" || ["vendida", "alquilada"].includes(oferta.disponibilidad),
       }}
       revision={{
         id: revision.id,
@@ -57,7 +65,7 @@ export default async function PaginaDeRevision({ params }: { params: Promise<{ s
       }}
       titulo={titulo}
       subtitulo={subtitulo.join(" · ")}
-      faltantes={previa === "sin_servicio" ? undefined : sinReserva(previa.faltantes, reservada)}
+      faltantes={!verificada ? undefined : sinReserva(previa.faltantes, reservada)}
       {...(devolucion && { devolucion })}
       {...(lugar.precision !== "exacta" && { zona: lugar.punto_publico !== undefined })}
       lote={tipo === "lote"}
@@ -76,7 +84,7 @@ export default async function PaginaDeRevision({ params }: { params: Promise<{ s
             lugar={lugar}
             paraje={revision.contenido.zona}
             enlace={enlace}
-            faltantes={previa === "sin_servicio" ? undefined : previa.faltantes}
+            faltantes={!verificada ? undefined : previa.faltantes}
           />
           <div className={p.box}>
             <h2>Datos a publicar</h2>

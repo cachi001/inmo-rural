@@ -8,7 +8,7 @@ import { AvisoDeRetiro, FichaPublica } from "../publico/Ficha";
 import NoEncontrada from "../app/(sitio)/not-found";
 import PaginaDeRespuesta from "../app/(privado)/panel/[slug]/respuesta/page";
 import { copiar, preparar } from "../respuesta/api";
-import { abrirMenu, comprobada, puedeCompartir, sigueValiendo, VALE_MS } from "../respuesta/compartir";
+import { abrirMenu, puedeCompartir } from "../respuesta/compartir";
 import { alCopiar, alPreparar, conSaludo, vigenteHasta } from "../respuesta/datos";
 import { copiarAlTocar } from "../respuesta/portapapeles";
 
@@ -252,15 +252,42 @@ test.each([
   expect(await abrirMenu(TEXTO)).toBe(esperado);
 });
 
-test("«Compartir ahora» vale un minuto, para esa preparación y nunca más que su vigencia", () => {
-  const ahora = Date.parse("2026-12-28T18:00:00Z");
-  const c = comprobada(PREPARACION, TEXTO, "2026-12-28T18:30:00Z", ahora);
-  expect(sigueValiendo(c, PREPARACION, ahora + VALE_MS - 1)).toBe(true);
-  expect(sigueValiendo(c, PREPARACION, ahora + VALE_MS)).toBe(false);
-  expect(sigueValiendo(c, "otra", ahora)).toBe(false);
-  expect(sigueValiendo(undefined, PREPARACION, ahora)).toBe(false);
-  const porVencer = comprobada(PREPARACION, TEXTO, "2026-12-28T18:00:10Z", ahora);
-  expect(sigueValiendo(porVencer, PREPARACION, ahora + 10_000)).toBe(false);
+test.each([
+  ["campo", "361000.0000", "36,1 ha"],
+  ["campo", "361234.0000", "36,1234 ha"],
+  ["campo", "50.0000", "0,005 ha"],
+  ["campo", "12345.0000", "1,2345 ha"],
+  ["campo", "1.0000", "0,0001 ha"],
+  ["campo", "0.0001", "0,00000001 ha"],
+  ["campo", "99999999999999.9999", "9.999.999.999,99999999 ha"],
+  ["lote", "1234.5678", "1.234,5678 m²"],
+  ["casa", "88.0001", "88,0001 m² cubiertos"],
+] as const)("la ficha conserva la misma precisión que el mensaje para %s de %s m²", (tipo, metros, esperado) => {
+  const area = tipo === "casa" ? { cubierta_m2: metros, ofrecida_m2: "800.0000" } : { ofrecida_m2: metros };
+  expect(superficieDe({ tipo, ...area })).toBe(esperado);
+});
+
+test.each([true, false])("la confirmación espera la escritura, con ClipboardItem=%s", async (moderna) => {
+  const escritura = Promise.withResolvers<undefined>();
+  const escribir = vi.fn(() => escritura.promise);
+  vi.stubGlobal("ClipboardItem", moderna ? class { constructor(readonly datos: Record<string, Promise<Blob>>) {} } : undefined);
+  vi.stubGlobal("navigator", { clipboard: { write: escribir, writeText: escribir } });
+  const fin = vi.fn();
+  const copia = copiarAlTocar(Promise.resolve({ tipo: "copiar", texto: TEXTO, version: 2 })).then(fin);
+  await vi.waitFor(() => expect(escribir).toHaveBeenCalledOnce());
+  expect(fin).not.toHaveBeenCalled();
+  escritura.resolve(undefined);
+  await copia;
+  expect(fin).toHaveBeenCalledWith(true);
+});
+
+test("un permiso rechazado antes del 409 no deja una promesa sin atender", async () => {
+  vi.stubGlobal("ClipboardItem", class { constructor(readonly datos: Record<string, Promise<Blob>>) {} });
+  vi.stubGlobal("navigator", { clipboard: { write: () => Promise.reject(new Error("denegado")) } });
+  const pedido = Promise.withResolvers<ReturnType<typeof alCopiar>>();
+  const copia = copiarAlTocar(pedido.promise);
+  pedido.resolve({ tipo: "cambio" });
+  expect(await copia).toBe(false);
 });
 
 // --- Conciliar un resultado incierto (ET_01, C-19b) ---

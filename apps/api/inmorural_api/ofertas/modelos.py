@@ -134,6 +134,8 @@ class Edicion(Pedido):
 
 class Resumen(Modelo):
     tipo: Tipo
+    portada_id: UUID | None = None
+    difusion_solicitada_en: AwareDatetime | None = None
     estado: EstadoDeRevision | None = None
     titulo: str | None = None
     zona: str | None = None

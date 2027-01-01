@@ -32,7 +32,13 @@ SELECT o.id, o.inmueble_id, o.referencia, o.operacion, o.version, o.disponibilid
   t.id AS revision_trabajo_id, i.tipo AS r_tipo, r.estado AS r_estado, r.titulo AS r_titulo,
   r.zona AS r_zona, r.ofrecida_m2 AS r_ofrecida_m2, r.cubierta_m2 AS r_cubierta_m2,
   r.precio_tipo, r.importe, r.moneda, r.base, l.codigo AS r_loteo,
-  i.numero_lote AS r_numero_lote
+  i.numero_lote AS r_numero_lote,
+  CASE WHEN r.estado = 'borrador' AND r.pedido_difusion_version = o.version
+    THEN r.pedido_difusion_en END AS r_difusion_solicitada_en,
+  (SELECT f.archivo_id FROM foto_revision f
+    JOIN archivo a ON a.agencia_id = f.agencia_id AND a.id = f.archivo_id
+    WHERE f.agencia_id = o.agencia_id AND f.revision_id = r.id
+      AND f.posicion = 1 AND a.estado = 'autorizado') AS r_portada_id
 FROM oferta o
 JOIN inmueble i ON i.agencia_id = o.agencia_id AND i.id = o.inmueble_id
 LEFT JOIN inmueble l ON l.agencia_id = i.agencia_id AND l.id = i.conjunto_id
@@ -85,6 +91,8 @@ def oferta(fila: Fila) -> Oferta:
     resumen = Resumen(
         tipo=fila["r_tipo"],
         estado=fila["r_estado"],
+        portada_id=fila["r_portada_id"],
+        difusion_solicitada_en=fila["r_difusion_solicitada_en"],
         titulo=fila["r_titulo"],
         zona=fila["r_zona"],
         ofrecida_m2=_decimal(fila["r_ofrecida_m2"], 4),

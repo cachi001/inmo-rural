@@ -5,9 +5,26 @@ export type Archivo = components["schemas"]["Archivo"];
 export type Estado = Archivo["estado"];
 export type AccionDePermiso = "autorizar" | "revocar";
 
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Una respuesta parcial o revocada no permite identificar la subida. */
+export function esFotoRecibida(valor: unknown): valor is Archivo {
+  if (typeof valor !== "object" || valor === null) return false;
+  const { id, tipo, estado, bytes, version, nombre_original: nombre } = valor as Partial<Archivo>;
+  return typeof id === "string" && UUID.test(id) && (tipo === "image/jpeg" || tipo === "image/png")
+    && (nombre === undefined || (typeof nombre === "string" && nombre.trim().length > 0 && Array.from(nombre).length <= 255))
+    && (estado === "pendiente" || estado === "listo" || estado === "autorizado" || estado === "fallido")
+    && typeof bytes === "number" && Number.isSafeInteger(bytes) && bytes > 0 && bytes <= LIMITE_DE_BYTES
+    && typeof version === "number" && Number.isSafeInteger(version) && version > 0;
+}
+
+/** Cuando termina el procesamiento, quien carga aún espera al encargado. */
+export const esperaPorFoto = (estado: Estado, encargada: boolean): boolean =>
+  estado === "pendiente" || (estado === "listo" && !encargada);
+
 export const ETIQUETAS: Record<Estado, string> = {
   pendiente: "Pendiente",
-  listo: "Lista",
+  listo: "Esperando permiso",
   autorizado: "Autorizada",
   revocado: "Revocada",
   fallido: "No se pudo procesar",
@@ -16,8 +33,8 @@ export const ETIQUETAS: Record<Estado, string> = {
 /** Qué significa cada estado para quien carga las fotos. */
 export const DETALLES: Record<Estado, string> = {
   pendiente: "Se está preparando una copia sin datos de ubicación.",
-  listo: "Falta que el encargado confirme el permiso del propietario.",
-  autorizado: "Se puede usar en la ficha.",
+  listo: "El encargado debe autorizarla antes de que puedas agregarla.",
+  autorizado: "Tiene permiso para usarse en la ficha.",
   revocado: "Ya no se muestra en ningún lado.",
   fallido: "Subila de nuevo, en JPEG o PNG.",
 };

@@ -9,11 +9,18 @@ set -euo pipefail
 export MSYS_NO_PATHCONV=1 # Git Bash no debe traducir las rutas de los contenedores
 # shellcheck source=infra/pruebas/plazos.sh
 . infra/pruebas/plazos.sh
+# shellcheck source=infra/pruebas/carga.sh
+. infra/pruebas/carga.sh
+# shellcheck source=infra/pruebas/continuidad.sh
+. infra/pruebas/continuidad.sh
 
 grupo=${1:-todo}
 case "$grupo" in todo | pruebas | servicios) ;; *) echo "Uso: bash infra/pruebas/integral.sh [pruebas | servicios]" >&2; exit 2 ;; esac
 en() { [ "$grupo" = todo ] || [ "$grupo" = "$1" ]; }
 export COMPOSE_PROJECT_NAME="inmorural-ensayo-$$"
+export COMPOSE_DISABLE_ENV_FILE=1
+# Solo el trabajador del ensayo. Las pruebas de PostgreSQL cubren ambos modos.
+export INMORURAL_REVALIDAR_ACCESO=activa
 export INMORURAL_PUERTO_HTTP="${ENSAYO_PUERTO_HTTP:-18080}" INMORURAL_PUERTO_HTTPS="${ENSAYO_PUERTO_HTTPS:-18443}"
 version_a="ensayo-$$-a"
 version_b="ensayo-$$-b"
@@ -33,19 +40,28 @@ no_contiene() { case "$2" in *"$3"*) falla "$1 (aparece «$3»)" ;; *) ok "$1" ;
 
 terminar() {
   resultado=$?
+  if [ -n "$pendiente" ]; then wait "$pendiente" || resultado=1; fi
+  # Compose no retira los contenedores de "run" que siguen en ejecución.
+  if [ -n "${lector:-}" ]; then docker stop -t 2 "$lector" > /dev/null || resultado=1; fi
   if [ "$resultado" -ne 0 ]; then c ps -a || true; c logs --tail 30 || true; fi
-  c down -v --remove-orphans > /dev/null 2>&1 || true
+  c down -v --remove-orphans > /dev/null 2>&1 || resultado=1
+  local etiquetas=() v i
+  if en pruebas; then etiquetas+=("inmorural-pruebas:$version_a"); fi
   for v in "$version_d" "$version_c" "$version_b" "$version_a"; do
-    for i in "${imagenes[@]}" datos; do docker image rm "inmorural-$i:$v" > /dev/null 2>&1 || true; done
+    for i in "${imagenes[@]}" datos; do etiquetas+=("inmorural-$i:$v"); done
   done
+  docker image rm "${etiquetas[@]}" > /dev/null 2>&1 || true
   [ "$resultado" -eq 0 ] && echo "Verificación integral: correcta (${SECONDS} s)" || echo "Verificación integral: con fallas"
+  exit "$resultado"
 }
+pendiente=""
+lector=""
 trap terminar EXIT
 
 # Desde el contenedor de entrada, verificando el certificado.
-pedir() { c exec -T entrada curl -sS --max-time 10 --cacert /run/claves/certificado.pem --resolve inmorural.localhost:8443:127.0.0.1 "$@"; }
+pedir() { docker exec -i "$id_entrada" curl -sS --max-time 10 --cacert /run/claves/certificado.pem --resolve inmorural.localhost:8443:127.0.0.1 "$@"; }
 codigo() { pedir -o /dev/null -w '%{http_code}' "$@"; }
-sql() { c exec -T base psql -qtAX -v ON_ERROR_STOP=1 -U inmorural -d inmorural -c "$1"; }
+sql() { docker exec "$id_base" psql -qtAX -v ON_ERROR_STOP=1 -U inmorural -d inmorural -c "$1"; }
 esperar() { # descripción, valor esperado, comando...
   local texto=$1 esperado=$2 obtenido=''
   shift 2
@@ -64,8 +80,12 @@ juntos() { # cuántos, ruta: los códigos distintos de esos pedidos a la vez
 titulo_visible() { pedir "$sitio/" | grep -oE 'En venta ahora|No pudimos conectarnos' | head -n 1; }
 
 # Consulta los almacenes desde su red. El código llega por la entrada estándar.
-consultar() { c run --rm -T --entrypoint node buscar --input-type=module - "$@" 2> /dev/null; }
-buscar() { c run --rm -T buscar "$1" 2> /dev/null || true; }
+consultar() { docker exec -i "$lector" node --input-type=module - "$@" 2> /dev/null; }
+buscar() {
+  if [ -n "${lector:-}" ]; then docker exec "$lector" node /etc/buscar.mjs "$1"
+  else c run --rm -T buscar "$1"
+  fi 2> /dev/null || true
+}
 esperar_registro() { # descripción, trace_id, texto
   local hallado=''
   for _ in $(seq 1 15); do
@@ -76,10 +96,23 @@ esperar_registro() { # descripción, trace_id, texto
   falla "$1 (falta «$3» en: $hallado)"
 }
 
+comprobar_imagenes_de_muestra() {
+  buscar_datos() { docker run --rm --network none --user root --entrypoint grep "inmorural-$1:$version_a" -rlsF --exclude-dir=proc --exclude-dir=sys 'Inmobiliaria Los Algarrobos' / || true; }
+  contiene "la búsqueda los encuentra en su imagen" "$(buscar_datos datos)" "juego.py"
+  igual "ninguna imagen desplegada los incluye" "$(for i in "${imagenes[@]}"; do buscar_datos "$i" & done; wait)" ""
+}
+
 echo "1. Arranque limpio (${SECONDS} s)"
 c --profile ensayo build --quiet
+# El entorno de pytest no necesita servicios para construirse.
+if en pruebas; then
+  docker build --quiet -f infra/imagenes/python.Dockerfile --target dependencias-controles -t "inmorural-pruebas:$version_a" . > /dev/null & pendiente=$!
+fi
 salida=$(c up --wait 2>&1) || { echo "$salida" | tail -n 15; falla "los servicios no quedaron listos"; }
 ok "todos los servicios quedaron listos"
+# Resolver una vez por instancia, sin volver a interpretar Compose en cada sondeo.
+id_entrada=$(c ps -q entrada)
+id_base=$(c ps -q base)
 contiene "extensión espacial disponible" "$(sql 'SELECT postgis_lib_version()')" "3.6"
 igual "la API está lista" "$(codigo "$sitio/salud/listo")" 200
 
@@ -147,8 +180,6 @@ buscar_clave() { # en los archivos, la configuración y el historial de una imag
   docker run --rm --network none --user root --entrypoint grep "$1" -rlsF --exclude-dir=proc --exclude-dir=sys "${patrones[@]}" / || true
   (docker inspect "$1"; docker history --no-trunc "$1") | grep -F "${patrones[@]}" || true
 }
-hallazgos=$(for i in "${imagenes[@]}"; do buscar_clave "inmorural-$i:$version_a" & done; wait)
-igual "ninguna imagen contiene una clave" "$hallazgos" ""
 igual "los registros no contienen claves" "$(c logs 2>&1 | grep -cF "${patrones[@]}" || true)" 0
 ajenas() { # servicio, posiciones de sus propias claves
   local servicio=$1 otras=() n; shift
@@ -162,9 +193,9 @@ no_contiene "que no quedan en la configuración del contenedor" "$(docker inspec
 donde_esta() { c exec -T "$1" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys -e "$1" /' sh "$secreta_de_clerk" || true; }
 igual "el trabajador no tiene la clave secreta de Clerk" "$(donde_esta worker)" ""
 # shellcheck disable=SC2016 # la variable es del contenedor
-del_almacen_en() { c exec -T "$1" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys -e "$1" /' sh "$2" || true; }
-igual "la API tiene solo su clave del almacén" "$(del_almacen_en api "${del_almacen[3]}")$(del_almacen_en api "${del_almacen[1]}")" ""
-igual "el trabajador tiene solo la suya" "$(del_almacen_en worker "${del_almacen[2]}")$(del_almacen_en worker "${del_almacen[1]}")" ""
+del_almacen_en() { c exec -T "$1" sh -c 'grep -rlsF --exclude-dir=proc --exclude-dir=sys -e "$1" -e "$2" /' sh "$2" "$3" || true; }
+igual "la API tiene solo su clave del almacén" "$(del_almacen_en api "${del_almacen[3]}" "${del_almacen[1]}")" ""
+igual "el trabajador tiene solo la suya" "$(del_almacen_en worker "${del_almacen[2]}" "${del_almacen[1]}")" ""
 igual "la API la tiene solo en su volumen" "$(donde_esta api)" /run/clerk-gestion/clerk_clave_secreta
 c run --rm --no-deps preparacion > /dev/null 2>&1
 igual "repetir la preparación conserva las claves" "$(leer_claves)" "$(printf '%s\n' "${claves[@]}")"
@@ -174,32 +205,44 @@ sin_secreto=$(docker run --rm -e INMORURAL_BASE_USUARIO=inmorural_api "inmorural
 contiene "sin secreto, la API lo nombra" "$sin_secreto" "base_clave"
 no_contiene "sin secreto, la API no arranca" "$sin_secreto" "ARRANCO"
 
-huellas() { find "$@" -name '*.py' -exec sha256sum {} + | sed 's/ .*//' | sort; }
-for par in api:apps/api/inmorural_api worker:apps/worker/inmorural_worker; do
-  imagen=${par%%:*} carpeta=${par#*:}
-  igual "la imagen $imagen lleva el código actual" "$(docker run --rm --network none --entrypoint sh "inmorural-$imagen:$version_a" -c "cd /venv/lib/python3.*/site-packages && $(declare -f huellas); huellas inmorural_$imagen inmorural_comun")" "$(huellas "$carpeta" packages/comun/inmorural_comun)"
-done
-
+# shellcheck source=infra/pruebas/versiones.sh
+. infra/pruebas/versiones.sh
+# Solo imágenes y archivos locales en paralelo. No comparten conexiones, no
+# cambian la base ni sus claves. El grupo debe terminar bien antes de seguir.
+comprobar_imagenes() {
+  hallazgos=$(for i in "${imagenes[@]}"; do buscar_clave "inmorural-$i:$version_a" & done; wait)
+  igual "ninguna imagen contiene una clave" "$hallazgos" ""
+  huellas() { find "$@" -name '*.py' -exec sha256sum {} + | sed 's/ .*//' | sort; }
+  for par in api:apps/api/inmorural_api worker:apps/worker/inmorural_worker; do
+    imagen=${par%%:*} carpeta=${par#*:}
+    igual "la imagen $imagen lleva el código actual" "$(docker run --rm --network none --entrypoint sh "inmorural-$imagen:$version_a" -c "cd /venv/lib/python3.*/site-packages && $(declare -f huellas); huellas inmorural_$imagen inmorural_comun")" "$(huellas "$carpeta" packages/comun/inmorural_comun)"
+  done
+  comprobar_imagenes_de_muestra
+  preparar_versiones
+}
+wait "$pendiente" || falla "no se pudo construir el entorno de pytest"
+pendiente=''
 echo "5. Pruebas con PostGIS real (${SECONDS} s)"
-docker build --quiet -f infra/imagenes/python.Dockerfile --target dependencias-controles -t inmorural-pruebas . > /dev/null
 # Las pruebas de la cola usan las dos conexiones que admite el usuario del trabajador.
 c stop worker > /dev/null 2>&1
+comprobar_imagenes & pendiente=$!
 docker run --rm --network "${COMPOSE_PROJECT_NAME}_datos" -e INMORURAL_BASE_USUARIO=inmorural \
   -v "${COMPOSE_PROJECT_NAME}_claves_base:/run/secrets:ro" -v "${COMPOSE_PROJECT_NAME}_claves_migraciones:/run/claves/migraciones:ro" \
   -v "${COMPOSE_PROJECT_NAME}_claves_api:/run/claves/api:ro" -v "${COMPOSE_PROJECT_NAME}_claves_trabajador:/run/claves/trabajador:ro" \
   -v "${COMPOSE_PROJECT_NAME}_claves_plataforma:/run/claves/plataforma:ro" \
   -v "${COMPOSE_PROJECT_NAME}_claves_almacen_api:/run/almacen:ro" \
-  inmorural-pruebas pytest -q -m integracion -p no:cacheprovider
+  "inmorural-pruebas:$version_a" pytest -q -m integracion -p no:cacheprovider
+wait "$pendiente" || falla "verificación de imágenes o preparación de versiones"
+pendiente=''
 c up --wait --no-deps worker > /dev/null 2>&1
 
 fi # pruebas
 
 echo "   Datos sintéticos (${SECONDS} s)"
-contiene "se cargan" "$(c run --rm -T datos 2>&1)" "filas nuevas"
-contiene "repetir la carga no agrega nada" "$(c run --rm -T datos 2>&1)" "listos: 0 filas nuevas"
-buscar_datos() { docker run --rm --network none --user root --entrypoint grep "inmorural-$1:$version_a" -rlsF --exclude-dir=proc --exclude-dir=sys 'Inmobiliaria Los Algarrobos' / || true; }
-contiene "la búsqueda los encuentra en su imagen" "$(buscar_datos datos)" "juego.py"
-igual "ninguna imagen desplegada los incluye" "$(for i in "${imagenes[@]}"; do buscar_datos "$i" & done; wait)" ""
+bash infra/pruebas/prueba-carga.sh
+comprobar_carga inicial || falla "la carga inicial debe insertar filas"
+comprobar_carga repetida || falla "la segunda carga debe insertar cero filas"
+if ! en pruebas; then comprobar_imagenes_de_muestra; fi
 rutas_de_muestra() { echo "$(codigo "$sitio/ensayo/lote") $(codigo "$sitio/ensayo/lote/qr")"; }
 igual "las rutas de muestra no existen" "$(rutas_de_muestra)" "404 404"
 contiene "una ficha inexistente avisa en español" "$(pedir "$sitio/ensayo/lote")" "No encontramos esta página"
@@ -256,7 +299,8 @@ contiene "cada una con su perfil" "$sesion" 'ensayo-sur'
 igual "una identidad desconocida no tiene permiso" "$(estado_de_sesion "$(firmar nadie)")" 403
 igual "una sesión de otro sitio se rechaza" "$(estado_de_sesion "$(firmar vendedor-norte https://ajeno.example)")" 401
 igual "una sesión vencida se rechaza" "$(estado_de_sesion "$(firmar vendedor-norte "$origen" -60)")" 401
-contiene "se vincula un usuario de Clerk" "$(c run --rm -T datos python -m datos_sinteticos.vincular user_ensayoIntegral encargado-sur 2>&1)" "vinculado"
+vinculacion=$(c run --rm --no-deps -T datos python -m datos_sinteticos.vincular user_ensayoIntegral encargado-sur 2>&1) || falla "vinculación de ensayo (código $?)"
+contiene "se vincula un usuario de Clerk" "$vinculacion" "vinculado"
 vinculado=$(firmar user_ensayoIntegral)
 contiene "y entra como la persona inventada" "$(mi_sesion "$vinculado")" '"perfil":"encargado"'
 de_ese_usuario="persona_id = (SELECT id FROM persona WHERE sujeto = 'user_ensayoIntegral')"
@@ -350,6 +394,7 @@ sql "CREATE TABLE ensayo_persistencia (dato text); INSERT INTO ensayo_persistenc
 c up --wait --force-recreate --no-deps api > /dev/null 2>&1
 igual "el dato sigue al recrear la API" "$(sql 'SELECT dato FROM ensayo_persistencia')" "se conserva"
 c up --wait --force-recreate --no-deps base > /dev/null 2>&1
+id_base=$(c ps -q base)
 igual "el dato sigue al recrear la base" "$(sql 'SELECT dato FROM ensayo_persistencia')" "se conserva"
 c up --wait --force-recreate --no-deps almacen > /dev/null 2>&1
 token=$(firmar vendedor-norte)
@@ -378,6 +423,8 @@ c up --wait --no-deps api > /dev/null 2>&1
 esperar "la web se recupera" "En venta ahora" titulo_visible
 
 echo "9. Registros y trazas (${SECONDS} s)"
+# Un solo contenedor en la red de almacenes. Cada consulta conserva su propio proceso.
+lector=$(c run -d --rm --no-deps --entrypoint sleep buscar infinity)
 senuelo=3515550199
 en_python=$(c exec -T api python -c 'from inmorural_comun.telemetria import PERMITIDOS; print(*sorted(PERMITIDOS))')
 en_collector=$(grep -oE '(span|log)\.attributes, \[.*\]' infra/telemetria/collector.yaml |
@@ -571,13 +618,26 @@ awk -v t="$total" 'BEGIN { exit !(t < 20) }' && ok "y se atiende igual ($total s
 c stop -t 18 api worker web > /dev/null 2>&1
 salidas=$(for servicio in api worker web; do docker inspect -f '{{.State.ExitCode}}' "$(c ps -aq "$servicio")"; done | paste -sd' ')
 no_contiene "sin el Collector, el apagado no se traba (salidas: $salidas)" "$salidas" 137
-c start api worker web > /dev/null 2>&1
+# Sin el Collector, comprobar cada tramo del arranque. No abrir la portada
+# mientras se restablecen la API y su nombre en la red.
+c start api worker > /dev/null 2>&1
+esperar "la API reinicia sin el Collector" 200 codigo "$sitio/salud/listo"
+api_reiniciada=$(c ps -q api)
+desde_reinicio=$(docker inspect -f '{{.State.StartedAt}}' "$api_reiniciada")
+c start web > /dev/null 2>&1
 esperar "y los servicios arrancan" "En venta ahora" titulo_visible
-esperar "la API avisa el corte una sola vez" 1 bash -c 'sleep 3; docker compose -f infra/compose.yml logs --since 60s --no-log-prefix api | grep -c "Envío de registros interrumpido"'
+# El tiempo de arranque de la web no debe recortar la ventana de observación.
+avisos_desde_reinicio() {
+  sleep 3
+  docker logs --since "$desde_reinicio" "$api_reiniciada" 2>&1 | grep -c "Envío de registros interrumpido"
+}
+esperar "la API avisa el corte una sola vez" 1 avisos_desde_reinicio
 c start collector > /dev/null 2>&1
 sleep 2
 traza=$(pedir "$sitio/api/v1/vuelve" | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}')
 esperar_registro "al volver, el envío se reanuda solo" "$traza" "Pedido atendido"
+docker stop -t 2 "$lector" > /dev/null
+unset lector
 
 fi # servicios
 
@@ -585,44 +645,6 @@ if en pruebas; then
 # La tabla que la sección 10 comprueba la crea la 6, que acá no corre.
 [ "$grupo" = todo ] || sql "CREATE TABLE ensayo_persistencia (dato text); INSERT INTO ensayo_persistencia VALUES ('se conserva')"
 echo "10. Entrega, versiones defectuosas y reversión (${SECONDS} s)"
-paquete=/venv/lib/python3.14/site-packages/inmorural_api
-version() { docker build --quiet -t "$1" - > /dev/null; } # recibe el Dockerfile por la entrada
-for v in "$version_b" "$version_c" "$version_d"; do
-  for i in worker web entrada; do echo "FROM inmorural-$i:$version_a" | version "inmorural-$i:$v"; done
-done
-# B agrega una migración. C y D parten de B y fallan, cada una en un punto distinto.
-# Las de ensayo siguen a la última del repositorio, para no repetir su número.
-ultima=$(printf '%s\n' apps/api/inmorural_api/db/migraciones/versions/v*.py | sed -E 's/.*\/v([0-9]{4})_.*/\1/' | sort | tail -n 1)
-rev_b=$(printf '%04d' $((10#$ultima + 1)))
-rev_d=$(printf '%04d' $((10#$ultima + 2)))
-version "inmorural-api:$version_b" << FIN
-FROM inmorural-api:$version_a
-COPY <<PY $paquete/db/migraciones/versions/v${rev_b}_ensayo.py
-from alembic import op
-revision = "$rev_b"
-down_revision = "$ultima"
-def upgrade():
-    op.execute("ALTER TABLE oferta ADD COLUMN ensayo text NOT NULL DEFAULT 'b'")
-PY
-FIN
-version "inmorural-api:$version_c" << FIN
-FROM inmorural-api:$version_b
-COPY <<PY $paquete/roto/__init__.py
-PY
-COPY <<PY $paquete/roto/rutas.py
-router = None
-PY
-FIN
-version "inmorural-api:$version_d" << FIN
-FROM inmorural-api:$version_b
-COPY <<PY $paquete/db/migraciones/versions/v${rev_d}_rota.py
-from alembic import op
-revision = "$rev_d"
-down_revision = "$rev_b"
-def upgrade():
-    op.execute("ALTER TABLE oferta DROP COLUMN no_existe")
-PY
-FIN
 en_marcha() { docker inspect -f '{{.Config.Image}} {{.State.StartedAt}}' "$(c ps -q "$1")"; }
 norte=$(sql "SELECT id FROM agencia WHERE slug = 'ensayo-norte'")
 escribir_y_leer() { # código del inmueble; entra con el usuario de la API
@@ -641,19 +663,18 @@ with grupos.lectura.transaccion(agencia=agencia) as conexion:
 grupos.cerrar()
 PY
 }
-medir() { while true; do sql "SELECT count(*) FROM pg_stat_activity WHERE backend_type = 'client backend'" 2> /dev/null || true; sleep 0.3; done; }
 igual "la versión A escribe y lee" "$(escribir_y_leer ENSAYO-A)" 3
-# Desde afuera, porque la entrada también se reemplaza. Anota el momento de cada pedido sin respuesta.
-responde() { curl -skf -m 1 --resolve "inmorural.localhost:$INMORURAL_PUERTO_HTTPS:127.0.0.1" "https://inmorural.localhost:$INMORURAL_PUERTO_HTTPS/salud/listo" > /dev/null; }
-interrupciones() { while true; do responde || date +%s; sleep 0.3; done; }
-responde || falla "el servicio no responde desde el equipo antes de la entrega"
-exec 4< <(interrupciones); vigia=$!
-exec 3< <(medir); medidor=$!
-bash infra/entregar.sh "$version_b" > /dev/null 2>&1 || falla "la versión B no se entregó"
-kill "$vigia" "$medidor" 2> /dev/null; wait "$medidor" 2> /dev/null || true
-pico=$(sort -n <&3 | tail -n 1)
-echo "  pico de conexiones durante la entrega, con la medición incluida: $pico"
-echo "  corte medido: $(awk 'NR == 1 { a = $1 } { b = $1 } END { print NR ? b - a + 1 : 0 }' <&4) s"
+bash infra/pruebas/prueba-entrega.sh
+bash infra/pruebas/prueba-destinos.sh
+rutas_iniciales=$(docker exec "$id_entrada" sha256sum /tmp/rutas.inc) || falla "no se pudo leer la entrada inicial"
+comprobar_relevo() {
+  igual "se conserva la entrada durante $1" "$(c ps -q entrada)" "$id_entrada"
+  docker exec "$id_entrada" test ! -d /tmp/relevo || falla "quedó un relevo pendiente"
+  igual "se restauran las rutas originales después de $1" "$(docker exec "$id_entrada" sha256sum /tmp/rutas.inc)" "$rutas_iniciales"
+  igual "sin candidatas después de $1" "$(docker ps -aq --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME" --filter label=com.docker.compose.oneoff=True)" ""
+}
+entrega_medida "$version_b" A-B || falla "la entrega de B o su continuidad"
+comprobar_relevo A-B
 contiene "versión B en marcha" "$(en_marcha api)" "inmorural-api:$version_b"
 igual "la base está en la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" "$rev_b"
 igual "la versión B escribe y lee" "$(escribir_y_leer ENSAYO-B)" 4
@@ -667,7 +688,8 @@ contiene "una migración defectuosa se nombra" "$rechazo" "$rev_d"
 contiene "y se rechaza" "$rechazo" "falló el paso migraciones"
 igual "la versión sana nunca dejó de atender" "$(en_marcha api) $(codigo "$sitio/salud/listo")" "$sana 200"
 igual "no quedan candidatas" "$(docker ps -q --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME" --filter label=com.docker.compose.oneoff=True)" ""
-bash infra/entregar.sh "$version_a" > /dev/null 2>&1 || falla "la versión A no volvió"
+entrega_medida "$version_a" B-A || falla "la vuelta de A o su continuidad"
+comprobar_relevo B-A
 for i in "${imagenes[@]}"; do contiene "versión A de vuelta en $i" "$(en_marcha "$i")" "inmorural-$i:$version_a"; done
 igual "la base conserva la migración de B" "$(sql 'SELECT version_num FROM alembic_version')" "$rev_b"
 igual "la versión A escribe y lee con ese esquema" "$(escribir_y_leer ENSAYO-A2)" 5

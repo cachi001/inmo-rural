@@ -12,7 +12,7 @@ import { darPermiso, decidir, type Oferta } from "./api";
 import { type Accion, momentoDelDia, type Respuesta } from "./datos";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ACCIONES: readonly Accion[] = ["enviar", "aprobar", "rechazar", "reemplazar_borrador"];
+const ACCIONES: readonly Accion[] = ["pedir_difusion", "enviar", "aprobar", "rechazar", "reemplazar_borrador"];
 const SIN_CONFIRMAR: Respuesta = {
   tipo: "error",
   mensaje: "No pudimos confirmar el cambio. Reintentá: no se va a repetir.",

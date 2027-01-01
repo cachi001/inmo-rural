@@ -6,7 +6,11 @@ import { useRef, useState } from "react";
 
 import { Icono } from "../cartera/Icono";
 import p from "../cartera/panel.module.css";
-import { Pasos } from "../cartera/Pasos";
+import { useCorreccion } from "../cartera/correccion";
+import { PasoCarga } from "../cartera/PasoCarga";
+import type { Campos } from "../cartera/ficha";
+import { confirmarGuardado } from "../cartera/GuardadoEnSesion";
+import ui from "../cartera/carga.module.css";
 import { crearIntentos, type Intentos } from "../comun/intento";
 import type { Acceso } from "../ingreso/consultarSesion";
 import { Aviso } from "../revision/Partes";
@@ -49,6 +53,9 @@ import { Fraccion, type Lote, Pin, QueVeElVisitante } from "./Partes";
 import u from "./ubicacion.module.css";
 
 export type Props = {
+  corregir?: string | undefined;
+  campos?: Campos;
+  portada?: string | undefined;
   slug: string;
   perfil: Acceso["perfil"];
   oferta: { id: string; version: number; referencia: string };
@@ -82,7 +89,10 @@ const PROBLEMAS = {
 } as const;
 
 export function Ubicacion({
+  corregir,
   slug,
+  campos,
+  portada,
   perfil,
   oferta,
   revision,
@@ -99,6 +109,7 @@ export function Ubicacion({
   claveDeImagen,
 }: Props) {
   const router = useRouter();
+  const volver = useCorreccion(corregir);
   const intentos = useRef<Intentos>(undefined);
   const [guardado, setGuardado] = useState(() => marcasLeidas({ lugar, parcela, area }));
   const [marcas, setMarcas] = useState(guardado);
@@ -106,6 +117,10 @@ export function Ubicacion({
   const [activo, setActivo] = useState<Clave | "contorno">(lote && lugar.punto_privado ? "contorno" : "privado");
   /** Puntos que ya se intentaron escribir: antes de eso no se marca el error. */
   const [revisados, setRevisados] = useState<readonly Clave[]>([]);
+  const [zona, setZona] = useState(!!lugar.punto_publico);
+  const [verPrivados, setVerPrivados] = useState(false);
+  const privados = useRef<HTMLDetailsElement>(null);
+  const despues = useRef<string | undefined>(undefined);
   const [conMapa, setConMapa] = useState(true);
   const [ocupado, setOcupado] = useState(false);
   const [fallo, setFallo] = useState<string>();
@@ -114,16 +129,18 @@ export function Ubicacion({
 
   const encargado = perfil === "encargado";
   const exacta = lugar.precision === "exacta";
+  const llegada = exacta && lugar.permitir_llegada ? lugar.entrada?.coordinates : undefined;
   const fijo = revision.estado !== "borrador" || cerrada || exacta;
   const base = `/panel/${slug}/propiedad/${oferta.referencia}`;
-  const cambiado = JSON.stringify(marcas) !== JSON.stringify(guardado);
+  const cambiado = JSON.stringify(marcas) !== JSON.stringify(guardado)
+    || zona !== !!puntoDe(guardado.escrito.publico);
   const cerca = demasiadoCerca(marcas);
   const { trazo } = marcas;
   const abierto = estaAbierto(trazo);
   const problema = problemaDe(trazo);
   const sinTerminar = abierto || problema !== undefined;
   const impedido = Boolean(cerca) || sinTerminar;
-  const dibujando = activo === "contorno" && !fijo;
+  const dibujando = activo === "contorno" && !fijo && !ocupado;
   const puntos: Puntos = {};
   for (const clave of CLAVES) {
     const par = puntoDe(marcas.escrito[clave]);
@@ -154,15 +171,31 @@ export function Ubicacion({
     return actuales;
   };
 
-  const guardar = async (sobre: number, contra: Marcas = guardado) => {
-    if (ocupado) return;
+  const guardar = async (sobre: number, contra: Marcas = guardado, ruta?: string) => {
+    if (ocupado || fijo) return;
+    if (!conflicto) despues.current = ruta;
+    if (impedido) {
+      if (sinTerminar && privados.current) privados.current.open = true;
+      setFallo(cerca ? "Alejá la zona pública de las marcas privadas." : "Terminá el contorno o borralo para continuar.");
+      return;
+    }
+    if (zona && !puntos.publico) {
+      setFallo("Marcá una zona aproximada o elegí Solo el paraje para seguir sin mapa.");
+      setRevisados(CLAVES);
+      document.getElementById("publico-latitud")?.focus();
+      return;
+    }
     const armado = lugarDe(marcas);
     if ("errores" in armado) {
       setRevisados(CLAVES);
-      setActivo(armado.errores[0] ?? activo);
+      if (privados.current) privados.current.open = true;
+      const primero = armado.errores[0];
+      if (primero) {
+        setActivo(primero);
+        requestAnimationFrame(() => document.getElementById(primero + "-latitud")?.focus());
+      }
       return;
     }
-    if (sinTerminar) return;
     setFallo(undefined);
     setOcupado(true);
     intentos.current ??= crearIntentos();
@@ -201,15 +234,21 @@ export function Ubicacion({
     }
     setMarcas(tomar(r.version, r));
     setConflicto(undefined);
+    setZona(!!r.lugar.punto_publico);
+    confirmarGuardado(base);
     setListo((antes) => antes + 1);
-    router.refresh();
+    if (despues.current) router.push(despues.current);
+    else router.refresh();
   };
 
   const fila = (clave: Clave) => {
-    const { nombre, detalle, marcado } = PUNTOS[clave];
+    const { nombre, marcado } = PUNTOS[clave];
+    const detalle = exacta && clave === "entrada"
+      ? llegada ? "Punto de llegada con permiso vigente" : "No se muestra al visitante"
+      : PUNTOS[clave].detalle;
     const escrito = marcas.escrito[clave];
     const punto = puntos[clave];
-    const elegido = activo === clave;
+    const elegido = clave === "publico" || activo === clave;
     const malEscrito = revisados.includes(clave) && puntoDe(escrito) === null;
     const campo = (cual: keyof Escrito, etiqueta: string, ejemplo: string) => (
       <div>
@@ -227,7 +266,7 @@ export function Ubicacion({
     );
     return (
       <div className={u.punto} key={clave}>
-        <label className={u.elegir}>
+        {clave !== "publico" && <label className={u.elegir}>
           <input
             type="radio"
             name="punto"
@@ -242,7 +281,7 @@ export function Ubicacion({
             <small>{clave === "privado" && lote ? DETALLE_DEL_LOTE : detalle}</small>
           </span>
           <span className={`${p.st} ${punto ? p.ok : p.off}`}>{punto ? marcado : "Sin marcar"}</span>
-        </label>
+        </label>}
         {elegido && !fijo && (
           <div
             className={u.coordenadas}
@@ -255,7 +294,10 @@ export function Ubicacion({
             {campo("latitud", "Latitud", "-37,32000")}
             {campo("longitud", "Longitud", "-59,13000")}
             {(escrito.latitud || escrito.longitud) && (
-              <button type="button" className={u.enlace} onClick={() => poner(clave, { latitud: "", longitud: "" })}>
+              <button type="button" className={u.enlace} onClick={() => {
+                poner(clave, { latitud: "", longitud: "" });
+                if (clave === "publico") setZona(false);
+              }}>
                 Quitar este punto
               </button>
             )}
@@ -269,7 +311,7 @@ export function Ubicacion({
         {clave === "publico" && cerca && !fijo && (
           <p className={u.error} role="alert">
             Está a {distancia(cerca.metros)} {cerca.de === "privado" ? "del punto privado" : "de la entrada"}. Marcala a 1 km o
-            más{conMapa ? ", fuera del círculo" : ""}.
+            más.
           </p>
         )}
         {clave === "entrada" &&
@@ -335,7 +377,7 @@ export function Ubicacion({
           </span>
           <span>
             <b>Contorno</b>
-            <small>El borde de lo que se vende. Solo lo ve el equipo</small>
+            <small>{exacta ? "El borde de lo que se vende" : "El borde de lo que se vende. Solo lo ve el equipo"}</small>
           </span>
           <span className={`${p.st} ${clase}`}>{estado}</span>
         </label>
@@ -387,7 +429,7 @@ export function Ubicacion({
   const notaDeLaFraccion = () => {
     const nota = (texto: string) => <p className={`${p.muted} ${p.small} ${u.bajo}`}>{texto}</p>;
     if (fijo) return null;
-    if (!encargado) return nota("La confirma el encargado. Si cambia el contorno, la tiene que confirmar de nuevo.");
+    if (!encargado) return nota("La confirma el encargado. Si cambia el contorno o la superficie, pedile que la confirme de nuevo.");
     const detalle = !lote?.ofrecida
       ? "Primero cargá la superficie ofrecida en Datos."
       : sinTerminar
@@ -467,30 +509,14 @@ export function Ubicacion({
   }
 
   const opciones = exacta ? { exacta: "Exacta" } : PRECISIONES;
+  const siguiente = (ruta: string) => void guardar(version, guardado, ruta);
   return (
-    <>
-      <Link className={p.back} href={base}>
-        <Icono nombre="volver" /> Volver a {titulo}
-      </Link>
-      <div className={p.head}>
-        <div>
-          <h1>Ubicación</h1>
-          <p className={p.muted}>{titulo}</p>
-        </div>
-        <div className={p.row}>
-          {!fijo && !conflicto && (
-            <button
-              type="button"
-              className={p.btn}
-              disabled={ocupado || impedido}
-              onClick={() => void guardar(version)}
-            >
-              <Icono nombre="guardar" /> {ocupado ? "Guardando…" : "Guardar ubicación"}
-            </button>
-          )}
-        </div>
-      </div>
-      <Pasos actual="Ubicación" base={base} cambiado={cambiado} />
+    <PasoCarga volver={volver} destino={{ slug, titulo, oferta, revision }} paso="Ubicación" campos={campos}
+      cambiado={cambiado} ocupado={ocupado} bloqueado={fijo} conflicto={!!conflicto} fallo={fallo}
+      guardar={siguiente} portada={portada ? "/panel/" + slug + "/fotos/" + portada : undefined}
+      continuar={zona ? "Guardar y continuar" : "Seguir sin mapa"}>
+      <h2>Ubicación de la propiedad</h2>
+      <p className={p.muted}>Elegí qué ubicación querés que vean los interesados.</p>
       {aviso}
       {fallo && (
         <Aviso titulo="No se guardó" tono="falla">
@@ -547,6 +573,7 @@ export function Ubicacion({
                 disabled={ocupado}
                 onClick={() => {
                   setMarcas(tomar(conflicto.version, conflicto));
+                  setZona(!!conflicto.lugar.punto_publico);
                   setConflicto(undefined);
                   setFallo(undefined);
                   router.refresh();
@@ -561,57 +588,49 @@ export function Ubicacion({
           </details>
         </div>
       )}
-      <div className={u.columnas}>
-        <Mapa
-          puntos={puntos}
-          limites={!dibujando}
-          dibujo={{
-            trazo,
-            ...(dibujando && {
-              editar: {
-                mover: (esquina, par) =>
-                  trazar((antes) => ({ ...antes, vertices: antes.vertices.map((v, i) => (i === esquina ? par : v)) })),
-                cerrar,
-              },
-            }),
-          }}
-          herramientas={herramientas}
-          satelite={{ clave: claveDeImagen }}
-          sinMapa={
-            fijo
-              ? "Los puntos están guardados."
-              : lote
-                ? "Podés escribir las coordenadas de cada punto, confirmar la fracción y guardar igual."
-                : "Podés escribir las coordenadas de cada punto y guardar igual."
-          }
-          alCambiar={setConMapa}
-          {...(!fijo && {
-            guia: guia(),
-            alTocar: (par) => {
-              if (activo !== "contorno") poner(activo, escribir(par));
-              else if (!trazo.cerrado) trazar((antes) => ({ ...antes, vertices: [...antes.vertices, par] }));
-            },
-          })}
-        />
-        <div>
-          {lote && (
+      <fieldset className={u.guiada} disabled={ocupado} aria-label="Ubicación">
+        {lote && (
+          <section id="fraccion" tabIndex={-1} className={u.lote}>
+            <strong>Fracción del lote · Obligatoria para enviar</strong>
             <Fraccion lote={lote} dibujo={dichoDelTrazo(trazo)} confirmada={marcas.fraccion}>
               {notaDeLaFraccion()}
             </Fraccion>
-          )}
-          <div className={p.box}>
-            <fieldset className={u.puntos}>
-              <legend>En el mapa</legend>
-              <p className={`${p.muted} ${p.small} ${u.intro}`}>
-                {fijo
-                  ? "Así quedó guardado."
-                  : conMapa
-                    ? "Elegí qué marcar y tocá el mapa."
-                    : "Elegí un punto y escribí sus coordenadas."}
-              </p>
-              {CLAVES.map(fila)}
-              {filaDelContorno()}
-            </fieldset>
+          </section>
+        )}
+        <div className={u.paraje}>
+          <Icono nombre="lugar" />
+          <div><small>Paraje o zona · Obligatorio para enviar</small><b>{paraje || "Por completar en Datos"}</b></div>
+          <Link href={base + "/editar"}>{fijo ? "Ver datos" : "Editar"}</Link>
+        </div>
+        {!exacta && <fieldset disabled={fijo}>
+          <legend>Mapa público <small>Opcional</small></legend>
+          <div className={ui.opciones}>
+            <label>
+              <input type="radio" name="zona" checked={!zona} onChange={() => {
+                setZona(false);
+                poner("publico", { latitud: "", longitud: "" });
+              }} />
+              Solo el paraje
+            </label>
+            <label>
+              <input type="radio" name="zona" checked={zona} onChange={() => {
+                setZona(true);
+                setFallo(undefined);
+              }} />
+              Zona aproximada
+            </label>
+          </div>
+        </fieldset>}
+        {zona && !exacta && (
+          <div className={u.publica}>
+            <Mapa puntos={puntos.publico ? { publico: puntos.publico } : {}} limites={false}
+              sinMapa="Podés escribir las coordenadas de la zona pública."
+              {...(!fijo && !ocupado && {
+                guia: "Tocá el mapa para marcar la zona aproximada",
+                alTocar: (par) => poner("publico", escribir(par)),
+              })} />
+            <p className={p.muted}>Marcá una zona a 1 km o más de la entrada y del punto privado.</p>
+            {fila("publico")}
             <div className={u.zona}>
               <label htmlFor="precision">Cómo se describe la zona</label>
               <select
@@ -630,6 +649,84 @@ export function Ubicacion({
               </select>
             </div>
           </div>
+        )}
+        {exacta && (
+          <div className={u.publica}>
+            <h2>Ubicación que ve el visitante</h2>
+            {(lugar.punto_publico || llegada) && (
+              <Mapa
+                chico
+                puntos={{
+                  ...(lugar.punto_publico && { publico: lugar.punto_publico.coordinates }),
+                  ...(llegada && { entrada: llegada }),
+                }}
+                nombres={{ publico: "Punto público", entrada: "Entrada" }}
+                sinMapa="La ubicación exacta está guardada."
+              />
+            )}
+            <p className={p.muted}>
+              {llegada
+                ? "Con permiso vigente, el visitante también puede ver la entrada como punto de llegada."
+                : "La entrada no se muestra al visitante."}{" "}
+              El punto privado solo lo ve el equipo.
+            </p>
+          </div>
+        )}
+        {exacta && trazo.cerrado && (
+          <p>El contorno se publica en el recorrido 3D mientras el permiso del propietario esté vigente.</p>
+        )}
+        {!exacta && (
+          <QueVeElVisitante
+            conContorno={trazo.cerrado}
+            paraje={paraje}
+            precision={marcas.precision}
+            conZona={Boolean(puntos.publico) && marcas.precision !== "exacta"}
+          />
+        )}
+        <details ref={privados} className={ui.detalles} onToggle={(e) => setVerPrivados(e.currentTarget.open)}>
+          <summary><Icono nombre="candado" /> {exacta ? "Entrada y punto privado" : "Datos privados del equipo"} <Icono nombre="abajo" /></summary>
+          <p className={p.muted}>{exacta
+            ? "La entrada confirmada es obligatoria para una ubicación exacta. El punto privado es opcional."
+            : "El punto privado y la entrada son opcionales. Solo los ve el equipo."}</p>
+          <fieldset className={u.puntos}>
+            <legend>{exacta ? "Puntos guardados" : <>En el mapa privado <small>Opcional</small></>}</legend>
+            <p className={p.muted}>{fijo ? "Así quedó guardado." : "Elegí qué marcar y tocá el mapa o escribí las coordenadas."}</p>
+            {fila("privado")}
+            {fila("entrada")}
+            {filaDelContorno()}
+          </fieldset>
+          <Mapa
+            visible={verPrivados}
+            puntos={{ ...(puntos.privado && { privado: puntos.privado }), ...(puntos.entrada && { entrada: puntos.entrada }) }}
+            limites={!dibujando}
+            dibujo={{
+              trazo,
+              ...(dibujando && {
+                editar: {
+                  mover: (esquina, par) =>
+                    trazar((antes) => ({ ...antes, vertices: antes.vertices.map((v, i) => (i === esquina ? par : v)) })),
+                  cerrar,
+                },
+              }),
+            }}
+            herramientas={herramientas}
+            satelite={{ clave: claveDeImagen }}
+            sinMapa={
+              fijo
+                ? "Los puntos están guardados."
+                : lote
+                  ? "Podés escribir las coordenadas de cada punto, confirmar la fracción y guardar igual."
+                  : "Podés escribir las coordenadas de cada punto y guardar igual."
+            }
+            alCambiar={setConMapa}
+            {...(!fijo && !ocupado && {
+              guia: guia(),
+              alTocar: (par) => {
+                if (activo !== "contorno") poner(activo, escribir(par));
+                else if (!trazo.cerrado) trazar((antes) => ({ ...antes, vertices: [...antes.vertices, par] }));
+              },
+            })}
+          />
           {!lote && trazo.cerrado && (
             <div className={p.box}>
               <h2>Superficies</h2>
@@ -646,19 +743,15 @@ export function Ubicacion({
               </p>
             </div>
           )}
-          <QueVeElVisitante
-            conContorno={trazo.cerrado}
-            paraje={paraje}
-            precision={marcas.precision}
-            conZona={Boolean(puntos.publico) && marcas.precision !== "exacta"}
-          />
-        </div>
-      </div>
-      {listo > 0 && (
-        <p key={listo} className={p.listo} role="status">
-          Ubicación guardada
-        </p>
-      )}
-    </>
+        </details>
+        {!fijo && !conflicto && (
+          <button type="button" className={u.enlace} disabled={ocupado || impedido || !cambiado}
+            onClick={() => void guardar(version)}>
+            <Icono nombre="guardar" /> {ocupado ? "Guardando…" : "Guardar ubicación"}
+          </button>
+        )}
+      </fieldset>
+      {listo > 0 && <p key={listo} className={p.listo} role="status">Ubicación guardada</p>}
+    </PasoCarga>
   );
 }

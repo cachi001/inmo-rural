@@ -23,6 +23,8 @@ export function Marco({
   children: ReactNode;
 }) {
   const base = `/panel/${acceso.slug}`;
+  const inmobiliaria = acceso.nombre.replace(/^Inmobiliaria /, "");
+  const cuenta = `${persona} ${PERFIL[acceso.perfil]}`;
   const secciones = (
     <>
       <Seccion href={base}>
@@ -74,11 +76,11 @@ export function Marco({
           {NOMBRE_DE_MARCA}
         </a>
         <details className={estilos.sw} name="lado">
-          <summary aria-label="Cambiar de inmobiliaria">
+          <summary aria-label={`Inmobiliaria ${inmobiliaria} · Cambiar de inmobiliaria`}>
             <Icono nombre="inmobiliaria" />
             <span className={estilos.who}>
-              <small>Inmobiliaria</small>
-              <b>{acceso.nombre.replace(/^Inmobiliaria /, "")}</b>
+              <small>Inmobiliaria</small>{" "}
+              <b>{inmobiliaria}</b>
             </span>
             <Icono nombre="abajo" />
           </summary>
@@ -104,12 +106,12 @@ export function Marco({
           <div>{secciones}</div>
         </details>
         <details className={estilos.user} name="lado">
-          <summary aria-label="Tu cuenta">
+          <summary aria-label={persona === "Tu cuenta" ? cuenta : `${cuenta} · Tu cuenta`}>
             <span className={estilos.av}>
               <Icono nombre="perfil" />
             </span>
             <span className={estilos.who}>
-              <b>{persona}</b>
+              <b>{persona}</b>{" "}
               <small>{PERFIL[acceso.perfil]}</small>
             </span>
             <Icono nombre="abajo" />

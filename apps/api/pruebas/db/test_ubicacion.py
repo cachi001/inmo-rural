@@ -338,8 +338,8 @@ def test_a06_otra_ubicacion_invalida_la_difusion(encargada: Sesion) -> None:
     distinta = lugar(punto_privado=punto((-59.1377, -37.3211)))
     assert ubicar(encargada, oferta, revision, version + 1, distinta).status_code == 200
     assert decision() is None
-    assert encargada.decidir(oferta, revision, "enviar", version + 2).status_code == 200
-    rechazo(encargada.decidir(oferta, revision, "aprobar", version + 3), "permiso_difusion")
+    rechazo(encargada.decidir(oferta, revision, "enviar", version + 2), "permiso_difusion")
+    assert encargada.leer(oferta)["resumen"]["estado"] == "borrador"
 
 
 def test_un_bloqueo_de_difusion_se_conserva(encargada: Sesion) -> None:

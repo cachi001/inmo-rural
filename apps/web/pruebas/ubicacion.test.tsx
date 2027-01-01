@@ -190,6 +190,19 @@ test("lo que no es un borrador se mira y no se cambia", () => {
   }
 });
 
+test.each([true, false])("una ubicación exacta explica la llegada pública habilitada=%s", (permitir_llegada) => {
+  const html = pantalla({ lugar: { ...LUGAR, precision: "exacta", permitir_llegada } });
+  expect(html).toContain("Ubicación que ve el visitante");
+  expect(html).toContain(permitir_llegada
+    ? "Con permiso vigente, el visitante también puede ver la entrada como punto de llegada."
+    : "La entrada no se muestra al visitante.");
+  expect(html).toContain("La entrada confirmada es obligatoria");
+  expect(html).not.toContain("El punto privado y la entrada son opcionales");
+  expect(html).not.toContain("Solo la ve el equipo");
+  expect(html).not.toContain("El borde de lo que se vende. Solo lo ve el equipo");
+  expect(html).not.toContain("Tocá el mapa");
+});
+
 test("una copia pide volver a confirmar la entrada", () => {
   const copia = { publicada: true, lugar: { ...LUGAR, confirmar_entrada: false } as Lugar };
   expect(pantalla(copia)).toContain("Copiada de la versión publicada");

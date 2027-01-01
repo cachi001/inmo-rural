@@ -7,13 +7,13 @@ import {
   mostrarImporte,
   mostrarSuperficie,
   sugerencia,
-  totalPorHectarea,
+  mostrarTotalPorHectarea,
 } from "./lectura";
 
 type Esquemas = components["schemas"];
 export type Oferta = Esquemas["Oferta"];
 /** Solo lo que usa la pantalla; la ubicación se pide aparte. */
-export type Revision = Pick<Esquemas["Revision"], "id" | "estado" | "contenido" | "autorizacion">;
+export type Revision = Pick<Esquemas["Revision"], "id" | "estado" | "contenido" | "autorizacion" | "version_oferta">;
 export type Edicion = Esquemas["Edicion"];
 export type Tipo = Esquemas["Tipo"];
 export type Operacion = Esquemas["Operacion"];
@@ -150,7 +150,7 @@ export function camposDe(oferta: Oferta, tipo: Tipo, contenido: Edicion | undefi
 }
 
 export type Errores = Partial<
-  Record<"referencia" | "loteo_nombre" | "numero_lote" | "importe" | "ofrecida" | "cubierta" | "terreno", string>
+  Record<"referencia" | "loteo" | "loteo_nombre" | "numero_lote" | "importe" | "ofrecida" | "cubierta" | "terreno", string>
 >;
 
 export function armarEdicion(campos: Campos, extras: Extras): { edicion: Edicion } | { errores: Errores } {
@@ -245,6 +245,8 @@ export type Fila = {
   referencia: string;
   nombre: string;
   paraje: string;
+  pendientesDeCarga?: string[];
+  portada?: string;
   /** «Loteo Los Sauces, lote 7», si es parte de uno. */
   loteo?: string;
   tipo: Tipo | undefined;
@@ -262,10 +264,22 @@ export function filaDe(oferta: Oferta): Fila {
   const area = casa ? r.cubierta_m2 : r?.ofrecida_m2;
   const precio = r?.precio;
   const loteo = dichoDelLoteo(oferta);
+  const estado = estadoDe(oferta);
+  const pendientesDeCarga: string[] = [];
+  if (estado.grupo === "borrador" && r && (r.tipo === "campo" || r.tipo === "lote" || casa)) {
+    if (!r.titulo) pendientesDeCarga.push("Nombre");
+    if (!r.zona) pendientesDeCarga.push("Paraje");
+    if (!area) pendientesDeCarga.push(casa ? "Superficie cubierta" : "Superficie");
+    if (!precio || precio.modo === "pendiente") pendientesDeCarga.push("Precio");
+  }
   return {
+    ...(pendientesDeCarga.length && { pendientesDeCarga }),
+    ...(r?.portada_id && { portada: r.portada_id }),
     ...(loteo && { loteo }),
     referencia: oferta.referencia,
-    nombre: r?.titulo ?? "Sin nombre",
+    nombre: r?.titulo ?? (r?.tipo && estado.grupo === "borrador"
+      ? TIPOS[r.tipo] + " en " + oferta.operacion
+      : "Sin nombre"),
     paraje: r?.zona ?? "",
     tipo: r?.tipo,
     superficie: !area
@@ -275,9 +289,9 @@ export function filaDe(oferta: Oferta): Fila {
         : (superficieDe(r?.tipo, area) ?? ""),
     precio:
       precio?.modo === "informado" && precio.base === "ha" && r?.ofrecida_m2
-        ? `${precio.moneda} ${mostrarImporte(totalPorHectarea(precio.importe, r.ofrecida_m2))}`
+        ? mostrarTotalPorHectarea(precio.moneda, precio.importe, r.ofrecida_m2) ?? precioCorto(precio)
         : precioCorto(precio),
-    estado: estadoDe(oferta),
+    estado,
   };
 }
 
@@ -286,16 +300,14 @@ export function datosDe(oferta: Oferta, tipo: Tipo, contenido: Edicion | undefin
   const precio = contenido?.precio;
   const area = contenido?.ofrecida_m2;
   const metros = (valor: string | undefined) => (valor ? `${mostrarSuperficie(valor, "m2")} m²` : "No informada");
-  const precios: [string, string][] =
-    precio?.modo === "informado" && precio.base === "ha"
-      ? [
-          ["Precio por hectárea", `${precio.moneda} ${mostrarImporte(precio.importe)}`],
-          [
-            "Precio total",
-            area ? `${precio.moneda} ${mostrarImporte(totalPorHectarea(precio.importe, area))}` : "Pendiente",
-          ],
-        ]
-      : [[precio?.modo === "informado" ? "Precio total" : "Precio", precioCorto(precio)]];
+  const precios: [string, string][] = [];
+  if (precio?.modo === "informado" && precio.base === "ha") {
+    precios.push(["Precio por hectárea", `${precio.moneda} ${mostrarImporte(precio.importe)}`]);
+    const total = area ? mostrarTotalPorHectarea(precio.moneda, precio.importe, area) : "Pendiente";
+    if (total !== null) precios.push(["Precio total", total]);
+  } else {
+    precios.push([precio?.modo === "informado" ? "Precio total" : "Precio", precioCorto(precio)]);
+  }
   return [
     ["Operación", OPERACIONES[oferta.operacion]],
     ["Tipo", TIPOS[tipo]],

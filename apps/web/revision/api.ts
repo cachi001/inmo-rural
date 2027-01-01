@@ -14,12 +14,18 @@ export async function vistaPrevia(
   api: Api,
   ofertaId: string,
   revisionId: string,
+  version?: number,
 ): Promise<{ faltantes: string[] } | "sin_servicio"> {
-  const { data, response } = await api.cliente.GET(
+  const resultado = await api.cliente.GET(
     "/agencias/{agenciaId}/ofertas/{ofertaId}/revisiones/{revisionId}/previa",
     { ...encabezados(api), params: { path: { agenciaId: api.agenciaId, ofertaId, revisionId } } },
-  );
-  if (data) return { faltantes: data.faltantes };
+  ).catch(() => undefined);
+  if (!resultado) return "sin_servicio";
+  const { data, response } = resultado;
+  if (data) {
+    if (version !== undefined && (data.version_oferta !== version || data.revision_id !== revisionId)) return "sin_servicio";
+    return { faltantes: data.faltantes };
+  }
   if (response.status >= 500 || response.status === 429) return "sin_servicio";
   throw new Error("La API no respondió la vista previa");
 }

@@ -251,7 +251,7 @@ const revisar = (cambios: Partial<PropsDeRevision> = {}) => renderToStaticMarkup
 test("primero la fracción y después el permiso", () => {
   const falta = revisar();
   expect(falta).toContain("Falta confirmar la fracción");
-  expect(falta).toContain('href="/panel/algarrobos/propiedad/la-021/ubicacion"');
+  expect(falta).toContain('href="/panel/algarrobos/propiedad/la-021/ubicacion?corregir=fraccion"');
   expect(falta).toContain("Se da después de confirmar la fracción");
   expect(falta).not.toContain("Guardar permiso");
   expect(falta).not.toContain("Completar datos");
@@ -263,7 +263,7 @@ test("primero la fracción y después el permiso", () => {
 test("el vendedor sabe quién la confirma, y lo que falta en Datos se pide aparte", () => {
   const html = revisar({ perfil: "vendedor", faltantes: ["precio_pendiente", "fraccion_confirmada"] });
   expect(html).toContain("La confirma el encargado en Ubicación");
-  expect(html).toContain("Completá el precio.");
+  expect(html).toContain("editar?corregir=precio");
   expect(html).not.toContain("Ir a Ubicación");
 });
 
@@ -385,7 +385,7 @@ test("el editor ofrece los loteos en el alta y después los deja fijos", () => {
   expect(alta).toContain("Parte de un loteo");
   expect(alta).toContain("Los Sauces</option>");
   expect(alta).toContain("+ Cargar un loteo nuevo");
-  expect(alta).toContain("Superficie ofrecida (m²)");
+  expect(alta).not.toContain("Superficie ofrecida (m²)");
   const edicion = renderToStaticMarkup(
     <Editor
       slug="a"
@@ -395,6 +395,7 @@ test("el editor ofrece los loteos en el alta y después los deja fijos", () => {
       oferta={{ id: OFERTA, version: 2 }}
     />,
   );
+  expect(edicion).toContain("Superficie ofrecida (m²)");
   expect(edicion).toContain("No se cambian después de cargarlo.");
   expect(edicion).toContain("La fracción está confirmada con 3.000 m²");
   expect(edicion).not.toContain("Lote suelto");
