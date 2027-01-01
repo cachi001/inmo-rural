@@ -7,7 +7,7 @@ import {
   mostrarImporte,
   mostrarSuperficie,
   sugerencia,
-  totalPorHectarea,
+  mostrarTotalPorHectarea,
 } from "./lectura";
 
 type Esquemas = components["schemas"];
@@ -289,7 +289,7 @@ export function filaDe(oferta: Oferta): Fila {
         : (superficieDe(r?.tipo, area) ?? ""),
     precio:
       precio?.modo === "informado" && precio.base === "ha" && r?.ofrecida_m2
-        ? `${precio.moneda} ${mostrarImporte(totalPorHectarea(precio.importe, r.ofrecida_m2))}`
+        ? mostrarTotalPorHectarea(precio.moneda, precio.importe, r.ofrecida_m2) ?? precioCorto(precio)
         : precioCorto(precio),
     estado,
   };
@@ -306,7 +306,7 @@ export function datosDe(oferta: Oferta, tipo: Tipo, contenido: Edicion | undefin
           ["Precio por hectárea", `${precio.moneda} ${mostrarImporte(precio.importe)}`],
           [
             "Precio total",
-            area ? `${precio.moneda} ${mostrarImporte(totalPorHectarea(precio.importe, area))}` : "Pendiente",
+            (area && mostrarTotalPorHectarea(precio.moneda, precio.importe, area)) || "Pendiente",
           ],
         ]
       : [[precio?.modo === "informado" ? "Precio total" : "Precio", precioCorto(precio)]];

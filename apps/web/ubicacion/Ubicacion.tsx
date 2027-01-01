@@ -129,6 +129,7 @@ export function Ubicacion({
 
   const encargado = perfil === "encargado";
   const exacta = lugar.precision === "exacta";
+  const llegada = exacta && lugar.permitir_llegada ? lugar.entrada?.coordinates : undefined;
   const fijo = revision.estado !== "borrador" || cerrada || exacta;
   const base = `/panel/${slug}/propiedad/${oferta.referencia}`;
   const cambiado = JSON.stringify(marcas) !== JSON.stringify(guardado)
@@ -241,7 +242,10 @@ export function Ubicacion({
   };
 
   const fila = (clave: Clave) => {
-    const { nombre, detalle, marcado } = PUNTOS[clave];
+    const { nombre, marcado } = PUNTOS[clave];
+    const detalle = exacta && clave === "entrada"
+      ? llegada ? "Punto de llegada con permiso vigente" : "No se muestra al visitante"
+      : PUNTOS[clave].detalle;
     const escrito = marcas.escrito[clave];
     const punto = puntos[clave];
     const elegido = clave === "publico" || activo === clave;
@@ -373,7 +377,7 @@ export function Ubicacion({
           </span>
           <span>
             <b>Contorno</b>
-            <small>El borde de lo que se vende. Solo lo ve el equipo</small>
+            <small>{exacta ? "El borde de lo que se vende" : "El borde de lo que se vende. Solo lo ve el equipo"}</small>
           </span>
           <span className={`${p.st} ${clase}`}>{estado}</span>
         </label>
@@ -646,6 +650,28 @@ export function Ubicacion({
             </div>
           </div>
         )}
+        {exacta && (
+          <div className={u.publica}>
+            <h2>Ubicación que ve el visitante</h2>
+            {(lugar.punto_publico || llegada) && (
+              <Mapa
+                chico
+                puntos={{
+                  ...(lugar.punto_publico && { publico: lugar.punto_publico.coordinates }),
+                  ...(llegada && { entrada: llegada }),
+                }}
+                nombres={{ publico: "Punto público", entrada: "Entrada" }}
+                sinMapa="La ubicación exacta está guardada."
+              />
+            )}
+            <p className={p.muted}>
+              {llegada
+                ? "Con permiso vigente, el visitante también puede ver la entrada como punto de llegada."
+                : "La entrada no se muestra al visitante."}{" "}
+              El punto privado solo lo ve el equipo.
+            </p>
+          </div>
+        )}
         {exacta && trazo.cerrado && (
           <p>El contorno se publica en el recorrido 3D mientras el permiso del propietario esté vigente.</p>
         )}
@@ -658,10 +684,12 @@ export function Ubicacion({
           />
         )}
         <details ref={privados} className={ui.detalles} onToggle={(e) => setVerPrivados(e.currentTarget.open)}>
-          <summary><Icono nombre="candado" /> Datos privados del equipo <Icono nombre="abajo" /></summary>
-          <p className={p.muted}>El punto privado y la entrada son opcionales. Solo los ve el equipo.</p>
+          <summary><Icono nombre="candado" /> {exacta ? "Entrada y punto privado" : "Datos privados del equipo"} <Icono nombre="abajo" /></summary>
+          <p className={p.muted}>{exacta
+            ? "La entrada confirmada es obligatoria para una ubicación exacta. El punto privado es opcional."
+            : "El punto privado y la entrada son opcionales. Solo los ve el equipo."}</p>
           <fieldset className={u.puntos}>
-            <legend>En el mapa privado <small>Opcional</small></legend>
+            <legend>{exacta ? "Puntos guardados" : <>En el mapa privado <small>Opcional</small></>}</legend>
             <p className={p.muted}>{fijo ? "Así quedó guardado." : "Elegí qué marcar y tocá el mapa o escribí las coordenadas."}</p>
             {fila("privado")}
             {fila("entrada")}

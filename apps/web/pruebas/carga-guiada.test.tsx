@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 import { Cartera, cantidadDeResultados } from "../cartera/Cartera";
 import { Editor } from "../cartera/Editor";
-import { armarEdicion, CAMPOS_VACIOS, type Campos, extrasDe, filaDe, type Oferta } from "../cartera/ficha";
+import { armarEdicion, CAMPOS_VACIOS, type Campos, datosDe, extrasDe, filaDe, type Oferta } from "../cartera/ficha";
 import { lecturaDe } from "../cartera/VistaPrevia";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
@@ -46,6 +46,24 @@ test("los datos fijos no se vuelven a pedir y los opcionales quedan en Más deta
   for (const ruta of ["ubicacion", "fotos", "revision"]) {
     expect(html).toContain('href="/panel/sur/propiedad/ca-014/' + ruta + '"');
   }
+});
+
+test("RN32 omite el total subcentavo antes de redondear y conserva el precio por hectárea", () => {
+  const entrada: Campos = { ...campos, modo: "informado", base: "ha", ofrecida: "0,0001", importe: "50" };
+  expect(lecturaDe(entrada)).toMatchObject({ valor: "USD 50", total: null });
+  expect(editar(entrada)).toContain("Precio pendiente");
+  expect(editar(entrada)).not.toContain("USD 0,01");
+  const precio = { modo: "informado", base: "ha", moneda: "USD", importe: "50.00" } as const;
+  const contenido = { precio, ofrecida_m2: "1.0000", pendientes: [] };
+  expect(datosDe(borrador, "campo", contenido)).toContainEqual(["Precio total", "Pendiente"]);
+  expect(filaDe({ ...borrador, resumen: { tipo: "campo", estado: "borrador", ...contenido } }).precio).toBe("USD 50 por ha");
+});
+
+test("RN32 muestra un centavo exacto y redondea las mitades a partir del umbral", () => {
+  const c: Campos = { ...campos, modo: "informado", base: "ha", ofrecida: "0,0002", importe: "50" };
+  expect(lecturaDe(c).total).toBe("USD 0,01");
+  expect(lecturaDe({ ...c, ofrecida: "0,0003" }).total).toBe("USD 0,02");
+  expect(lecturaDe({ ...c, ofrecida: "0,00019999" }).total).toBeNull();
 });
 
 test("la vista previa de campo coincide con la edición y distingue valor unitario del total", () => {

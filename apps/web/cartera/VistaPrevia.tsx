@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { type Campos, OPERACIONES, TIPOS, unidadDe } from "./ficha";
 import { Icono } from "./Icono";
-import { leerImporte, leerSuperficie, mostrarImporte, mostrarSuperficie, totalPorHectarea } from "./lectura";
+import { leerImporte, leerSuperficie, mostrarImporte, mostrarSuperficie, mostrarTotalPorHectarea } from "./lectura";
 import { Paisaje } from "./Paisaje";
 import ui from "./carga.module.css";
 
@@ -15,7 +15,7 @@ export function lecturaDe(c: Campos) {
   const porHa = !casa && c.base === "ha";
   const valor = importe && c.moneda + " " + mostrarImporte(importe);
   const total = porHa
-    ? area && importe && c.moneda + " " + mostrarImporte(totalPorHectarea(importe, area))
+    ? area && importe && mostrarTotalPorHectarea(c.moneda, importe, area)
     : valor;
   return { area, superficie, valor, porHa, total };
 }

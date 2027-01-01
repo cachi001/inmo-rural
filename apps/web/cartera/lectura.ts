@@ -51,12 +51,27 @@ export function mostrarSuperficie(area: string, unidad: "ha" | "m2"): string {
   return conMiles(entero) + (resto ? `,${resto}` : "");
 }
 
-/** Total de un precio por hectárea, redondeado al centavo. */
-export function totalPorHectarea(importe: string, area: string): string {
+// Centavos por ha × diezmilésimos de m². Una ha tiene 100.000.000 de esas unidades.
+function producto(importe: string, area: string): bigint {
   const centavos = BigInt(importe.replace(".", ""));
   const diezmilesimosDeM2 = BigInt(area.replace(".", ""));
-  const total = String((centavos * diezmilesimosDeM2 + 50_000_000n) / 100_000_000n).padStart(3, "0");
+  return centavos * diezmilesimosDeM2;
+}
+
+function redondearTotal(exacto: bigint): string {
+  const total = String((exacto + 50_000_000n) / 100_000_000n).padStart(3, "0");
   return `${total.slice(0, -2)}.${total.slice(-2)}`;
+}
+
+/** Total matemático redondeado al centavo. */
+export function totalPorHectarea(importe: string, area: string): string {
+  return redondearTotal(producto(importe, area));
+}
+
+/** RN32 compara con un centavo antes del redondeo para la vista del panel. */
+export function mostrarTotalPorHectarea(moneda: string, importe: string, area: string): string | null {
+  const exacto = producto(importe, area);
+  return exacto < 100_000_000n ? null : moneda + " " + mostrarImporte(redondearTotal(exacto));
 }
 
 /** Cómo escribir bien lo que no se entendió. */
