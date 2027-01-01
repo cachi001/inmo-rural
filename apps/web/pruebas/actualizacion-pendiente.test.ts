@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from "vitest";
 
 import { vigilarPendiente } from "../cartera/useActualizacionPendiente";
 import { esperaPorFoto } from "../fotos/datos";
+import { conciliarSeleccion } from "../fotos/orden";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -20,6 +21,22 @@ function pantalla() {
   const cerrar = vigilarPendiente(leer);
   return { pestaña, red, ventana, leer, cerrar };
 }
+
+test("tomar el borrador con una portada local sin guardar requiere elegir la selección", () => {
+  const original = ["a", "b"];
+  const editada = ["b", "a"];
+  expect(conciliarSeleccion(editada, original, original, true)).toEqual({ orden: editada, conflicto: true });
+  expect(conciliarSeleccion(editada, original, ["a"], true)).toEqual({ orden: editada, conflicto: true });
+  expect(conciliarSeleccion(original, original, ["a"], true)).toEqual({ orden: ["a"], conflicto: false });
+  expect(conciliarSeleccion(editada, original, editada, true)).toEqual({ orden: editada, conflicto: false });
+});
+
+test("una actualización de permisos de la misma revisión mantiene el orden en edición", () => {
+  const local = ["b", "a"];
+  const anterior = ["a", "b"];
+  expect(conciliarSeleccion(local, anterior, anterior, false)).toEqual({ orden: local, conflicto: false });
+  expect(conciliarSeleccion(local, anterior, ["b"], false)).toEqual({ orden: local, conflicto: true });
+});
 
 test("procesar y autorizar son esperas distintas", () => {
   for (const encargada of [true, false]) {

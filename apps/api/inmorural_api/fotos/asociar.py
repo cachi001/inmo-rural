@@ -20,6 +20,18 @@ ASOCIABLES = text(
     " WHERE a.agencia_id = :agencia AND a.id = ANY(:fotos) AND a.estado = 'autorizado'"
     " AND r.oferta_id = :oferta"
 )
+SELECCION = text(
+    "SELECT archivo_id FROM foto_revision WHERE agencia_id = :agencia"
+    " AND revision_id = :revision ORDER BY posicion"
+)
+# El permiso editorial de un borrador rige para su selección y su portada (E02_10).
+# Conservar tanto los bloqueos como las decisiones de las revisiones ya cerradas.
+INVALIDAR_DIFUSION = text(
+    "DELETE FROM autorizacion a USING revision r"
+    " WHERE a.agencia_id = :agencia AND a.decision = 'autorizada'"
+    " AND r.agencia_id = a.agencia_id AND r.id = a.revision_id"
+    " AND r.estado = 'borrador' AND r.id = ANY(:revisiones)"
+)
 QUITAR = text("DELETE FROM foto_revision WHERE agencia_id = :agencia AND revision_id = :revision")
 PONER = text(
     "INSERT INTO foto_revision (agencia_id, id, revision_id, archivo_id, posicion)"
@@ -82,9 +94,12 @@ def validar(conexion: Connection, agencia: UUID, oferta: UUID, fotos: list[UUID]
 def reemplazar(conexion: Connection, agencia: UUID, revision: UUID, fotos: list[UUID]) -> None:
     """Deja en la revisión exactamente estas fotos, en este orden."""
     datos = {"agencia": agencia, "revision": revision}
+    if list(conexion.scalars(SELECCION, datos)) == fotos:
+        return
     conexion.execute(QUITAR, datos)
     if fotos:
         conexion.execute(PONER, datos | {"fotos": fotos})
+    conexion.execute(INVALIDAR_DIFUSION, {"agencia": agencia, "revisiones": [revision]})
 
 
 def copiar_de_la_anterior(conexion: Connection, agencia: UUID, revision: UUID) -> None:
@@ -106,4 +121,5 @@ def sacar_revocada(conexion: Connection, agencia: UUID, archivo: UUID) -> None:
         return
     datos = {"agencia": agencia, "revisiones": revisiones}
     conexion.execute(CORRER, datos)
+    conexion.execute(INVALIDAR_DIFUSION, datos)
     conexion.execute(AVISAR, datos)

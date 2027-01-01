@@ -74,6 +74,7 @@ export function Editor({
   const nueva = !destino;
   const cartera = "/panel/" + slug;
   const propiedad = cartera + "/propiedad/" + campos.referencia.trim().toLowerCase();
+  const siguientePaso = volver ? "/revision" : oferta ? "/ubicacion" : "/editar";
   const lote = campos.tipo === "lote";
   const cambiado = JSON.stringify(campos) !== JSON.stringify(guardado) || (nueva && parte !== !!guardado.loteo);
 
@@ -153,7 +154,7 @@ export function Editor({
           const ruta = cartera + "/propiedad/" + resultado.referencia;
           confirmarGuardado(ruta);
           setGuardado(campos);
-          const ir = siguiente.current ?? ruta + (volver ? "/revision" : oferta ? "/ubicacion" : "/editar");
+          const ir = siguiente.current ?? ruta + siguientePaso;
           if (oferta) router.push(ir);
           else router.replace(ir);
         } else if (resultado.tipo === "conflicto") {
@@ -179,6 +180,12 @@ export function Editor({
 
   const guardar = (ruta?: string) => {
     if (guardando || conflicto) return;
+    // Un PUT, incluso idéntico, cambia la versión y deja sin efecto el pedido de difusión.
+    // Las altas, las revisiones sin borrador y los intentos inciertos sí requieren confirmar.
+    if (oferta && esBorrador && !cambiado && sinConfirmar.current.length === 0) {
+      router.push(ruta ?? propiedad + siguientePaso);
+      return;
+    }
     siguiente.current = ruta;
     enviar(destino, base);
   };
@@ -267,6 +274,7 @@ export function Editor({
                 onClick={() => {
                   setCampos(conflicto.campos);
                   setGuardado(conflicto.campos);
+                  sinConfirmar.current = [];
                   setCreado(undefined);
                   setBase(conflicto.extras);
                   setErrores({});

@@ -24,7 +24,7 @@ export default async function PaginaDeFotos({ params, searchParams }: {
   return (
     <Fotos
       corregir={typeof corregir === "string" ? corregir : undefined}
-      key={acceso.membresia_id + "-" + revision.id}
+      key={acceso.membresia_id + "-" + oferta.id}
       campos={camposDe(oferta, tipo, revision.contenido)}
       archivos={[...lista, ...sueltas]}
       fotos={fotos}

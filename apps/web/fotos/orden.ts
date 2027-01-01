@@ -3,6 +3,16 @@
 /** Hasta 30 por revisión (RN14). */
 export const MAXIMO_DE_FOTOS = 30;
 
+/** Una revisión sucesora requiere confirmar el orden local aunque copie la portada anterior. */
+export function conciliarSeleccion(
+  orden: readonly string[], guardado: readonly string[], recibido: readonly string[], otraRevision: boolean,
+) {
+  if (orden.join() === guardado.join() || orden.join() === recibido.join()) {
+    return { orden: recibido, conflicto: false };
+  }
+  return { orden, conflicto: otraRevision || guardado.join() !== recibido.join() };
+}
+
 /** Corre una foto un lugar hacia adelante (-1) o hacia atrás (1). En el borde no cambia nada. */
 export function mover(fotos: readonly string[], id: string, paso: -1 | 1): string[] {
   const desde = fotos.indexOf(id);

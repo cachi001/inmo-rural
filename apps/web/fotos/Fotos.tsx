@@ -27,7 +27,7 @@ import {
 } from "./datos";
 import f from "./fotos.module.css";
 import { nombreDeFoto, type Nombres, recordarNombre } from "./nombres";
-import { hacerPortada, MAXIMO_DE_FOTOS, mover, quitar, sumar } from "./orden";
+import { conciliarSeleccion, hacerPortada, MAXIMO_DE_FOTOS, mover, quitar, sumar } from "./orden";
 
 /** Dónde se guardan los cambios. Sin destino la pantalla solo muestra y ordena. */
 export type Destino = {
@@ -60,17 +60,43 @@ const TONO: Record<Archivo["estado"], string | undefined> = {
 
 type Pedido = { archivo: Archivo; accion: AccionDePermiso };
 
-export function Fotos({ corregir, archivos, fotos, encargada, destino, campos }: Props) {
+// El orden pertenece a esta oferta y membresía. Las subidas y sus claves, solo a su revisión.
+function useSeleccion({ fotos, destino }: Props) {
+  const revision = destino?.revision.id;
+  const deLaApi = destino?.oferta.version ?? 0;
+  const [vista, setVista] = useState({ revision, version: deLaApi });
+  const [orden, setOrden] = useState(fotos);
+  const [guardado, setGuardado] = useState(fotos);
+  const [version, setVersion] = useState(deLaApi);
+  const [conflicto, setConflicto] = useState(false);
+  if (vista.version !== deLaApi || vista.revision !== revision) {
+    setVista({ revision, version: deLaApi });
+    setVersion(deLaApi);
+    if (vista.revision !== revision || fotos.join() !== guardado.join()) {
+      const nueva = conciliarSeleccion(orden, guardado, fotos, vista.revision !== revision);
+      setOrden(nueva.orden);
+      setConflicto(nueva.conflicto);
+      setGuardado(fotos);
+    }
+  }
+  return { orden, setOrden, guardado, setGuardado, version, setVersion, conflicto, setConflicto };
+}
+
+export function Fotos(props: Props) {
+  const seleccion = useSeleccion(props);
+  return <FotosDeRevision key={props.destino?.revision.id} {...props} seleccion={seleccion} />;
+}
+
+function FotosDeRevision({ corregir, archivos, encargada, destino, campos, seleccion }: Props & {
+  seleccion: ReturnType<typeof useSeleccion>;
+}) {
   const router = useRouter();
   const volver = useCorreccion(corregir);
   const intentos = useRef<Intentos>(undefined);
-  const [orden, setOrden] = useState<readonly string[]>(fotos);
-  const [guardado, setGuardado] = useState<readonly string[]>(fotos);
-  const [version, setVersion] = useState(destino?.oferta.version ?? 0);
+  const { orden, setOrden, guardado, setGuardado, version, setVersion, conflicto, setConflicto } = seleccion;
   const [subidas, setSubidas] = useState<readonly Archivo[]>([]);
   const [pedido, setPedido] = useState<Pedido>();
   const [nombres, setNombres] = useState<Nombres>(() => new Map());
-  const [conflicto, setConflicto] = useState(false);
   const [procesando, setOcupado] = useState(false);
   const [apertura, setApertura] = useState<"abriendo" | "demora">();
   const [recuperadas, setRecuperadas] = useState<readonly string[]>([]);
@@ -80,20 +106,6 @@ export function Fotos({ corregir, archivos, fotos, encargada, destino, campos }:
   const ocupado = procesando || Boolean(apertura);
   const [fallo, setFallo] = useState<string>();
   const [listo, setListo] = useState<string>();
-
-  // La API cambió la oferta (revocar lo hace): se toma su versión sin perder el orden sin guardar.
-  // Una actualización de estado nunca debe descartar el orden que se está editando.
-  const deLaApi = destino?.oferta.version ?? 0;
-  const [versionVista, setVersionVista] = useState(deLaApi);
-  if (versionVista !== deLaApi) {
-    setVersionVista(deLaApi);
-    setVersion(deLaApi);
-    if (fotos.join() !== guardado.join()) {
-      if (orden.join() !== guardado.join() && orden.join() !== fotos.join()) setConflicto(true);
-      else setOrden(fotos);
-      setGuardado(fotos);
-    }
-  }
 
   const editable = !destino || (destino.revision.estado === "borrador" && !destino.cerrada);
   const cambiado = orden.join() !== guardado.join();
