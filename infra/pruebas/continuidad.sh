@@ -2,12 +2,18 @@
 # Desde el equipo, con conexiones nuevas y el certificado local de ensayo.
 muestrear() {
   local ruta=$1 tope=$2 pausa=$3 inicio respuesta estado
+  local lista='^[[:space:]]*[{][[:space:]]*"estado"[[:space:]]*:[[:space:]]*"listo"[[:space:]]*[}][[:space:]]*$'
   while [ ! -f "$muestras/fin" ]; do
     inicio=${EPOCHREALTIME:-$(date +%s)}
     estado=1
     if respuesta=$(curl -skf --noproxy '*' -m "$tope" --resolve "inmorural.localhost:$INMORURAL_PUERTO_HTTPS:127.0.0.1" \
       -w '\n%{http_code}' "https://inmorural.localhost:$INMORURAL_PUERTO_HTTPS$ruta"); then
-      if [[ $respuesta == *$'\n200' && ($ruta != / || $respuesta == *'En venta ahora'*) ]]; then estado=0; fi
+      if [[ $respuesta == *$'\n200' ]]; then
+        case "$ruta" in
+          /) if [[ $respuesta == *'En venta ahora'* ]]; then estado=0; fi ;;
+          /salud/listo) if [[ ${respuesta%$'\n200'} =~ $lista ]]; then estado=0; fi ;;
+        esac
+      fi
     fi
     printf '%s %s\n' "$inicio" "$estado"
     sleep "$pausa"

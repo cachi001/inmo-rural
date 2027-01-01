@@ -62,3 +62,21 @@ resumir control <(printf '1.0 0\n1.4 0\n') > /dev/null
 if resumir vacio /dev/null > /dev/null; then exit 1; fi
 if resumir corte <(printf '1.0 0\n1.4 1\n') > /dev/null; then exit 1; fi
 echo "  ok: el medidor rechaza fallos y muestras insuficientes"
+
+# Forzar una única muestra real del medidor, con la respuesta de curl simulada.
+(
+  muestras=$(mktemp -d)
+  trap 'rm -f "$muestras/fin"; rmdir "$muestras"' EXIT
+  INMORURAL_PUERTO_HTTPS=8443
+  curl() { touch "$muestras/fin"; printf '%s\n200' "$cuerpo"; }
+  for cuerpo in '{"estado":"vivo"}' '{"estado":"listo"}'; do
+    rm -f "$muestras/fin"
+    lectura=$(muestrear /salud/listo 1 0)
+    if [[ $cuerpo == '{"estado":"listo"}' ]]; then
+      [[ $lectura == *" 0" ]]
+    else
+      [[ $lectura == *" 1" ]]
+    fi
+  done
+)
+echo "  ok: el medidor distingue una API viva de una API lista"

@@ -12,6 +12,8 @@ export async function enviarIntento(
 ): Promise<Resultado> {
   const url = "/panel/" + slug + "/fotos";
   const headers = { "X-Revision-Id": revision, "Idempotency-Key": clave };
+  // La API conserva el tamaño del original, incluso una vez preparada la copia.
+  const coincide = (valor: unknown): valor is Archivo => esFotoRecibida(valor) && valor.bytes === archivo.size;
   async function comprobar(): Promise<Archivo | null | undefined> {
     progreso("comprobando");
     try {
@@ -19,7 +21,7 @@ export async function enviarIntento(
       if (!r.ok) return undefined;
       const datos: unknown = await r.json();
       if (datos && typeof datos === "object" && "foto" in datos) {
-        if (datos.foto === null || esFotoRecibida(datos.foto)) return datos.foto;
+        if (datos.foto === null || coincide(datos.foto)) return datos.foto;
       }
     } catch {
       // La persona podrá reintentar con la misma clave al recuperar conexión.
@@ -44,7 +46,7 @@ export async function enviarIntento(
     });
     if (r.status === 201) {
       const foto: unknown = await r.json();
-      if (esFotoRecibida(foto)) return { foto, recuperada: false };
+      if (coincide(foto)) return { foto, recuperada: false };
     } else if (r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429) {
       const datos: unknown = await r.json().catch(() => null);
       return {

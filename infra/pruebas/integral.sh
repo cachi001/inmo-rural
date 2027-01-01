@@ -665,9 +665,12 @@ PY
 }
 igual "la versión A escribe y lee" "$(escribir_y_leer ENSAYO-A)" 3
 bash infra/pruebas/prueba-entrega.sh
+bash infra/pruebas/prueba-destinos.sh
+rutas_iniciales=$(docker exec "$id_entrada" sha256sum /tmp/rutas.inc) || falla "no se pudo leer la entrada inicial"
 comprobar_relevo() {
   igual "se conserva la entrada durante $1" "$(c ps -q entrada)" "$id_entrada"
-  docker exec "$id_entrada" sh -ec 'test ! -d /tmp/relevo && ! grep -q ir-relevo- /tmp/rutas.inc' || falla "quedaron destinos temporales"
+  docker exec "$id_entrada" test ! -d /tmp/relevo || falla "quedó un relevo pendiente"
+  igual "se restauran las rutas originales después de $1" "$(docker exec "$id_entrada" sha256sum /tmp/rutas.inc)" "$rutas_iniciales"
   igual "sin candidatas después de $1" "$(docker ps -aq --filter "label=com.docker.compose.project=$COMPOSE_PROJECT_NAME" --filter label=com.docker.compose.oneoff=True)" ""
 }
 entrega_medida "$version_b" A-B || falla "la entrega de B o su continuidad"

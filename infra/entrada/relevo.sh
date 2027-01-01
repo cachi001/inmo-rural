@@ -7,6 +7,18 @@ carpeta=/tmp/relevo
 plantilla=/etc/nginx/templates/rutas.inc.template
 variables='$INMORURAL_API_DESTINO $INMORURAL_WEB_DESTINO'
 
+# La portada devuelve 200 incluso cuando solo muestra el aviso de desconexión.
+# Comprobar el mismo contenido que el ensayo de continuidad, sin imprimirlo.
+comprobar_destinos() (
+  cuerpo=$(mktemp) || exit 1
+  trap 'rm -f "$cuerpo"' EXIT
+  codigo=$(curl -fsS --retry 2 --retry-connrefused -m 5 -o "$cuerpo" -w '%{http_code}' "http://$1/salud/listo")
+  [ "$codigo" = 200 ] || exit 1
+  tr '\n' ' ' < "$cuerpo" | grep -Eq '^[[:space:]]*[{][[:space:]]*"estado"[[:space:]]*:[[:space:]]*"listo"[[:space:]]*[}][[:space:]]*$' || exit 1
+  codigo=$(curl -fsS --retry 2 --retry-connrefused -m 10 -o "$cuerpo" -w '%{http_code}' "http://$2/")
+  [ "$codigo" = 200 ] && grep -Fq 'En venta ahora' "$cuerpo" || exit 1
+)
+
 case "$1" in
   subir)
     # No sobrescribir una personalización ni un relevo pendiente.
@@ -15,8 +27,7 @@ case "$1" in
       case "$destino" in ''|*[!a-z0-9-]*) exit 1 ;; esac
     done
     # La salud local de cada contenedor no garantiza que sea accesible desde aquí.
-    curl -fsS -m 5 -o /dev/null "http://$2:8000/salud/listo"
-    curl -fsS -m 10 -o /dev/null "http://$3:3000/"
+    comprobar_destinos "$2:8000" "$3:3000"
     mkdir "$carpeta"
     echo "$2" > "$carpeta/titular"
     cp "$rutas" "$carpeta/original"
@@ -28,8 +39,7 @@ case "$1" in
     [ -f "$carpeta/titular" ] && [ "$(cat "$carpeta/titular")" = "$2" ] || exit 0
     # El chequeo de la web solo abre el puerto. Antes de soltar a las
     # candidatas, exigir también respuestas HTTP de los servicios estables.
-    curl -fsS --retry 2 --retry-connrefused -m 5 -o /dev/null "http://$INMORURAL_API_DESTINO/salud/listo"
-    curl -fsS --retry 2 --retry-connrefused -m 10 -o /dev/null "http://$INMORURAL_WEB_DESTINO/"
+    comprobar_destinos "$INMORURAL_API_DESTINO" "$INMORURAL_WEB_DESTINO"
     cp "$carpeta/original" "$carpeta/nuevas"
     ;;
   *) exit 2 ;;

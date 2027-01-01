@@ -10,9 +10,8 @@ import { registro } from "../comun/registro";
 import { consultarSesion } from "../ingreso/consultarSesion";
 import { conectar } from "../cartera/api";
 import { copia, recepcionDe, subir } from "./api";
-import { LIMITE_DE_BYTES, mensajeDe } from "./datos";
+import { LIMITE_DE_BYTES, mensajeDe, UUID } from "./datos";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MEDIOS = new Set(["image/jpeg", "image/png"]);
 const SIN_CACHE = { "Cache-Control": "no-store" };
 

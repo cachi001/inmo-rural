@@ -1,9 +1,9 @@
 import { expect, test, vi } from "vitest";
 import { conectar } from "../cartera/api";
-import { recepcionDe } from "../fotos/api";
+import { archivosDe, recepcionDe } from "../fotos/api";
 import { enviarIntento } from "../fotos/recepcion";
 
-const foto = { id: "123", estado: "listo", tipo: "image/jpeg", bytes: 14, version: 2 };
+const foto = { id: "02a5e942-d317-4ad2-b31f-586ef2c7ef71", estado: "listo", tipo: "image/jpeg", bytes: 4, version: 2 };
 const intento = { archivo: new File(["foto"], "campo.jpg", { type: "image/jpeg" }), clave: "intento" };
 const subir = (pedir: typeof fetch, reintento = false) =>
   enviarIntento("sur", "revision", intento, reintento, vi.fn(), pedir);
@@ -15,6 +15,23 @@ test("el acuse exige la marca de la API y no usa una galería como comprobante",
     const api = conectar("https://api.test", "t", "agencia", async () => Response.json(cuerpo));
     await expect(recepcionDe(api, "r", "k")).rejects.toThrow();
   }
+});
+
+test("una respuesta paginada no confirma ni descarta un intento individual", async () => {
+  for (const items of [[], [foto]]) {
+    const api = conectar("https://api.test", "t", "agencia", async () =>
+      Response.json({ recepcion_verificada: true, items, siguiente: "otra" }));
+    await expect(recepcionDe(api, "r", "k")).rejects.toThrow();
+  }
+});
+
+test("la galería se detiene si la API devuelve un cursor ya recorrido", async () => {
+  const pedir = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json({ items: [], siguiente: "a" }))
+    .mockResolvedValueOnce(Response.json({ items: [], siguiente: "b" }))
+    .mockResolvedValueOnce(Response.json({ items: [], siguiente: "a" }))
+    .mockResolvedValueOnce(Response.json({ items: [] }));
+  await expect(archivosDe(conectar("https://api.test", "t", "agencia", pedir), "o")).rejects.toThrow();
+  expect(pedir).toHaveBeenCalledTimes(3);
 });
 
 test("consulta la recepción sin poner la clave o la revisión en la URL", async () => {
@@ -68,6 +85,17 @@ test("una respuesta incompleta o revocada no confirma la recepción ni habilita 
     expect(pedir).toHaveBeenCalledTimes(1);
   }
 });
+
+test.each([{ id: "123" }, { bytes: 5 }, { nombre_original: "x".repeat(256) }])(
+  "un acuse inválido no da por recibida la imagen ni repite los bytes (caso %#)", async (cambio) => {
+    const invalida = { ...foto, ...cambio };
+    const pedir = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(invalida, { status: 201 }))
+      .mockImplementation(async () => Response.json({ foto: invalida }));
+    expect(await subir(pedir)).toEqual({ incierta: true });
+    expect(await subir(pedir, true)).toEqual({ incierta: true });
+    expect(pedir.mock.calls.map(([, op]) => op?.method)).toEqual(["POST", "GET", "GET"]);
+  },
+);
 
 test("el nombre viaja solo en el encabezado de la subida y nunca en la URL de consulta", async () => {
   const nombre = "Ñandú 50% + Casa.jpg";

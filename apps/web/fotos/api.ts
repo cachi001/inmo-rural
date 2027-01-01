@@ -19,7 +19,8 @@ export async function recepcionDe(api: Api, revision: string, clave: string): Pr
       header: { "X-Revision-Id": revision, "Idempotency-Key": clave },
     },
   });
-  if (data?.recepcion_verificada !== true || !Array.isArray(data.items) || data.items.length > 1
+  if (data?.recepcion_verificada !== true || data.siguiente !== undefined
+      || !Array.isArray(data.items) || data.items.length > 1
       || (data.items.length === 1 && !esFotoRecibida(data.items[0]))) {
     throw new Error("La API no confirmó la consulta de recepción");
   }
@@ -29,6 +30,7 @@ export async function recepcionDe(api: Api, revision: string, clave: string): Pr
 /** Incluye las revisiones anteriores de la misma oferta, también al cambiar de página. */
 export async function archivosDe(api: Api, ofertaId: string): Promise<Archivo[]> {
   const archivos: Archivo[] = [];
+  const recorridos = new Set<string>();
   let cursor: string | undefined;
   do {
     const { data } = await api.cliente.GET("/agencias/{agenciaId}/archivos", {
@@ -38,6 +40,10 @@ export async function archivosDe(api: Api, ofertaId: string): Promise<Archivo[]>
     if (!data) throw new Error("La API no respondió las fotos");
     archivos.push(...data.items);
     cursor = data.siguiente;
+    if (cursor) {
+      if (recorridos.has(cursor)) throw new Error("La API repitió una página de fotos");
+      recorridos.add(cursor);
+    }
   } while (cursor);
   return archivos;
 }

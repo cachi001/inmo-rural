@@ -5,14 +5,16 @@ export type Archivo = components["schemas"]["Archivo"];
 export type Estado = Archivo["estado"];
 export type AccionDePermiso = "autorizar" | "revocar";
 
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /** Una respuesta parcial o revocada no permite identificar la subida. */
 export function esFotoRecibida(valor: unknown): valor is Archivo {
   if (typeof valor !== "object" || valor === null) return false;
   const { id, tipo, estado, bytes, version, nombre_original: nombre } = valor as Partial<Archivo>;
-  return typeof id === "string" && id.length > 0 && (tipo === "image/jpeg" || tipo === "image/png")
-    && (nombre === undefined || nombre === null || (typeof nombre === "string" && nombre.trim().length > 0))
+  return typeof id === "string" && UUID.test(id) && (tipo === "image/jpeg" || tipo === "image/png")
+    && (nombre === undefined || (typeof nombre === "string" && nombre.trim().length > 0 && Array.from(nombre).length <= 255))
     && (estado === "pendiente" || estado === "listo" || estado === "autorizado" || estado === "fallido")
-    && typeof bytes === "number" && Number.isSafeInteger(bytes) && bytes > 0
+    && typeof bytes === "number" && Number.isSafeInteger(bytes) && bytes > 0 && bytes <= LIMITE_DE_BYTES
     && typeof version === "number" && Number.isSafeInteger(version) && version > 0;
 }
 
