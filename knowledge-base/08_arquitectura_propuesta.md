@@ -1,5 +1,13 @@
 # Arquitectura propuesta
 
+## Entrada y cambio de versión
+
+La entrada de Compose admite un ensayo de relevo. El PR 69 comprueba la preparación de la API y que la portada muestre el catálogo. Si falla el destino, se deben restablecer las rutas originales. Se ensayaron ambos sentidos en GitHub. No extrapolar los tiempos a EasyPanel ni mezclar los dos procedimientos de entrega.
+
+Las maquetas de GitHub Pages se publican desde una copia estática. No comparten el proceso de despliegue de la aplicación ni permiten comprobar su disponibilidad.
+
+[Estado y fuentes al 02/01/2027](../docs/actualizacion/estado.md) · [Comparar versiones](../docs/actualizacion/versiones.md)
+
 Base: [07 Arquitectura](../Definitiva/07-Arquitectura.md).
 
 ## Patrones
@@ -43,8 +51,8 @@ Según la [propuesta](../Definitiva/11-Propuesta-observabilidad.md): módulo com
 
 ## Variables de entorno
 
-(TBD). Ningún secreto se guarda en el repositorio.
+Para el entorno local consultá el [arranque con Compose](../infra/README.md#arranque). Para los siete servicios, usá la [referencia de instalación](../infra/easypanel.md). No trasladar valores entre entornos ni incluir secretos en la documentación.
 
 ## Recuperación
 
-Una sola instalación: si el servidor cae, todo se detiene. Objetivos en [13](13_infraestructura_y_operacion.md); aceptados en D08, falta medirlos.
+Una sola instalación: si el servidor cae, todo se detiene. Objetivos en [13](13_infraestructura_y_operacion.md); aceptados en D08 y pendientes de medir en el servidor de destino.

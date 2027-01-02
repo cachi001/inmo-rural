@@ -1,5 +1,7 @@
 # Fallas parciales
 
+> **Revisión del 02/01/2027.** Este guion se interpreta dentro del entorno de ensayo. La evidencia de las ramas P20 se separa de las pruebas de interrupción en réplica. [Ver P24](../../docs/actualizacion/produccion.md).
+
 Qué sigue andando cuando se corta una parte, y cuándo se pasa a la planilla.
 
 ## Regla

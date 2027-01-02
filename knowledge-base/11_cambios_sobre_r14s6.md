@@ -1,5 +1,13 @@
 # Cambios aprobados sobre R14-S6
 
+## Alcance de los cambios ya acordados
+
+Este registro conserva la precedencia de las decisiones aprobadas sobre la especificación original. Las propuestas P20 se describen en una sección aparte de la documentación vigente. Su presencia en una rama abierta no modifica por sí sola las decisiones que figuran aquí.
+
+Para distinguir lo documentado en las actas de lo que se propone ahora, consultá [qué incluye cada versión](../docs/actualizacion/versiones.md). El catálogo se identifica por 5468e25.
+
+[Estado y fuentes al 02/01/2027](../docs/actualizacion/estado.md) · [Comparar versiones](../docs/actualizacion/versiones.md)
+
 Aprobados por el usuario el 26 de diciembre de 2026. **Donde difieran de `Definitiva`, mandan estos.** Horas sin estimar.
 
 | ID | Cambio | Alcance | Estado |

@@ -1,10 +1,16 @@
 # InmoRural · Base de conocimiento
 
-Resumen operativo para la fundación. **No reemplaza a [Definitiva](../Definitiva/LEEME.md)**: resume y enlaza.
+Referencia funcional y técnica del proyecto. **No reemplaza a [Definitiva](../Definitiva/LEEME.md)**: resume y enlaza.
 
 **Cuál manda:** donde [11 Cambios sobre R14-S6](11_cambios_sobre_r14s6.md) difiera de `Definitiva`, manda 11. En todo lo demás manda `Definitiva`.
 
-**Estado:** especificado y en construcción.
+**2 de enero de 2027.** La base integrada es 947162c. Consultá [el índice de uso](../docs/README.md) y la [comparación de las tres propuestas](../docs/actualizacion/versiones.md). La aceptación para operar con datos reales sigue pendiente.
+
+- [Análisis actualizado y prioridades](../docs/actualizacion/estado.md)
+- [Manual funcional y técnico](../docs/manual/README.md)
+- [Permisos, flujo y recuperación de borradores](../docs/actualizacion/carga.md)
+- [Contrato, implementación y controles](../docs/actualizacion/versiones.md)
+- [Plan de salida actualizado](../docs/actualizacion/produccion.md)
 
 | Archivo | Contenido |
 |---|---|

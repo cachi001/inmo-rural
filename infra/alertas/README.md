@@ -1,5 +1,7 @@
 # Alertas: qué hacer con cada aviso
 
+> **Revisión del 02/01/2027.** La prueba de alertas en GitHub valida reglas y paneles en el laboratorio. En destino se deben registrar canal, titular, suplente y acuses. [Procedimiento de soporte](../../docs/actualizacion/soporte.md).
+
 Los avisos llegan hoy a un receptor local, para probar. **Nadie los recibe en un teléfono ni por correo:** En el piloto no se conectan; más adelante van a ser por Sentry (decidido el 30 de diciembre de 2026). El responsable y el suplente se eligen entonces.
 
 ```powershell

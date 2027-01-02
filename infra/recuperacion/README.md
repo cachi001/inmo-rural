@@ -1,5 +1,7 @@
 # Recuperación total
 
+> **Revisión del 02/01/2027.** El ensayo aislado alcanza la recuperación de los datos de prueba. Antes de reabrir, cotejar bajas pendientes y autorizaciones con los responsables de cada canal. [Registro y continuidad](../../docs/actualizacion/soporte.md).
+
 Para cuando se pierde el servidor. Los respaldos y su activación están en [respaldos](../respaldos/README.md).
 
 La copia puede ser unos minutos anterior a la falla. Si en ese rato alguien retiró una propiedad o quitó un acceso, la base recuperada **no lo sabe**. Por eso vuelve con lo público cerrado y no se abre hasta que cada encargado confirma qué sigue.
@@ -116,4 +118,4 @@ bash pruebas/recuperacion/ensayo.sh
 
 Publica en dos inmobiliarias inventadas, corta el respaldo, da de baja, destruye el servidor, recupera y reabre. No toca tus datos. No corre en cada PR: hacelo antes de cada versión candidata.
 
-Los límites (15 minutos de pérdida, 30 hasta la planilla y 4 horas hasta reabrir) son los propuestos en D08 y todavía hay que aceptarlos.
+Los límites de [D08](../../knowledge-base/09_decisiones_y_supuestos.md#d08-pérdida-y-caída-aceptables) fueron aceptados el 30 de diciembre de 2026. Se admite hasta 15 minutos de pérdida, 30 minutos hasta volver a la planilla y 4 horas para la recuperación integral en horario de atención. Faltan la medición en destino y la confirmación del horario.

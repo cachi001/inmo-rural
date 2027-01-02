@@ -1,5 +1,13 @@
 # Funcionalidades
 
+## Cobertura de la entrega P20
+
+Las mejoras de carga afectan inventario, ubicación, fotos y revisión. La respuesta comercial vuelve a comprobar disponibilidad, mantiene la selección durante la copia y unifica unidades. El tratamiento de canales externos continúa siendo manual. AC1 se ensayó con dos agencias, sin atribuir funcionamiento a conectores aplazados.
+
+El [catálogo del PR 71](https://github.com/cachi001/inmo-rural/pull/71) abarca búsqueda, mapa, ficha, galería, consulta y recorrido 3D. La [demostración](https://cortezalberto.github.io/inmorural-maquetas/#catalogo) usa datos ficticios.
+
+[Estado y fuentes al 02/01/2027](../docs/actualizacion/estado.md) · [Comparar versiones](../docs/actualizacion/versiones.md)
+
 Las historias HU01 a HU44 y su tratamiento están en [01 Funcional](../Definitiva/01-Funcional.md). El detalle por módulo, en [03 Módulos](../Definitiva/03-Modulos.md).
 
 | Épica | Entra en el piloto | Historias |

@@ -1,5 +1,13 @@
 # Reglas de negocio
 
+## Reglas en revisión
+
+En la candidata, una modificación de las fotos del borrador obliga a revisar el permiso de difusión antes del envío. Un pedido pendiente no equivale a una autorización. Para precio por hectárea, un total inferior a un centavo se omite antes de redondear. La tarifa sigue visible. Si faltan datos, el panel identifica cuál falta.
+
+En la prueba del PR 71 se debe volver a comprobar la disponibilidad antes de confirmar una consulta. Si cambia la oferta, no se debe reutilizar el texto previo.
+
+[Estado y fuentes al 02/01/2027](../docs/actualizacion/estado.md) · [Comparar versiones](../docs/actualizacion/versiones.md)
+
 Selección de las que no se pueden romper. El texto completo de las 50 está en [02 Reglas](../Definitiva/02-Reglas-de-negocio.md), con los mismos códigos.
 
 ## Publicación

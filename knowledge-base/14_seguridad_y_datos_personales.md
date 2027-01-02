@@ -1,5 +1,13 @@
 # Seguridad y datos personales
 
+## Comprobaciones pendientes de operación
+
+El ejercicio de laboratorio cubrió separación entre agencias y revocación. Para habilitar cuentas reales, verificar el segundo factor y la recuperación de acceso, el destino externo de copias y la entrega de alertas. En la candidata, el nombre original de la foto solo se devuelve a la membresía que la subió, si corresponde. Excluir nombres, coordenadas y enlaces privados de evidencias compartidas.
+
+El enlace de las maquetas es público. Usá únicamente datos ficticios. Retirá identificadores, contactos y rutas del equipo antes de compartir evidencias.
+
+[Estado y fuentes al 02/01/2027](../docs/actualizacion/estado.md) · [Comparar versiones](../docs/actualizacion/versiones.md)
+
 ## Multiagencia
 Una sola instalación, una sola API y una sola base para todas las agencias. «API por agencia» del diagrama de R3 se entiende como cupos y permisos por agencia, no como una instalación separada.
 
@@ -13,7 +21,7 @@ Una sola instalación, una sola API y una sola base para todas las agencias. «A
    - Migraciones con un rol aparte.
    - Una prueba con dos agencias tiene que fallar ante un cruce.
 
-**(TBD) en B12:** políticas para las acciones de plataforma, para que el trabajador tome tareas de varias agencias y para las tablas sin agencia, como `persona`.
+Las [lecturas previas y de plataforma](../apps/api/inmorural_api/db/migraciones/versions/v0002_accesos.py) y la [cola por agencia](../apps/api/inmorural_api/db/migraciones/versions/v0003_trabajo.py) están en las migraciones. Contrastá las acciones con la [matriz vigente](../apps/api/inmorural_api/auth/matriz.py) y repetí la comprobación de acceso con dos agencias en la versión final.
 
 ## Controles P0 aprobados
 S01 segundo factor (P y R), S03 HTTPS y cabeceras, S04 aislamiento en la base, S06 secretos y S09 respaldos. Detalle y P1 en la [revisión](../Definitiva/12-Propuesta-seguridad.md).

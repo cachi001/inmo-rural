@@ -1,0 +1,59 @@
+﻿ID;Método;Ruta sin prefijo /api/v1;Operación;Acceso;Cambio directo en PR 70
+E01_01;GET;/me;Consultar mi perfil y las agencias activas;Con sesión;—
+E01_02;POST;/agencias;Alta asistida de inmobiliaria;Con sesión;—
+E01_03;PUT;/agencias/{agenciaId}/estado;Suspender o reactivar la agencia;Con sesión;—
+E01_04;GET;/agencias/{agenciaId};Consultar configuración de marca;Con sesión;—
+E01_05;PUT;/agencias/{agenciaId};Editar identidad de la agencia;Con sesión;—
+E01_11;GET;/agencias/{agenciaId}/miembros;Listar integrantes de la agencia;Con sesión;—
+E01_12;GET;/agencias/{agenciaId}/miembros/{miembroId};Revisar un vínculo;Con sesión;—
+E01_13;POST;/agencias/{agenciaId}/miembros/{miembroId}/cambios;Cambiar perfil o vigencia;Con sesión;—
+E01_14;POST;/solicitudes;Pedir el alta de una inmobiliaria;Sin sesión;—
+E01_15;GET;/solicitudes;Listar las solicitudes de alta;Con sesión;—
+E01_16;POST;/solicitudes/{solicitudId}/resolucion;Aprobar o rechazar una solicitud;Con sesión;—
+E01_17;GET;/agencias;Listar las inmobiliarias;Con sesión;—
+E01_18;POST;/agencias/{agenciaId}/miembros;Sumar una persona al equipo;Con sesión;—
+E01_19;POST;/agencias/{agenciaId}/miembros/{miembroId}/clave;Reemplazar la contraseña temporal de un integrante;Con sesión;—
+E01_20;PUT;/me/clave;Elegir la contraseña propia;Con sesión;—
+E01_21;POST;/agencias/{agenciaId}/clave-inicial;Reemplazar la contraseña temporal del encargado inicial;Con sesión;—
+E02_01;GET;/agencias/{agenciaId}/inmuebles;Consultar inmuebles;Con sesión;—
+E02_02;POST;/agencias/{agenciaId}/inmuebles;Cargar un activo físico;Con sesión;—
+E02_03;GET;/agencias/{agenciaId}/inmuebles/{inmuebleId};Leer datos del activo;Con sesión;—
+E02_04;POST;/agencias/{agenciaId}/ofertas;Abrir primera oferta;Con sesión;—
+E02_05;GET;/agencias/{agenciaId}/ofertas;Buscar ofertas internas;Con sesión;—
+E02_06;GET;/agencias/{agenciaId}/ofertas/{ofertaId};Leer oferta y versión;Con sesión;—
+E02_08;PUT;/agencias/{agenciaId}/ofertas/{ofertaId}/borrador;Guardar una revisión manual;Con sesión;—
+E02_09;GET;/agencias/{agenciaId}/ofertas/{ofertaId}/revisiones/{revisionId};Consultar una versión;Con sesión;—
+E02_10;PUT;/agencias/{agenciaId}/ofertas/{ofertaId}/revisiones/{revisionId}/difusion;Confirmar vigencia y permiso;Con sesión;—
+E02_11;GET;/agencias/{agenciaId}/ofertas/{ofertaId}/revisiones/{revisionId}/previa;Revisar contenido y faltantes;Con sesión;—
+E02_12;POST;/agencias/{agenciaId}/ofertas/{ofertaId}/revision;Enviar o resolver una revisión;Con sesión;Sí
+E02_13;POST;/agencias/{agenciaId}/ofertas/{ofertaId}/visibilidad;Ocultar, mostrar, proteger o retirar una oferta;Con sesión;—
+E02_14;GET;/agencias/{agenciaId}/ofertas/{ofertaId}/publicaciones;Ver decisiones editoriales;Con sesión;—
+E03_01;GET;/agencias/{agenciaId}/ofertas/{ofertaId}/revisiones/{revisionId}/ubicacion;Consultar geografía privada;Con sesión;—
+E03_02;PUT;/agencias/{agenciaId}/ofertas/{ofertaId}/revisiones/{revisionId}/lugar;Editar ubicación y acceso;Con sesión;—
+E03_03;PUT;/agencias/{agenciaId}/ofertas/{ofertaId}/revisiones/{revisionId}/parcela;Delimitar la fracción ofrecida;Con sesión;—
+E04_01;GET;/publico/{slug}/ofertas;Buscar en mapa o lista;Sin sesión;—
+E04_02;GET;/publico/{slug}/ofertas/{referencia};Consultar un enlace o QR;Sin sesión;—
+E04_03;GET;/publico/{slug}/ofertas/{referencia}/imagenes/{archivoId};Descargar imagen depurada;Sin sesión;—
+E04_04;POST;/agencias/{agenciaId}/preparaciones;Preparar una respuesta;Con sesión;—
+E04_05;GET;/agencias/{agenciaId}/preparaciones/{preparacionId};Recuperar una preparación propia;Con sesión;—
+E04_06;POST;/agencias/{agenciaId}/preparaciones/{preparacionId}/salida;Revalidar para copiar o cancelar;Con sesión;—
+E04_07;GET;/publico/ofertas;Buscar en todas las inmobiliarias;Sin sesión;—
+E04_08;GET;/publico/{slug}/ofertas/{referencia}/recorrido;Consultar el recorrido 3D y sus lotes;Sin sesión;—
+E05_01;GET;/agencias/{agenciaId}/ofertas/{ofertaId}/operaciones;Consultar reservas y cierre;Con sesión;—
+E05_02;POST;/agencias/{agenciaId}/ofertas/{ofertaId}/reservas;Reservar una oferta disponible;Con sesión;—
+E05_03;POST;/agencias/{agenciaId}/ofertas/{ofertaId}/reservas/{reservaId}/liberacion;Liberar una reserva;Con sesión;—
+E05_04;POST;/agencias/{agenciaId}/ofertas/{ofertaId}/cierres;Cerrar la operación;Con sesión;—
+E05_05;GET;/agencias/{agenciaId}/cierres/{cierreId};Consultar el hecho histórico;Con sesión;—
+E05_06;GET;/agencias/{agenciaId}/cierres/{cierreId}/importes;Leer importes privados;Con sesión;—
+E05_07;POST;/agencias/{agenciaId}/cierres/{cierreId}/importes;Completar o corregir una venta;Con sesión;—
+E05_08;POST;/agencias/{agenciaId}/ofertas/{ofertaId}/reofertas;Abrir otro negocio;Con sesión;—
+E07_01;POST;/agencias/{agenciaId}/archivos;Cargar foto al espacio privado;Con sesión;Sí
+E07_02;GET;/agencias/{agenciaId}/archivos;Listar archivos;Con sesión;Sí
+E07_03;GET;/agencias/{agenciaId}/archivos/{archivoId};Ver estado de imagen;Con sesión;—
+E07_04;GET;/agencias/{agenciaId}/archivos/{archivoId}/contenido;Ver fotografía privada;Con sesión;—
+E07_05;POST;/agencias/{agenciaId}/archivos/{archivoId}/permiso;Autorizar o revocar;Con sesión;—
+E09_02;GET;/agencias/{agenciaId}/canales;Ver los canales y las bajas pendientes;Con sesión;—
+E09_04;PUT;/agencias/{agenciaId}/canales/{numero};Guardar un canal y sus responsables;Con sesión;—
+E09_05;POST;/agencias/{agenciaId}/ofertas/{ofertaId}/bajas;Confirmar la baja en un canal;Con sesión;—
+E09_06;GET;/agencias/{agenciaId}/ofertas/{ofertaId}/bajas;Ver las bajas por canal de una oferta;Con sesión;—
+ET_01;GET;/agencias/{agenciaId}/comandos/{clave};Conciliar un resultado incierto;Con sesión;—

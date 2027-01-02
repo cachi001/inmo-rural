@@ -1,5 +1,13 @@
 # Visión y objetivos
 
+## Alcance y decisión de uso
+
+Las seis etapas tienen sus 32 fichas marcadas. Falta la decisión de habilitación del piloto. La aceptación comercial requiere comprobar que una persona pueda preparar y entregar una respuesta vigente sin asistencia. Medir tiempos, errores y ayudas con usuarios nuevos y registrar los bloqueos por separado.
+
+Para decidir sobre el piloto, comprobá qué revisión se ensaya y qué evidencia aportan las personas que la usaron. Las maquetas permiten recorrer escenarios ficticios.
+
+[Estado y fuentes al 02/01/2027](../docs/actualizacion/estado.md) · [Comparar versiones](../docs/actualizacion/versiones.md)
+
 ## Propósito
 
 Responder una consulta sobre un inmueble sin volver a juntar fotos y datos: desde el teléfono, encontrar una oferta vigente y compartir un texto revisado y un enlace, sin arriesgar un precio viejo, una oferta dada de baja o una ubicación privada.

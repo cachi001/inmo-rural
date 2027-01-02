@@ -1,8 +1,16 @@
 # Guía de canales y vuelta a la planilla
 
+> **Revisión del 02/01/2027.** Los efectos de una baja fuera de InmoRural siguen requiriendo confirmación humana. Antes de reabrir, conciliá los registros manuales y conservá el identificador de la gestión. [Guía de incidentes](../actualizacion/soporte.md).
+
+Una consulta en la [maqueta de respuestas](https://cortezalberto.github.io/inmorural-maquetas/#respuestas) es simulada. No la registres como aviso publicado ni como constancia de entrega.
+
 Para el encargado y para quienes están a cargo de un canal. Un canal es un sitio donde también se anuncia, como un portal o una red social. InmoRural no se conecta con ellos: cada aviso se baja a mano.
 
 > Sigue lo acordado en [D07](../../knowledge-base/09_decisiones_y_supuestos.md#d07-canales-y-responsables).
+
+## Planillas listas para usar
+
+Las dos planillas originales contienen filas de ejemplo con fechas ficticias. Para iniciar un ensayo usá una copia de la [planilla de control vacía](planilla-de-control-en-blanco.csv) y el [registro manual vacío](registro-manual-en-blanco.csv). Asigná un registro por inmobiliaria y anotá quién hizo cada cambio y quién comprobó el resultado.
 
 ## Lo que se usa
 

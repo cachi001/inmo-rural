@@ -1,5 +1,7 @@
 # Provincias y localidades
 
+> **Revisión del 02/01/2027.** La localidad de referencia y la ubicación que se muestra en la ficha son datos distintos. Verificar por separado la autorización de precisión y de llegada en la [guía de carga](../../docs/actualizacion/carga.md).
+
 Copia local de Georef que usan la web y la API. Nadie llama a Georef mientras la aplicación funciona.
 
 - **Fuente:** Servicio Georef – [argentina.gob.ar/georef](https://www.argentina.gob.ar/georef), recursos `provincias` y `localidades` de `https://apis.datos.gob.ar/georef/api/v2.0`.

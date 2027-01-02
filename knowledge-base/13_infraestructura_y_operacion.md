@@ -1,9 +1,17 @@
 # Infraestructura y operación
 
+## Qué se pudo comprobar
+
+Hay un antecedente documentado del 30/12/2026 para EasyPanel en Hostinger. El ensayo de la candidata en GitHub registró 168 consultas correctas durante el cambio y la vuelta. La restauración tardó 29 segundos en el laboratorio. Se requiere otra comprobación con la instalación efectiva, acuse de guardia y conciliación de bajas.
+
+El [sitio de maquetas](https://cortezalberto.github.io/inmorural-maquetas/) tiene una publicación independiente. Para validar continuidad del servicio, identificá las imágenes activas y el commit de la aplicación en el entorno bajo prueba.
+
+[Estado y fuentes al 02/01/2027](../docs/actualizacion/estado.md) · [Comparar versiones](../docs/actualizacion/versiones.md)
+
 ## Infraestructura
 
 ### Alojamiento
-Un VPS. **(TBD)** proveedor: si es Hostinger, se propone empezar con KVM 4 (16 GB) y medir el consumo.
+Hostinger con EasyPanel figura en la [guía de instalación del servidor](../infra/easypanel.md). El dimensionamiento de 16 GB sigue siendo una hipótesis hasta verificar el plan y el consumo del entorno real.
 
 ```mermaid
 flowchart LR
@@ -25,12 +33,12 @@ flowchart LR
 En el servidor se usa EasyPanel, con un servicio por aplicación para ver el estado de cada una; Compose queda para la PC y las pruebas (`m1`, 2026-12-30; [guía](../infra/easypanel.md)). Paneles, alertas y respaldos todavía no están resueltos ahí.
 
 ### Respaldos
-Las copias semanales que incluye el proveedor **no cumplen** la pérdida máxima de 15 minutos. Se necesita archivado continuo de la base fuera del servidor, copia base periódica, cifrado y restauración probada. **(TBD)** herramienta y proveedor de almacenamiento.
+Las copias semanales que incluye el proveedor **no cumplen** la pérdida máxima de 15 minutos. Se necesita archivado continuo de la base fuera del servidor, copia base periódica, cifrado y restauración probada. Los [ensayos de copia](../infra/respaldos/README.md) usan pgBackRest para la base y rclone para las fotos. Falta verificar el destino externo real.
 
 ### Propuestas, sin aprobar
 - Entorno de ensayo separado del piloto.
-- Integración y despliegue con GitHub Actions, imágenes fijadas por resumen.
-- Fotos y respaldos en un almacenamiento compatible con S3 fuera del VPS.
+- Automatización del despliegue con imágenes fijadas por resumen. Los [controles de integración](../docs/actualizacion/versiones.md) ya se ejecutan en GitHub Actions.
+- Almacenamiento externo para las copias. La decisión del 30 de diciembre mantiene las fotos de servicio en Garage en el VPS.
 - Medir la memoria de la telemetría completa antes de elegir el plan.
 
 ## Límites de recuperación
@@ -61,15 +69,15 @@ Cruce entre agencias, dato privado expuesto, precio incorrecto u oferta retirada
 Según la [propuesta de observabilidad](../Definitiva/11-Propuesta-observabilidad.md), sin Sentry.
 
 ### Pendiente
-En el piloto no se reciben avisos; más adelante van a ser por Sentry, decidido el 30 de diciembre de 2026. **(TBD):** horario de atención, guardia, suplente, procedimiento ante incidente de seguridad (S12).
+El [receptor de alertas](../infra/alertas/README.md) se verificó en laboratorio. La propuesta de usar Sentry más adelante sigue separada del piloto. Falta acreditar entrega a personas, horario, guardia, suplente y procedimiento de incidentes. Ver [P16 y registro de acuses](../docs/actualizacion/soporte.md).
 
 ## Dominio y certificados
 
 Un dominio propio, con certificado TLS de renovación automática en NGINX. **(TBD):** nombre, titular y costo.
 
-## Costo mensual estimado
+## Costo mensual estimado en diciembre de 2026
 
-Precios consultados el 26 de diciembre de 2026, en USD, sin impuestos.
+Referencias históricas del 26 de diciembre de 2026, en USD, sin impuestos. Comprobar plan, capacidad y precios antes de tomar una decisión de compra.
 
 | Concepto | Al inicio | Al renovar | Fuente |
 |---|---|---|---|

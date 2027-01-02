@@ -1,5 +1,13 @@
 # Flujos principales
 
+## Alternativa en revisión
+
+En la candidata, el encargado puede recibir un pedido de permiso interno ligado al borrador. Si el vendedor navega sin cambios se mantiene la versión. Una edición real exige volver a comprobar el permiso. Al enviar queda en revisión. La publicación requiere la decisión del encargado. El recorrido de la versión integrada se mantiene más abajo.
+
+Al probar la búsqueda pública, volvé desde la ficha y verificá los filtros y la oferta de origen. Si la ficha se retira, la consulta debe detenerse hasta comprobar el estado nuevo.
+
+[Estado y fuentes al 02/01/2027](../docs/actualizacion/estado.md) · [Comparar versiones](../docs/actualizacion/versiones.md)
+
 Los procesos P01–P15 y los estados están en [01 Funcional](../Definitiva/01-Funcional.md).
 
 ## Recorrido mínimo (M1)

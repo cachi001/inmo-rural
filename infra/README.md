@@ -1,5 +1,7 @@
 # Levantar el proyecto
 
+> **Revisión del 02/01/2027.** Elegí este procedimiento para Compose local. Para el despliegue documentado como servicios separados, consultá [EasyPanel](easypanel.md). Los resultados del PR 69 corresponden al laboratorio. [Ver límites y tareas pendientes](../docs/actualizacion/produccion.md).
+
 Hace falta Docker con Compose y el repositorio. Nada más: Python, Node y las dependencias viven en las imágenes.
 
 Para subir al servidor con EasyPanel, sin Compose: [easypanel.md](easypanel.md).
@@ -235,7 +237,7 @@ El trabajador registra «La cola avanza» una vez por minuto, y deja de hacerlo 
 
 ## Almacén de fotos
 
-Las fotos viven en un almacén privado compatible con S3: [Garage](https://garagehq.deuxfleurs.fr/), servicio `almacen`, en la red `datos`. No publica puertos y no sirve nada sin firma: ni la lectura ni el listado anónimos. Lo usan solo la API y el trabajador, cada uno con su clave, desde `inmorural_comun.almacen`. Por qué Garage y no otro: [design.md de C-11a](../openspec/changes/C-11a-private-photos-storage/design.md).
+Las fotos viven en un almacén privado compatible con S3: [Garage](https://garagehq.deuxfleurs.fr/), servicio `almacen`, en la red `datos`. No publica puertos y no sirve nada sin firma: ni la lectura ni el listado anónimos. Lo usan solo la API y el trabajador, cada uno con su clave, desde `inmorural_comun.almacen`. Por qué Garage y no otro: [design.md de C-11a](../openspec/changes/archive/2026-12-29-C-11a-private-photos-storage/design.md).
 
 | Parte | Qué hace |
 |---|---|
