@@ -1,0 +1,32 @@
+﻿ID;Original;Operación;Ruta;Alcance actual;Trabajador;Control
+E02_07;Postergada;Extraer datos tentativos;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E06_01;Postergada;Buscar contactos;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E06_02;Postergada;Registrar interesado;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E06_03;Postergada;Leer el contacto;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E06_04;Postergada;Registrar autorización o baja;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E06_05;Postergada;Abrir una búsqueda;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E06_06;Postergada;Filtrar solicitudes;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E06_07;Postergada;Consultar solicitud;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E06_08;Postergada;Corregir, pausar o cerrar;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E06_09;Postergada;Explicar coincidencias;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E06_10;Postergada;Revisar avisos;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E06_11;Postergada;Leer aviso;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E06_12;Postergada;Confirmar o descartar aviso;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E07_06;Opcional;Probar plantilla vertical;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E07_07;Opcional;Revisar plantilla;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E07_08;Opcional;Exportar video revisado;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E08_01;Postergada;Consultar indicadores;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E08_02;Postergada;Abrir pendientes;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E08_03;Postergada;Consultar hechos recientes;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E08_04;Postergada;Desglosar cierres históricos;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E09_01;Postergada;Asociar un aviso externo;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E09_02;Postergada;Revisar canales;GET /agencias/{agenciaId}/canales;Manual según M27;Sin integración ni tarea externa;db/test_ac1.py
+E09_03;Postergada;Ver anuncio;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E09_04;Postergada;Actualizar responsable y vínculo;PUT /agencias/{agenciaId}/canales/{numero};Manual según M27;Sin integración ni tarea externa;db/test_ac1.py
+E09_05;Postergada;Acreditar el estado externo;POST /agencias/{agenciaId}/ofertas/{ofertaId}/bajas;Manual según M27;Sin integración ni tarea externa;db/test_ac1.py
+E09_06;Postergada;Ver comprobaciones;GET /agencias/{agenciaId}/ofertas/{ofertaId}/bajas;Manual según M27;Sin integración ni tarea externa;db/test_ac1.py
+E09_07;Postergada;Recibir planilla normalizada;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E09_08;Postergada;Revisar conciliación;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E09_09;Postergada;Resolver diferencia;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E09_10;Postergada;Aplicar una carga revisada;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py
+E09_11;Postergada;Revertir altas sin cambios;Ausente;Fuera del piloto;Sin integración ni tarea externa;db/test_ac1.py

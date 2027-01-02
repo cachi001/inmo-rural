@@ -1,0 +1,71 @@
+﻿Ronda técnica;Escenario;Encabezado;Perfil;Motor;Versión navegador;Ancho CSS;Desborde px;Errores registrados;Hallazgos axe;Nodos señalados;Foco de referencia;Candidata
+Inicial;01;Nueva propiedad;escritorio;chrome;159.0.8154.113;1440;0;0;label-content-name-mismatch;2;Sí;Antes de corregir Marco
+Inicial;09;Propiedades;escritorio;chrome;159.0.8154.113;1440;0;0;label-content-name-mismatch;2;;Antes de corregir Marco
+Inicial;02;Los Aromos;escritorio;chrome;159.0.8154.113;1440;0;0;label-content-name-mismatch;2;;Antes de corregir Marco
+Inicial;03;Los Aromos;escritorio;chrome;159.0.8154.113;1440;0;0;label-content-name-mismatch;2;;Antes de corregir Marco
+Inicial;04;Los Aromos;escritorio;chrome;159.0.8154.113;1440;0;0;label-content-name-mismatch;2;;Antes de corregir Marco
+Inicial;05;Los Aromos;escritorio;chrome;159.0.8154.113;1440;0;0;label-content-name-mismatch;2;;Antes de corregir Marco
+Inicial;01;Nueva propiedad;tactil;chrome;159.0.8154.113;390;0;0;label-content-name-mismatch;1;Sí;Antes de corregir Marco
+Inicial;09;Propiedades;tactil;chrome;159.0.8154.113;390;0;0;label-content-name-mismatch;1;;Antes de corregir Marco
+Inicial;02;Los Aromos;tactil;chrome;159.0.8154.113;390;0;0;label-content-name-mismatch;1;;Antes de corregir Marco
+Inicial;03;Los Aromos;tactil;chrome;159.0.8154.113;390;0;0;label-content-name-mismatch;1;;Antes de corregir Marco
+Inicial;04;Los Aromos;tactil;chrome;159.0.8154.113;390;0;0;label-content-name-mismatch;1;;Antes de corregir Marco
+Inicial;05;Los Aromos;tactil;chrome;159.0.8154.113;390;0;0;label-content-name-mismatch;1;;Antes de corregir Marco
+Inicial;01;Nueva propiedad;webkit;webkit;27.2;390;0;0;Sin auditoría;;Sí;Antes de corregir Marco
+Inicial;09;Propiedades;webkit;webkit;27.2;390;0;0;Sin auditoría;;;Antes de corregir Marco
+Inicial;02;Los Aromos;webkit;webkit;27.2;390;0;0;Sin auditoría;;;Antes de corregir Marco
+Inicial;03;Los Aromos;webkit;webkit;27.2;390;0;0;Sin auditoría;;;Antes de corregir Marco
+Inicial;04;Los Aromos;webkit;webkit;27.2;390;0;0;Sin auditoría;;;Antes de corregir Marco
+Inicial;05;Los Aromos;webkit;webkit;27.2;390;0;0;Sin auditoría;;;Antes de corregir Marco
+Inicial;01;Nueva propiedad;640;chrome;159.0.8154.113;640;0;0;Sin auditoría;;Sí;Antes de corregir Marco
+Inicial;09;Propiedades;640;chrome;159.0.8154.113;640;0;0;Sin auditoría;;;Antes de corregir Marco
+Inicial;02;Los Aromos;640;chrome;159.0.8154.113;640;0;0;Sin auditoría;;;Antes de corregir Marco
+Inicial;03;Los Aromos;640;chrome;159.0.8154.113;640;0;0;Sin auditoría;;;Antes de corregir Marco
+Inicial;04;Los Aromos;640;chrome;159.0.8154.113;640;0;0;Sin auditoría;;;Antes de corregir Marco
+Inicial;05;Los Aromos;640;chrome;159.0.8154.113;640;0;0;Sin auditoría;;;Antes de corregir Marco
+Inicial;01;Nueva propiedad;320;chrome;159.0.8154.113;320;0;0;Sin auditoría;;Sí;Antes de corregir Marco
+Inicial;09;Propiedades;320;chrome;159.0.8154.113;320;0;0;Sin auditoría;;;Antes de corregir Marco
+Inicial;02;Los Aromos;320;chrome;159.0.8154.113;320;0;0;Sin auditoría;;;Antes de corregir Marco
+Inicial;03;Los Aromos;320;chrome;159.0.8154.113;320;0;0;Sin auditoría;;;Antes de corregir Marco
+Inicial;04;Los Aromos;320;chrome;159.0.8154.113;320;0;0;Sin auditoría;;;Antes de corregir Marco
+Inicial;05;Los Aromos;320;chrome;159.0.8154.113;320;0;0;Sin auditoría;;;Antes de corregir Marco
+Reensayo;01;Nueva propiedad;escritorio;chrome;159.0.8154.113;1440;0;0;Sin hallazgos;0;Sí;bf3a262c0db7
+Reensayo;09;Propiedades;escritorio;chrome;159.0.8154.113;1440;0;0;Sin hallazgos;0;;bf3a262c0db7
+Reensayo;02;Los Aromos;escritorio;chrome;159.0.8154.113;1440;0;0;Sin hallazgos;0;;bf3a262c0db7
+Reensayo;03;Los Aromos;escritorio;chrome;159.0.8154.113;1440;0;0;Sin hallazgos;0;;bf3a262c0db7
+Reensayo;04;Los Aromos;escritorio;chrome;159.0.8154.113;1440;0;0;Sin hallazgos;0;;bf3a262c0db7
+Reensayo;05/08/12;Los Aromos;escritorio;chrome;159.0.8154.113;1440;0;0;Sin hallazgos;0;;bf3a262c0db7
+Reensayo;06;Sin nombre;escritorio;chrome;159.0.8154.113;1440;0;0;Sin hallazgos;0;;bf3a262c0db7
+Reensayo;10;Lote 7;escritorio;chrome;159.0.8154.113;1440;0;0;Sin hallazgos;0;;bf3a262c0db7
+Reensayo;01;Nueva propiedad;tactil;chrome;159.0.8154.113;390;0;0;Sin hallazgos;0;Sí;bf3a262c0db7
+Reensayo;09;Propiedades;tactil;chrome;159.0.8154.113;390;0;0;Sin hallazgos;0;;bf3a262c0db7
+Reensayo;02;Los Aromos;tactil;chrome;159.0.8154.113;390;0;0;Sin hallazgos;0;;bf3a262c0db7
+Reensayo;03;Los Aromos;tactil;chrome;159.0.8154.113;390;0;0;Sin hallazgos;0;;bf3a262c0db7
+Reensayo;04;Los Aromos;tactil;chrome;159.0.8154.113;390;0;0;Sin hallazgos;0;;bf3a262c0db7
+Reensayo;05/08/12;Los Aromos;tactil;chrome;159.0.8154.113;390;0;0;Sin hallazgos;0;;bf3a262c0db7
+Reensayo;06;Sin nombre;tactil;chrome;159.0.8154.113;390;0;0;Sin hallazgos;0;;bf3a262c0db7
+Reensayo;10;Lote 7;tactil;chrome;159.0.8154.113;390;0;0;Sin hallazgos;0;;bf3a262c0db7
+Reensayo;01;Nueva propiedad;webkit;webkit;27.2;390;0;0;Sin auditoría;;Sí;bf3a262c0db7
+Reensayo;09;Propiedades;webkit;webkit;27.2;390;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;02;Los Aromos;webkit;webkit;27.2;390;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;03;Los Aromos;webkit;webkit;27.2;390;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;04;Los Aromos;webkit;webkit;27.2;390;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;05/08/12;Los Aromos;webkit;webkit;27.2;390;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;06;Sin nombre;webkit;webkit;27.2;390;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;10;Lote 7;webkit;webkit;27.2;390;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;01;Nueva propiedad;640;chrome;159.0.8154.113;640;0;0;Sin auditoría;;Sí;bf3a262c0db7
+Reensayo;09;Propiedades;640;chrome;159.0.8154.113;640;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;02;Los Aromos;640;chrome;159.0.8154.113;640;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;03;Los Aromos;640;chrome;159.0.8154.113;640;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;04;Los Aromos;640;chrome;159.0.8154.113;640;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;05/08/12;Los Aromos;640;chrome;159.0.8154.113;640;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;06;Sin nombre;640;chrome;159.0.8154.113;640;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;10;Lote 7;640;chrome;159.0.8154.113;640;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;01;Nueva propiedad;320;chrome;159.0.8154.113;320;0;0;Sin auditoría;;Sí;bf3a262c0db7
+Reensayo;09;Propiedades;320;chrome;159.0.8154.113;320;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;02;Los Aromos;320;chrome;159.0.8154.113;320;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;03;Los Aromos;320;chrome;159.0.8154.113;320;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;04;Los Aromos;320;chrome;159.0.8154.113;320;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;05/08/12;Los Aromos;320;chrome;159.0.8154.113;320;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;06;Sin nombre;320;chrome;159.0.8154.113;320;0;0;Sin auditoría;;;bf3a262c0db7
+Reensayo;10;Lote 7;320;chrome;159.0.8154.113;320;0;0;Sin auditoría;;;bf3a262c0db7

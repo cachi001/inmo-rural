@@ -1,0 +1,33 @@
+rule_files: [disco.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'node_filesystem_size_bytes{job="disco",mountpoint="/datos",instance="ensayo"}'
+        values: '1000+0x14'
+      - series: 'node_filesystem_avail_bytes{job="disco",mountpoint="/datos",instance="ensayo"}'
+        values: '200 100 90+0x6 140+0x5'
+    alert_rule_test:
+      - eval_time: 6m
+        alertname: PocoEspacio
+        exp_alerts: []
+      - eval_time: 7m
+        alertname: PocoEspacio
+        exp_alerts:
+          - exp_labels: {job: disco, mountpoint: /datos, instance: ensayo, severidad: alta}
+            exp_annotations:
+              procedimiento: knowledge-base/entrega/P09-P20/operacion.md#pocoespacio
+      - eval_time: 9m
+        alertname: PocoEspacio
+        exp_alerts: []
+      - eval_time: 9m
+        alertname: SinMedicionDeDisco
+        exp_alerts: []
+  - interval: 1m
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: SinMedicionDeDisco
+        exp_alerts:
+          - exp_labels: {job: disco, mountpoint: /datos, severidad: alta}
+            exp_annotations:
+              procedimiento: knowledge-base/entrega/P09-P20/operacion.md#pocoespacio
