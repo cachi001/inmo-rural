@@ -5,9 +5,9 @@ import { afterEach, expect, test, vi } from "vitest";
 import Pagina, { metadata } from "../app/(sitio)/[slug]/(catalogo)/page";
 import { leerCatalogo, type Pagina as Datos } from "../catalogo/api";
 import { Catalogo } from "../catalogo/Catalogo";
-import { cuenta, iniciales, notaDelMapa } from "../catalogo/datos";
+import { cuenta, iniciales, notaDelMapa, tarjetasDe } from "../catalogo/datos";
 import { catalogoDe } from "../catalogo/disponible";
-import { direccion, leerBusqueda, type Parametros } from "../catalogo/busqueda";
+import { criterios, direccion, leerBusqueda, type Parametros, regreso } from "../catalogo/busqueda";
 import { politicaDeContenido } from "../comun/csp";
 import { proxy } from "../proxy";
 import { ORIGEN_DEL_MAPA } from "../ubicacion/mapaBase";
@@ -114,8 +114,8 @@ test("muestra cada propiedad con su precio, su superficie y el enlace a la ficha
   expect(pedidos.map(String)).toEqual(["http://api:8000/api/v1/publico/algarrobos/ofertas"]);
   expect(html).toContain("Propiedades de Los Algarrobos");
   expect(html).toContain("2 propiedades");
-  expect(html).toContain('href="/algarrobos/la-024"');
-  for (const texto of ["Campo · Venta", "36,1 ha", "USD 281.580", "USD 7.800 por hectárea", "Ver en el mapa"]) {
+  expect(html).toContain('href="/algarrobos/la-024?volver=%2Falgarrobos"');
+  for (const texto of ["Campo en venta", "36,1 ha", "USD 281.580", "USD 7.800 por hectárea", "Ver mapa"]) {
     expect(html).toContain(texto);
   }
   expect(html).not.toContain("Página siguiente");
@@ -138,7 +138,7 @@ test("con filtros mal puestos conserva lo escrito y no muestra propiedades", asy
 test("sin resultados no es lo mismo que sin propiedades", async () => {
   responder(pagina([]), pagina([ficha()]));
   const filtrado = await abrir({ tipo: "casa" });
-  expect(filtrado).toContain("No hay propiedades con esos filtros");
+  expect(filtrado).toContain("No encontramos propiedades con estos filtros");
   expect(filtrado).toContain("Limpiar filtros");
   vi.restoreAllMocks();
   responder(pagina([]), pagina([]));
@@ -178,7 +178,7 @@ test("el mapa acompaña a la lista y dice cuántas no tienen zona", () => {
   const html = renderToStaticMarkup(
     <Catalogo slug="algarrobos" inmobiliaria="Los Algarrobos" busqueda={leerBusqueda({ mapa: "1" })} pagina={pagina([ficha(), sinZona])} />,
   );
-  expect(html).toContain("Ocultar mapa");
+  expect(html).toContain("Ver lista");
   expect(html).toContain("1 propiedad no tiene zona marcada y está solo en la lista.");
   expect(html).toContain("Casa con parque");
   expect(html).toContain("Instituto Geográfico Nacional");
@@ -194,6 +194,7 @@ test("cada tarjeta muestra su portada, y sin fotos queda solo el texto", () => {
   expect(html.match(/<img[^>]*>/g)).toHaveLength(1);
   expect(html).toContain(`src="${portada}"`);
   expect(html).toContain('loading="lazy"');
+  expect(html).toMatch(/fetchPriority="high"/i);
 });
 
 test("los textos cuentan bien", () => {
@@ -243,4 +244,94 @@ test("solo es catálogo la dirección de una inmobiliaria", () => {
   for (const ruta of ["/", "/panel", "/registrar", "/api", "/algarrobos/la-024", "/Algarrobos", "/favicon.ico", "/a--b"]) {
     expect(catalogoDe(ruta), ruta).toBeUndefined();
   }
+});
+
+test("los cortes son inclusivos solo por arriba y dependen de la propiedad", () => {
+  for (const [tipo, corte, tope, medida] of [
+    ["campo", 200000, 400000, "ofrecida"],
+    ["casa", 80, 150, "cubierta"],
+    ["lote", 500, 1000, "ofrecida"],
+  ] as const) {
+    const tramos = ["chica", "media", "grande"].map((sup) => consulta({ tipo, sup }));
+    const paso = tipo === "campo" ? 100 : 1;
+    for (const [i, m2] of [corte - paso, corte, corte + paso, tope, tope + paso].entries()) {
+      const indices = tramos.flatMap((t, j) =>
+        (t.min_m2 === undefined || (t.minimo_exclusivo ? m2 > +t.min_m2 : m2 >= +t.min_m2)) &&
+        (t.max_m2 === undefined || m2 <= +t.max_m2) ? [j] : [],
+      );
+      expect(indices, `${tipo} ${m2}`).toEqual([[0, 0, 1, 1, 2][i]]);
+    }
+    expect(tramos[1]).toMatchObject({ medida, minimo_exclusivo: true, max_m2: tope.toFixed(4) });
+  }
+  expect(consulta({ sup: "media" })).toEqual({});
+  expect(consulta({ tipo: "casa", max: "150" })).toEqual({ tipo: "casa", medida: "cubierta", max_m2: "150.0000" });
+  for (const tipo of ["lote", "casa"]) {
+    const manual = leerBusqueda({ tipo, medida: "ofrecida", unidad: "ha", min: "1", sup: "media" });
+    const vuelta = new URL(direccion("sur", manual), "https://ejemplo.invalid");
+    expect(leerBusqueda(Object.fromEntries(vuelta.searchParams)).consulta).toEqual(manual.consulta);
+  }
+});
+
+test("quitar un criterio conserva los demás y volver recupera el mapa y la página de la misma agencia", () => {
+  const b = leerBusqueda({ tipo: "campo", operacion: "venta", zona: "Azul", sup: "media",
+    total: "200.000", hectarea: "3.500", mapa: "1", cursor: "abc" });
+  const activos = criterios(b);
+  expect(activos).toHaveLength(6);
+  expect(activos[0]?.campos).toEqual({ ...b.campos, zona: "" });
+  expect(activos[2]?.campos).toMatchObject({ tipo: "", min: "", max: "", hectarea: "", total: "200.000" });
+  expect(activos[4]?.campos).toEqual({ ...b.campos, total: "" });
+  const origen = direccion("sur", b);
+  expect(regreso("/sur/ca-014", origen).href).toBe(origen + "#oferta-/sur/ca-014");
+  expect(regreso("/lomas/ca-014", origen).href).toBe("/lomas");
+  for (const entrada of ["//otra.invalid", "https://otra.invalid/", "/panel", "/sur/otra", "/propiedades/../otra", undefined]) {
+    expect(regreso("/sur/ca-014", entrada).href).toBe("/sur");
+  }
+});
+
+test("sin JavaScript tampoco se arrastran hectáreas ni límites al pasar de campo a casa", () => {
+  const b = leerBusqueda({ tipoAnterior: "campo", tipo: "casa", min: "20", unidad: "ha", medida: "ofrecida",
+    hectarea: "3500", total: "200000", operacion: "venta", zona: "Azul" });
+  expect(b.campos).toMatchObject({ tipo: "casa", unidad: "m2", medida: "cubierta", min: "", hectarea: "" });
+  expect(b.consulta).toMatchObject({ max_total: "200000.00", operacion: "venta", zona: "Azul" });
+});
+
+test("el mapa identifica cada oferta por su agencia y conserva las que no tienen punto", () => {
+  const otra = ficha({ agencia: "Campos del Oeste", url: "https://inmorural.localhost/oeste/la-024" });
+  const html = renderToStaticMarkup(
+    <Catalogo slug="propiedades" inmobiliaria={undefined} busqueda={leerBusqueda({ mapa: "1" })}
+      pagina={pagina([ficha(), otra, { ...sinZona, url: "https://inmorural.localhost/algarrobos/la-021" }])} />,
+  );
+  expect(html).toContain("de esta página");
+  expect(html).toContain('id="oferta-/algarrobos/la-024"');
+  expect(html).toContain('id="oferta-/oeste/la-024"');
+  expect(html).toContain("1 propiedad no tiene zona marcada");
+  expect(html).toContain("Ver en el mapa");
+});
+
+test("sin puntos se conserva la lista sin inicializar el mapa", () => {
+  const html = renderToStaticMarkup(
+    <Catalogo slug="sur" inmobiliaria="Sur" busqueda={leerBusqueda({ mapa: "1" })} pagina={pagina([sinZona])} />,
+  );
+  expect(html).toContain("Sin zonas para mostrar");
+  expect(html).toContain("Casa con parque");
+  expect(html).not.toContain("Instituto Geográfico Nacional");
+});
+
+test("la cartera vacía ofrece una salida y el error 503 permite repetir la misma dirección", async () => {
+  responder(pagina([]), pagina([]));
+  const vacia = await abrir();
+  expect(vacia).toContain('href="/propiedades"');
+  expect(vacia).toContain("Explorar propiedades");
+  vi.mocked(globalThis.fetch).mockResolvedValue(new Response("{}", { status: 503 }));
+  const error = await pedir("/algarrobos?zona=Azul&mapa=1");
+  expect(error?.status).toBe(503);
+  expect(await error?.text()).toContain('<a href="">Reintentar</a>');
+});
+
+test("el mapa del catálogo no usa una ubicación exacta de la ficha individual", () => {
+  const original = ficha();
+  const exacta = ficha({ ubicacion: { ...original.ubicacion, precision: "exacta", punto: { type: "Point", coordinates: [-60, -38] } } });
+  const [aproximada, sinZona] = tarjetasDe(undefined, pagina([original, exacta]));
+  expect(aproximada?.punto).toEqual([-59.16, -37.37]);
+  expect(sinZona?.punto).toBeUndefined();
 });

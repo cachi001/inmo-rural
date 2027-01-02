@@ -8,6 +8,7 @@ const COLUMNAS: [string, [string, string][]][] = [
     [
       ["Todas las propiedades", "/propiedades"],
       ["Campos", "/propiedades?tipo=campo"],
+      ["Casas", "/propiedades?tipo=casa"],
       ["Lotes", "/propiedades?tipo=lote"],
     ],
   ],
@@ -28,7 +29,7 @@ export function Pie() {
       <div className={estilos.columnas}>
         <div>
           <Logotipo />
-          <p>Campos y lotes publicados por inmobiliarias, con información vigente.</p>
+          <p>Campos, casas y lotes publicados por inmobiliarias, con información vigente.</p>
         </div>
         {COLUMNAS.map(([titulo, enlaces]) => (
           <nav key={titulo} aria-label={titulo}>

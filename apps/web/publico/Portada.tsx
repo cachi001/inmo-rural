@@ -1,7 +1,8 @@
-/** La portada y las páginas informativas, como en las maquetas de C-04. Sin JavaScript propio. */
+/** La portada y las páginas informativas, como en las maquetas de C-04. */
 import type { ReactNode } from "react";
 
-import { LARGO_DE_ZONA, RANGOS } from "../catalogo/busqueda";
+import { Propiedad } from "../catalogo/Propiedad";
+import { Buscador } from "./Buscador";
 import type { Tarjeta } from "../catalogo/datos";
 import { NOMBRE_DE_MARCA } from "../comun/marca";
 import e from "./portada.module.css";
@@ -29,9 +30,25 @@ const VALORES: [string, string, string][] = [
   ],
 ];
 
-/** Las fotos de muestra de las maquetas. Autor y licencia: fotos-portada.md. */
-const FOTO_CAMPO = "/portada/campo.jpg";
-const FOTO_CASA = "/portada/casa.jpg";
+/** Solo fotos fijas de fotos-portada.md. Las de oferta siempre pasan por la API. */
+function FotoDelSitio({ campo = false, diferida = false }: { campo?: boolean; diferida?: boolean }) {
+  const ruta = campo ? "/portada/campo" : "/portada/casa";
+  const ancho = campo ? 768 : 640;
+  // Una fuente por tamaño evita que el navegador pida primero la grande al calcular el ancho.
+  const chica = campo ? "(max-width: 480px)" : "(max-width: 480px), (min-width: 900px) and (max-resolution: 1dppx)";
+  return (
+    <picture className={e.recurso}>
+      <source type="image/avif" media={chica} srcSet={`${ruta}-${ancho}.avif`} />
+      <source type="image/avif" srcSet={`${ruta}-1280.avif`} />
+      <source type="image/webp" media={chica} srcSet={`${ruta}-${ancho}.webp`} />
+      <source type="image/webp" srcSet={`${ruta}-1280.webp`} />
+      <img className={campo ? e.fondo : undefined}
+        src={`${ruta}.jpg`} alt={campo ? "" : "Casa de campo entre árboles"}
+        width={1280} height={campo ? 960 : 855}
+        loading={diferida ? "lazy" : "eager"} fetchPriority={diferida ? "low" : "high"} />
+    </picture>
+  );
+}
 
 function Valores() {
   return (
@@ -57,7 +74,7 @@ function Seccion({ titulo, enlace, children }: { titulo: string; enlace?: [strin
       <header>
         <h2>{titulo}</h2>
         {enlace && (
-          <a className="btn sm" href={enlace[1]}>
+          <a className={e.enlace} href={enlace[1]}>
             {enlace[0]} →
           </a>
         )}
@@ -67,85 +84,38 @@ function Seccion({ titulo, enlace, children }: { titulo: string; enlace?: [strin
   );
 }
 
-function Buscador() {
-  return (
-    <form className={e.buscador} action="/propiedades" method="get">
-      <label>
-        Zona
-        <input name="zona" maxLength={LARGO_DE_ZONA} placeholder="Paraje o localidad" />
-      </label>
-      <label>
-        Tipo
-        <select name="tipo">
-          <option value="">Campos y lotes</option>
-          <option value="campo">Campos</option>
-          <option value="casa">Casas</option>
-          <option value="lote">Lotes</option>
-        </select>
-      </label>
-      <label>
-        Superficie
-        <select name="sup">
-          <option value="">Cualquiera</option>
-          {Object.entries(RANGOS).map(([valor, { texto }]) => (
-            <option key={valor} value={valor}>
-              {texto}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button type="submit" className="btn primary">
-        Buscar
-      </button>
-    </form>
-  );
-}
-
-function Propiedad({ tarjeta }: { tarjeta: Tarjeta }) {
-  return (
-    <a className="card" href={tarjeta.href}>
-      <div className="ph">
-        {/* Decorativa: el título que sigue ya nombra la propiedad. */}
-        {tarjeta.portada && <img className={e.foto} src={tarjeta.portada} alt="" loading="lazy" decoding="async" />}
-      </div>
-      <h3>{tarjeta.titulo}</h3>
-      <p>
-        {tarjeta.zona} · {tarjeta.inmobiliaria}
-      </p>
-      <p>{tarjeta.superficie}</p>
-      <p className="pr">{tarjeta.precio}</p>
-    </a>
-  );
-}
-
 /** `aviso`: qué mostrar en lugar de las propiedades cuando la API no responde. */
 export function Portada({ tarjetas, aviso }: { tarjetas: Tarjeta[]; aviso?: ReactNode }) {
   return (
     <div data-ancho>
       <section className={e.tapa}>
-        <img className={e.fondo} src={FOTO_CAMPO} alt="" />
+        <FotoDelSitio campo />
         <div className={e.ancho}>
-          <h1>Encontrá tu campo o tu lote</h1>
+          <h1>Encontrá tu próxima<br />propiedad rural</h1>
+          <p>Campos, casas y lotes en venta y alquiler.</p>
           <Buscador />
         </div>
       </section>
       <div className={e.ancho}>
         {aviso ?? (
-          <Seccion titulo="En venta ahora" enlace={["Ver todas", "/propiedades"]}>
+          <Seccion titulo="En venta ahora" enlace={["Ver todas en venta", "/propiedades?operacion=venta"]}>
             {tarjetas.length === 0 ? (
               <p className={e.vacio}>Todavía no hay propiedades publicadas.</p>
             ) : (
-              <div className="cards">
-                {tarjetas.map((tarjeta) => (
-                  <Propiedad key={tarjeta.href} tarjeta={tarjeta} />
-                ))}
-              </div>
+              <>
+                <div className={e.ofertas}>
+                  {tarjetas.map((tarjeta) => (
+                    <Propiedad key={tarjeta.href} tarjeta={tarjeta} volver="/" />
+                  ))}
+                </div>
+                <p className={e.aviso}>Cada publicación pasa por la revisión de la inmobiliaria.</p>
+              </>
             )}
           </Seccion>
         )}
         <Seccion titulo="Sobre nosotros" enlace={["Conocer más", "/nosotros"]}>
           <p className={e.parrafo}>
-            {NOMBRE_DE_MARCA} es una aplicación para que las inmobiliarias publiquen campos y lotes, y respondan
+            {NOMBRE_DE_MARCA} es una aplicación para que las inmobiliarias publiquen campos, casas y lotes, y respondan
             consultas con información vigente.
           </p>
           <Valores />
@@ -154,7 +124,7 @@ export function Portada({ tarjetas, aviso }: { tarjetas: Tarjeta[]; aviso?: Reac
           <div>
             <span className={e.chip}>Para inmobiliarias</span>
             <h2>¿Tenés una inmobiliaria?</h2>
-            <p>Publicá tus campos y lotes con fotos, y respondé cada consulta con datos al día.</p>
+            <p>Publicá tus campos, casas y lotes con fotos, y respondé cada consulta con datos al día.</p>
             <ul>
               <li>Tu equipo carga y vos aprobás</li>
               <li>Enlace y código QR por propiedad</li>
@@ -169,7 +139,7 @@ export function Portada({ tarjetas, aviso }: { tarjetas: Tarjeta[]; aviso?: Reac
               </a>
             </div>
           </div>
-          <img src={FOTO_CASA} alt="Casa de campo entre árboles" loading="lazy" />
+          <FotoDelSitio diferida />
         </div>
       </div>
     </div>
@@ -196,12 +166,12 @@ export function Nosotros() {
         <div>
           <h1>Sobre nosotros</h1>
           <p>
-            {NOMBRE_DE_MARCA} es una aplicación para que las inmobiliarias publiquen campos y lotes, y respondan
+            {NOMBRE_DE_MARCA} es una aplicación para que las inmobiliarias publiquen campos, casas y lotes, y respondan
             consultas sin volver a juntar fotos y datos.
           </p>
           <p>Desde el teléfono se encuentra una oferta vigente y se comparte un texto revisado con su enlace.</p>
         </div>
-        <img src={FOTO_CASA} alt="Casa de campo entre árboles" />
+        <FotoDelSitio />
       </div>
       <Seccion titulo="Cómo trabajamos">
         <Valores />
@@ -236,7 +206,7 @@ const PASOS: [string, string][] = [
   ["2. La revisamos", "Mientras tanto queda pendiente y no se publica nada."],
   [
     "3. Publicás con tu equipo",
-    "Cuando la aprobamos, te pasamos una contraseña temporal. Ingresás, elegís la tuya y cargás campos y lotes.",
+    "Cuando la aprobamos, te pasamos una contraseña temporal. Ingresás, elegís la tuya y cargás campos, casas y lotes.",
   ],
 ];
 

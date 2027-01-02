@@ -9,7 +9,7 @@
 .pie .columnas > div > a{color:#fff;font-size:17px}
 .legal{margin-top:34px;padding-top:18px;border-top:1px solid #2c2c2c;color:#8d978f;font-size:12.5px}
 @media(max-width:899px){
- .columnas{grid-template-columns:1fr 1fr}
+ .columnas{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(9em,50% - 14px)),1fr));overflow-wrap:anywhere}
  .columnas > div{grid-column:1/-1}
  .columnas a{min-height:32px}
 }

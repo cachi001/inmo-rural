@@ -67,9 +67,12 @@ test("la portada muestra lo más nuevo en venta, con su inmobiliaria y su ficha"
   const portada = await html(Inicio());
   expect(pedidos.at(-1)?.pathname).toBe("/api/v1/publico/ofertas");
   expect(pedidos.at(-1)?.searchParams.get("operacion")).toBe("venta");
-  expect(portada).toContain('href="/uno/la-024"');
-  expect(portada).toContain('href="/dos/la-024"');
+  expect(portada).toContain('href="/uno/la-024?volver=%2F"');
+  expect(portada).toContain('href="/dos/la-024?volver=%2F"');
   expect(portada).toContain("Ensayo Dos");
+  expect(portada).toContain('href="/propiedades?operacion=venta"');
+  expect(portada).toContain("Campos, casas y lotes en venta y alquiler.");
+  expect(portada).toContain('name="operacion"');
   expect(portada).toContain('action="/propiedades"');
 });
 
@@ -85,27 +88,29 @@ test.each<[string, Datos | number, number]>([
   api(catalogo, salud);
   const portada = await html(Inicio());
   expect(portada).toContain("No pudimos conectarnos");
-  expect(portada).toContain("Encontrá tu campo o tu lote");
+  expect(portada).toContain("propiedad rural");
   expect(portada).not.toContain("En venta ahora");
 });
 
 test("el buscador de la portada llega a los filtros de la lista", () => {
   expect(leerBusqueda({ zona: "Pergamino", tipo: "casa", sup: "" }).consulta).toEqual({ zona: "Pergamino", tipo: "casa" });
-  expect(leerBusqueda({ sup: "chica" }).consulta).toEqual({ medida: "ofrecida", max_m2: "200000.0000" });
-  expect(leerBusqueda({ sup: "media" }).consulta).toEqual({
+  expect(leerBusqueda({ tipo: "campo", sup: "chica" }).consulta).toEqual({ tipo: "campo", medida: "ofrecida", max_m2: "200000.0000" });
+  expect(leerBusqueda({ tipo: "campo", sup: "media" }).consulta).toEqual({
+    tipo: "campo",
+    minimo_exclusivo: true,
     medida: "ofrecida",
     min_m2: "200000.0000",
     max_m2: "400000.0000",
   });
-  expect(leerBusqueda({ sup: "grande" }).consulta).toMatchObject({ min_m2: "400000.0000", minimo_exclusivo: true });
+  expect(leerBusqueda({ tipo: "campo", sup: "grande" }).consulta).toMatchObject({ min_m2: "400000.0000", minimo_exclusivo: true });
   expect(leerBusqueda({ sup: "toString" }).consulta).toEqual({});
 });
 
 test("«Todas las propiedades» nombra la inmobiliaria de cada una y no se indexa", async () => {
   api(DOS);
   const pagina = await general({ tipo: "campo" });
-  expect(pagina).toContain("Todas las propiedades");
-  for (const texto of ["Ensayo Uno", "Ensayo Dos", 'href="/uno/la-024"', 'href="/dos/la-024"']) {
+  expect(pagina).toContain("Propiedades rurales");
+  for (const texto of ["Ensayo Uno", "Ensayo Dos", 'href="/uno/la-024?volver=%2Fpropiedades%3Ftipo%3Dcampo"', 'href="/dos/la-024?volver=%2Fpropiedades%3Ftipo%3Dcampo"']) {
     expect(pagina).toContain(texto);
   }
   expect(pagina).toContain('action="/propiedades"');
@@ -115,7 +120,7 @@ test("«Todas las propiedades» nombra la inmobiliaria de cada una y no se index
 test("sin nada publicado o sin resultados, la lista dice cosas distintas", async () => {
   api({ items: [] });
   expect(await general()).toContain("Todavía no hay propiedades publicadas");
-  expect(await general({ tipo: "lote" })).toContain("No hay propiedades con esos filtros");
+  expect(await general({ tipo: "lote" })).toContain("No encontramos propiedades con estos filtros");
 });
 
 test("un cursor viejo vuelve al principio de la misma búsqueda", async () => {
@@ -159,6 +164,7 @@ test("el menú lleva a las páginas de las maquetas y marca la actual", () => {
   expect([...salida.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1])).toEqual([
     "Todas las propiedades",
     "Campos",
+    "Casas",
     "Lotes",
     "Nosotros",
     "Para inmobiliarias",
@@ -181,4 +187,30 @@ test("la lista de reservados es la misma que la de la API", () => {
     "salud",
     "sumar",
   ]);
+});
+
+test("C09 Inicio ofrece imágenes adaptativas locales y conserva los JPEG de respaldo", async () => {
+  api(DOS);
+  const vista = await html(Inicio());
+  const imagenes = vista.match(/<picture[\s\S]*?<\/picture>/g) ?? [];
+  expect(imagenes).toHaveLength(2);
+  for (const [i, nombre] of ["campo", "casa"].entries()) {
+    const imagen = imagenes[i] ?? "";
+    expect(imagen).toContain(`src="/portada/${nombre}.jpg"`);
+    expect(imagen).toContain('type="image/avif"');
+    expect(imagen).toContain('type="image/webp"');
+    expect(imagen.match(/media="\(max-width: 480px\)/g)).toHaveLength(2);
+    const variantes = [...imagen.matchAll(/(\/portada\/[a-z]+-(\d+)\.(avif|webp))/g)];
+    expect(variantes).toHaveLength(4);
+    const original = readFileSync(`public/portada/${nombre}.jpg`).length;
+    for (const [, ruta, ancho, tipo] of variantes) {
+      const bytes = readFileSync(`public${ruta}`);
+      expect(bytes.toString("ascii", 8, 12)).toBe(tipo === "avif" ? "avif" : "WEBP");
+      expect(bytes.length).toBeLessThan(original);
+      expect(ruta).toBe(`/portada/${nombre}-${ancho}.${tipo}`);
+    }
+  }
+  expect(imagenes[0]).toMatch(/fetchPriority="high"/i);
+  expect(imagenes[1]).toContain('loading="lazy"');
+  expect(await html(PaginaNosotros())).toContain("/portada/casa-640.webp");
 });

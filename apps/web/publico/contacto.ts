@@ -24,7 +24,7 @@ type Datos = Pick<Ficha, "titulo" | "referencia" | "url" | "whatsapp" | "correo"
 /** WhatsApp si el número sirve; si no, el correo. Sin ninguno, se muestra el contacto como texto. */
 export function consultaDe({ titulo, referencia, url, whatsapp, correo }: Datos): Consulta | undefined {
   const propiedad = `${titulo} (ref. ${referencia})`;
-  const mensaje = `Hola, quiero consultar por ${propiedad}: ${url}`;
+  const mensaje = mensajeDe({ titulo, referencia, url });
   const numero = whatsapp && numeroDeWhatsApp(whatsapp);
   if (numero) {
     return { texto: "Consultar por WhatsApp", enlace: `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}` };
@@ -50,4 +50,20 @@ export function iniciales(nombre: string): string {
 export function contactoEscrito({ whatsapp, correo, contacto }: Pick<Ficha, "whatsapp" | "correo" | "contacto">): string {
   if (whatsapp) return `WhatsApp ${whatsapp}`;
   return correo ?? contacto;
+}
+
+export function mensajeDe({ titulo, referencia, url }: Datos) {
+  return `Hola, quiero consultar por ${titulo} (ref. ${referencia}): ${url}`;
+}
+
+/** Los enlaces externos se construyen únicamente con una segunda lectura de la misma oferta. */
+export function mismaOferta(a: Ficha, b: Ficha): boolean {
+  const p = a.precio;
+  const q = b.precio;
+  return a.url === b.url && a.referencia === b.referencia && a.agencia === b.agencia &&
+    a.titulo === b.titulo && a.zona === b.zona && a.tipo === b.tipo && a.operacion === b.operacion &&
+    a.ofrecida_m2 === b.ofrecida_m2 && a.cubierta_m2 === b.cubierta_m2 && a.terreno_m2 === b.terreno_m2 &&
+    a.contacto === b.contacto && a.whatsapp === b.whatsapp && a.correo === b.correo &&
+    a.total === b.total && p.modo === q.modo && (p.modo !== "informado" ||
+      (q.modo === "informado" && p.base === q.base && p.moneda === q.moneda && p.importe === q.importe));
 }

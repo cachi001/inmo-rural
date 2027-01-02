@@ -118,3 +118,23 @@ test("C10 sin fotos la ficha sigue mostrando el texto, sin imágenes", () => {
   expect(html).toContain("Campo La Aurora");
   expect(html).not.toContain("<img");
 });
+
+test("la galería anuncia sus controles y omite el visor cuando no hay imágenes", () => {
+  const vista = renderToStaticMarkup(<FichaPublica ficha={FICHA} />);
+  expect(vista).toContain('aria-haspopup="dialog"');
+  expect(vista).toContain('aria-label="Siguiente"');
+  expect(vista).toContain('aria-label="Anterior"');
+  expect(vista).toContain("Foto 1 de 2");
+  const vacia = renderToStaticMarkup(<FichaPublica ficha={{ ...FICHA, imagenes: [] }} />);
+  expect(vacia).toContain("Sin fotos publicadas");
+  expect(vacia).not.toContain('aria-label="Siguiente"');
+});
+
+test("C09 solo la portada tiene prioridad y las fotos públicas siguen usando la URL autorizada", () => {
+  const html = renderToStaticMarkup(<FichaPublica ficha={FICHA} />);
+  const fotos = html.match(/<img[^>]*>/g) ?? [];
+  expect(fotos).toHaveLength(2);
+  expect(fotos[0]).toMatch(/fetchPriority="high"/i);
+  expect(fotos[1]).toContain('loading="lazy"');
+  expect(fotos.join("")).not.toMatch(/srcset|_next\/image/i);
+});

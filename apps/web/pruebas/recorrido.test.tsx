@@ -8,9 +8,11 @@ import type { Ficha } from "../publico/api";
 import { fichaDe } from "../publico/disponible";
 import { FichaPublica } from "../publico/Ficha";
 import type { Recorrido } from "../recorrido/api";
+import { teselasDelVisor } from "../recorrido/teselas";
+import { alDejarLaPagina } from "../recorrido/ciclo";
 import { DatosDeFicha } from "../recorrido/PanelDeFicha";
 import { cajaDe, ESTADOS, ladosDe, limiteDe, nombreDeVista } from "../recorrido/datos";
-import { claveDeEsri, CREDITOS, fondosDe, ORIGENES_DEL_RECORRIDO, referenciaPara } from "../recorrido/fuentes";
+import { claveDeEsri, CREDITOS, fondosDe, ORIGENES_DEL_RECORRIDO, referenciaPara, RELIEVE } from "../recorrido/fuentes";
 
 vi.mock("@clerk/nextjs/server", () => ({ clerkMiddleware: () => () => new Response(null) }));
 vi.mock("next/navigation", () => ({
@@ -22,6 +24,7 @@ vi.mock("next/navigation", () => ({
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 // Inventada: no es una clave de nadie.
@@ -210,4 +213,102 @@ test("el mapa no se aleja de la propiedad", () => {
   const punto = { type: "Point" as const, coordinates: [-59, -37] };
   const [[oeste, sur], [este, norte]] = limiteDe({ punto, lotes: [], precision: "exacta" });
   expect([oeste, sur, este, norte].map((v) => v.toFixed(3))).toEqual(["-59.003", "-37.003", "-58.997", "-36.997"]);
+});
+
+test("al salir del recorrido se limpia una sola vez y solo se reanuda tras una suspensión", () => {
+  const pagina = new EventTarget();
+  const salir = vi.fn();
+  const volver = vi.fn();
+  const desmontar = alDejarLaPagina(pagina, salir, volver);
+  const mostrar = () => pagina.dispatchEvent(new Event("pageshow"));
+  mostrar();
+  expect(volver).not.toHaveBeenCalled();
+  pagina.dispatchEvent(new Event("pagehide"));
+  pagina.dispatchEvent(new Event("pagehide"));
+  expect(salir).toHaveBeenCalledOnce();
+  mostrar();
+  mostrar();
+  expect(volver).toHaveBeenCalledOnce();
+  desmontar();
+  expect(salir).toHaveBeenCalledOnce();
+  mostrar();
+  expect(volver).toHaveBeenCalledOnce();
+});
+
+test("desmontar un recorrido visible libera el mapa y retira los escuchadores", () => {
+  const pagina = new EventTarget();
+  const salir = vi.fn();
+  const volver = vi.fn();
+  const desmontar = alDejarLaPagina(pagina, salir, volver);
+  desmontar();
+  pagina.dispatchEvent(new Event("pagehide"));
+  pagina.dispatchEvent(new Event("pageshow"));
+  expect(salir).toHaveBeenCalledOnce();
+  expect(volver).not.toHaveBeenCalled();
+});
+
+function presente<T>(valor: T | undefined): T {
+  if (valor === undefined) throw new Error("Falta un dato de prueba del visor");
+  return valor;
+}
+
+function ensayarTeselas() {
+  const addProtocol = vi.fn<typeof import("maplibre-gl").addProtocol>();
+  const removeProtocol = vi.fn();
+  const visor = teselasDelVisor({ addProtocol, removeProtocol });
+  const [nombre, cargar] = presente(addProtocol.mock.calls[0]);
+  const imagenes: HTMLImageElement[] = [];
+  vi.stubGlobal("Image", class {
+    removeAttribute = vi.fn();
+    constructor() {
+      imagenes.push(this as unknown as HTMLImageElement);
+    }
+  });
+  const pedir = (url: string, solicitud = new AbortController()) => cargar(visor.transformar(url, "Tile"), solicitud);
+  return { visor, nombre, pedir, imagenes, removeProtocol };
+}
+
+test("el protocolo queda acotado al visor y respeta CORS y la referencia del proveedor", async () => {
+  const { visor, nombre, pedir, imagenes, removeProtocol } = ensayarTeselas();
+  const url = presente(fondosDe(CLAVE)[0]?.fuente.tiles[0]);
+  expect(visor.transformar(url, "Style").url).toBe(url);
+  const carga = pedir(url);
+  const imagen = presente(imagenes[0]);
+  expect(imagen).toMatchObject({ src: url, crossOrigin: "anonymous", referrerPolicy: "strict-origin-when-cross-origin" });
+  imagen.onload?.(new Event("load"));
+  await expect(carga).resolves.toEqual({ data: imagen });
+  visor.cerrar();
+  expect(imagen.removeAttribute).not.toHaveBeenCalled();
+  expect(removeProtocol).toHaveBeenCalledWith(nombre);
+});
+
+test("al cancelar una tesela o cerrar el visor no quedan imágenes pendientes", async () => {
+  const { visor, pedir, imagenes } = ensayarTeselas();
+  const solicitud = new AbortController();
+  const url = presente(RELIEVE.tiles[0]);
+  const una = pedir(url, solicitud);
+  const otra = pedir(url);
+  expect(presente(imagenes[0]).referrerPolicy).toBe("no-referrer");
+  solicitud.abort();
+  await expect(una).rejects.toMatchObject({ name: "AbortError" });
+  expect(presente(imagenes[1]).removeAttribute).not.toHaveBeenCalled();
+  visor.cerrar();
+  await expect(otra).rejects.toMatchObject({ name: "AbortError" });
+  await expect(pedir(url)).rejects.toMatchObject({ name: "AbortError" });
+  expect(imagenes).toHaveLength(2);
+  for (const imagen of imagenes) {
+    expect(imagen.removeAttribute).toHaveBeenCalledWith("src");
+    expect(imagen.onload).toBeNull();
+    expect(imagen.onerror).toBeNull();
+  }
+});
+
+test("las fallas del proveedor se propagan sin divulgar la dirección ni la clave", async () => {
+  const { visor, pedir, imagenes } = ensayarTeselas();
+  await expect(pedir("https://imagenes.ign.gob.ar.example.org/")).rejects.toThrow("Origen de imagen desconocido");
+  expect(imagenes).toHaveLength(0);
+  const falla = pedir(presente(fondosDe(CLAVE)[0]?.fuente.tiles[0]));
+  presente(imagenes[0]).onerror?.(new Event("error"));
+  await expect(falla).rejects.toThrow(/^No se pudo cargar la imagen del mapa$/);
+  visor.cerrar();
 });

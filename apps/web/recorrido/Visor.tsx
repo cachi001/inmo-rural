@@ -5,11 +5,14 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { Map as MapaDeLibre, StyleSpecification } from "maplibre-gl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { CreditosRecorrido } from "../ubicacion/CreditosMapa";
 import type { Recorrido } from "./api";
+import { alDejarLaPagina } from "./ciclo";
 import { cajaDe, ESTADOS, filaDe, ladosDe, limiteDe, nombreDeVista } from "./datos";
-import { CREDITOS, type Fondo, fondosDe, referenciaPara, RELIEVE } from "./fuentes";
+import { type Fondo, fondosDe, RELIEVE } from "./fuentes";
 import { PanelDeFicha } from "./PanelDeFicha";
 import e from "./recorrido.module.css";
+import { teselasDelVisor } from "./teselas";
 
 type Vista = "campo" | "arriba" | "zona";
 
@@ -80,18 +83,22 @@ function Lienzo({
   alListo: (control: Control) => void;
 }) {
   const caja = useRef<HTMLDivElement>(null);
-  // El mapa se crea una sola vez: cada recorrido es otra página.
+  const [sesion, reanudar] = useState(0);
+  const camara = useRef<{ center: [number, number]; zoom: number; pitch: number; bearing: number } | undefined>(undefined);
+  const ultimaVista = useRef<Vista>("campo");
+  // Una carga por documento o restauración desde el historial.
   const inicial = useRef({ recorrido, clave, alElegir, alFallar, alUsarAbiertas, alListo });
 
   useEffect(() => {
     const { recorrido: datos, clave: llave, alElegir: elegir, alFallar: avisar, alUsarAbiertas: cambiar, alListo: listo } = inicial.current;
     let mapa: MapaDeLibre | undefined;
+    let teselas: ReturnType<typeof teselasDelVisor> | undefined;
     let cancelado = false;
     let llego = false;
     const fallar = () => {
       if (!cancelado && !llego) avisar();
     };
-    const reloj = setTimeout(fallar, ESPERA);
+    let reloj = setTimeout(fallar, ESPERA);
     void (async () => {
       try {
         const libre = await import("maplibre-gl");
@@ -103,6 +110,7 @@ function Lienzo({
         let conEsri = Boolean(llave);
         const [[oeste, sur], [este, norte]] = limiteDe(datos);
         const entre = (valor: number, min: number, max: number) => Math.min(max, Math.max(min, valor));
+        teselas = teselasDelVisor(libre);
         const nuevo = new libre.Map({
           container: caja.current,
           center: centro,
@@ -119,7 +127,7 @@ function Lienzo({
           attributionControl: false,
           fadeDuration: quieto() ? 0 : 300,
           locale: TEXTOS,
-          transformRequest: (url) => ({ url, referrerPolicy: referenciaPara(url) }),
+          transformRequest: teselas.transformar,
           style: estiloDe(datos, fondosDe(llave)),
         });
         mapa = nuevo;
@@ -138,20 +146,26 @@ function Lienzo({
         }
         const inicio = { center: nuevo.getCenter(), zoom: nuevo.getZoom(), pitch: INCLINACION, bearing: RUMBO };
 
-        nuevo.on("sourcedata", (evento) => {
-          if (evento.tile?.state === "loaded" && evento.sourceId !== "relieve") llego = true;
-        });
+        if (camara.current) nuevo.jumpTo(camara.current);
+
         let fallas = 0;
-        // Una tesela suelta que falla no alcanza para dejar la imagen de Esri.
-        let llegoEsri = false;
-        nuevo.on("sourcedata", (evento) => {
-          if (evento.tile?.state === "loaded" && evento.sourceId === "esri") llegoEsri = true;
+        // Ni los contornos locales ni el relieve confirman que haya llegado la imagen de fondo.
+        nuevo.on("sourcedata", ({ tile, sourceId }) => {
+          if (tile?.state !== "loaded") return;
+          if (conEsri ? sourceId === "esri" : sourceId === "ign" || sourceId === "sentinel") {
+            llego = true;
+            clearTimeout(reloj);
+          }
         });
         nuevo.on("error", (evento) => {
           // Los errores de una tesela llevan la clave en la dirección: no se escriben en ningún lado.
           const origen = "sourceId" in evento ? evento.sourceId : undefined;
-          if (!conEsri || origen !== "esri" || ++fallas < (llegoEsri ? 40 : 6)) return;
+          if (cancelado || !conEsri || origen !== "esri" || ++fallas < (llego ? 40 : 6)) return;
           conEsri = false;
+          llego = false;
+          clearTimeout(reloj);
+          reloj = setTimeout(fallar, ESPERA);
+          inicial.current.clave = undefined;
           const abiertas = fondosDe(undefined);
           for (const f of abiertas) {
             nuevo.addSource(f.id, f.fuente);
@@ -208,9 +222,15 @@ function Lienzo({
 
         // Antes de que cargue el estilo, tocar sus capas falla.
         nuevo.once("style.load", () => {
+          if (cancelado) return;
+          const relieve = (vista: Vista) =>
+            nuevo.setTerrain(vista === "arriba" ? null : { source: "relieve", exaggeration: vista === "zona" ? 1.6 : 1.3 });
+          if (ultimaVista.current !== "campo") relieve(ultimaVista.current);
           listo({
             ver: (vista) => {
-              nuevo.setTerrain(vista === "arriba" ? null : { source: "relieve", exaggeration: vista === "zona" ? 1.6 : 1.3 });
+              if (cancelado) return;
+              ultimaVista.current = vista;
+              relieve(vista);
               const destino =
                 vista === "campo"
                   ? inicio
@@ -219,8 +239,11 @@ function Lienzo({
                     : { center: centro, zoom: angosto ? 12.4 : 13.2, pitch: 55, bearing: -20 };
               nuevo.flyTo({ ...destino, duration: quieto() ? 0 : 1800, essential: true });
             },
-            acercar: (cuanto) => nuevo.easeTo({ zoom: nuevo.getZoom() + cuanto, duration: quieto() ? 0 : 350, essential: true }),
+            acercar: (cuanto) => {
+              if (!cancelado) nuevo.easeTo({ zoom: nuevo.getZoom() + cuanto, duration: quieto() ? 0 : 350, essential: true });
+            },
             elegir: (referencia) => {
+              if (cancelado) return;
               nuevo.setFilter("elegido", ["==", ["get", "ref"], referencia]);
               for (const [ref, boton] of etiquetas) boton.setAttribute("aria-pressed", String(ref === referencia));
               medir(referencia);
@@ -232,12 +255,26 @@ function Lienzo({
         fallar();
       }
     })();
-    return () => {
-      cancelado = true;
-      clearTimeout(reloj);
-      mapa?.remove();
-    };
-  }, []);
+    return alDejarLaPagina(
+      window,
+      () => {
+        cancelado = true;
+        clearTimeout(reloj);
+        if (mapa) {
+          const { lng, lat } = mapa.getCenter();
+          camara.current = {
+            center: [lng, lat],
+            zoom: mapa.getZoom(),
+            pitch: mapa.getPitch(),
+            bearing: mapa.getBearing(),
+          };
+          mapa.remove();
+        }
+        teselas?.cerrar();
+      },
+      () => reanudar((actual) => actual + 1),
+    );
+  }, [sesion]);
 
   return <div ref={caja} className={e.lienzo} />;
 }
@@ -277,97 +314,97 @@ export function Visor({ slug, recorrido, clave }: { slug: string; recorrido: Rec
     ["zona", "La zona"],
   ];
   return (
-    <div className={e.visor}>
-      {fallo ? (
-        <div className={e.caido} role="status">
-          <b>El mapa no está disponible</b>
-          <p>La ficha y la lista de lotes se pueden usar igual.</p>
-        </div>
-      ) : (
-        <Lienzo
-          recorrido={recorrido}
-          clave={clave}
-          alElegir={elegirLote}
-          alFallar={() => setFallo(true)}
-          alUsarAbiertas={() => setAbiertas(true)}
-          alListo={setControl}
+    <div className={e.marco}>
+      <div className={e.visor}>
+        {fallo ? (
+          <div className={e.caido} role="status">
+            <b>El mapa no está disponible</b>
+            <p>La ficha y la lista de lotes se pueden usar igual.</p>
+          </div>
+        ) : (
+          <Lienzo
+            recorrido={recorrido}
+            clave={clave}
+            alElegir={elegirLote}
+            alFallar={() => setFallo(true)}
+            alUsarAbiertas={() => setAbiertas(true)}
+            alListo={setControl}
+          />
+        )}
+        <aside className={e.panel}>
+          <a className={e.volver} href={`/${slug}/${recorrido.referencia}`}>
+            ← Volver a la ficha
+          </a>
+          <h1>{recorrido.titulo}</h1>
+          {seleccionada && (
+            <p className={e.resumen} data-estado={seleccionada.estado}>
+              {seleccionada.nombre} · <b>{seleccionada.precio ?? "Sin precio"}</b> · <span className={e.estado}>{ESTADOS[seleccionada.estado].texto}</span>
+            </p>
+          )}
+          {largos.length > 0 && <p className={`${e.resumen} ${e.tenue}`}>Lados: {largos.join(" · ")} (aproximados)</p>}
+          {recorrido.precision !== "exacta" && (
+            <p className={e.tenue}>
+              <b>Zona aproximada</b>: {recorrido.zona}. No marca la entrada ni el lugar exacto.
+            </p>
+          )}
+          {filas.length > 0 && (
+            <section className={e.lotes} aria-label="Lotes del loteo">
+              <header>
+                <h2>Lotes del loteo</h2>
+                <p>{filas.filter((f) => f.estado === "disponible").length} disponibles de {filas.length}</p>
+              </header>
+              <ul ref={lista}>
+                {filas.map((f) => (
+                  <li key={f.referencia}>
+                    <button type="button" data-estado={f.estado} aria-pressed={f.referencia === elegido} onClick={() => elegirLote(f.referencia)}>
+                      <span className={e.numero}>{f.nombre.replace("Lote ", "")}</span>
+                      <span className={e.nombre}>{f.nombre}</span>
+                      <span className={e.monto}>{f.precio ?? <span className={e.estado}>{ESTADOS[f.estado].texto}</span>}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {conMedidas && <p className={e.nota}>Las medidas salen del dibujo: son aproximadas, no de mensura.</p>}
+        </aside>
+        <PanelDeFicha
+          slug={slug}
+          referencia={elegido}
+          pedida={fichaPedida}
+          alPedir={setFichaPedida}
+          lote={seleccionada && { numero: seleccionada.nombre.replace("Lote ", ""), estado: seleccionada.estado }}
         />
-      )}
-      <aside className={e.panel}>
-        <a className={e.volver} href={`/${slug}/${recorrido.referencia}`}>
-          ← Volver a la ficha
-        </a>
-        <h1>{recorrido.titulo}</h1>
-        {seleccionada && (
-          <p className={e.resumen} data-estado={seleccionada.estado}>
-            {seleccionada.nombre} · <b>{seleccionada.precio ?? "Sin precio"}</b> · <span className={e.estado}>{ESTADOS[seleccionada.estado].texto}</span>
-          </p>
-        )}
-        {largos.length > 0 && <p className={`${e.resumen} ${e.tenue}`}>Lados: {largos.join(" · ")} (aproximados)</p>}
-        {recorrido.precision !== "exacta" && (
-          <p className={e.tenue}>
-            <b>Zona aproximada</b>: {recorrido.zona}. No marca la entrada ni el lugar exacto.
-          </p>
-        )}
-        {filas.length > 0 && (
-          <section className={e.lotes} aria-label="Lotes del loteo">
-            <header>
-              <h2>Lotes del loteo</h2>
-              <p>{filas.filter((f) => f.estado === "disponible").length} disponibles de {filas.length}</p>
-            </header>
-            <ul ref={lista}>
-              {filas.map((f) => (
-                <li key={f.referencia}>
-                  <button type="button" data-estado={f.estado} aria-pressed={f.referencia === elegido} onClick={() => elegirLote(f.referencia)}>
-                    <span className={e.numero}>{f.nombre.replace("Lote ", "")}</span>
-                    <span className={e.nombre}>{f.nombre}</span>
-                    <span className={e.monto}>{f.precio ?? <span className={e.estado}>{ESTADOS[f.estado].texto}</span>}</span>
-                  </button>
-                </li>
+        {!fallo && (
+          <>
+            <div className={e.herramientas} role="group" aria-label="Vista">
+              {vistas.map(([cual, texto]) => (
+                <button
+                  key={cual}
+                  type="button"
+                  aria-pressed={vista === cual}
+                  onClick={() => {
+                    setVista(cual);
+                    control?.ver(cual);
+                  }}
+                >
+                  {texto}
+                </button>
               ))}
-            </ul>
-          </section>
-        )}
-        {conMedidas && <p className={e.nota}>Las medidas salen del dibujo: son aproximadas, no de mensura.</p>}
-      </aside>
-      <PanelDeFicha
-        slug={slug}
-        referencia={elegido}
-        pedida={fichaPedida}
-        alPedir={setFichaPedida}
-        lote={seleccionada && { numero: seleccionada.nombre.replace("Lote ", ""), estado: seleccionada.estado }}
-      />
-      {!fallo && (
-        <>
-          <div className={e.herramientas} role="group" aria-label="Vista">
-            {vistas.map(([cual, texto]) => (
-              <button
-                key={cual}
-                type="button"
-                aria-pressed={vista === cual}
-                onClick={() => {
-                  setVista(cual);
-                  control?.ver(cual);
-                }}
-              >
-                {texto}
+            </div>
+            <div className={e.zoom} role="group" aria-label="Zoom">
+              <button type="button" aria-label="Acercar" onClick={() => control?.acercar(0.6)}>
+                +
               </button>
-            ))}
-          </div>
-          <div className={e.zoom} role="group" aria-label="Zoom">
-            <button type="button" aria-label="Acercar" onClick={() => control?.acercar(0.6)}>
-              +
-            </button>
-            <button type="button" aria-label="Alejar" onClick={() => control?.acercar(-0.6)}>
-              −
-            </button>
-          </div>
-        </>
-      )}
-      {!fallo && <p className={e.ayuda}>Arrastrá para moverte · botón derecho para girar · rueda para acercar</p>}
-      <p className={e.credito}>
-        {abiertas ? CREDITOS.abiertas : CREDITOS.esri} · {CREDITOS.relieve}
-      </p>
+              <button type="button" aria-label="Alejar" onClick={() => control?.acercar(-0.6)}>
+                −
+              </button>
+            </div>
+          </>
+        )}
+        {!fallo && <p className={e.ayuda}>Arrastrá para moverte · botón derecho para girar · rueda para acercar</p>}
+      </div>
+      <CreditosRecorrido abiertas={abiertas} />
     </div>
   );
 }
