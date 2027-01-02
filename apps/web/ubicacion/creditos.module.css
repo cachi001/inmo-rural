@@ -1,0 +1,4 @@
+.creditos{margin:0;padding:5px 8px;color:#23352e;background:#fff;font:500 12px/1.55 var(--letra),sans-serif;text-align:right;overflow-wrap:anywhere}
+.creditos a{display:inline-block;vertical-align:bottom;max-width:100%;color:#115939;text-decoration:underline;text-underline-offset:2px;font-weight:650}
+.creditos a:focus-visible{outline:var(--focus,2px solid #115939);outline-offset:1px}
+.relieve{text-align:center;max-height:35dvh;overflow:auto}

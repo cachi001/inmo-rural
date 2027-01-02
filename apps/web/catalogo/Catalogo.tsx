@@ -1,9 +1,11 @@
+import { Icono } from "./Icono";
 import { clases } from "../comun/clases";
 import e from "./catalogo.module.css";
 import type { Pagina } from "./api";
-import { cuenta, iniciales, notaDelMapa, type Tarjeta, tarjetasDe } from "./datos";
-import { Filtros } from "./Filtros";
-import { type Busqueda, direccion } from "./busqueda";
+import { cuenta, iniciales, tarjetasDe } from "./datos";
+import { CambiarFiltros, Filtros } from "./Filtros";
+import { type Busqueda, criterios, direccion } from "./busqueda";
+import { Propiedad } from "./Propiedad";
 import { Mapa } from "./Mapa";
 
 /**
@@ -25,6 +27,7 @@ export function Catalogo({
 }) {
   return (
     <div className={e.catalogo}>
+      <a className={e.volver} href="/">← Inicio</a>
       {inmobiliaria === undefined ? (
         <Encabezado />
       ) : (
@@ -35,7 +38,26 @@ export function Catalogo({
           <h1>Propiedades de {inmobiliaria}</h1>
         </div>
       )}
-      <Filtros slug={slug} busqueda={busqueda} />
+      <div className={e.barra}>
+        <Filtros slug={slug} busqueda={busqueda} />
+        {pagina && <b role="status">{cuenta(pagina.items.length, Boolean(busqueda.cursor ?? pagina.siguiente))}</b>}
+        {Boolean(pagina?.items.length) && (
+          <a className={clases(e.boton, e.segundo)} href={direccion(slug, { ...busqueda, mapa: !busqueda.mapa })}>
+            <Icono de={busqueda.mapa ? "lista" : "mapa"} />
+            {busqueda.mapa ? "Ver lista" : "Ver mapa"}
+          </a>
+        )}
+      </div>
+      {busqueda.puestos > 0 && (
+        <nav className={e.criterios} aria-label="Filtros aplicados">
+          {criterios(busqueda).map(({ texto, campos }, i) => (
+            <a key={i} aria-label={`Quitar ${texto}`} href={direccion(slug, { campos, mapa: busqueda.mapa })}>
+              {texto} <span aria-hidden="true">×</span>
+            </a>
+          ))}
+          <a href={direccion(slug, { mapa: busqueda.mapa })}>Limpiar filtros</a>
+        </nav>
+      )}
       {pagina ? (
         <Resultados slug={slug} busqueda={busqueda} pagina={pagina} general={inmobiliaria === undefined} />
       ) : (
@@ -48,14 +70,9 @@ export function Catalogo({
 /** El de la lista de todas. */
 function Encabezado() {
   return (
-    <>
-      <a className={e.volver} href="/">
-        ← Inicio
-      </a>
-      <div className={e.inmobiliaria}>
-        <h1>Todas las propiedades</h1>
-      </div>
-    </>
+    <div className={e.inmobiliaria}>
+      <h1>Propiedades rurales</h1>
+    </div>
   );
 }
 
@@ -81,47 +98,38 @@ function Resultados({
 }) {
   const { campos, mapa, cursor } = busqueda;
   const tarjetas = tarjetasDe(general ? undefined : slug, pagina);
-  const enElMapa = tarjetas.filter((t) => t.punto);
+  const volver = direccion(slug, busqueda);
   if (tarjetas.length === 0) {
     return (
-      <>
-        <div className={e.barra}>
-          <b role="status">{cuenta(0, false)}</b>
-        </div>
-        <section className={e.vacio}>
-          <h2>No hay propiedades con esos filtros</h2>
-          <p className={e.tenue}>
-            Probá con otra superficie o quitá el precio máximo. Las que tienen precio a consultar no entran cuando ponés un
-            máximo.
-          </p>
-          <a className={clases(e.boton, e.segundo)} href={direccion(slug, { mapa })}>
-            Limpiar filtros
-          </a>
-        </section>
-      </>
+      <section className={e.vacio}>
+        <Icono de="buscar" />
+        <h2>No encontramos propiedades con estos filtros</h2>
+        <p className={e.tenue}>
+          {campos.zona ? "Probá sin la zona para conservar los otros criterios." :
+            campos.total || campos.hectarea ? "Al poner un precio máximo, se excluyen las propiedades a consultar." :
+            "Quitá un criterio para ampliar la búsqueda."}
+        </p>
+        {campos.zona ? (
+          <a className={e.boton} href={direccion(slug, { campos: { ...campos, zona: "" }, mapa })}>Quitar zona</a>
+        ) : (
+          <CambiarFiltros />
+        )}
+      </section>
     );
   }
   return (
     <>
-      <div className={e.barra}>
-        <b role="status">{cuenta(tarjetas.length, Boolean(cursor ?? pagina.siguiente))}</b>
-        <a className={clases(e.boton, e.segundo)} href={direccion(slug, { campos, mapa: !mapa, cursor })}>
-          {mapa ? "Ocultar mapa" : "Ver en el mapa"}
-        </a>
-      </div>
-      {mapa && (
-        <>
-          <Mapa tarjetas={enElMapa} />
-          <p className={clases(e.tenue, e.chico, e.nota)}>{notaDelMapa(tarjetas.length - enElMapa.length)}</p>
-        </>
+      {mapa ? (
+        <Mapa tarjetas={tarjetas} volver={volver} />
+      ) : (
+        <ul className={e.lista}>
+          {tarjetas.map((tarjeta, indice) => (
+            <li key={tarjeta.href}>
+              <Propiedad tarjeta={tarjeta} volver={volver} prioritaria={indice === 0} />
+            </li>
+          ))}
+        </ul>
       )}
-      <ul className={e.lista}>
-        {tarjetas.map((tarjeta) => (
-          <li key={tarjeta.href}>
-            <Propiedad tarjeta={tarjeta} />
-          </li>
-        ))}
-      </ul>
       {(cursor || pagina.siguiente) && (
         <nav className={e.paginas} aria-label="Páginas">
           {cursor && (
@@ -140,39 +148,18 @@ function Resultados({
   );
 }
 
-function Propiedad({ tarjeta }: { tarjeta: Tarjeta }) {
-  return (
-    <a className={e.tarjeta} href={tarjeta.href}>
-      {/* Decorativa: el título que sigue ya nombra la propiedad. */}
-      {tarjeta.portada && <img className={e.portada} src={tarjeta.portada} alt="" loading="lazy" decoding="async" />}
-      <span className={e.clase}>{tarjeta.clase}</span>
-      <h2>{tarjeta.titulo}</h2>
-      <p className={e.tenue}>{tarjeta.zona}</p>
-      {tarjeta.inmobiliaria && <p className={e.tenue}>{tarjeta.inmobiliaria}</p>}
-      <p className={e.tenue}>{tarjeta.superficie}</p>
-      <p className={e.precio}>{tarjeta.precio}</p>
-      {tarjeta.porHectarea && <p className={clases(e.tenue, e.chico)}>{tarjeta.porHectarea}</p>}
-      <p className={clases(e.tenue, e.chico)}>ref. {tarjeta.referencia}</p>
-    </a>
-  );
-}
-
 /** No hay nada para mostrar y los filtros no son el problema. */
 export function SinPropiedades({ general = false }: { general?: boolean }) {
   return (
     <div className={e.catalogo}>
-      {general ? (
-        <Encabezado />
-      ) : (
-        <div className={e.inmobiliaria}>
-          <h1>Propiedades</h1>
-        </div>
-      )}
-      <section className={e.vacio}>
-        <h2>Todavía no hay propiedades publicadas</h2>
+      <a className={e.volver} href="/">← Inicio</a>
+      <section className={clases(e.vacio, e.sinOfertas)}>
+        <Icono de="buscar" />
+        <h1>Todavía no hay propiedades publicadas</h1>
         <p className={e.tenue}>
-          {general ? "Volvé a mirar más adelante." : "Volvé a mirar más adelante o consultá a la inmobiliaria."}
+          {general ? "Volvé a mirar más adelante." : "Podés explorar las publicaciones de otras inmobiliarias."}
         </p>
+        {!general && <a className={e.boton} href="/propiedades">Explorar propiedades</a>}
       </section>
     </div>
   );

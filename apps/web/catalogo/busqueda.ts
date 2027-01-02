@@ -46,12 +46,27 @@ const VACIOS: Campos = {
 
 export const LARGO_DE_ZONA = 80;
 
-/** Las superficies del buscador de la portada, en hectáreas. Un formulario no puede mandar dos campos con una lista. */
-export const RANGOS: Record<string, Partial<Pick<Campos, "min" | "max" | "contar">> & { texto: string }> = {
-  chica: { texto: "Menos de 20 ha", max: "20" },
-  media: { texto: "20 a 40 ha", min: "20", max: "40" },
-  grande: { texto: "Más de 40 ha", min: "40", contar: "mas" },
+type Tramo = Partial<Pick<Campos, "min" | "max" | "contar">> & { texto: string };
+
+function tramos(primero: number, segundo: number, unidad: string): Record<string, Tramo> {
+  const a = primero.toLocaleString("es-AR");
+  const b = segundo.toLocaleString("es-AR");
+  return {
+    chica: { texto: `Hasta ${a} ${unidad}`, max: String(primero) },
+    media: { texto: `Más de ${a} a ${b} ${unidad}`, min: String(primero), max: String(segundo), contar: "mas" },
+    grande: { texto: `Más de ${b} ${unidad}`, min: String(segundo), contar: "mas" },
+  };
+}
+
+export const RANGOS = {
+  campo: tramos(20, 40, "ha"),
+  casa: tramos(80, 150, "m²"),
+  lote: tramos(500, 1000, "m²"),
 };
+
+export function superficieInicial(tipo: Campos["tipo"]): Pick<Campos, "medida" | "unidad"> {
+  return { medida: tipo === "casa" ? "cubierta" : "ofrecida", unidad: tipo && tipo !== "campo" ? "m2" : "ha" };
+}
 
 const uno = (valor: string | string[] | undefined): string => (Array.isArray(valor) ? valor[0] : valor)?.trim() ?? "";
 
@@ -62,17 +77,25 @@ function opcion<T extends string>(valor: string, admitidas: readonly T[], otra: 
 /** De la dirección a lo que se muestra en el formulario y lo que se le pide a la API. */
 export function leerBusqueda(parametros: Parametros): Busqueda {
   const texto = (nombre: string) => uno(parametros[nombre]);
-  // Solo si no se escribió una superficie: lo escrito manda.
-  const rango = texto("min") || texto("max") || !Object.hasOwn(RANGOS, texto("sup")) ? undefined : RANGOS[texto("sup")];
+  const tipo = opcion(texto("tipo"), ["campo", "casa", "lote"], VACIOS.tipo);
+  // El formulario sin JavaScript no puede reiniciar los controles al cambiar el tipo.
+  if (parametros.tipoAnterior !== undefined && texto("tipoAnterior") !== tipo) {
+    const { zona, operacion, moneda, total, mapa } = parametros;
+    return leerBusqueda({ tipo, zona, operacion, moneda, total, mapa });
+  }
+  const inicial = superficieInicial(tipo);
+  const opciones = tipo && RANGOS[tipo];
+  const sup = texto("sup");
+  const rango = opciones && !texto("min") && !texto("max") && Object.hasOwn(opciones, sup) ? opciones[sup] : undefined;
   const campos: Campos = {
-    tipo: opcion(texto("tipo"), ["campo", "casa", "lote"], VACIOS.tipo),
+    tipo,
     operacion: opcion(texto("operacion"), ["venta", "alquiler"], VACIOS.operacion),
     zona: texto("zona"),
-    medida: opcion(texto("medida"), ["cubierta", "terreno"], VACIOS.medida),
+    medida: rango ? inicial.medida : opcion(texto("medida"), ["ofrecida", "cubierta", "terreno"], inicial.medida),
     contar: rango?.contar ?? opcion(texto("contar"), ["mas"], VACIOS.contar),
     min: rango?.min ?? texto("min"),
     max: rango?.max ?? texto("max"),
-    unidad: rango ? "ha" : opcion(texto("unidad"), ["m2"], VACIOS.unidad),
+    unidad: rango ? inicial.unidad : opcion(texto("unidad"), ["ha", "m2"], inicial.unidad),
     moneda: opcion(texto("moneda"), ["ARS"], VACIOS.moneda),
     total: texto("total"),
     hectarea: texto("hectarea"),
@@ -118,7 +141,7 @@ export function leerBusqueda(parametros: Parametros): Busqueda {
   if (total !== undefined) consulta.max_total = total;
   if (hectarea !== undefined) consulta.max_ha = hectarea;
 
-  const puestos = [campos.tipo, campos.operacion, campos.zona, campos.min || campos.max, campos.total || campos.hectarea];
+  const puestos = [campos.tipo, campos.operacion, campos.zona, campos.min || campos.max, campos.total, campos.hectarea];
   return {
     campos,
     errores,
@@ -137,11 +160,47 @@ export function direccion(
   { campos, mapa, cursor }: { campos?: Campos; mapa?: boolean; cursor?: string | undefined },
 ): string {
   const partes = new URLSearchParams();
+  const iniciales = { ...VACIOS, ...superficieInicial(campos?.tipo ?? "") };
   for (const [nombre, valor] of Object.entries(campos ?? {})) {
-    if (valor !== VACIOS[nombre as keyof Campos]) partes.set(nombre, valor);
+    if (valor !== iniciales[nombre as keyof Campos]) partes.set(nombre, valor);
   }
   if (mapa) partes.set("mapa", "1");
   if (cursor) partes.set("cursor", cursor);
   const texto = partes.toString();
   return `/${slug}${texto && `?${texto}`}`;
+}
+
+export function criterios({ campos: c }: Busqueda) {
+  const unidad = c.unidad === "ha" ? "ha" : "m²";
+  const medida = c.medida === "cubierta" ? " cubiertos" : c.medida === "terreno" ? " de terreno" : "";
+  const min = c.min && `${c.contar === "mas" ? "Más de" : "Desde"} ${c.min}`;
+  const max = c.max && `${min ? "hasta" : "Hasta"} ${c.max}`;
+  const superficie = (min || max) && `${[min, max].filter(Boolean).join(" ")} ${unidad}${medida}`;
+  const sinLimites = { min: "", max: "", contar: VACIOS.contar };
+  const lista: [string, Partial<Campos>][] = [
+    [c.zona, { zona: "" }],
+    [c.operacion === "venta" ? "Venta" : c.operacion && "Alquiler", { operacion: "" }],
+    [c.tipo && c.tipo.charAt(0).toUpperCase() + c.tipo.slice(1), {
+      tipo: "", ...sinLimites, ...superficieInicial(""), hectarea: "",
+    }],
+    [superficie, sinLimites],
+    [c.total && `Hasta ${c.moneda} ${c.total}`, { total: "" }],
+    [c.hectarea && `Hasta ${c.moneda} ${c.hectarea}/ha`, { hectarea: "" }],
+  ];
+  return lista.filter(([texto]) => texto).map(([texto, quitar]) => ({ texto, campos: { ...c, ...quitar } }));
+}
+
+export const idDeOferta = (ruta: string) => `oferta-${ruta}`;
+
+/** Reconstruye una dirección de catálogo local. Nunca usa una URL de retorno arbitraria. */
+export function regreso(ruta: string, volver?: string | string[]) {
+  const agencia = ruta.split("/")[1];
+  const directo = { href: `/${agencia}`, texto: "Ver propiedades de la inmobiliaria" };
+  const ancla = `#${idDeOferta(ruta)}`;
+  if (volver === "/") return { href: "/" + ancla, texto: "Volver al inicio" };
+  if (typeof volver !== "string") return directo;
+  const [origen, consulta] = volver.split("?");
+  if (origen !== "/propiedades" && origen !== directo.href) return directo;
+  const busqueda = leerBusqueda(Object.fromEntries(new URLSearchParams(consulta)));
+  return { href: direccion(origen.slice(1), busqueda) + ancla, texto: "Volver a la búsqueda" };
 }

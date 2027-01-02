@@ -6,9 +6,12 @@ import type { Map as MapaDeLibre } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 
 import { clases } from "../comun/clases";
-import { ARGENMAP, CREDITO } from "../ubicacion/mapaBase";
+import { CreditosArgenmap } from "../ubicacion/CreditosMapa";
+import { ARGENMAP } from "../ubicacion/mapaBase";
 import e from "./catalogo.module.css";
-import type { Tarjeta } from "./datos";
+import { idDeOferta } from "./busqueda";
+import { notaDelMapa, type Tarjeta } from "./datos";
+import { enlaceDeFicha, Propiedad } from "./Propiedad";
 
 const ARGENTINA: [number, number] = [-63.6, -38.4];
 /** Si en este tiempo no llegó ningún cuadro, se avisa: la lista sigue abajo. */
@@ -30,10 +33,11 @@ function Lienzo({
 }: {
   tarjetas: Tarjeta[];
   elegida: string | undefined;
-  alElegir: (referencia: string) => void;
+  alElegir: (ruta: string) => void;
   alFallar: () => void;
 }) {
   const caja = useRef<HTMLDivElement>(null);
+  const [mapaActivo, marcarListo] = useState<MapaDeLibre>();
   const pines = useRef(new Map<string, HTMLButtonElement>());
   // El mapa se crea una sola vez: cada búsqueda es otra página.
   const inicial = useRef({ tarjetas, alElegir, alFallar });
@@ -58,7 +62,7 @@ function Lienzo({
           center: ARGENTINA,
           zoom: 3.4,
           minZoom: 3,
-          maxZoom: 18,
+          maxZoom: 11,
           attributionControl: false,
           dragRotate: false,
           pitchWithRotate: false,
@@ -78,23 +82,30 @@ function Lienzo({
 
         const marco = new libre.LngLatBounds();
         // Por dirección: en la lista de todas, dos agencias pueden repetir una referencia.
-        for (const { href, titulo, precio, punto } of propiedades) {
+        for (const { href, titulo, referencia, inmobiliaria, punto } of propiedades) {
           if (!punto) continue;
           marco.extend(punto);
           const pin = document.createElement("button");
           pin.type = "button";
           pin.className = e.pin ?? "";
-          pin.append(document.createElement("i"));
-          pin.addEventListener("click", () => elegir(href));
+          pin.textContent = referencia.toUpperCase();
+          pin.addEventListener("click", () => {
+            pin.focus({ preventScroll: true });
+            elegir(href);
+          });
           new libre.Marker({ element: pin }).setLngLat(punto).addTo(nuevo);
           // La biblioteca pone los suyos al agregarlo.
           pin.removeAttribute("role");
-          pin.setAttribute("aria-label", `${titulo}, ${precio}`);
+          pin.setAttribute("aria-label", [referencia.toUpperCase(), titulo, inmobiliaria].filter(Boolean).join(", "));
+          pin.setAttribute("aria-controls", idDeOferta(href));
           pin.setAttribute("aria-pressed", "false");
           creados.set(href, pin);
         }
         // De cerca, una zona aproximada parecería exacta.
-        if (!marco.isEmpty()) nuevo.fitBounds(marco, { padding: 60, duration: 0, maxZoom: 11 });
+        if (!marco.isEmpty()) {
+          nuevo.fitBounds(marco, { padding: { top: 48, bottom: 173, left: 64, right: 72 }, duration: 0, maxZoom: 11 });
+        }
+        marcarListo(nuevo);
       } catch {
         // Sin WebGL o sin poder bajar el mapa: queda la lista.
         fallar();
@@ -114,66 +125,109 @@ function Lienzo({
       pin.setAttribute("aria-pressed", String(es));
       pin.classList.toggle(e.elegido ?? "", es);
     }
-    const pin = elegida === undefined ? undefined : pines.current.get(elegida);
-    // Al cerrar, el foco vuelve al punto que se había tocado.
-    return () => {
-      if (pin && (document.activeElement === document.body || document.activeElement?.closest("[data-elegida]"))) pin.focus();
-    };
-  }, [elegida]);
+    // Si se desplazó el mapa, recuperar el punto elegido sin aumentar la precisión.
+    const pin = elegida && pines.current.get(elegida);
+    const punto = inicial.current.tarjetas.find((t) => t.href === elegida)?.punto;
+    if (mapaActivo && pin && punto && caja.current) {
+      const { x, y } = mapaActivo.project(punto);
+      const { clientWidth, clientHeight } = caja.current;
+      if (x < 40 || x > clientWidth - 40 || y < 26 || y > clientHeight - 145) {
+        mapaActivo.easeTo({ center: punto, offset: [0, -60], duration: 0 });
+      }
+    }
+  }, [elegida, mapaActivo]);
 
   return <div ref={caja} className={e.lienzo} />;
 }
 
-/** Las propiedades de la lista que tienen zona pública. Si el mapa no carga, lo dice y queda la lista. */
-export function Mapa({ tarjetas }: { tarjetas: Tarjeta[] }) {
-  const [vez, setVez] = useState(0);
-  const [fallo, setFallo] = useState(false);
-  const [elegida, setElegida] = useState<string>();
-  const propiedad = tarjetas.find((t) => t.href === elegida);
-  if (fallo) {
-    return (
-      <div className={clases(e.mapa, e.caido)} role="status">
-        <div>
-          <b>El mapa no está disponible</b>
-          <p className={clases(e.tenue, e.chico)}>La lista y las propiedades se pueden usar igual.</p>
-          <button
-            type="button"
-            className={clases(e.boton, e.segundo)}
-            onClick={() => {
-              setElegida(undefined);
-              setVez((antes) => antes + 1);
-              setFallo(false);
-            }}
-          >
-            Probar de nuevo
-          </button>
-        </div>
-      </div>
-    );
+type Props = { tarjetas: Tarjeta[]; volver: string };
+
+/** La dirección incluye agencia y referencia. Una referencia sola puede aparecer varias veces. */
+export function Mapa({ tarjetas, volver }: Props) {
+  const conZona = tarjetas.filter((t) => t.punto);
+  const [fallo, fallar] = useState(false);
+  const [elegida, elegir] = useState(conZona[0]?.href);
+  const panel = useRef<HTMLDivElement>(null);
+  const origen = useRef<HTMLElement | null>(null);
+  const propiedad = conZona.find((t) => t.href === elegida);
+  const visible = !fallo && conZona.length > 0;
+
+  const reintentando = useRef(false);
+  useEffect(() => {
+    const restaurar = () => {
+      const volver = tarjetas.find((t) => t.punto && idDeOferta(t.href) === location.hash.slice(1));
+      if (volver) elegir(volver.href);
+    };
+    restaurar();
+    window.addEventListener("hashchange", restaurar);
+    return () => window.removeEventListener("hashchange", restaurar);
+  }, [tarjetas]);
+
+  useEffect(() => {
+    if (!fallo && reintentando.current) {
+      reintentando.current = false;
+      panel.current?.focus({ preventScroll: true });
+    }
+  }, [fallo]);
+
+  function seleccionar(ruta: string) {
+    origen.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    elegir(ruta);
+    panel.current?.focus({ preventScroll: true });
+    panel.current?.scrollIntoView({ block: "nearest" });
   }
+
+  function cerrar() {
+    elegir(undefined);
+    origen.current?.focus();
+    origen.current = null;
+  }
+
   return (
-    <div
-      className={e.mapa}
-      onKeyDown={(evento) => {
-        if (evento.key === "Escape") setElegida(undefined);
-      }}
-    >
-      <Lienzo key={vez} tarjetas={tarjetas} elegida={elegida} alElegir={setElegida} alFallar={() => setFallo(true)} />
-      {propiedad && (
-        <section className={e.globo} aria-label="Propiedad elegida" aria-live="polite" data-elegida>
-          <button type="button" className={e.cerrar} aria-label="Cerrar" onClick={() => setElegida(undefined)}>
-            ×
-          </button>
-          <h2>{propiedad.titulo}</h2>
-          <p className={clases(e.tenue, e.chico)}>
-            {propiedad.zona} · {propiedad.superficie}
-          </p>
-          {propiedad.inmobiliaria && <p className={clases(e.tenue, e.chico)}>{propiedad.inmobiliaria}</p>}
-          <b>{propiedad.precio}</b>
-          <a href={propiedad.href}>Ver propiedad</a>
-        </section>
-      )}
-      <span className={e.credito}>{CREDITO}</span>
+    <div className={visible ? e.dividido : undefined}>
+      <section aria-label="Zonas de esta página">
+        {fallo ? (
+          <div className={e.caido} role="status">
+            El mapa no está disponible. Los resultados siguen acá.
+            <button type="button" className={clases(e.boton, e.segundo)}
+              onClick={() => { reintentando.current = true; fallar(false); }}>Reintentar</button>
+          </div>
+        ) : !visible ? (
+          <p className={e.caido} role="status">Sin zonas para mostrar. Podés consultar todas las fichas de la lista.</p>
+        ) : (
+          <div className={e.mapa} ref={panel} tabIndex={-1} aria-label="Mapa de propiedades" role="region"
+            onKeyDown={(ev) => { if (ev.key === "Escape") cerrar(); }}>
+            <Lienzo tarjetas={conZona} elegida={elegida} alElegir={seleccionar} alFallar={() => fallar(true)} />
+            {propiedad && (
+              <section className={e.globo} aria-label="Propiedad elegida" aria-live="polite">
+                <button type="button" className={e.cerrar} aria-label="Cerrar" onClick={cerrar}><span aria-hidden="true">×</span></button>
+                <div>
+                  <h2>{propiedad.titulo}</h2>
+                  <p>{[propiedad.inmobiliaria, propiedad.referencia.toUpperCase()].filter(Boolean).join(" · ")}</p>
+                  <p>{propiedad.superficie} · {propiedad.precio}</p>
+                </div>
+                <a className={e.boton} href={enlaceDeFicha(propiedad.href, volver)}>Ver ficha</a>
+              </section>
+            )}
+            <CreditosArgenmap />
+          </div>
+        )}
+        {!fallo && <p className={clases(e.tenue, e.nota)}>{notaDelMapa(tarjetas.length - conZona.length)}</p>}
+      </section>
+      <ul className={clases(e.lista, visible && e.resultados)}>
+        {tarjetas.map((t) => (
+          <li key={t.href} className={visible && elegida === t.href ? e.seleccion : undefined}>
+            <Propiedad tarjeta={t} volver={volver} compacta={visible} />
+            {visible && t.punto && (
+              <button type="button" className={e.localizar} aria-pressed={elegida === t.href}
+                aria-label={`Ver en el mapa: ${t.titulo} · ${t.inmobiliaria ?? t.referencia}`}
+                onClick={(ev) => { ev.currentTarget.focus({ preventScroll: true }); seleccionar(t.href); }}>
+                Ver en el mapa
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

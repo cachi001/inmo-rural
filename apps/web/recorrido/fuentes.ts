@@ -63,8 +63,10 @@ export const RELIEVE = {
 export const referenciaPara = (url: string): ReferrerPolicy =>
   url.startsWith(`${ESRI}/`) ? "strict-origin-when-cross-origin" : "no-referrer";
 
+export const FUENTES_ESRI = "Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community";
+
 export const CREDITOS = {
-  esri: "Powered by Esri · Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community",
+  esri: `Powered by Esri · ${FUENTES_ESRI}`,
   abiertas:
     "Instituto Geográfico Nacional · Sentinel-2 cloudless (s2maps.eu) by EOX IT Services GmbH, contains modified Copernicus Sentinel data 2016, CC BY 4.0",
   relieve: "Relieve: Terrain Tiles (AWS), SRTM cortesía del USGS",

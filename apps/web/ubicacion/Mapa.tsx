@@ -8,6 +8,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import p from "../cartera/panel.module.css";
 import { CREDITOS, fondosDe, referenciaPara } from "../recorrido/fuentes";
 import { afinar, contornoDe, problemaDe, puntosDelTrazo, type Trazo } from "./contorno";
+import { CreditosArgenmap } from "./CreditosMapa";
 import { type Clave, METROS_MINIMOS, type Par, PUNTOS, redondear } from "./datos";
 import { ARGENMAP, CREDITO } from "./mapaBase";
 import u from "./ubicacion.module.css";
@@ -117,8 +118,11 @@ function Lienzo({
     const fallar = () => {
       if (!cancelado && !llego) actual.current.alFallar();
     };
-    const reloj = setTimeout(fallar, ESPERA);
-    void (async () => {
+    let reloj: ReturnType<typeof setTimeout> | undefined;
+    async function iniciar() {
+      if (cancelado || reloj !== undefined) return;
+      // El plazo de error se cuenta desde el pedido, aunque la ficha lleve abierta varios minutos.
+      reloj = setTimeout(fallar, ESPERA);
       try {
         const libre = await import("maplibre-gl");
         if (cancelado || !caja.current) return;
@@ -212,13 +216,25 @@ function Lienzo({
         // Sin WebGL o sin poder bajar el mapa: se carga a mano.
         fallar();
       }
-    })();
+    }
+    let observador: IntersectionObserver | undefined;
+    if (alPublico && caja.current && typeof IntersectionObserver !== "undefined") {
+      observador = new IntersectionObserver((entradas) => {
+        if (!entradas.some((entrada) => entrada.isIntersecting)) return;
+        observador?.disconnect();
+        void iniciar();
+      }, { rootMargin: "64px 0px" });
+      observador.observe(caja.current);
+    } else {
+      void iniciar();
+    }
     return () => {
       cancelado = true;
+      observador?.disconnect();
       clearTimeout(reloj);
       mapa?.remove();
     };
-  }, []);
+  }, [alPublico]);
 
   const firma = JSON.stringify(puntos);
   const nombrados = JSON.stringify(nombres ?? {});
@@ -415,7 +431,11 @@ export function Mapa({
               </button>
             </div>
           )}
-          <div className={u.credito}>{!verSatelite ? CREDITO : satelite?.clave ? CREDITOS.esri : CREDITOS.abiertas}</div>
+          {alPublico && !verSatelite ? (
+            <CreditosArgenmap />
+          ) : (
+            <div className={u.credito}>{!verSatelite ? CREDITO : satelite?.clave ? CREDITOS.esri : CREDITOS.abiertas}</div>
+          )}
         </>
       )}
     </div>

@@ -1,9 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test, vi } from "vitest";
 
-import PaginaDelQr from "../app/(sitio)/[slug]/[ref]/qr/page";
+import { metadata as fichaPublica } from "../app/(sitio)/[slug]/[ref]/page";
+import PaginaDelQr, { metadata as codigoPublico } from "../app/(sitio)/[slug]/[ref]/qr/page";
 import type { Ficha } from "../publico/api";
-import { consultaDe, contactoEscrito, iniciales, numeroDeWhatsApp } from "../publico/contacto";
+import { consultaDe, contactoEscrito, iniciales, mismaOferta, numeroDeWhatsApp } from "../publico/contacto";
 import { caracteristicasDe } from "../publico/datos";
 import { AvisoDeAntecedente, FichaPublica, PaginaDeCodigo } from "../publico/Ficha";
 import { dibujarQr } from "../publico/qr";
@@ -105,7 +106,10 @@ test("solo aparece lo que se informó", () => {
     expect(minima).not.toContain(ausente);
   }
   const completa = dibujar(COMPLETA);
-  for (const presente of ["Apto riego", "Zona aproximada", "Molino", "https://wa.me/5492615550110", "/ensayo-1/la-014/qr"]) {
+  expect(completa).toContain("Precio total: </span>");
+  expect(completa).not.toContain('aria-label="Precio total:');
+  expect(completa.match(/<button [^>]*id="consultar-propiedad"[^>]*aria-haspopup="dialog"/g)).toHaveLength(1);
+  for (const presente of ["Apto riego", "Zona aproximada", "Molino", "Consultar por WhatsApp", "/ensayo-1/la-014/qr"]) {
     expect(completa).toContain(presente);
   }
 });
@@ -137,9 +141,39 @@ test("sin estar disponible, la página del QR muestra el aviso y ningún código
     expect(html).toBe(renderToStaticMarkup(<AvisoDeAntecedente antecedente={antecedente} />));
     expect(html).toContain(mensaje.slice(0, -1));
     expect(html).not.toContain("Código QR");
+    expect(html).toContain('href="/propiedades"');
+    expect(html).not.toContain(FICHA.titulo);
   }
   leer.mockResolvedValueOnce({ tipo: "retirada" });
-  expect(await pagina()).toContain("ya no está publicada");
+  const retirada = await pagina();
+  expect(retirada).toContain("ya no está publicada");
+  expect(retirada).toContain("Explorar propiedades");
+  expect(retirada).not.toContain(FICHA.titulo);
   leer.mockResolvedValueOnce({ tipo: "no_encontrada" });
   await expect(pagina()).rejects.toThrow("404");
+});
+
+test("la consulta no sale con un precio, canal, agencia o superficie que cambió", () => {
+  expect(mismaOferta(COMPLETA, { ...COMPLETA })).toBe(true);
+  for (const cambio of [
+    { total: "281581.00" }, { precio: { modo: "consultar" } }, { correo: "otro@ensayo.invalid" },
+    { whatsapp: "261 555 0111" }, { agencia: "Otra" }, { ofrecida_m2: "360000.0000" }, { url: URL_FICHA + "2" },
+  ] satisfies Partial<Ficha>[]) {
+    expect(mismaOferta(COMPLETA, { ...COMPLETA, ...cambio })).toBe(false);
+  }
+  expect(dibujar(COMPLETA)).not.toContain('href="https://wa.me/');
+  expect(dibujar(FICHA)).toContain('href="/ensayo-1"');
+});
+
+test("en el piloto se distinguen la ficha y el QR con títulos neutros y sin indexación", () => {
+  expect(fichaPublica).toMatchObject({ title: "Ficha de propiedad | InmoRural", robots: { index: false } });
+  expect(codigoPublico).toMatchObject({ title: "Código QR de propiedad | InmoRural", robots: { index: false } });
+});
+
+test("el enlace de la inmobiliaria conserva el texto visible en su nombre accesible", () => {
+  const enlace = dibujar(FICHA).match(/<a [^>]*aria-description="Ver propiedades de la inmobiliaria"[^>]*>.*?<\/a>/s)?.[0];
+  expect(enlace).toBeDefined();
+  expect(enlace).not.toContain("aria-label=");
+  expect(enlace).toContain(">Publica<");
+  expect(enlace).toContain(">Los Algarrobos<");
 });

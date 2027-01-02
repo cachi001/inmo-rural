@@ -58,12 +58,14 @@ header{display:flex;align-items:center;height:68px;padding:0 clamp(16px,3vw,40px
 main{display:grid;place-content:center;grid-template-columns:minmax(0,440px);min-height:calc(100dvh - 68px);padding:24px 16px;background:#f4f9fa}
 section{padding:30px 24px;border:1px solid #d9ded8;border-radius:14px;background:#fff;box-shadow:0 10px 30px rgb(0 0 0/.09);text-align:center}
 h1{margin:14px 0 4px;font-size:21px;line-height:1.2;letter-spacing:-.02em}
-p{color:#56605a}`;
+p{color:#56605a;margin:16px auto 22px}
+a{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:9px;background:#14763b;color:#fff;text-decoration:none;font-weight:650}
+a:focus-visible{outline:3px solid #126136;outline-offset:4px}`;
 
 /** El aviso. Lleva sus estilos adentro, autorizados por `nonce`: la política no admite otros en línea. */
 export const paginaSinServicio = (nonce: string, titulo = "Ficha no disponible", aviso = AVISO_SIN_SERVICIO): string => `<!doctype html>
 <html lang="es">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${titulo}</title><style nonce="${nonce}">${ESTILOS}</style></head>
-<body><header>${NOMBRE_DE_MARCA}</header><main><section><h1>${aviso}</h1><p>Probá de nuevo en unos minutos.</p></section></main></body>
+<body><header>${NOMBRE_DE_MARCA}</header><main><section><h1>${aviso}</h1><p>Se conserva la dirección. Probá de nuevo en unos instantes.</p><a href="">Reintentar</a></section></main></body>
 </html>
 `;

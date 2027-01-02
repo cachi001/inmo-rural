@@ -11,3 +11,10 @@ a,a:hover{text-decoration:none}
 /* La ficha pública y sus avisos usan todo el ancho. */
 .page:has(>[data-ancho]){max-width:none;padding:0}
 @media print{.top{display:none}.page{max-width:none;padding:0}}
+
+/* Solo un salto por página. El enlace a la consulta enfoca el botón, sin activarlo. */
+.salto-publico{position:fixed;z-index:70;top:10px;left:12px;max-width:calc(100% - 24px);padding:10px 14px;border-radius:var(--r-sm);background:var(--accent-tint);color:var(--accent-ink);font-weight:700;overflow-wrap:anywhere;transform:translateY(calc(-100% - 20px))}
+.salto-publico:focus{transform:none;text-decoration:underline;outline:var(--focus);outline-offset:2px}
+.salto-consulta,body:has(#consultar-propiedad) .salto-contenido{display:none}
+body:has(#consultar-propiedad) .salto-consulta{display:block}
+@media print{.salto-publico{display:none!important}}
