@@ -1,0 +1,450 @@
+{
+  "fecha_de_consulta": "2027-01-02",
+  "contrato": {
+    "numero": 70,
+    "version": "a50c6bdad57cef434dd385fdbb31c5b243b9e709",
+    "base": "947162c524a6f2394bc5421489e43ada70b51a20",
+    "estado": "OPEN",
+    "dictamenes": [],
+    "archivos_frente_a_develop": 2,
+    "ejecucion": "https://github.com/cachi001/inmo-rural/actions/runs/53163923587",
+    "duracion_s": 691,
+    "casos": 1618,
+    "controles": [
+      {
+        "trabajo": "alertas",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53163923587/job/164630514921",
+        "resultado": "success",
+        "segundos": 150,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true
+      },
+      {
+        "trabajo": "web",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53163923587/job/164630515129",
+        "resultado": "success",
+        "segundos": 43,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true,
+        "casos": 267,
+        "cliente_generado_verificado": true
+      },
+      {
+        "trabajo": "secretos",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53163923587/job/164630515137",
+        "resultado": "success",
+        "segundos": 32,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true
+      },
+      {
+        "trabajo": "python",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53163923587/job/164630515176",
+        "resultado": "success",
+        "segundos": 114,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true,
+        "casos": 432
+      },
+      {
+        "trabajo": "cambios",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53163923587/job/164630515239",
+        "resultado": "success",
+        "segundos": 10,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true
+      },
+      {
+        "trabajo": "respaldos",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53163923587/job/164630592855",
+        "resultado": "success",
+        "segundos": 675,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true,
+        "comprobaciones": 19,
+        "mediciones": [
+          "MEDIDA pérdida de datos: 184 s; de fotos: 235 s (límite 900 s)",
+          "MEDIDA recuperación: 30 s (límite 14400 s)"
+        ]
+      },
+      {
+        "trabajo": "plataforma (pruebas)",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53163923587/job/164630592898",
+        "resultado": "success",
+        "segundos": 327,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true,
+        "casos": 919,
+        "comprobaciones": 80,
+        "mediciones": []
+      },
+      {
+        "trabajo": "plataforma (servicios)",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53163923587/job/164630592944",
+        "resultado": "success",
+        "segundos": 377,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true,
+        "comprobaciones": 97,
+        "mediciones": []
+      }
+    ],
+    "revisiones_solicitadas": 1
+  },
+  "implementacion": {
+    "numero": 69,
+    "version": "4121e4c1e92efaccc815347e7309e1be7e5fd580",
+    "base": "947162c524a6f2394bc5421489e43ada70b51a20",
+    "estado": "OPEN",
+    "dictamenes": [],
+    "archivos_frente_a_develop": 105,
+    "ejecucion": "https://github.com/cachi001/inmo-rural/actions/runs/53164004155",
+    "duracion_s": 686,
+    "casos": 1731,
+    "controles": [
+      {
+        "trabajo": "secretos",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53164004155/job/164630768452",
+        "resultado": "success",
+        "segundos": 22,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true
+      },
+      {
+        "trabajo": "cambios",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53164004155/job/164630768644",
+        "resultado": "success",
+        "segundos": 10,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true
+      },
+      {
+        "trabajo": "alertas",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53164004155/job/164630768669",
+        "resultado": "success",
+        "segundos": 151,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true
+      },
+      {
+        "trabajo": "python",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53164004155/job/164630768736",
+        "resultado": "success",
+        "segundos": 101,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true,
+        "casos": 441
+      },
+      {
+        "trabajo": "web",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53164004155/job/164630768855",
+        "resultado": "success",
+        "segundos": 47,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true,
+        "casos": 342,
+        "cliente_generado_verificado": true
+      },
+      {
+        "trabajo": "respaldos",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53164004155/job/164630847832",
+        "resultado": "success",
+        "segundos": 671,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true,
+        "comprobaciones": 19,
+        "mediciones": [
+          "MEDIDA pérdida de datos: 184 s; de fotos: 183 s (límite 900 s)",
+          "MEDIDA recuperación: 29 s (límite 14400 s)"
+        ]
+      },
+      {
+        "trabajo": "plataforma (pruebas)",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53164004155/job/164630847873",
+        "resultado": "success",
+        "segundos": 304,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true,
+        "casos": 948,
+        "comprobaciones": 94,
+        "mediciones": [
+          "Carga inicial: salida 0, 24 filas nuevas",
+          "Carga repetida: salida 0, 0 filas nuevas",
+          "A-B (21 s), pico de conexiones incluida la medición: 7",
+          "A-B API: 64 muestras, 0 fallos, corte medido 0 s, separación máxima 0.33 s",
+          "A-B portada: 20 muestras, 0 fallos, corte medido 0 s, separación máxima 1.08 s",
+          "B-A (21 s), pico de conexiones incluida la medición: 7",
+          "B-A API: 64 muestras, 0 fallos, corte medido 0 s, separación máxima 0.35 s",
+          "B-A portada: 20 muestras, 0 fallos, corte medido 0 s, separación máxima 1.08 s"
+        ]
+      },
+      {
+        "trabajo": "plataforma (servicios)",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53164004155/job/164630847884",
+        "resultado": "success",
+        "segundos": 306,
+        "pasos": 5,
+        "pasos_omitidos": 0,
+        "version_e_integracion_en_registro": true,
+        "comprobaciones": 96,
+        "mediciones": [
+          "Carga inicial: salida 0, 24 filas nuevas",
+          "Carga repetida: salida 0, 0 filas nuevas"
+        ]
+      }
+    ],
+    "revisiones_solicitadas": 0
+  },
+  "base_integrada": {
+    "conclusion": "success",
+    "headBranch": "develop",
+    "headSha": "947162c524a6f2394bc5421489e43ada70b51a20",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "name": "cambios"
+      },
+      {
+        "conclusion": "success",
+        "name": "secretos"
+      },
+      {
+        "conclusion": "success",
+        "name": "web"
+      },
+      {
+        "conclusion": "success",
+        "name": "python"
+      },
+      {
+        "conclusion": "success",
+        "name": "alertas"
+      },
+      {
+        "conclusion": "success",
+        "name": "respaldos"
+      },
+      {
+        "conclusion": "success",
+        "name": "plataforma (servicios)"
+      },
+      {
+        "conclusion": "success",
+        "name": "plataforma (pruebas)"
+      }
+    ],
+    "status": "completed",
+    "url": "https://github.com/cachi001/inmo-rural/actions/runs/52867631636"
+  },
+  "comparacion": {
+    "ahead_by": 6,
+    "archivos": [
+      "Definitiva/anexos/modelo.dbml",
+      "apps/api/inmorural_api/db/migraciones/versions/v0024_pedido_difusion.py",
+      "apps/api/inmorural_api/db/migraciones/versions/v0025_nombre_privado_foto.py",
+      "apps/api/inmorural_api/fotos/asociar.py",
+      "apps/api/inmorural_api/fotos/modelos.py",
+      "apps/api/inmorural_api/fotos/rutas.py",
+      "apps/api/inmorural_api/ofertas/consultas.py",
+      "apps/api/inmorural_api/ofertas/modelos.py",
+      "apps/api/inmorural_api/respuesta/texto.py",
+      "apps/api/inmorural_api/revision/modelos.py",
+      "apps/api/inmorural_api/revision/rutas.py",
+      "apps/api/pruebas/casos_de_aceptacion.md",
+      "apps/api/pruebas/db/test_ac1.py",
+      "apps/api/pruebas/db/test_altas.py",
+      "apps/api/pruebas/db/test_cola.py",
+      "apps/api/pruebas/db/test_foto_revision.py",
+      "apps/api/pruebas/db/test_fotos.py",
+      "apps/api/pruebas/db/test_migraciones.py",
+      "apps/api/pruebas/db/test_modelo.py",
+      "apps/api/pruebas/db/test_plataforma.py",
+      "apps/api/pruebas/db/test_publicar_fotos.py",
+      "apps/api/pruebas/db/test_recuperacion.py",
+      "apps/api/pruebas/db/test_respuesta_agencias.py",
+      "apps/api/pruebas/db/test_revision.py",
+      "apps/api/pruebas/db/test_ubicacion.py",
+      "apps/api/pruebas/test_medidas_respuesta.py",
+      "apps/web/app/(privado)/panel/[slug]/fotos/route.ts",
+      "apps/web/app/(privado)/panel/[slug]/propiedad/[ref]/editar/page.tsx",
+      "apps/web/app/(privado)/panel/[slug]/propiedad/[ref]/fotos/page.tsx",
+      "apps/web/app/(privado)/panel/[slug]/propiedad/[ref]/revision/page.tsx",
+      "apps/web/app/(privado)/panel/[slug]/propiedad/[ref]/ubicacion/page.tsx",
+      "apps/web/cartera/CamposDeCarga.tsx",
+      "apps/web/cartera/Cartera.tsx",
+      "apps/web/cartera/Editor.tsx",
+      "apps/web/cartera/GuardadoEnSesion.tsx",
+      "apps/web/cartera/Icono.tsx",
+      "apps/web/cartera/Marco.tsx",
+      "apps/web/cartera/Paisaje.tsx",
+      "apps/web/cartera/PasoCarga.tsx",
+      "apps/web/cartera/Pasos.tsx",
+      "apps/web/cartera/SalidaDelEditor.tsx",
+      "apps/web/cartera/VistaPrevia.tsx",
+      "apps/web/cartera/carga.module.css",
+      "apps/web/cartera/correccion.ts",
+      "apps/web/cartera/ficha.ts",
+      "apps/web/cartera/lectura.ts",
+      "apps/web/cartera/panel.module.css",
+      "apps/web/cartera/useActualizacionPendiente.ts",
+      "apps/web/comun/pantalla/Buscador.tsx",
+      "apps/web/comun/pantalla/pantalla.module.css",
+      "apps/web/fotos/Fotos.tsx",
+      "apps/web/fotos/Subidas.tsx",
+      "apps/web/fotos/api.ts",
+      "apps/web/fotos/datos.ts",
+      "apps/web/fotos/fotos.module.css",
+      "apps/web/fotos/nombres.ts",
+      "apps/web/fotos/orden.ts",
+      "apps/web/fotos/recepcion.ts",
+      "apps/web/fotos/servir.ts",
+      "apps/web/pruebas/actualizacion-pendiente.test.ts",
+      "apps/web/pruebas/carga-guiada.test.tsx",
+      "apps/web/pruebas/catalogo.test.tsx",
+      "apps/web/pruebas/disponibilidad.test.tsx",
+      "apps/web/pruebas/guardar-sin-cambios.test.tsx",
+      "apps/web/pruebas/lotes.test.tsx",
+      "apps/web/pruebas/marco-accesible.test.tsx",
+      "apps/web/pruebas/nombres-fotos.test.ts",
+      "apps/web/pruebas/portada.test.tsx",
+      "apps/web/pruebas/recepcion-fotos.test.ts",
+      "apps/web/pruebas/respuesta.test.tsx",
+      "apps/web/pruebas/revision.test.tsx",
+      "apps/web/pruebas/ubicacion-fotos-guiadas.test.tsx",
+      "apps/web/pruebas/ubicacion.test.tsx",
+      "apps/web/pruebas/visibilidad.test.tsx",
+      "apps/web/publico/Portada.tsx",
+      "apps/web/publico/fotos-portada.md",
+      "apps/web/publico/portada.module.css",
+      "apps/web/respuesta/Responder.tsx",
+      "apps/web/respuesta/compartir.ts",
+      "apps/web/respuesta/datos.ts",
+      "apps/web/respuesta/portapapeles.ts",
+      "apps/web/respuesta/respuesta.module.css",
+      "apps/web/revision/PorAprobar.tsx",
+      "apps/web/revision/ResumenFinal.tsx",
+      "apps/web/revision/Revision.tsx",
+      "apps/web/revision/acciones.ts",
+      "apps/web/revision/api.ts",
+      "apps/web/revision/datos.ts",
+      "apps/web/revision/final.module.css",
+      "apps/web/ubicacion/Mapa.tsx",
+      "apps/web/ubicacion/Ubicacion.tsx",
+      "apps/web/ubicacion/ubicacion.module.css",
+      "infra/README.md",
+      "infra/entrada/relevo.sh",
+      "infra/entregar.sh",
+      "infra/pruebas/alertas.sh",
+      "infra/pruebas/carga.sh",
+      "infra/pruebas/continuidad.sh",
+      "infra/pruebas/integral.sh",
+      "infra/pruebas/prueba-carga.sh",
+      "infra/pruebas/prueba-destinos.sh",
+      "infra/pruebas/prueba-entrega.sh",
+      "infra/pruebas/versiones.sh"
+    ],
+    "behind_by": 0,
+    "html_url": "https://github.com/cachi001/inmo-rural/compare/a50c6bdad57cef434dd385fdbb31c5b243b9e709...4121e4c1e92efaccc815347e7309e1be7e5fd580",
+    "merge_base": "a50c6bdad57cef434dd385fdbb31c5b243b9e709",
+    "status": "ahead"
+  },
+  "catalogo": {
+    "numero": 71,
+    "version": "5468e2532d184ae64d920c05c208df1e1b59eb3a",
+    "base": "947162c524a6f2394bc5421489e43ada70b51a20",
+    "estado": "OPEN",
+    "archivos_frente_a_develop": 51,
+    "ejecucion": "https://github.com/cachi001/inmo-rural/actions/runs/53225642247",
+    "duracion_s": 677,
+    "controles": [
+      {
+        "trabajo": "cambios",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53225642247/job/164826492431",
+        "resultado": "success",
+        "segundos": 8,
+        "pasos": 5,
+        "pasos_omitidos": 0
+      },
+      {
+        "trabajo": "alertas",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53225642247/job/164826492805",
+        "resultado": "success",
+        "segundos": 151,
+        "pasos": 5,
+        "pasos_omitidos": 0
+      },
+      {
+        "trabajo": "web",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53225642247/job/164826492856",
+        "resultado": "success",
+        "segundos": 41,
+        "pasos": 5,
+        "pasos_omitidos": 0
+      },
+      {
+        "trabajo": "python",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53225642247/job/164826492884",
+        "resultado": "success",
+        "segundos": 105,
+        "pasos": 5,
+        "pasos_omitidos": 0
+      },
+      {
+        "trabajo": "secretos",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53225642247/job/164826492892",
+        "resultado": "success",
+        "segundos": 23,
+        "pasos": 5,
+        "pasos_omitidos": 0
+      },
+      {
+        "trabajo": "plataforma (pruebas)",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53225642247/job/164826552971",
+        "resultado": "success",
+        "segundos": 378,
+        "pasos": 5,
+        "pasos_omitidos": 0
+      },
+      {
+        "trabajo": "respaldos",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53225642247/job/164826553012",
+        "resultado": "success",
+        "segundos": 663,
+        "pasos": 5,
+        "pasos_omitidos": 0
+      },
+      {
+        "trabajo": "plataforma (servicios)",
+        "url": "https://github.com/cachi001/inmo-rural/actions/runs/53225642247/job/164826553080",
+        "resultado": "success",
+        "segundos": 291,
+        "pasos": 5,
+        "pasos_omitidos": 0
+      }
+    ],
+    "revisiones_solicitadas": 1,
+    "dictamenes": []
+  },
+  "maquetas": {
+    "sitio": "https://cortezalberto.github.io/inmorural-maquetas/",
+    "documentacion": "e57f5016b1e6eccda8f16e8e352ece940e1326ea",
+    "publicacion": "027f86fa53044886811f2d6f185035b25e82bb76",
+    "acceso": "público",
+    "datos": "ficticios"
+  }
+}

@@ -1,5 +1,13 @@
 # Modelo de datos
 
+## Datos que cambian en la candidata
+
+La base tiene 23 migraciones. La 0024 agrega a revision pedido_difusion_version y pedido_difusion_en. La 0025 agrega a archivo nombre_original y subido_por_id. La primera registra una solicitud y la segunda conserva la autoría de la subida. Las fotos históricas sin ambos datos no se atribuyen por inferencia. Contrastá el DBML con las migraciones para conocer las restricciones efectivas.
+
+Las mejoras del catálogo del PR 71 reutilizan los datos de la ficha publicada. Para identificar cambios de esquema, cotejar cada versión con el [inventario de migraciones](../docs/actualizacion/migraciones.csv).
+
+[Estado y fuentes al 02/01/2027](../docs/actualizacion/estado.md) · [Comparar versiones](../docs/actualizacion/versiones.md)
+
 22 tablas del esquema de base, más `administrador` (M14). Diccionario en [05 Datos](../Definitiva/05-Datos.md) y esquema en [modelo.dbml](../Definitiva/anexos/modelo.dbml).
 
 | Dominio | Tablas |

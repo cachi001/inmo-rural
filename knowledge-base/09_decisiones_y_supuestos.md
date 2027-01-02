@@ -1,5 +1,13 @@
 # Decisiones y supuestos
 
+## Vigencia de las decisiones
+
+Se conservan las decisiones firmadas y sus fechas. D02 y D03 constan aprobadas y D08 fija objetivos. El dominio propio por inmobiliaria continúa como propuesta. Las revisiones de pantalla y la revisión técnica del código tienen alcance distinto de la aprobación humana de un PR o de la salida a producción.
+
+Las mejoras de presentación de los PR 69 y 71 no cambian por sí solas las decisiones sobre precisión, aprobación o difusión. Consultá el [estado de las versiones](../docs/actualizacion/versiones.md).
+
+[Estado y fuentes al 02/01/2027](../docs/actualizacion/estado.md) · [Comparar versiones](../docs/actualizacion/versiones.md)
+
 Todas las decisiones de esta tabla las aprobó el usuario el 26 de diciembre de 2026.
 
 | ID | Decisión | Motivo | Qué se resigna |

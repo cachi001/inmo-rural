@@ -1,5 +1,7 @@
 # Subir a EasyPanel (Hostinger)
 
+> **Revisión del 02/01/2027.** **Referencia histórica y procedimiento pendiente de verificación.** Esta edición no accedió a EasyPanel. No se conoce el commit de cada imagen activa. No trasladar automáticamente la configuración de Compose. [Inventario por confirmar y criterios de salida](../docs/actualizacion/soporte.md).
+
 EasyPanel no usa [compose.yml](compose.yml): cada aplicación se crea como un **servicio App**, así muestra su estado y sus errores por separado. El compose sigue para la PC y las pruebas.
 
 > Cargado el 2026-12-30 en un EasyPanel 2.42.0: portada, pantalla de ingreso y `/salud/listo` responden. **Falta probar el ingreso con una cuenta y la carga de fotos.**

@@ -1,5 +1,7 @@
 # Respaldos y restauración
 
+> **Revisión del 02/01/2027.** La restauración de la candidata en GitHub tardó 29 s con datos de ensayo. No acredita una copia externa en el servidor. [Qué falta demostrar en P11 y P17](../../docs/actualizacion/produccion.md).
+
 La base y las fotos se copian cifradas a un almacenamiento S3 fuera del servidor.
 
 | Qué | Cómo | Cada cuánto |
@@ -80,7 +82,7 @@ bash infra/respaldos/ensayo.sh
 
 Crea un destino aparte, carga datos, destruye el origen, restaura y mide contra 15 minutos de pérdida y 4 horas de recuperación. Comprueba también que falle sin una foto, con otra clave y con la copia dañada. Tarda unos 15 minutos y no toca tus datos.
 
-D08 sigue abierta: esos límites están propuestos y los tiene que aceptar el responsable del servicio.
+Los límites de [D08](../../knowledge-base/09_decisiones_y_supuestos.md#d08-pérdida-y-caída-aceptables) fueron aceptados el 30 de diciembre de 2026. Se admite hasta 15 minutos de pérdida, 30 minutos hasta volver a la planilla y 4 horas para la recuperación integral en horario de atención. Faltan la medición en destino y la confirmación del horario.
 
 ## Si algo falla
 

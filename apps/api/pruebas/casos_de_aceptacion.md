@@ -1,5 +1,7 @@
 # Riesgos que se comprueban antes de aceptar una versión
 
+> **Revisión del 02/01/2027.** Esta matriz describe la referencia integrada. Para el ensayo adicional AC1 del PR 69 y sus límites, consultá [versiones y pruebas](../../../docs/actualizacion/versiones.md).
+
 Alcance acordado el 2026-12-30. Las pruebas están en `apps/api/pruebas/`, salvo las que empiezan con `web/` o `packages/`; `apps/api/pruebas/test_casos_de_aceptacion.py` controla que sigan existiendo.
 
 ## Una inmobiliaria no ve datos de otra

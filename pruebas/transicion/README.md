@@ -1,5 +1,7 @@
 # Ensayo de operación y vuelta a la planilla (C-24b, AC3)
 
+> **Revisión del 02/01/2027.** Las pruebas asistidas y automatizadas de carga no sustituyen la comparación de dos procesos con participantes. Consultá [P22 a P26](../../docs/actualizacion/produccion.md) antes de registrar la transición.
+
 Lo hace una persona siguiendo la [guía](../../docs/operacion/canales.md). Si puede, alguien que no la haya escrito. Todo es inventado.
 
 | Archivo | Para qué |

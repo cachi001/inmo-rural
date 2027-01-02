@@ -1,0 +1,25 @@
+﻿ID;Tarea;Estado;Comprobación o evidencia que falta
+T01;Medir la carga actual;Medición pendiente;A04 fue asistida. Faltan seis participantes nuevos para la línea de base.
+T02;Acordar la matriz de campos;Definido en la candidata;Identificar referencia, tipo y operación. Verificar los requisitos de loteo e importe.
+T03;Definir el alcance de cada permiso;Implementado en la candidata;Separar permiso de la imagen, autorización de difusión y confirmación de llegada.
+T04;Validar las pantallas;Revisado;Conservar las revisiones visuales aprobadas y validar su comprensión con usuarios nuevos.
+T05;Crear el borrador mínimo;Implementado;Crear y reabrir el alta mínima por referencia.
+T06;Preservar las unidades;Implementado;Cambiar unidades y comprobar que se conserva la medida.
+T07;Hacer recuperable el alta;Implementado;Reintentar un alta incierta sin duplicar la propiedad.
+T08;Separar las constancias;Implementado;Cargar dos fotos y comprobar que cada constancia corresponde a su archivo.
+T09;Completar los datos comerciales;Implementado;Distinguir requisitos de envío y detalles opcionales.
+T10;Proteger la navegación;Implementado;Salir con cambios pendientes y elegir la acción de guardado.
+T11;Recuperar la revisión correcta;Implementado;Contrastar la versión vigente y el orden local al tomar otro borrador.
+T12;Explicar la ubicación;Implementado;Comprobar zona, punto privado y llegada con autorización.
+T13;Restringir el listado;Implementado;Filtrar las imágenes de la oferta y recorrer la galería completa.
+T14;Mostrar progreso por archivo;Implementado;Distinguir recepción incierta, rechazo, procesamiento y permiso.
+T15;Elegir portada y orden;Implementado;Elegir portada, cambiar el orden, guardar y volver a entrar.
+T16;Integrar y probar la galería;Ensayo técnico;Se comprobaron recuperación y selección. Queda repetir con proveedor y teléfono reales.
+T17;Coordinar pedidos y permisos;Implementado;Solicitar permiso y verificar que una modificación invalide el permiso anterior cuando corresponda.
+T18;Corregir desde la revisión;Implementado;Volver al dato señalado y regresar a la revisión.
+T19;Diferenciar perfiles y estados;Implementado;Contrastar lo que ve y puede hacer cada perfil.
+T20;Verificar el ciclo de revisión;Ensayo técnico;Se probó el flujo hasta revisión y la decisión en entorno aislado.
+T21;Validar la versión candidata;Parcial;La galería permite una prueba orientativa. Faltan equipos físicos, lector real y recorrido completo con teclado y red intermitente.
+T22;Repetir con personas nuevas;Pendiente;Medir la versión mejorada con otras seis personas y contrastar con T01.
+T23;Corregir y repetir;Parcial;Se resolvieron fallos técnicos. Falta reensayo de hallazgos con participantes.
+T24;Autorizar o aplazar;Piloto aplazado;Faltan guardia, autorización de salida y reversión selectiva por agencia.

@@ -1,0 +1,26 @@
+﻿Revisión;Anterior;Migración;Alcance
+0001;—;Nueve tablas base, separadas por agencia.;Integrada
+0002;0001;Accesos que cruzan el límite de una agencia: lecturas previas, plataforma y personas.;Integrada
+0003;0002;Cola de tareas en segundo plano, separada por agencia.;Integrada
+0004;0003;"Perfiles de dueño, vendedor y colaborador; y administración de la plataforma.";Integrada
+0005;0004;El perfil que administra la inmobiliaria se llama encargado, no dueño (M16).;Integrada
+0006;0005;Uso actual, acceso, agua y mejoras de una revisión (M19).;Integrada
+0007;0006;Solicitudes de alta, contraseña temporal y datos de contacto de cada inmobiliaria (C-14).;Integrada
+0008;0007;Permiso de difusión de cada revisión e historial editorial de cada oferta (C-08).;Integrada
+0009;0008;Reservas, cierres e importes privados de venta (C-12).;Integrada
+0010;0009;Preparaciones de respuesta y lectura pública de una ficha (C-09).;Integrada
+0011;0010;Ubicación de cada revisión y permiso del propietario para mostrarla exacta (C-10).;Integrada
+0012;0011;Fotos privadas: el original, su copia depurada y el permiso para usarla (C-11a).;Integrada
+0013;0012;La ficha pública con el contacto de la inmobiliaria y los datos del campo (C-16, M21).;Integrada
+0014;0013;Contorno y fracción de lo que se ofrece (C-15).;Integrada
+0015;0014;Catálogo público de una inmobiliaria (C-17). Solo agrega una función de lectura.;Integrada
+0016;0015;Qué ve el público de cada oferta, en una sola regla, y la ubicación exacta autorizada (C-13).;Integrada
+0017;0016;El catálogo responde según el tamaño de la página, no de la cartera (C-18b).;Integrada
+0018;0017;Fotos de cada revisión, en orden, y su lectura pública (C-11b).;Integrada
+0019;0018;Límite de intentos por tarea y lectura del acceso de quien la pidió (C-20).;Integrada
+0020;0019;Lo publicado y disponible de todas las inmobiliarias, para `/propiedades` (C-19b).;Integrada
+0021;0020;El recorrido 3D de una oferta y los lotes de su loteo: E04_08 (C-19b).;Integrada
+0022;0021;Canales externos, sus bajas con constancia y desde cuándo no se ofrece cada oferta (C-24a, M27).;Integrada
+0023;0022;Turnos entre agencias en la cola: lo que una acumula no demora a otra (C-22c).;Integrada
+0024;0023;El pedido interno vale para una sola versión de la oferta y su borrador.;PR 69
+0025;0024;Nombre privado de la imagen, asociado a la membresía que la subió.;PR 69

@@ -1,5 +1,13 @@
 # Descripción general
 
+## Versiones que conviene comparar
+
+La instalación de desarrollo usa Compose. La alternativa documentada para EasyPanel separa siete servicios. Los registros de GitHub confirman pruebas en la base y en las dos ramas P20. El PR 70 cambia el contrato, el 69 incorpora el panel y el servidor. El número de OpenAPI sigue igual, por lo que el commit identifica la referencia.
+
+El PR 71 cambia la experiencia del catálogo público sin incorporar operaciones de API ni migraciones. Su validación se registra aparte de las dos ramas de P20.
+
+[Estado y fuentes al 02/01/2027](../docs/actualizacion/estado.md) · [Comparar versiones](../docs/actualizacion/versiones.md)
+
 ## Stack
 
 | Capa | Tecnología |
@@ -15,7 +23,7 @@
 
 ## Versiones
 
-Consultadas ese día en npm, PyPI y Docker. **Falta probarlas juntas** en el primer armado.
+Versiones de referencia de los manifiestos y las imágenes del proyecto. Para reproducir la instalación usá también los archivos de bloqueo de la revisión correspondiente.
 
 | Componente | Versión |
 |---|---|
@@ -53,10 +61,10 @@ La web no accede a la base. Redis es opcional y solo entra si una medición lo j
 
 | Servicio | Uso | Si falla | Pendiente |
 |---|---|---|---|
-| Clerk (plan Pro) | Identidad, segundo factor y contraseñas | Sin ingreso, altas ni cambios de contraseña; el permiso lo decide siempre la API | — |
+| Clerk (plan Pro) | Identidad, segundo factor y contraseñas | Sin ingreso, altas ni cambios de contraseña; el permiso lo decide siempre la API | Segundo factor y recuperación reales |
 | Mapas (IGN) | Mapa base | La lista sigue funcionando | Condiciones de uso comercial |
-| Almacenamiento S3 | Fotos privadas y respaldos | No se entregan fotos; ficha de texto si está autorizada | Proveedor |
-| Compartir del teléfono | Texto y enlace a WhatsApp u otra app | Queda copiar | Se construye en C-19a |
+| Almacenamiento S3 | Fotos privadas y respaldos | La disponibilidad de fotos depende del almacén | Verificar destino externo de respaldos |
+| Compartir del teléfono | Texto y enlace a WhatsApp u otra app | Queda copiar | Repetir la copia y el envío en teléfonos físicos |
 
 No hay integración con portales, mensajería automática, catastro ni cobros en el piloto.
 
@@ -67,10 +75,10 @@ No hay integración con portales, mensajería automática, catastro ni cobros en
 
 ## Alojamiento
 
-En un VPS, con proveedor y plan (TBD); ver [13](13_infraestructura_y_operacion.md). Como referencia, el entorno de S6 se estimó en USD 124 mensuales.
+La [instalación inicial documentada](../infra/easypanel.md) usa EasyPanel en Hostinger. La capacidad contratada, las versiones activas y los costos actuales quedan por verificar. Ver [estimaciones originales y condiciones de operación](13_infraestructura_y_operacion.md).
 
 Docker, PostGIS y el trabajador en segundo plano no entran en un hosting compartido.
 
 ## API
 
-52 operaciones bajo `/api/v1`: [contrato](../Definitiva/04-API.md) y [OpenAPI](../Definitiva/anexos/openapi.json).
+El [OpenAPI integrado](../Definitiva/anexos/openapi.json) registra 58 operaciones en 49 rutas bajo `/api/v1`. Seis admiten acceso sin sesión. Comparar el [inventario por operación](../docs/actualizacion/referencia.md) con el [documento de diseño](../Definitiva/04-API.md) cuando se investigue un cambio de alcance.
