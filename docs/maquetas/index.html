@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquetas de InmoRural</title>
+<link rel="icon" href="design-system/assets/logo.svg">
+<link rel="stylesheet" href="design-system/tokens.css">
+<style>
+@font-face{font-family:Figtree;src:url(carga/assets/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#f7faf7;color:var(--ink);font:1rem/1.5 var(--font)}
+a{color:var(--accent-ink);font-weight:650;text-underline-offset:3px}
+a:hover{color:var(--ok);text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #185dc2;outline-offset:3px}
+.limite{max-width:1170px;padding-inline:clamp(1rem,4vw,2.5rem);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+header div, .titulo{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+header div{min-height:4.25rem;padding-block:.6rem}
+header strong{display:flex;gap:.6rem;align-items:center;font-size:1.32rem;letter-spacing:-.04em}
+header span,small,p{color:var(--muted)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.25rem,5vw,3.35rem);letter-spacing:-.045em;line-height:1.08;margin:.4rem 0 1rem}
+.intro{padding-top:clamp(1.8rem,5vw,3.25rem)}
+.intro p{max-width:72ch;font-size:1.1rem}
+small{font-size:.95rem;font-weight:650;color:var(--brand)}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem;margin:1.75rem 0 1.6rem}
+nav a{border:1px solid var(--line);border-radius:14px;background:white;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:var(--ink)}
+nav a:hover{border-color:var(--accent);box-shadow:0 3px 9px #1c6b4012}
+nav img{width:100%;aspect-ratio:2.45;object-fit:cover;object-position:top;display:block;border-bottom:1px solid var(--line)}
+nav span{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;line-height:1.24;font-size:1.1rem;font-weight:700;flex:1;gap:.4rem}
+nav b{color:var(--brand)}
+section,footer{margin-top:2rem;padding-block:1.8rem .5rem;border-top:1px solid var(--line);scroll-margin:.5rem}
+h2{font-size:clamp(1.55rem,4vw,2.05rem);letter-spacing:-.03em;line-height:1.2}
+section p{margin:.65rem 0 1rem;max-width:78ch}
+.atajos{display:flex;flex-wrap:wrap;column-gap:1.2rem;align-items:center}
+.atajos a,.titulo a,footer a{padding-block:.68rem;display:inline-block}
+ol{list-style:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:0;margin:.5rem 0}
+li{display:flex;gap:1.25rem;align-items:center;padding:.2rem 1.15rem}
+li+li{border-top:1px solid var(--line)}
+li a{display:inline-flex;align-items:center;min-height:44px;padding-block:.6rem}
+li>a{flex:1;text-decoration:none;color:var(--ink);font-size:1.07rem}
+li>a:after{content:' →';padding-left:.5rem;color:var(--brand)}
+li>a:hover{text-decoration:underline}
+li div{display:flex;gap:1.5rem;flex-wrap:wrap}
+li div a{font-size:.95rem}
+h3{font-size:1.04rem;margin-top:1rem}
+footer{padding-bottom:3rem}
+@media(max-width:850px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){
+header span{font-size:.875rem}
+nav{grid-template-columns:1fr;gap:.65rem;margin-top:1.1rem}
+nav a{display:grid;grid-template-columns:26% 1fr}
+nav img{border:none;border-right:1px solid var(--line);aspect-ratio:auto;height:100%;min-height:4.1rem;max-height:5rem;object-position:top left}
+nav span{padding:.7rem;font-size:1rem}
+.intro p{font-size:1rem}
+li{align-items:flex-start;flex-direction:column;gap:0;padding:.4rem .9rem}
+li>a{padding:.35rem 0}
+li div{column-gap:1.25rem;row-gap:0}
+section{margin-top:1.3rem;padding-top:1.2rem}
+}
+</style>
+</head>
+<body id="inicio">
+<header><div class="limite"><strong><img src="design-system/assets/logo.svg" alt="" width="34" height="26">InmoRural</strong><span>Documentación de diseño</span></div></header>
+<main class="limite">
+<div class="intro"><small>52 pantallas y estados · 120 capturas</small>
+<h1>Maquetas por funcionalidad</h1>
+<p>Elegí un recorrido. El nombre de cada pantalla abre la maqueta y los enlaces de computadora y celular muestran sus capturas. Usá Atrás para volver al índice.</p></div>
+<nav aria-label="Recorridos">
+<a href="#catalogo"><img src="catalogo/previews/inicio-1440.png" alt=""><span>Catálogo público <b aria-hidden="true">↓</b></span></a>
+<a href="#carga"><img src="carga/previews/inicio-escritorio.png" alt=""><span>Carga de propiedades <b aria-hidden="true">↓</b></span></a>
+<a href="#fotos"><img src="carga/fotos/previews/borradores-fotos-escritorio.png" alt=""><span>Fotos y revisión <b aria-hidden="true">↓</b></span></a>
+<a href="#detalles"><img src="carga/detalles/previews/ubicacion-precio-1440.png" alt=""><span>Ubicación y precio <b aria-hidden="true">↓</b></span></a>
+<a href="#respuestas"><img src="respuestas/previews/lista-1440.png" alt=""><span>Respuestas comerciales <b aria-hidden="true">↓</b></span></a>
+<a href="#creditos"><img src="creditos/previews/index-1440.png" alt=""><span>Créditos de fotografías <b aria-hidden="true">↓</b></span></a>
+</nav>
+<p>Las fichas, los permisos y los envíos son simulados. Usá datos ficticios. Los enlaces a fuentes y licencias abren sitios externos.</p>
+<div class="atajos"><a href="#adicionales">Ver capturas adicionales</a> <a href="FUENTES.md">Fuentes y licencias</a></div>
+<section id="catalogo"><div class="titulo"><h2>Catálogo público</h2><a href="#inicio">Volver al índice ↑</a></div>
+<p>Buscá por zona, ajustá los filtros y abrí una ficha. Compará una consulta con WhatsApp y otra por correo. En la revisión 2, elegí «Consultar» para abrir el diálogo.</p>
+<div class="atajos"><a href="catalogo/creditos.html">Créditos de las imágenes</a></div>
+<ol>
+<li><a href="catalogo/index.html#inicio">Inicio y búsqueda</a><div><a href="catalogo/previews/inicio-escritorio.png" aria-label="Inicio y búsqueda en computadora">Computadora</a><a href="catalogo/previews/inicio-movil.png" aria-label="Inicio y búsqueda en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#resultados">Listado de resultados</a><div><a href="catalogo/previews/resultados-escritorio.png" aria-label="Listado de resultados en computadora">Computadora</a><a href="catalogo/previews/resultados-movil.png" aria-label="Listado de resultados en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#filtros">Ajustar filtros</a><div><a href="catalogo/previews/filtros-escritorio.png" aria-label="Ajustar filtros en computadora">Computadora</a><a href="catalogo/previews/filtros-movil.png" aria-label="Ajustar filtros en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#vacia">Búsqueda sin coincidencias</a><div><a href="catalogo/previews/vacia-escritorio.png" aria-label="Búsqueda sin coincidencias en computadora">Computadora</a><a href="catalogo/previews/vacia-movil.png" aria-label="Búsqueda sin coincidencias en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#mapa">Mapa y lista</a><div><a href="catalogo/previews/mapa-escritorio.png" aria-label="Mapa y lista en computadora">Computadora</a><a href="catalogo/previews/mapa-movil.png" aria-label="Mapa y lista en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#sinmapa">Mapa fuera de servicio</a><div><a href="catalogo/previews/sinmapa-escritorio.png" aria-label="Mapa fuera de servicio en computadora">Computadora</a><a href="catalogo/previews/sinmapa-movil.png" aria-label="Mapa fuera de servicio en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#ficha">Ficha con dos fotos</a><div><a href="catalogo/previews/ficha-escritorio.png" aria-label="Ficha con dos fotos en computadora">Computadora</a><a href="catalogo/previews/ficha-movil.png" aria-label="Ficha con dos fotos en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#muchas">Ficha con treinta fotos</a><div><a href="catalogo/previews/muchas-escritorio.png" aria-label="Ficha con treinta fotos en computadora">Computadora</a><a href="catalogo/previews/muchas-movil.png" aria-label="Ficha con treinta fotos en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#galeria">Galería ampliada</a><div><a href="catalogo/previews/galeria-escritorio.png" aria-label="Galería ampliada en computadora">Computadora</a><a href="catalogo/previews/galeria-movil.png" aria-label="Galería ampliada en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#consulta">Vista previa de consulta</a><div><a href="catalogo/previews/consulta-escritorio.png" aria-label="Vista previa de consulta en computadora">Computadora</a><a href="catalogo/previews/consulta-movil.png" aria-label="Vista previa de consulta en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#correo">Alternativa de correo</a><div><a href="catalogo/previews/correo-escritorio.png" aria-label="Alternativa de correo en computadora">Computadora</a><a href="catalogo/previews/correo-movil.png" aria-label="Alternativa de correo en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#sinfotos">Ficha sin fotos</a><div><a href="catalogo/previews/sinfotos-escritorio.png" aria-label="Ficha sin fotos en computadora">Computadora</a><a href="catalogo/previews/sinfotos-movil.png" aria-label="Ficha sin fotos en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#agencia">Catálogo de una agencia</a><div><a href="catalogo/previews/agencia-escritorio.png" aria-label="Catálogo de una agencia en computadora">Computadora</a><a href="catalogo/previews/agencia-movil.png" aria-label="Catálogo de una agencia en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#sinofertas">Agencia sin publicaciones</a><div><a href="catalogo/previews/sinofertas-escritorio.png" aria-label="Agencia sin publicaciones en computadora">Computadora</a><a href="catalogo/previews/sinofertas-movil.png" aria-label="Agencia sin publicaciones en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#reservada">Propiedad reservada</a><div><a href="catalogo/previews/reservada-escritorio.png" aria-label="Propiedad reservada en computadora">Computadora</a><a href="catalogo/previews/reservada-movil.png" aria-label="Propiedad reservada en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#retirada">Propiedad retirada</a><div><a href="catalogo/previews/retirada-escritorio.png" aria-label="Propiedad retirada en computadora">Computadora</a><a href="catalogo/previews/retirada-movil.png" aria-label="Propiedad retirada en celular">Celular</a></div></li>
+<li><a href="catalogo/index.html#caida">Servicio interrumpido</a><div><a href="catalogo/previews/caida-escritorio.png" aria-label="Servicio interrumpido en computadora">Computadora</a><a href="catalogo/previews/caida-movil.png" aria-label="Servicio interrumpido en celular">Celular</a></div></li>
+<li><a href="catalogo/r2/index.html">Revisión 2 · Texto ampliado y uso del teclado</a><div><a href="catalogo/r2/previews/escritorio.png" aria-label="Revisión 2 · Texto ampliado y uso del teclado en computadora">Computadora</a><a href="catalogo/r2/previews/movil.png" aria-label="Revisión 2 · Texto ampliado y uso del teclado en celular">Celular</a></div></li>
+<li><a href="catalogo/r2/index.html">Revisión 2 · Diálogo de consulta · Elegí «Consultar por WhatsApp»</a><div><a href="catalogo/r2/previews/dialogo-escritorio.png" aria-label="Revisión 2 · Diálogo de consulta en computadora">Computadora</a><a href="catalogo/r2/previews/dialogo-movil.png" aria-label="Revisión 2 · Diálogo de consulta en celular">Celular</a></div></li>
+<li><a href="catalogo/r3/index.html">Revisión 3 · Contraste de portada y créditos de los mapas</a><div><a href="catalogo/r3/previews/escritorio.png" aria-label="Revisión 3 · Contraste de portada y créditos de los mapas en computadora">Computadora</a><a href="catalogo/r3/previews/movil.png" aria-label="Revisión 3 · Contraste de portada y créditos de los mapas en celular">Celular</a></div></li>
+</ol></section>
+<section id="carga"><div class="titulo"><h2>Carga de propiedades</h2><a href="#inicio">Volver al índice ↑</a></div>
+<p>Empezá con la referencia CA-014. En «Ver pantallas» podés saltar a cualquier paso. Cambiá de perfil para simular lo que ve el encargado.</p>
+<div class="atajos"><a href="carga/pantallas.html">Galería completa</a> <a href="carga/datos/index.html">Datos y borradores</a> <a href="carga/ubicacion/index.html">Ubicación, lotes y fotos</a> <a href="carga/revision/index.html">Revisión y envío</a></div>
+<ol>
+<li><a href="carga/index.html#inicio">Identificar la propiedad</a><div><a href="carga/previews/inicio-escritorio.png" aria-label="Identificar la propiedad en computadora">Computadora</a><a href="carga/previews/inicio-movil.png" aria-label="Identificar la propiedad en celular">Celular</a></div></li>
+<li><a href="carga/index.html#datos">Completar los datos comerciales</a><div><a href="carga/previews/datos-escritorio.png" aria-label="Completar los datos comerciales en computadora">Computadora</a><a href="carga/previews/datos-movil.png" aria-label="Completar los datos comerciales en celular">Celular</a></div></li>
+<li><a href="carga/index.html#borradores">Retomar un borrador</a><div><a href="carga/previews/borradores-escritorio.png" aria-label="Retomar un borrador en computadora">Computadora</a><a href="carga/previews/borradores-movil.png" aria-label="Retomar un borrador en celular">Celular</a></div></li>
+<li><a href="carga/index.html#ubicacion">Elegir la ubicación pública</a><div><a href="carga/previews/ubicacion-escritorio.png" aria-label="Elegir la ubicación pública en computadora">Computadora</a><a href="carga/previews/ubicacion-movil.png" aria-label="Elegir la ubicación pública en celular">Celular</a></div></li>
+<li><a href="carga/index.html#lote">Confirmar la fracción de un lote</a><div><a href="carga/previews/lote-escritorio.png" aria-label="Confirmar la fracción de un lote en computadora">Computadora</a><a href="carga/previews/lote-movil.png" aria-label="Confirmar la fracción de un lote en celular">Celular</a></div></li>
+<li><a href="carga/index.html#fotos">Elegir las fotos y la portada</a><div><a href="carga/previews/fotos-escritorio.png" aria-label="Elegir las fotos y la portada en computadora">Computadora</a><a href="carga/previews/fotos-movil.png" aria-label="Elegir las fotos y la portada en celular">Celular</a></div></li>
+<li><a href="carga/index.html#error">Reintentar una foto fallida</a><div><a href="carga/previews/error-escritorio.png" aria-label="Reintentar una foto fallida en computadora">Computadora</a><a href="carga/previews/error-movil.png" aria-label="Reintentar una foto fallida en celular">Celular</a></div></li>
+<li><a href="carga/index.html#pendientes">Corregir datos pendientes</a><div><a href="carga/previews/pendientes-escritorio.png" aria-label="Corregir datos pendientes en computadora">Computadora</a><a href="carga/previews/pendientes-movil.png" aria-label="Corregir datos pendientes en celular">Celular</a></div></li>
+<li><a href="carga/index.html#revision">Revisar y pedir permiso de difusión</a><div><a href="carga/previews/revision-escritorio.png" aria-label="Revisar y pedir permiso de difusión en computadora">Computadora</a><a href="carga/previews/revision-movil.png" aria-label="Revisar y pedir permiso de difusión en celular">Celular</a></div></li>
+<li><a href="carga/index.html#encargado">Registrar la autorización</a><div><a href="carga/previews/encargado-escritorio.png" aria-label="Registrar la autorización en computadora">Computadora</a><a href="carga/previews/encargado-movil.png" aria-label="Registrar la autorización en celular">Celular</a></div></li>
+<li><a href="carga/index.html#enviada">Aprobar o devolver la ficha</a><div><a href="carga/previews/enviada-escritorio.png" aria-label="Aprobar o devolver la ficha en computadora">Computadora</a><a href="carga/previews/enviada-movil.png" aria-label="Aprobar o devolver la ficha en celular">Celular</a></div></li>
+<li><a href="carga/index.html#publicada">Ver la publicación simulada</a><div><a href="carga/previews/publicada-escritorio.png" aria-label="Ver la publicación simulada en computadora">Computadora</a><a href="carga/previews/publicada-movil.png" aria-label="Ver la publicación simulada en celular">Celular</a></div></li>
+</ol></section>
+<section id="fotos"><div class="titulo"><h2>Fotos y revisión</h2><a href="#inicio">Volver al índice ↑</a></div>
+<p>Compará qué ve el vendedor si se interrumpe la carga o tarda en abrirse la revisión. Las dos últimas láminas muestran los ajustes de borradores y controles táctiles.</p>
+<ol>
+<li><a href="carga/fotos/index.html?estado=comprobar">Comprobar si llegó la foto</a><div><a href="carga/fotos/previews/comprobar-escritorio.png" aria-label="Comprobar si llegó la foto en computadora">Computadora</a><a href="carga/fotos/previews/comprobar-movil.png" aria-label="Comprobar si llegó la foto en celular">Celular</a></div></li>
+<li><a href="carga/fotos/index.html?estado=incierta">Recepción sin confirmar</a><div><a href="carga/fotos/previews/incierta-escritorio.png" aria-label="Recepción sin confirmar en computadora">Computadora</a><a href="carga/fotos/previews/incierta-movil.png" aria-label="Recepción sin confirmar en celular">Celular</a></div></li>
+<li><a href="carga/fotos/index.html?estado=recibida">Foto recibida</a><div><a href="carga/fotos/previews/recibida-escritorio.png" aria-label="Foto recibida en computadora">Computadora</a><a href="carga/fotos/previews/recibida-movil.png" aria-label="Foto recibida en celular">Celular</a></div></li>
+<li><a href="carga/fotos/index.html?estado=abriendo">Apertura de la revisión</a><div><a href="carga/fotos/previews/abriendo-escritorio.png" aria-label="Apertura de la revisión en computadora">Computadora</a><a href="carga/fotos/previews/abriendo-movil.png" aria-label="Apertura de la revisión en celular">Celular</a></div></li>
+<li><a href="carga/fotos/index.html?estado=demora">Demora al abrir la revisión</a><div><a href="carga/fotos/previews/demora-escritorio.png" aria-label="Demora al abrir la revisión en computadora">Computadora</a><a href="carga/fotos/previews/demora-movil.png" aria-label="Demora al abrir la revisión en celular">Celular</a></div></li>
+<li><a href="carga/fotos/borradores-fotos.html">Revisión 2 · Identificación de borradores y estado de las fotos</a><div><a href="carga/fotos/previews/borradores-fotos-escritorio.png" aria-label="Revisión 2 · Identificación de borradores y estado de las fotos en computadora">Computadora</a><a href="carga/fotos/previews/borradores-fotos-movil.png" aria-label="Revisión 2 · Identificación de borradores y estado de las fotos en celular">Celular</a></div></li>
+<li><a href="carga/fotos/movil.html">Revisión 3 · Uso en celular</a><div><a href="carga/fotos/previews/movil-r3-escritorio.png" aria-label="Revisión 3 · Uso en celular en computadora">Computadora</a><a href="carga/fotos/previews/movil-r3-movil.png" aria-label="Revisión 3 · Uso en celular en celular">Celular</a></div></li>
+</ol></section>
+<section id="detalles"><div class="titulo"><h2>Ubicación y precio</h2><a href="#inicio">Volver al índice ↑</a></div>
+<p>Distinguí el punto privado de la ubicación que se puede mostrar. Revisá cómo se avisa cuando el total calculado por hectárea queda por debajo de un centavo.</p>
+<ol>
+<li><a href="carga/detalles/ubicacion-precio.html">Revisión 1 · Ubicación exacta y precio visible</a><div><a href="carga/detalles/previews/ubicacion-precio-1440.png" aria-label="Revisión 1 · Ubicación exacta y precio visible en computadora">Computadora</a><a href="carga/detalles/previews/ubicacion-precio-390.png" aria-label="Revisión 1 · Ubicación exacta y precio visible en celular">Celular</a></div></li>
+<li><a href="carga/detalles/precio.html">Revisión 2 · Aviso de precio por hectárea</a><div><a href="carga/detalles/previews/precio-1440.png" aria-label="Revisión 2 · Aviso de precio por hectárea en computadora">Computadora</a><a href="carga/detalles/previews/precio-390.png" aria-label="Revisión 2 · Aviso de precio por hectárea en celular">Celular</a></div></li>
+</ol></section>
+<section id="respuestas"><div class="titulo"><h2>Respuestas comerciales</h2><a href="#inicio">Volver al índice ↑</a></div>
+<p>Probá las opciones de copiar y compartir una propiedad. El selector de la maqueta permite simular una demora, un cambio en la ficha o una copia rechazada.</p>
+<ol>
+<li><a href="respuestas/index.html#lista">Respuesta lista</a><div><a href="respuestas/previews/lista-1440.png" aria-label="Respuesta lista en computadora">Computadora</a><a href="respuestas/previews/lista-390.png" aria-label="Respuesta lista en celular">Celular</a></div></li>
+<li><a href="respuestas/index.html#espera">Comprobando</a><div><a href="respuestas/previews/espera-1440.png" aria-label="Comprobando en computadora">Computadora</a><a href="respuestas/previews/espera-390.png" aria-label="Comprobando en celular">Celular</a></div></li>
+<li><a href="respuestas/index.html#alternativa">Menú bloqueado</a><div><a href="respuestas/previews/alternativa-1440.png" aria-label="Menú bloqueado en computadora">Computadora</a><a href="respuestas/previews/alternativa-390.png" aria-label="Menú bloqueado en celular">Celular</a></div></li>
+<li><a href="respuestas/index.html#copiando">Copia en curso</a><div><a href="respuestas/previews/copiando-1440.png" aria-label="Copia en curso en computadora">Computadora</a><a href="respuestas/previews/copiando-390.png" aria-label="Copia en curso en celular">Celular</a></div></li>
+<li><a href="respuestas/index.html#copiada">Copia confirmada</a><div><a href="respuestas/previews/copiada-1440.png" aria-label="Copia confirmada en computadora">Computadora</a><a href="respuestas/previews/copiada-390.png" aria-label="Copia confirmada en celular">Celular</a></div></li>
+<li><a href="respuestas/index.html#cambio">Propiedad modificada</a><div><a href="respuestas/previews/cambio-1440.png" aria-label="Propiedad modificada en computadora">Computadora</a><a href="respuestas/previews/cambio-390.png" aria-label="Propiedad modificada en celular">Celular</a></div></li>
+<li><a href="respuestas/index.html#reintento">Sin confirmación</a><div><a href="respuestas/previews/reintento-1440.png" aria-label="Sin confirmación en computadora">Computadora</a><a href="respuestas/previews/reintento-390.png" aria-label="Sin confirmación en celular">Celular</a></div></li>
+<li><a href="respuestas/index.html#error">Copia rechazada</a><div><a href="respuestas/previews/error-1440.png" aria-label="Copia rechazada en computadora">Computadora</a><a href="respuestas/previews/error-390.png" aria-label="Copia rechazada en celular">Celular</a></div></li>
+<li><a href="respuestas/index.html#compartida">Menú completado</a><div><a href="respuestas/previews/compartida-1440.png" aria-label="Menú completado en computadora">Computadora</a><a href="respuestas/previews/compartida-390.png" aria-label="Menú completado en celular">Celular</a></div></li>
+</ol></section>
+<section id="creditos"><div class="titulo"><h2>Créditos de fotografías</h2><a href="#inicio">Volver al índice ↑</a></div>
+<p>Revisá cómo se identifica a los autores de las imágenes de muestra en la portada y en la presentación del equipo. Los créditos de los mapas están en la revisión 3 del catálogo.</p>
+<ol>
+<li><a href="creditos/index.html">Inicio · Fotografías de portada</a><div><a href="creditos/previews/index-1440.png" aria-label="Inicio · Fotografías de portada en computadora">Computadora</a><a href="creditos/previews/index-390.png" aria-label="Inicio · Fotografías de portada en celular">Celular</a></div></li>
+<li><a href="creditos/nosotros.html">Nosotros · Fotografía y licencia</a><div><a href="creditos/previews/nosotros-1440.png" aria-label="Nosotros · Fotografía y licencia en computadora">Computadora</a><a href="creditos/previews/nosotros-390.png" aria-label="Nosotros · Fotografía y licencia en celular">Celular</a></div></li>
+</ol></section>
+<section id="adicionales"><div class="titulo"><h2>Capturas adicionales</h2><a href="#inicio">Volver al índice ↑</a></div>
+<h3>Catálogo · Vista inicial en computadora</h3><div class="atajos"><a href="catalogo/previews/inicio-1440.png">Inicio</a> <a href="catalogo/previews/mapa-1440.png">Mapa</a> <a href="catalogo/previews/ficha-1440.png">Ficha</a></div>
+<h3>Catálogo · Vista inicial en celular</h3><div class="atajos"><a href="catalogo/previews/inicio-390.png">Inicio</a> <a href="catalogo/previews/mapa-390.png">Mapa</a> <a href="catalogo/previews/ficha-390.png">Ficha</a> <a href="catalogo/previews/muchas-390.png">Treinta fotos</a> <a href="catalogo/previews/vacia-390.png">Sin resultados</a></div>
+<h3>Carga · Vista inicial en celular</h3><div class="atajos"><a href="carga/previews/inicio-movil-vista.png">Inicio</a> <a href="carga/previews/fotos-movil-vista.png">Fotos</a> <a href="carga/previews/revision-movil-vista.png">Revisión</a></div>
+<h3>Resúmenes de las revisiones</h3><div class="atajos"><a href="carga/fotos/previews/resumen-escritorio.png">Fotos en computadora</a> <a href="carga/fotos/previews/resumen-movil.png">Fotos en celular</a> <a href="carga/detalles/previews/resumen.png">Ubicación y precio</a> <a href="respuestas/previews/resumen-1440.png">Respuestas en computadora</a> <a href="respuestas/previews/resumen-390.png">Respuestas en celular</a></div>
+</section></main>
+<footer class="limite"><strong>InmoRural · Maquetas de referencia</strong>
+<p>Las galerías muestran los diseños de cada etapa. Las revisiones posteriores se pueden consultar por separado. La carga puede conservar datos de ejemplo mientras la pestaña siga abierta.</p>
+<div class="atajos"><a href="catalogo/creditos.html">Créditos de las fotografías</a> <a href="FUENTES.md">Fuentes y licencias</a> <a href="#inicio">Volver al índice ↑</a></div></footer>
+</body></html>

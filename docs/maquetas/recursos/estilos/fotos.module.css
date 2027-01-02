@@ -1,0 +1,66 @@
+.galeria { min-width:0; overflow-wrap:anywhere }
+.galeria .drop {
+  display:flex; position:relative; align-items:center; gap:14px; padding:20px; margin:20px 0 0;
+  border:1px dashed var(--accent-line); border-radius:var(--r-md); background:var(--accent-tint);
+  cursor:pointer; color:var(--accent-ink); font-size:15px; font-weight:650;
+}
+.galeria .drop svg { width:28px; height:28px }
+.galeria .drop small { display:block; color:var(--muted); font-size:13px; margin:2px 0 0 }
+.galeria label:has(input[type=file]):focus-within { outline:var(--focus); outline-offset:3px }
+.galeria label input[type=file] { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
+.galeria .drop[data-arrastrando=true] { background:var(--accent-soft); border-color:var(--brand) }
+.seccion { margin-top:22px }
+.seccion header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px }
+.seccion header h3 { font-size:16px; font-weight:700 }
+.seccion header span, .seccion p { font-size:14px; color:var(--muted) }
+.seccion figure {
+  display:grid; grid-template-columns:112px minmax(0,1fr) minmax(100px,33%); align-items:center;
+  gap:14px; border:1px solid var(--line); border-radius:var(--r-md); padding:10px; margin-bottom:10px;
+}
+.seccion figure figcaption { min-width:0 }
+.ph { overflow:hidden; background:var(--soft); aspect-ratio:4/3; display:grid; place-items:center; border-radius:var(--r-sm); color:var(--muted) }
+.ph img { display:block; width:100%; height:100%; object-fit:cover }
+.linea { display:flex; flex-wrap:wrap; align-items:center; gap:5px; margin:4px 0; font-size:13px }
+.linea span { white-space:normal }
+.linea b { color:var(--warn) }
+.linea .portada { color:var(--accent-ink) }
+.seccion small { font-size:13px; color:var(--muted); display:block }
+.botones { display:flex; gap:4px 10px; flex-wrap:wrap; align-items:center }
+figure .botones { justify-content:flex-end }
+.galeria .botones :is(button,summary,label) {
+  display:inline-flex; align-items:center; justify-content:center; cursor:pointer; font-size:14px;
+  color:var(--accent-ink); border:0; border-radius:6px; background:transparent; min-height:38px;
+  font-weight:650; padding:3px 6px; margin:0; position:relative;
+}
+.galeria .botones :is(button,summary,label):hover { background:var(--accent-tint); text-decoration:underline }
+.galeria .botones button:disabled { opacity:.55; cursor:default }
+.galeria details p { font-size:13px }
+.intento { margin-top:10px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; font-size:14px }
+.intento p, .evidencia [role=alert] { color:var(--danger) }
+.intento span { margin-left:10px }
+.intento progress { width:90px; accent-color:var(--accent) }
+.galeria .evidencia { width:min(450px,92%); margin:auto; padding:22px; border:1px solid var(--line); border-radius:var(--r-lg); box-shadow:var(--shadow) }
+.evidencia::backdrop { background:rgb(15 34 24 / .38) }
+.galeria .evidencia label { margin-top:14px; font-size:14px }
+.evidencia p { margin-block:10px; font-size:14px }
+.evidencia .botones { justify-content:flex-end; margin-top:12px }
+.evidencia .botones button:last-child { color:white; background:var(--accent); padding-inline:12px }
+@media(max-width:680px) {
+  .seccion figure { grid-template-columns:80px minmax(0,1fr); gap:8px 12px }
+  .seccion figure .botones { grid-column:1/-1 }
+  .galeria .drop { padding:15px 12px; gap:10px }
+  .galeria .botones :is(button,summary,label) { min-height:44px; font-size:13px }
+  .galeria .evidencia { padding:16px }
+  .seccion header span { font-size:13px }
+}
+.recepcion { margin:12px 0; padding:12px 14px; border:1px solid var(--ok-line); border-radius:var(--r-md); background:var(--ok-soft); color:var(--ok); font-size:14px; overflow-wrap:anywhere }
+.recepcion strong { display:block; font-size:15px }
+.recepcion[data-espera] { background:var(--info-soft); border-color:var(--info-line); color:var(--info) }
+.recepcion p { margin:4px 0 0; color:inherit }
+.recepcion .botones { margin-top:6px }
+.recepcion a { display:inline-flex; align-items:center; min-height:44px; background:var(--accent); color:white; border-radius:var(--r-sm); padding:0 16px; margin-top:10px; text-decoration:none; font-weight:650 }
+.recepcion a:hover { background:var(--accent-ink) }
+
+@media (max-width:899px) {
+  .galeria .arrastrar { display:none }
+}

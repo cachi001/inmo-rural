@@ -2,6 +2,10 @@
 
 Aplicación multiagencia para cargar, aprobar, mostrar y responder ofertas de terrenos y campos.
 
+## Maquetas de las nuevas pantallas
+
+[Explorá las maquetas por funcionalidad](docs/maquetas/README.md) y compará las vistas de computadora y celular. El índice incluye instrucciones para probar los recorridos sin conexión.
+
 ## Estado
 
 Está especificado y en construcción. La etapa 1 de 5 está terminada.

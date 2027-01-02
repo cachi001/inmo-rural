@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InmoRural · Portada y créditos · Revisión 3</title>
+<link rel="stylesheet" href="../../design-system/tokens.css">
+<link rel="stylesheet" href="../../design-system/ui.css">
+<style>
+@font-face{font-family:Figtree;font-weight:100 900;src:url('../recursos/figtree-latin-wght-normal.woff2')}
+*{box-sizing:border-box}html{scrollbar-width:none}body{margin:0;font:15px/1.5 Figtree,system-ui;color:var(--ink);background:#f5f7f4}
+header{height:68px;padding:0 clamp(16px,3vw,40px);display:flex;align-items:center;justify-content:space-between;background:white}
+.logo{display:flex;align-items:center;gap:8px;font-weight:740;font-size:18px}
+header b{color:var(--brand);font-size:14px}
+.portada{position:relative;isolation:isolate;background:#16382c;padding:64px 0 44px;color:white}
+.portada img{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 52%}
+.portada:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#07261bd6,#092618a8 42%,#09261899 55%,#09261805 85%)}
+.ancho{width:min(1152px,calc(100% - 32px));margin:auto}
+h1{margin:0;color:white;font-size:clamp(42px,4.15vw,65px);line-height:1.04;letter-spacing:-.035em;font-weight:740}
+.portada p{font-size:20px;margin:14px 0 42px;color:white}
+.busca{display:grid;grid-template-columns:1.25fr 1fr 1fr 1.1fr auto;align-items:center;padding:13px 15px;border-radius:16px;background:white;color:var(--ink);box-shadow:var(--shadow)}
+.busca div{font-size:14px;font-weight:650;padding:1px 14px;border-right:1px solid var(--line)}
+.busca span{display:block;font-size:16px;line-height:44px;color:var(--muted);font-weight:500}
+.busca b{display:grid;place-items:center;width:132px;height:54px;margin-left:12px;color:#fff;background:var(--brand);border-radius:10px;font-size:17px}
+.ejemplos{display:grid;grid-template-columns:1fr 1fr 1.14fr;gap:16px;padding:22px 0}
+h2{margin:0 0 10px;font-size:19px}
+figure{border:1px solid var(--line);margin:0;border-radius:12px;overflow:hidden;background:#fff}
+.zona{height:208px;background-repeat:no-repeat;background-size:109.5% auto}
+.catalogo{background-image:url('../recursos/iphone-catalogo.png');background-position:50% 46.5%}
+.ficha{background-image:url('../recursos/iphone-ficha.png');background-position:50% 71.6%}
+.terreno{background-image:url('../recursos/iphone-recorrido.png');background-size:100% auto;background-position:50% 49%}
+.creditos{color:#23352e;background:#fff;padding:5px 8px;font:500 12px/1.55 Figtree,sans-serif;text-align:right;overflow-wrap:anywhere}
+.creditos a{display:inline-block;vertical-align:bottom;max-width:100%;color:#115939;text-decoration:underline;text-underline-offset:2px;font-weight:650}
+.creditos a:focus-visible{outline:var(--focus);outline-offset:1px}
+.terra{text-align:center}.opcion{grid-column:1/-1}.opcion h2{font-size:15px;margin:0 0 6px}.opcion .creditos{border:1px solid var(--line);border-radius:9px}
+@media(max-width:980px){
+ .portada{padding:36px 0}.portada:after{background:linear-gradient(135deg,#08271ae0,#07251c9e 55%,#18391f38)}
+ .busca{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 4px;padding:15px 12px 12px}
+ .busca div{padding:0 6px;font-size:13px;border:0}.busca span{border-bottom:1px solid var(--line);font-size:15px}
+ .busca b{grid-column:1/-1;margin:0;height:46px;width:100%}
+ .ejemplos{grid-template-columns:1fr 1fr}
+}
+@media(max-width:620px){
+ .portada{padding:29px 0 21px}.portada p{font-size:16px;margin:11px 0 21px}
+ h1{font-size:clamp(27px,9vw,36px)}.ejemplos{grid-template-columns:1fr}header b{font-size:12px}.zona{height:208px}
+}
+</style></head><body>
+<header><span class="logo"><img width="28" src="../../design-system/assets/logo.svg" alt=""><span data-brand-name>InmoRural</span></span><b>Portada y mapas · Revisión 3</b></header>
+<main><section class="portada"><picture><source type="image/avif" media="(max-width:480px)" srcset="../recursos/campo-768.avif"><source type="image/avif" srcset="../recursos/campo-1280.avif"><img alt="" src="../recursos/campo.jpg"></picture>
+<div class="ancho"><h1>Encontrá tu próxima<br>propiedad rural</h1><p>Campos, casas y lotes en venta y alquiler.</p>
+<div class="busca"><div>Zona<span>Localidad o paraje</span></div><div>Operación<span>Venta y alquiler</span></div><div>Propiedad<span>Todos los tipos</span></div><div>Superficie<span>Elegí un tipo</span></div><b>Buscar</b></div></div></section>
+<div class="ancho ejemplos">
+<section><h2>Mapa del catálogo</h2><figure><div class="zona catalogo"></div><figcaption class="creditos"><a target="_blank" rel="noopener noreferrer" href="https://www.ign.gob.ar/AreaServicios/Argenmap/Introduccion">Instituto Geográfico Nacional</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></figcaption></figure></section>
+<section><h2>Ubicación en la ficha</h2><figure><div class="zona ficha"></div><figcaption class="creditos"><a target="_blank" rel="noopener noreferrer" href="https://www.ign.gob.ar/AreaServicios/Argenmap/Introduccion">Instituto Geográfico Nacional</a> · <a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></figcaption></figure></section>
+<section><h2>Recorrido 3D</h2><figure><div class="zona terreno"></div><figcaption class="creditos terra"><a target="_blank" rel="noopener noreferrer" href="https://www.ign.gob.ar/NuestrasActividades/ProduccionCartografica/Fotogrametria/ProductosYServicios">Instituto Geográfico Nacional</a> · <span lang="en"><a target="_blank" rel="noopener noreferrer" href="https://cloudless.eox.at/">EOxCloudless</a> by <a target="_blank" rel="noopener noreferrer" href="https://eox.at/">EOX IT Services GmbH</a> (Contains modified Copernicus Sentinel data 2016 &amp; 2017)</span> · <a target="_blank" rel="noopener noreferrer" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Relieve de <a target="_blank" rel="noopener noreferrer" href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles (AWS)</a> · SRTM cortesía del <a target="_blank" rel="noopener noreferrer" href="https://www.usgs.gov/">USGS</a></figcaption></figure></section>
+<section class="opcion"><h2>Si se usa Esri en el recorrido</h2><div class="creditos terra"><span lang="en"><a target="_blank" rel="noopener noreferrer" href="https://www.esri.com/">Powered by Esri</a> · Source: Esri, Vantor, Earthstar Geographics, and the GIS User Community</span> · Relieve de <a target="_blank" rel="noopener noreferrer" href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles (AWS)</a> · SRTM cortesía del <a target="_blank" rel="noopener noreferrer" href="https://www.usgs.gov/">USGS</a></div></section>
+</div></main><script src="../../design-system/brand.js"></script></body></html>

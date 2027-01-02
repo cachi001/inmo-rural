@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InmoRural · Borradores y fotos · Revisión 2</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../design-system/tokens.css">
+<link rel="stylesheet" href="../../design-system/ui.css">
+<link rel="stylesheet" href="../../recursos/estilos/panel.module.css">
+<link rel="stylesheet" href="../../recursos/estilos/carga.module.css">
+<link rel="stylesheet" href="../../recursos/estilos/fotos.module.css">
+<script defer src="../../design-system/brand.js"></script>
+<style>
+html{scrollbar-width:none}.app .linea .portada{width:auto;height:auto;display:inline}
+html body { background:var(--soft);padding:22px }
+main.app {display:block;max-width:1100px;min-height:0;margin:auto;background:transparent;font-family:system-ui,sans-serif}
+.app .marca{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px;color:var(--accent-ink);font-size:14px}
+.app .marca b{font-size:19px}.app .bloque{padding:22px;background:white;border:1px solid var(--line);border-radius:var(--r-md);margin-bottom:18px}
+.app .bloque h1{margin-bottom:14px}.app .ficha{padding:22px;background:white}.app .galeria h2{margin-bottom:6px}
+.app .seccion header h3{margin:0}.app .seccion header{min-height:20px}
+.app .galeria .seccion figure{grid-template-columns:112px minmax(0,1fr) minmax(108px,30%)}
+.app .linea .st{white-space:normal}.app .botones button{pointer-events:none}.app .end{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.app .explicacion{font-size:14px;color:var(--muted);margin:10px 0}
+.app .btn{color:white}.app .acciones a{color:white}
+@media(max-width:680px){html body{padding:10px}.app .bloque,.app .ficha{padding:13px}.app .galeria .seccion figure{grid-template-columns:80px minmax(0,1fr)}.app .marca{font-size:12px}.app .marca b{font-size:16px}.app .end{flex-wrap:wrap}.app .end .btn{width:100%}}
+</style></head><body>
+<main class="app">
+<header class="marca"><b data-brand-name>InmoRural</b><span>Propuesta 2 · Vista de vendedor</span></header>
+<section class="bloque"><h1>Propiedades</h1>
+<table class="tabla lista"><thead><tr><th></th><th>Propiedad</th><th>Superficie</th><th>Precio</th><th>Estado</th><th></th></tr></thead><tbody>
+<tr data-ir><td class="foto"><div class="sinfoto"><svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/></svg></div></td>
+<td><b>CA-014 · Campo en venta</b><div class="muted small">Guardado en esta sesión a las 05:26 p. m.</div>
+<div class="pendientesDeCarga">Pendiente · Nombre · Paraje · Superficie · Precio</div></td>
+<td>Sin superficie</td><td>Sin precio</td><td><span class="st off">Borrador</span></td><td class="continuar"><span class="btn">Continuar →</span></td></tr>
+<tr data-ir><td class="foto"><div class="sinfoto"><svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="m2 11 10-9 10 9M5 9v12h5v-7h4v7h5V9"/></svg></div></td>
+<td><b>CAMPO-1 · Campo en venta</b>
+<div class="pendientesDeCarga">Pendiente · Nombre · Paraje · Superficie · Precio</div></td>
+<td>Sin superficie</td><td>Sin precio</td><td><span class="st off">Borrador</span></td><td class="continuar"><span class="btn">Continuar →</span></td></tr>
+</tbody></table></section>
+<div class="carga"><section class="ficha"><div class="galeria">
+<h2>Fotos de la propiedad</h2>
+<p class="muted">Los Aromos · CA-014</p>
+<section class="seccion"><header><h3>En la ficha</h3><span>1 de 30 elegidas</span></header>
+<figure><div class="ph"><img src="../assets/campo.jpg" alt="Potrero"></div><figcaption><strong>potrero.jpg</strong><div class="linea"><b class="portada">Portada</b><span class="st ok">Autorizada</span></div><small>Guardada en la ficha</small></figcaption><div class="botones"><button>Quitar de la ficha</button></div></figure>
+</section>
+<section class="seccion"><header><h3>Sin agregar</h3><span>2 archivos</span></header>
+<figure><div class="ph"><img src="../assets/casa.jpg" alt="Casa"></div><figcaption><strong>casa.jpg</strong><div class="linea"><span class="st ok">Autorizada</span></div><small>Ya podés agregarla. Todavía no está en la ficha.</small></figcaption><div class="botones"><button>Agregar a la ficha</button></div></figure>
+<figure><div class="ph"><img src="../assets/parcela.png" alt="Parcela"></div><figcaption><strong>parcela.png</strong><div class="linea"><span class="st rev">Esperando permiso</span></div><small>El encargado debe autorizarla antes de que puedas agregarla.</small></figcaption><div class="botones"><button>Cómo pedir permiso</button></div></figure>
+</section></div></section>
+<p class="explicacion">Variante cuando solo hay fotos recibidas y todavía no se eligió ninguna</p>
+<section class="ficha"><div class="galeria"><section class="seccion" style="margin:0"><header><h3>En la ficha</h3><span>0 de 30 elegidas</span></header>
+<p>Subir una foto no la agrega a la ficha. Cuando esté autorizada, elegí «Agregar a la ficha».</p>
+<div class="end"><span>Atrás</span><span class="btn">Revisar sin fotos →</span></div>
+</section></div></section></div>
+</main></body></html>

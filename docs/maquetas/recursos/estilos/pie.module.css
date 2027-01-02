@@ -1,0 +1,16 @@
+.pie{margin-top:64px;padding:44px 0 60px;background:#141414;color:#c3cbc5;font-size:14px}
+.columnas,.legal{width:min(1120px,calc(100% - 32px));margin:0 auto}
+.columnas{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px}
+.columnas p{max-width:300px;margin:12px 0 0}
+.columnas nav{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.columnas b{color:#fff}
+.pie a{color:inherit}
+.pie a:hover{color:#fff}
+.pie .columnas > div > a{color:#fff;font-size:17px}
+.legal{margin-top:34px;padding-top:18px;border-top:1px solid #2c2c2c;color:#8d978f;font-size:12.5px}
+@media(max-width:899px){
+ .columnas{grid-template-columns:1fr 1fr}
+ .columnas > div{grid-column:1/-1}
+ .columnas a{min-height:32px}
+}
+@media print{.pie{display:none}}

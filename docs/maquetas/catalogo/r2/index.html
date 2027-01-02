@@ -1,0 +1,30 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InmoRural · Revisión 2 · Accesibilidad</title>
+<link rel="stylesheet" href="../../design-system/tokens.css">
+<link rel="stylesheet" href="../../design-system/ui.css">
+<style>
+@font-face{font-family:Figtree;src:url(../recursos/figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900}
+*{box-sizing:border-box}body{margin:0;background:#f3f7f3;color:var(--ink);font:16px/1.4 var(--font)}main{max-width:1200px;margin:auto;padding:24px}header{background:white;padding:16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.logo{font-size:21px;font-weight:700;display:flex;align-items:center;gap:8px}.logo img{width:28px}h1{font-size:clamp(26px,3vw,38px);margin:5px 0}h2{font-size:18px;margin:0 0 12px}.k{font-weight:740;letter-spacing:.08em;color:var(--accent-ink);font-size:13px}p{margin:0 0 15px;color:var(--muted)}.salto{color:var(--accent-ink);border-radius:var(--r-sm);background:var(--accent-tint);font-weight:700;padding:10px 14px;outline:var(--focus);outline-offset:2px;text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:20px 0}.ejemplo{background:white;padding:18px;border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere}.grande{font-size:28px;line-height:1.18}.ficha{display:grid;gap:12px}.costo{font-size:44px;line-height:1.05;letter-spacing:-.03em}.etiqueta{font-size:23px;color:var(--accent-ink)}.agencia{display:flex;gap:10px;align-items:center;padding:14px 0;border-block:1px solid var(--line)}.agencia small{display:block;color:var(--muted)}.agencia>span{display:grid;place-items:center;min-width:44px;min-height:44px;background:var(--brand);border-radius:12px;color:white;font-size:23px}
+.btn{white-space:normal;overflow-wrap:anywhere;min-height:48px;height:auto;line-height:1.23;width:100%;padding:8px 12px;font-size:31px;text-align:center}.btn svg{flex:none;width:24px;fill:none;stroke:currentColor}.btn:focus{outline:3px solid var(--brand);outline-offset:3px}.ficha p{font-size:23px;text-align:center}.busqueda{background:#123e30;padding:16px;border-radius:18px}.busqueda .ejemplo{display:grid;gap:13px;padding:15px}.busqueda label{font-size:22px;font-weight:700}.busqueda select,.busqueda input{display:block;width:100%;height:auto;min-height:44px;font:500 26px/1.3 var(--font);border:none;color:var(--ink);background:white;border-bottom:1px solid var(--line);padding:5px 0}
+.pie{background:#141414;color:#fff;border-radius:16px;padding:22px;font-size:26px;display:grid;gap:20px}.pie div{display:grid;gap:9px}.pie span{color:#c3cbc5}.nota{display:flex;align-items:center;gap:8px;font-size:15px;margin-top:15px;flex-wrap:wrap}dialog{border:0;border-radius:16px;max-width:min(374px,calc(100% - 28px));padding:18px;overflow-wrap:anywhere}dialog::backdrop{background:#08231b99}dialog h2{font-size:28px}dialog p{font-size:22px}dialog button+button{margin-top:15px}button{font-family:inherit}
+@media(max-width:880px){html{scrollbar-width:none}.grid{grid-template-columns:minmax(0,1fr)}main{padding:19px 16px}section{max-width:414px;margin:auto;width:100%}.logo{font-size:18px}header{padding:12px 16px}.salto{font-size:15px}header .nota{display:none}}
+</style>
+<header><div class="logo"><img src="../../design-system/assets/logo.svg" alt=""><span data-brand-name>InmoRural</span></div>
+<a class="salto" href="#consulta">Ir a la consulta</a><span class="nota">Tab para mostrar el salto · Enter para ir al botón</span></header>
+<main><div class="k">CATÁLOGO PÚBLICO &nbsp; / &nbsp; REVISIÓN 2</div><h1>Comprar con texto ampliado</h1>
+<p>Detalles de las pantallas con texto al 200 %. El enlace superior solo aparece al navegar con teclado.</p>
+<div class="grid"><section><h2>Ficha · Precio y consulta</h2>
+<div class="ejemplo grande ficha"><span class="etiqueta">Campo en venta · 36,1 ha</span><b class="costo">USD 90.250</b><span>USD 2.500 por hectárea</span><b class="etiqueta">✓ Disponible</b>
+<div class="agencia"><span>CS</span><div><small>Publica</small><b>Campos del Sur</b></div></div>
+<button class="btn primary" id="consulta" onclick="document.querySelector('dialog').showModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="1.8" d="M4 4h16v13H9l-5 4Z"/></svg>Consultar por WhatsApp</button><p>El mensaje incluye la referencia y el enlace.</p></div></section>
+<section><h2>Inicio · Búsqueda</h2><div class="busqueda"><div class="ejemplo">
+<label>Zona<input value="Tandil"></label><label>Operación<select><option>Venta y alquiler</option><option>Venta</option></select></label>
+<label>Propiedad<select><option>Campos</option><option>Casas</option></select></label>
+<label>Superficie en ha<select><option>Hasta 20 ha</option></select></label>
+<button type="button" class="btn primary">Buscar</button></div></div></section>
+<section><h2>Resultados · Pie de página</h2><div class="pie grande"><div><b>Explorar</b><span>Todas las propiedades</span><span>Campos</span><span>Casas</span><span>Lotes</span></div><div><b>Inmobiliarias</b><span>Sumar la mía</span><span>Ingresar</span></div><div><b data-brand-name>InmoRural</b><span>Sobre nosotros</span></div></div></section></div>
+<p class="nota">Datos de ensayo. El botón de consulta abre una vista previa sin envío. También se ajustan las acciones de la cabecera y la invitación a inmobiliarias si falta espacio.</p></main>
+<dialog aria-labelledby="titulo"><button type="button" class="btn" style="float:right;width:44px;margin-left:8px" aria-label="Cerrar" onclick="this.closest('dialog').close()">×</button><h2 id="titulo">Revisá tu consulta</h2><p>CA-014 · Campos del Sur</p><p>Hola, quiero consultar por Campo Los Aromos (ref. ca-014).</p><button class="btn primary" type="button" disabled>Consultar por WhatsApp</button></dialog>
+<script src="../../design-system/brand.js"></script></html>

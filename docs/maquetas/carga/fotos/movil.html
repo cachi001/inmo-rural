@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es-AR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InmoRural en celulares — Revisión 3</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../design-system/tokens.css">
+<script defer src="../../design-system/brand.js"></script>
+<style>
+*{box-sizing:border-box}body{font:var(--fs-ui)/1.45 var(--font);margin:0;background:var(--soft);color:var(--ink)}
+main{max-width:1296px;margin:auto;padding:24px}header,.fila,nav,footer,.marca,.botones{display:flex;justify-content:space-between;align-items:center;gap:8px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px;color:var(--brand)}
+.marca{font-size:20px;font-weight:700;letter-spacing:-.4px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:26px;letter-spacing:-.65px;line-height:1.2}
+h2{font-size:20px;letter-spacing:-.5px}h3{font-size:15px}p,small,.sutil{color:var(--muted);font-size:13px}
+.intro{margin:7px 0 20px;font-size:14px}section{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+article{min-width:0;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;gap:13px}
+.leyenda{color:var(--accent-ink);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+button,.busca{font:inherit;font-weight:600;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;min-width:44px;background:var(--surface);border:1px solid var(--control-line);border-radius:var(--r-sm);padding:6px 12px}
+button{cursor:default}button:focus-visible{outline:var(--focus);outline-offset:2px}
+.primario{background:var(--accent);color:white;border-color:var(--accent);flex:1}
+.enlace{border:none;padding-inline:5px;color:var(--accent-ink);font-size:13px}.grupo{display:flex;flex-direction:column;gap:5px}.busca{justify-content:flex-start;flex:1;min-width:0;font-size:16px;font-weight:450}
+nav{justify-content:flex-start;overflow:hidden;mask-image:linear-gradient(90deg,#000 calc(100% - 25px),transparent)}
+nav button{border-radius:var(--r-pill);border-color:var(--line);padding-inline:16px;flex:none;font-weight:450}
+.activo{background:var(--accent-soft);border-color:var(--accent);color:var(--ok);font-weight:650}
+.tarjeta,.estado,.foto,.aviso,.paso{border:1px solid var(--line);border-radius:var(--r-md);padding:12px}
+.tarjeta{display:grid;gap:12px}.estado{padding:4px 10px;border-radius:var(--r-pill);border-color:var(--off-line);background:var(--off-soft);font-weight:600;font-size:12px;display:inline-block}
+.ok{color:var(--ok);background:var(--ok-soft);border-color:var(--ok-line)}
+.foto{display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px;align-items:center}
+.foto img{width:80px;height:60px;object-fit:cover;border-radius:var(--r-sm)}.foto b{display:block;overflow-wrap:anywhere}
+.subir{border:1px dashed var(--accent-line);border-radius:var(--r-md);color:var(--accent-ink);background:var(--accent-tint);display:flex;gap:12px;align-items:center;padding:13px 15px}
+.subir small{display:block;margin-top:3px}.paso{padding:10px 12px}.paraje{margin-top:auto;border-top:1px solid var(--line);padding-top:13px}
+footer{margin-top:auto;flex-wrap:wrap;background:var(--surface);border-top:1px solid var(--line);padding-top:10px}
+footer p{width:100%;font-weight:600}.aviso{display:flex;gap:9px;align-items:flex-start}
+.aviso p,.fila p,.tarjeta p{margin-top:3px}
+.verde{color:var(--accent-ink)}.aviso strong{font-size:15px}.divisor{border-top:1px solid var(--line);padding-top:12px}
+.observacion{padding:10px 0 0;line-height:1.45;color:var(--muted);font-size:13px}
+.ejemplo{background:var(--info-soft);color:var(--info);border-radius:var(--r-md);padding:12px;font-size:13px}
+svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+@media(max-width:1020px){section{grid-template-columns:1fr}main{max-width:490px;margin:auto;padding:16px}header{margin-bottom:16px}.marca{font-size:17px}article{padding:14px}h1{font-size:23px}.paraje{margin-top:5px}button{font-size:13px}.intro{margin-bottom:14px;font-size:13px}}
+@media(max-width:350px){main{padding:10px}article{padding:11px}.foto{grid-template-columns:58px 1fr}.foto img{width:58px;height:46px}.botones{flex-wrap:wrap}button{padding-inline:8px}.marca{font-size:15px}}
+</style></head><body>
+<svg style="display:none" aria-hidden="true"><symbol id="lupa" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="foto" viewBox="0 0 24 24"><path d="M2 6h6l1-3h6l1 3h6v15H2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></symbol>
+<symbol id="filtros" viewBox="0 0 24 24"><path d="M2 5h20M6 12h12M10 19h4"/></symbol></svg>
+<main><header><div class="marca"><img width="30" alt="" src="../../design-system/assets/logo.svg"><span data-brand-name>InmoRural</span></div><b>Vista móvil · Revisión 3</b></header>
+<h1>De borrador a ficha en revisión</h1>
+<p class="intro">Extractos del panel del vendedor. Las acciones de avance se mantienen visibles en Fotos y al revisar el borrador.</p>
+<section>
+<article><div class="leyenda">01 &nbsp; Borradores y ubicación</div>
+<div><h2>Propiedades</h2><p>1 de 2 borradores</p></div>
+<div class="grupo"><b>Nombre o código</b><div class="fila"><div class="busca"><svg><use href="#lupa"/></svg>ca-014</div><button><svg><use href="#filtros"/></svg>Filtros</button></div></div>
+<nav><button>Todas</button><button class="activo">Borradores</button><button>Disponibles</button><button>Reservadas</button></nav>
+<div class="tarjeta"><div><b>CA-014 · Campo en venta</b><p>Pendiente · Nombre · Paraje · Superficie · Precio</p></div>
+<div class="fila"><b>Sin precio</b><span class="estado">Borrador</span></div><button class="primario">Continuar →</button></div>
+<div class="paraje"><h3>Ubicación</h3><div class="fila"><button class="enlace sutil">← Propiedades</button><button class="enlace">Guardar y salir</button></div>
+<div class="fila paso"><div><p>Paraje o zona · Obligatorio para enviar</p><b>Las Acacias</b></div><button class="enlace">Editar</button></div></div>
+<p>Áreas de toque de al menos 44 × 44 px para guardar, editar y filtrar.</p></article>
+<article><div class="leyenda">02 &nbsp; Selección de fotos</div>
+<div><h2>Fotos de la propiedad</h2><p>Solo se muestran archivos de CA-014. Podés seguir sin fotos.</p></div>
+<div class="subir"><svg><use href="#foto"/></svg><div><b>Elegí fotos</b><small>JPG o PNG · Hasta 10 MB por foto</small></div></div>
+<div class="fila"><h3>En la ficha</h3><small>2 de 30 elegidas</small></div>
+<div class="foto"><img alt="Caballos en el potrero" src="../assets/campo.jpg"><div><b>potrero.jpg</b><small class="verde">Portada</small> <span class="estado ok">Autorizada</span><p>Foto elegida · Falta guardar</p></div></div>
+<div class="foto"><img alt="Casa de campo" src="../assets/casa.jpg"><div><b>casa.jpg</b><span class="estado ok">Autorizada</span><p>Foto elegida · Falta guardar</p></div></div>
+<p>Sin archivos, el botón dice «Seguir sin fotos». Si se recibieron fotos y no se eligió ninguna, dice «Revisar sin fotos».</p>
+<footer><p>2 fotos elegidas · Falta guardar</p><button>← Atrás</button><button class="primario">Guardar y revisar →</button></footer>
+</article>
+<article><div class="leyenda">03 &nbsp; Permiso y envío</div>
+<h2>Revisá la ficha</h2><div class="fila"><b>Permiso de difusión</b></div>
+<div class="ejemplo">Pedí el permiso al encargado. La ficha queda en borrador hasta que lo registre.</div>
+<div class="botones"><button>← Atrás</button><button class="primario">Pedir permiso →</button></div>
+<p>Al registrarse el permiso, el botón cambia a «Enviar a revisión».</p>
+<div class="divisor"><div class="leyenda">Después de enviar</div></div>
+<div><div class="fila"><h2>Los Aromos</h2><span class="estado">En revisión</span></div></div>
+<div><h3>Ficha en revisión</h3><p>El encargado puede aprobarla o devolverla para hacer cambios.</p></div>
+<div class="aviso"><svg class="verde"><use href="#check"/></svg><div><strong>Enviada a revisión</strong><p>Mientras la revisan no se puede editar. Si la devuelven, vas a ver el motivo acá.</p></div></div>
+<p>La vista y el foco pasan a la confirmación. El resultado sigue visible cuando desaparece el aviso temporal.</p>
+</article>
+</section><div class="observacion">Maqueta local con datos de ensayo. Los controles son ilustrativos. En computadora se mantiene la distribución del panel.</div></main>
+</body></html>

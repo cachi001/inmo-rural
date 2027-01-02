@@ -1,0 +1,58 @@
+<!doctype html><html lang="es-AR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Fotos y apertura de Revisión · Propuesta 1</title>
+<link rel="stylesheet" href="../../design-system/tokens.css">
+<link rel="stylesheet" href="../../design-system/ui.css">
+<link rel="stylesheet" href="../../recursos/estilos/carga.module.css">
+<link rel="stylesheet" href="../../recursos/estilos/fotos.module.css">
+<script defer src="../../design-system/brand.js"></script>
+<style>
+body{background:var(--soft);padding:18px}main{max-width:810px;margin:auto}p,h1,h2,figure{margin:0}
+header.brand,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--accent-ink);margin-bottom:22px;font-size:14px}
+header.brand b{font-size:19px}footer{margin-top:14px;flex-wrap:wrap}footer a{color:inherit}
+.ph img{display:block}.acciones .primario:disabled{background:var(--accent-ink);opacity:1}.muted{color:var(--muted);margin-top:5px}.acciones a{text-decoration:none}.drop{margin-top:16px}
+.recepcion { margin:12px 0; padding:12px 14px; border:1px solid var(--ok-line); border-radius:var(--r-md); background:var(--ok-soft); color:var(--ok); font-size:14px; overflow-wrap:anywhere }
+.recepcion strong { display:block; font-size:15px }
+.recepcion[data-espera] { background:var(--info-soft); border-color:var(--info-line); color:var(--info) }
+.recepcion p { margin:4px 0 0; color:inherit }
+.recepcion .botones { margin-top:6px }
+.recepcion a { display:inline-flex; align-items:center; min-height:44px; background:var(--accent); color:white; border-radius:var(--r-sm); padding:0 16px; margin-top:10px; text-decoration:none; font-weight:650 }
+.recepcion a:hover { background:var(--accent-ink) }
+@media(max-width:680px){body{padding:12px}header.brand{margin-bottom:16px}.titulo h1{font-size:23px}.ficha{padding:16px}footer{font-size:13px}}
+</style><main>
+<header class="brand"><b data-brand-name>InmoRural</b><span>Fotos · Propuesta 1</span></header>
+<div class="carga"><div class="titulo"><h1>Los Aromos</h1><span class="estado">Borrador</span></div>
+<nav class="pasos"><span><b>✓</b>Datos</span><span><b>✓</b>Ubicación</span><span aria-current="step"><b>3</b>Fotos</span><span><b>4</b>Revisión</span></nav>
+<section class="ficha"><div class="galeria">
+<h2>Fotos de la propiedad</h2><p class="muted">Solo se muestran archivos de CA-014. Podés seguir sin fotos.</p>
+<label class="drop"><span>Elegí fotos o arrastralas acá<small>JPG o PNG · Hasta 10 MB por foto</small></span></label>
+<div id="aviso"></div>
+<section class="seccion"><header><h3>En la ficha</h3><span id="cantidad"></span></header>
+<p id="vacia">Todavía no elegiste fotos. La primera que agregues será la portada.</p>
+<figure id="foto"><div class="ph"><img src="../assets/campo.jpg" alt="El potrero"></div>
+<figcaption><strong>potrero.jpg</strong><div class="linea" id="estado"></div><small id="nota"></small></figcaption></figure>
+</section>
+<section class="seccion" id="sin"><header><h3>Sin agregar</h3><span>1 archivo</span></header></section>
+<div id="apertura"></div>
+</div><div class="acciones"><a class="secundario">Atrás</a><button id="boton" class="primario">Seguir sin fotos</button></div>
+</section></div>
+<footer><a href="?estado=comprobar">Comprobación</a><a href="?estado=incierta">Sin confirmar</a><a href="?estado=recibida">Recibida</a><a href="?estado=abriendo">Apertura</a><a href="?estado=demora">Demora</a></footer>
+</main><script>
+const s=new URLSearchParams(location.search).get('estado')||'comprobar',get=k=>document.getElementById(k);
+const abrir=s==='abriendo'||s==='demora',recibida=s==='recibida';
+const mensajes={
+ comprobar:['potrero.jpg · Comprobando recepción','Se interrumpió la conexión. Estamos verificando si la foto llegó.'],
+ incierta:['potrero.jpg · Recepción sin confirmar','Usá Reintentar. Primero vamos a comprobar si la foto llegó para evitar duplicados.'],
+ recibida:['potrero.jpg · Foto recibida','No hace falta volver a subirla. Cuando esté autorizada, agregala a la ficha.'],
+ abriendo:['Abriendo Revisión…','Los cambios están guardados en el borrador.'],
+ demora:['Revisión está tardando','El borrador está guardado. Podés abrir Revisión sin volver a guardar.']
+};
+const [titulo,texto]=mensajes[s]||mensajes.comprobar;
+get(abrir?'apertura':'aviso').innerHTML='<div class="recepcion" '+(s==='comprobar'||s==='incierta'||s==='demora'?'data-espera':'')+'><strong>'+titulo+'</strong><p>'+texto+'</p>'+(s==='incierta'?'<div class="botones"><button onclick="location.search=\'?estado=recibida\'">Reintentar</button><button>Descartar</button></div>':s==='demora'?'<a href="../revision/index.html">Abrir Revisión</a>':'')+'</div>';
+get('cantidad').textContent=(abrir?'1':'0')+' de 30 elegidas';
+get('vacia').hidden=abrir;
+if(recibida)get('sin').append(get('foto'));else get('sin').remove();
+if(!abrir&&!recibida)get('foto').remove();else{
+get('estado').innerHTML=abrir?'<b style="color:var(--accent-ink)">Portada</b> Autorizada':'Lista <b>Falta permiso</b>';
+get('nota').textContent=abrir?'Guardada':'Falta que el encargado confirme el permiso del propietario.'}
+if(s==='demora')get('boton').remove();else if(abrir){get('boton').textContent='Abriendo Revisión…';get('boton').disabled=true}
+</script></html>
