@@ -1,0 +1,20 @@
+groups:
+  - name: capacidad_en_ensayo
+    rules:
+      - alert: PocoEspacio
+        expr: |
+          (node_filesystem_avail_bytes{job="disco",mountpoint="/datos"}
+           / node_filesystem_size_bytes{job="disco",mountpoint="/datos"} < 0.10)
+          and on(instance, mountpoint) (node_filesystem_size_bytes{job="disco",mountpoint="/datos"} > 0)
+        for: 5m
+        labels: {severidad: alta}
+        annotations:
+          procedimiento: knowledge-base/entrega/P09-P20/operacion.md#pocoespacio
+      - alert: SinMedicionDeDisco
+        expr: |
+          absent(node_filesystem_avail_bytes{job="disco",mountpoint="/datos"}
+            and on(instance, mountpoint) (node_filesystem_size_bytes{job="disco",mountpoint="/datos"} > 0))
+        for: 5m
+        labels: {severidad: alta, job: disco, mountpoint: /datos}
+        annotations:
+          procedimiento: knowledge-base/entrega/P09-P20/operacion.md#pocoespacio
